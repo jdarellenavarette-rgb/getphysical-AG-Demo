@@ -14,10 +14,11 @@ insert into public.facility_spaces (id, facility_id, name, sport, rate_php) valu
 insert into public.facility_spaces (id, facility_id, parent_id, name, sport, rate_php) values
   ('0f000000-0000-0000-0000-00000000c002', 'fac_app', '0f000000-0000-0000-0000-00000000c001', 'Half A', 'Pickleball', 300);
 
--- A slot tomorrow at 10:00 Manila time, well inside the booking window.
+-- A slot tomorrow at 10:00 Manila time, well inside the booking window. Both columns use the
+-- Manila date: the server's own date is a day behind it between midnight and 08:00 in Manila.
 create temporary table slot on commit drop as
-  select ((current_date + 1)::timestamp + interval '10 hours') at time zone 'Asia/Manila' as at,
-         ((now() at time zone 'Asia/Manila')::date + 1) as day;
+  select (d.day::timestamp + interval '10 hours') at time zone 'Asia/Manila' as at, d.day
+    from (select (now() at time zone 'Asia/Manila')::date + 1 as day) d;
 grant select on slot to authenticated;
 
 -- ------------------------------------------------------------------ closed by default

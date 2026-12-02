@@ -76,7 +76,7 @@ export default async function SettingsPage() {
                   </Disclosure>
                 ))}
               {demos.length > 0 && (
-                <div className="grid gap-2">
+                <div className="grid grid-cols-1 justify-items-start gap-2">
                   <p className="text-sm text-muted-foreground">
                     Demo workspaces hold sample data only. Nothing you do in them reaches a real customer.
                   </p>
@@ -90,17 +90,17 @@ export default async function SettingsPage() {
                 </div>
               )}
               {session.closedFacilities.length > 0 && (
-                <div className="grid gap-2 border-t border-border pt-4">
+                <div className="grid grid-cols-1 gap-2 border-t border-border pt-4">
                   <p className="text-sm font-semibold">Closed businesses</p>
-                  <ul className="grid gap-2">
+                  <ul className="grid grid-cols-1 gap-2">
                     {session.closedFacilities.map((business) => (
                       <li
                         key={business.id}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3"
+                        className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg border border-border px-3 py-2.5"
                       >
                         <span className="min-w-0">
                           <span className="block truncate font-semibold">{business.name}</span>
-                          <span className="block text-sm text-muted-foreground">
+                          <span className="block text-[0.8125rem] text-pretty text-muted-foreground">
                             Closed. Not shown in the app and not selling; every record is kept.
                           </span>
                         </span>
@@ -120,7 +120,7 @@ export default async function SettingsPage() {
                 </div>
               )}
               {!isDemo && (
-                <div className="grid gap-2 border-t border-border pt-4">
+                <div className="grid grid-cols-1 justify-items-start gap-2 border-t border-border pt-4">
                   <p className="text-sm font-semibold">{facility.name}</p>
                   {facility.role === "OWNER" ? (
                     <>

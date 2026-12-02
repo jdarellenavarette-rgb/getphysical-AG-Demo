@@ -39,16 +39,19 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
           <CreateFacilityForm />
         </section>
         {session.closedFacilities.some((business) => business.role === "OWNER") && (
-          <section className="mt-5 rounded-3xl border border-border bg-card p-6">
+          <section className="mt-4 rounded-2xl border border-border bg-card p-5 shadow-xs sm:px-8">
             <h2 className="font-semibold">Businesses you closed</h2>
             <p className="mt-1 mb-4 text-sm text-muted-foreground">
               Every record was kept. Reopening makes the business findable again; switch your plans back on to sell.
             </p>
-            <ul className="grid gap-2">
+            <ul className="grid grid-cols-1 gap-2">
               {session.closedFacilities
                 .filter((business) => business.role === "OWNER")
                 .map((business) => (
-                  <li key={business.id} className="flex flex-wrap items-center justify-between gap-3">
+                  <li
+                    key={business.id}
+                    className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg border border-border px-3 py-2.5"
+                  >
                     <span className="min-w-0 truncate font-semibold">{business.name}</span>
                     <BusinessAction
                       action={reopenBusiness.bind(null, business.id)}

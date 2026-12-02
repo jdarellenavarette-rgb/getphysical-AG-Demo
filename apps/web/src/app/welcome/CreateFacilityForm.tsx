@@ -67,12 +67,12 @@ export function CreateFacilityForm() {
     <form onSubmit={submitWith(action)} noValidate className="grid gap-5">
       <fieldset>
         <legend className="mb-2 text-sm font-medium">What are you opening?</legend>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-2.5 sm:grid-cols-2">
           {KINDS.map(({ id, label, product, text, icon: Icon }) => (
             <label
               key={id}
               className={cn(
-                "cursor-pointer rounded-2xl border-2 p-4 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring",
+                "cursor-pointer rounded-xl border-2 p-3.5 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring",
                 kind === id ? "border-primary bg-primary/5" : "border-border hover:bg-muted",
               )}
             >

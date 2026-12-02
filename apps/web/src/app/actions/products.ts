@@ -3,6 +3,7 @@
 import { productInputSchema } from "sodia-core";
 import { z } from "zod";
 import { requireSuiteSession } from "../../lib/active-facility";
+import type { ActionResult } from "../../lib/form-state";
 import { createServerSupabase } from "../../lib/supabase/server";
 
 export interface ProductFormState {
@@ -148,4 +149,34 @@ export async function updateSellingSettings(_prev: ProductFormState, formData: F
   if (error) return failure(error);
   if (data.length === 0) return DENIED;
   return { status: "success", message: "Saved." };
+}
+
+/**
+ * Delete a plan nobody has bought. A plan with orders is kept (its orders refer to it), and the
+ * standard day pass and monthly plans are only ever switched off, because the app reads them.
+ */
+export async function deleteProduct(productId: string): Promise<ActionResult> {
+  const id = z.string().uuid().safeParse(productId);
+  if (!id.success) return { ok: false, message: "That plan could not be found." };
+  const { active } = await requireSuiteSession();
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("facility_products")
+    .delete()
+    .eq("id", id.data)
+    .eq("facility_id", active.id)
+    .select("id");
+  if (error) {
+    return {
+      ok: false,
+      message:
+        error.code === "23503"
+          ? "People have bought this plan, so it can't be deleted. Switch it off to stop selling it."
+          : "We couldn't delete the plan. Please retry.",
+    };
+  }
+  if (data.length === 0) {
+    return { ok: false, message: "This plan can't be deleted. Switch it off to stop selling it." };
+  }
+  return { ok: true, message: "Plan deleted." };
 }

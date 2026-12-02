@@ -188,6 +188,15 @@ The suite side of each exists. Until the app does these, the feature is half a f
 `cancel_court_booking`), off until a club switches it on under Courts. With classes and events already bookable,
 the remaining work for app booking is the mobile screens. See `docs/COORDINATION.md`.
 
+**Built on 2026-12-02: edit and remove.** An audit of every record a business can create found eight that could be
+added but not corrected or taken away. Fixed: courts (rename, change sport, delete when never booked), classes (edit
+name, instructor, time, places, price), plans (delete when never sold; standard plans are only switched off),
+contacts (edit name, mobile, email), posts (edit text), session packs (edit; delete when unused). The business
+switcher moved from the top bar into Settings → Your businesses, with demo workspaces grouped apart.
+
+Still add-only by design: desk payments and door scans (reversed, never edited), closed till shifts, and messages.
+Not yet possible: closing or deleting a business, removing demo workspaces, and leaving a business you are staff of.
+
 ### Phase G — The ecosystem · after the workspaces have payments
 
 | #   | Work                                                                        | Size |

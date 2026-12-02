@@ -10,7 +10,8 @@ import { Table, Td, Th } from "../../../components/ui/table";
 import type { CoachPack } from "../../../lib/data/coach-packs";
 import { paidKey } from "../../../lib/data/desk";
 import { formatDate } from "../../../lib/format";
-import { createPack, logSession, undoSession } from "../../actions/coach";
+import { Disclosure } from "../../../components/ui/disclosure";
+import { createPack, deletePack, logSession, undoSession, updatePack } from "../../actions/coach";
 
 interface PacksCardProps {
   packs: CoachPack[];
@@ -131,6 +132,53 @@ export function PacksCard({ packs, clients, paid, canRecordPayments }: PacksCard
                         Undo last
                       </ActionButton>
                     )}
+                    {pack.used === 0 && (
+                      <ActionButton
+                        action={deletePack.bind(null, pack.id)}
+                        pendingLabel="Deleting…"
+                        variant="ghost"
+                        aria-label={`Delete ${pack.name}`}
+                        confirm={{ question: `Delete ${pack.name}?`, yes: "Yes, delete" }}
+                      >
+                        Delete
+                      </ActionButton>
+                    )}
+                    <Disclosure label="Edit" ariaLabel={`Edit ${pack.name}`}>
+                      <ActionForm
+                        action={updatePack.bind(null, pack.id)}
+                        submitLabel="Save"
+                        pendingLabel="Saving…"
+                        keepValues
+                      >
+                        <Label className="min-w-40 flex-1">
+                          Pack name
+                          <Input name="name" required maxLength={80} defaultValue={pack.name} />
+                        </Label>
+                        <Label className="w-28">
+                          Sessions
+                          <Input
+                            name="sessions"
+                            type="number"
+                            min={Math.max(pack.used, 1)}
+                            max={500}
+                            required
+                            inputMode="numeric"
+                            defaultValue={pack.total}
+                          />
+                        </Label>
+                        <Label className="w-36">
+                          Price in ₱
+                          <Input
+                            name="price"
+                            type="number"
+                            min={0}
+                            step="any"
+                            inputMode="decimal"
+                            defaultValue={pack.price ?? ""}
+                          />
+                        </Label>
+                      </ActionForm>
+                    </Disclosure>
                   </span>
                 </Td>
               </tr>

@@ -78,7 +78,7 @@ export default async function EventsPage() {
         description="Tournaments, classes and open-play days. People sign up in the Sodia app and you check them in on the day."
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="stat-grid mb-5 lg:mb-6">
         <StatCard label="Upcoming events" value={String(upcoming.length)} />
         <StatCard label="Signed up" value={String(signedUp)} hint="Across upcoming events" />
         <StatCard
@@ -88,7 +88,7 @@ export default async function EventsPage() {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">
         <Card className="self-start lg:col-span-2">
           <CardHeader>
             <CardTitle>Upcoming</CardTitle>

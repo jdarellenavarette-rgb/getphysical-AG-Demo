@@ -25,7 +25,7 @@ export default async function TillPage() {
         description="Your shift at the desk. Open it with the cash in the drawer, record payments where you take them, and count the drawer when you finish."
       />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">
         <Card className="self-start lg:col-span-2">
           <CardHeader>
             <CardTitle>{shift ? "Your shift" : "No shift open"}</CardTitle>

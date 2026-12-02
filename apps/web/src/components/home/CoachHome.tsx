@@ -48,7 +48,7 @@ export async function CoachHome({ session }: { session: ActiveSuiteSession }) {
       />
       {!setup.complete && <SetupChecklist progress={setup} venueName={session.active.name} audience="clients" />}
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stat-grid mb-5 lg:mb-6">
         <StatCard
           label="Active clients"
           value={desk.plan === "FREE" ? `${desk.activeCount} of ${FREE_CLIENT_CAP}` : String(desk.activeCount)}
@@ -63,7 +63,7 @@ export async function CoachHome({ session }: { session: ActiveSuiteSession }) {
         <StatCard label="Workouts this week" value={String(trainedThisWeek)} hint="Logged by your clients" />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Check in on today</CardTitle>

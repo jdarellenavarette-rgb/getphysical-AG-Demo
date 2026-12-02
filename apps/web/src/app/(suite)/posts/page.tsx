@@ -65,7 +65,7 @@ export default async function PostsPage() {
         description={`Speak as ${active.name}. Posts go to the people who follow you and to your ${workspace.people.many}.`}
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stat-grid mb-5 lg:mb-6">
         <StatCard
           label="People you reach"
           value={String(desk.audience.reach)}
@@ -84,7 +84,7 @@ export default async function PostsPage() {
         </Notice>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
+      <div className="grid gap-4 lg:grid-cols-5 lg:gap-6">
         <Card className="self-start lg:col-span-2">
           <CardHeader>
             <CardTitle>New post</CardTitle>

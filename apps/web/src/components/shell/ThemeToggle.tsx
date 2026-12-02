@@ -1,7 +1,7 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
-import { Button } from "../ui/button";
+import { iconButtonClasses } from "../ui/button";
 
 /** Follows the system setting until the operator chooses; the choice is remembered in a cookie. */
 export function ThemeToggle() {
@@ -15,10 +15,15 @@ export function ThemeToggle() {
     document.cookie = `gp_theme=${next}; path=/; max-age=31536000; samesite=lax`;
   };
   return (
-    <Button variant="secondary" size="sm" onClick={toggle} aria-label="Switch between light and dark theme">
-      <Sun size={16} aria-hidden className="hidden [[data-theme=dark]_&]:block" />
-      <Moon size={16} aria-hidden className="[[data-theme=dark]_&]:hidden" />
-      Theme
-    </Button>
+    <button
+      type="button"
+      onClick={toggle}
+      title="Switch between light and dark"
+      aria-label="Switch between light and dark theme"
+      className={iconButtonClasses}
+    >
+      <Sun size={18} aria-hidden className="hidden [[data-theme=dark]_&]:block" />
+      <Moon size={18} aria-hidden className="[[data-theme=dark]_&]:hidden" />
+    </button>
   );
 }

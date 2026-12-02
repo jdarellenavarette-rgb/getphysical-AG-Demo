@@ -5,7 +5,8 @@ import { useMemo, useState, useTransition, type ChangeEvent } from "react";
 import { FileUp, Upload } from "lucide-react";
 import { Badge } from "../../../../components/ui/badge";
 import { Button } from "../../../../components/ui/button";
-import { Label, Select } from "../../../../components/ui/input";
+import { Label, Select, textareaClasses } from "../../../../components/ui/input";
+import { cn } from "../../../../lib/utils";
 import { Notice } from "../../../../components/ui/states";
 import { Table, Td, Th } from "../../../../components/ui/table";
 import { parseCsv, parseSheetDate } from "../../../../lib/csv";
@@ -152,7 +153,7 @@ export function ImportWizard() {
               onChange={(event) => setText(event.target.value)}
               rows={6}
               placeholder={SAMPLE}
-              className="w-full rounded-lg border border-input bg-card px-3 py-2 font-mono text-sm text-foreground placeholder:text-muted-foreground"
+              className={cn(textareaClasses, "font-mono")}
             />
           </Label>
           <div>

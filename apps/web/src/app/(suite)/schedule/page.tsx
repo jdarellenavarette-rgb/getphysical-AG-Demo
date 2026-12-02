@@ -105,7 +105,7 @@ export default async function SchedulePage({
         }
       />
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid gap-4 lg:gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader>
             <CardTitle>{longDay.format(new Date(`${day}T12:00:00+08:00`))}</CardTitle>

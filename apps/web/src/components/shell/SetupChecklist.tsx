@@ -20,12 +20,12 @@ export function SetupChecklist({
   return (
     <section
       aria-labelledby="setup-title"
-      className="mb-8 overflow-hidden rounded-3xl border border-border bg-card shadow-sm"
+      className="mb-5 overflow-hidden rounded-xl border border-border bg-card shadow-xs lg:mb-6"
     >
-      <div className="flex flex-wrap items-end justify-between gap-4 bg-foreground px-6 py-6 text-background lg:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 bg-foreground px-4 py-4 text-background sm:px-5 sm:py-5">
         <div>
-          <p className="text-sm font-semibold tracking-wide uppercase opacity-80">Getting started</p>
-          <h2 id="setup-title" className="mt-1 text-2xl font-bold tracking-tight">
+          <p className="text-xs font-semibold tracking-[0.08em] uppercase opacity-80">Getting started</p>
+          <h2 id="setup-title" className="mt-1 text-lg font-bold tracking-tight sm:text-xl">
             Get {venueName} ready for {audience}
           </h2>
         </div>
@@ -50,10 +50,10 @@ export function SetupChecklist({
       </div>
       <ol className="divide-y divide-border">
         {progress.steps.map((step, index) => (
-          <li key={step.id} className="flex flex-wrap items-center gap-4 px-6 py-4 lg:px-8">
+          <li key={step.id} className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5">
             <span
               className={cn(
-                "flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold",
+                "flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
                 step.done
                   ? "bg-success-muted text-success"
                   : step === next
@@ -62,7 +62,7 @@ export function SetupChecklist({
               )}
               aria-hidden
             >
-              {step.done ? <Check size={18} /> : index + 1}
+              {step.done ? <Check size={15} /> : index + 1}
             </span>
             <div className="min-w-0 flex-1">
               <p className={cn("font-semibold", step.done && "text-muted-foreground line-through")}>

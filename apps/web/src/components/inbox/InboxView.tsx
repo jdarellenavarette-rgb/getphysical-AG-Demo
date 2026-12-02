@@ -88,11 +88,11 @@ export function InboxView({ facilityId, facilityName, suiteMode, initialAudience
 
   return (
     <>
-      <div className="grid h-[calc(100dvh-13rem)] min-h-[30rem] overflow-hidden rounded-2xl border border-border bg-card lg:grid-cols-[22rem_1fr]">
+      <div className="grid h-[calc(100dvh-14rem)] min-h-[28rem] grid-cols-1 overflow-hidden rounded-xl border border-border bg-card shadow-xs sm:h-[calc(100dvh-12.5rem)] lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)]">
         {/* Thread list */}
         <section
           aria-label="Conversations"
-          className={cn("flex min-h-0 flex-col border-border lg:border-r", active && "hidden lg:flex")}
+          className={cn("flex min-h-0 min-w-0 flex-col border-border lg:border-r", active && "hidden lg:flex")}
         >
           <div className="grid gap-3 border-b border-border p-4">
             <Button onClick={() => setBroadcastOpen(true)}>
@@ -106,7 +106,7 @@ export function InboxView({ facilityId, facilityName, suiteMode, initialAudience
                   aria-pressed={filter === f.id}
                   onClick={() => setFilter(f.id)}
                   className={cn(
-                    "h-9 shrink-0 rounded-full px-3 text-sm font-semibold transition-colors",
+                    "h-8 shrink-0 rounded-full px-3 text-[0.8125rem] font-semibold transition-colors pointer-coarse:h-10",
                     filter === f.id ? "bg-foreground text-background" : "bg-muted text-foreground hover:bg-border",
                   )}
                 >
@@ -198,7 +198,10 @@ export function InboxView({ facilityId, facilityName, suiteMode, initialAudience
         </section>
 
         {/* Conversation */}
-        <section aria-label="Conversation" className={cn("min-h-0 flex-col", active ? "flex" : "hidden lg:flex")}>
+        <section
+          aria-label="Conversation"
+          className={cn("min-h-0 min-w-0 flex-col", active ? "flex" : "hidden lg:flex")}
+        >
           {!active ? (
             <div className="flex flex-1 items-center justify-center">
               <EmptyState
@@ -221,7 +224,7 @@ export function InboxView({ facilityId, facilityName, suiteMode, initialAudience
                     <ArrowLeft size={18} aria-hidden />
                   </Button>
                   <div className="min-w-0">
-                    <h2 className="truncate text-base font-bold">{active.memberName}</h2>
+                    <h2 className="truncate text-[0.9375rem] font-semibold">{active.memberName}</h2>
                     <p className="truncate text-sm text-muted-foreground">
                       {active.handle || "No username"} · {active.standing?.label ?? "Not a member"} · Last check-in{" "}
                       {active.lastVisit}

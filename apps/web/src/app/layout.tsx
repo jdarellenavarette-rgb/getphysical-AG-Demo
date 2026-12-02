@@ -1,6 +1,15 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#161920" },
+  ],
+};
 
 export const metadata: Metadata = {
   title: { default: "GetPhysical Business Suite", template: "%s | GetPhysical Business Suite" },
@@ -24,7 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           crossOrigin=""
         />
       </head>
-      <body className="min-h-screen">{children}</body>
+      <body className="min-h-dvh">{children}</body>
     </html>
   );
 }

@@ -17,7 +17,7 @@ export function FacilitySwitcher({
       aria-label="Business"
       value={activeId}
       disabled={pending}
-      className="h-10 max-w-80 font-bold"
+      className="border-transparent bg-transparent pl-2 font-semibold shadow-none hover:border-border hover:bg-muted sm:text-[0.9375rem]"
       onChange={(event) => {
         const facilityId = event.target.value;
         startTransition(async () => {

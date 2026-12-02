@@ -21,15 +21,15 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
   const demoAvailable = mode === "sandbox";
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-10">
+    <main className="flex min-h-dvh items-center justify-center px-4 py-8 sm:py-12">
       <div className="w-full max-w-xl">
         <BrandMark size="lg" tagline className="mb-8" />
-        <section className="rounded-3xl border border-border bg-card p-7 shadow-sm sm:p-9">
-          <p className="text-sm font-semibold tracking-wide text-primary uppercase">
+        <section className="rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-8">
+          <p className="text-xs font-semibold tracking-[0.08em] text-primary uppercase">
             {adding ? "Another business" : "Step 1 of 2"}
           </p>
-          <h1 className="mt-1 text-3xl">Open your business profile</h1>
-          <p className="mt-2 mb-7 text-muted-foreground">
+          <h1 className="mt-1 text-2xl sm:text-[1.75rem]">Open your business profile</h1>
+          <p className="mt-2 mb-6 text-pretty text-muted-foreground">
             Signed in as {session.email ?? session.displayName}. Choose what you run. Each kind of business gets its own
             workspace, built around how it works. If your gym or club already uses GetPhysical, its owner needs to give
             your account access instead.
@@ -37,7 +37,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
           <CreateFacilityForm />
         </section>
         {demoAvailable && !adding && (
-          <section className="mt-5 rounded-3xl border border-dashed border-border p-6">
+          <section className="mt-4 rounded-2xl border border-dashed border-input/70 p-5 sm:px-8">
             <h2 className="font-semibold">Just looking around?</h2>
             <p className="mt-1 mb-4 text-sm text-muted-foreground">
               Open four demo businesses, one per workspace: a gym, a sports club, a coaching business and an event

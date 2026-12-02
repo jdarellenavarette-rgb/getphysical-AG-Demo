@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { SUITE_TIME_ZONE } from "../../lib/format";
+import { cn } from "../../lib/utils";
+import { pageTitle } from "../ui/states";
 
 const hourOf = new Intl.DateTimeFormat("en-PH", { timeZone: SUITE_TIME_ZONE, hour: "numeric", hour12: false });
 const today = new Intl.DateTimeFormat("en-PH", {
@@ -19,13 +21,13 @@ export function greeting(): string {
 /** The top of every workspace's home: who you are, what day it is, and the one thing you most often do next. */
 export function HomeHeader({ name, line, action }: { name: string; line: string; action?: ReactNode }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <p className="text-sm font-semibold text-muted-foreground">{today.format(new Date())}</p>
-        <h1 className="mt-1 text-3xl">
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 lg:mb-6">
+      <div className="min-w-0">
+        <p className="text-[0.8125rem] font-medium text-muted-foreground">{today.format(new Date())}</p>
+        <h1 className={cn("mt-0.5", pageTitle)}>
           {greeting()}, {name.split(/[\s@]/)[0]}
         </h1>
-        <p className="mt-1.5 max-w-2xl text-muted-foreground">{line}</p>
+        <p className="mt-1 max-w-2xl text-pretty text-muted-foreground">{line}</p>
       </div>
       {action}
     </div>
@@ -54,7 +56,7 @@ export function Meter({ value, max, label }: { value: number; max: number; label
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={Math.min(value, max)}
-      className="h-2.5 overflow-hidden rounded-full bg-muted"
+      className="h-2 overflow-hidden rounded-full bg-muted"
     >
       <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
     </div>

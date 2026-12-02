@@ -74,7 +74,7 @@ export default async function ClientsPage() {
         description="The people you coach and how recently each one trained. You see a client's lift and move logs once they accept."
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="stat-grid mb-5 lg:mb-6">
         <StatCard
           label="Active clients"
           value={desk.plan === "FREE" ? `${desk.activeCount} of ${FREE_CLIENT_CAP}` : String(desk.activeCount)}
@@ -97,7 +97,7 @@ export default async function ClientsPage() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Check in on today</CardTitle>

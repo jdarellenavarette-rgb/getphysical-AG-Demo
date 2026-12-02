@@ -2,7 +2,7 @@
 
 import { submitWith, useServerForm } from "../../../lib/use-server-form";
 import { Button } from "../../../components/ui/button";
-import { FieldError, Input, Label } from "../../../components/ui/input";
+import { FieldError, Input, Label, textareaClasses } from "../../../components/ui/input";
 import { Notice } from "../../../components/ui/states";
 import type { VenueProfile } from "../../../lib/data/venue";
 import { updateVenueProfile, type VenueFormState } from "../../actions/venue";
@@ -101,7 +101,7 @@ export function VenueProfileForm({
             placeholder="What you offer and who it is for, in a few sentences."
             aria-invalid={Boolean(errors.about)}
             aria-describedby="venue-about-error"
-            className="w-full rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-danger"
+            className={textareaClasses}
           />
           <FieldError id="venue-about-error">{errors.about}</FieldError>
         </Label>

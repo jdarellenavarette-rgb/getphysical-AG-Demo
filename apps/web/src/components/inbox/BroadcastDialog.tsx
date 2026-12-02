@@ -6,7 +6,7 @@ import { loadBroadcastAudiences, sendCrmBroadcast, type BroadcastAudiences } fro
 import type { SuiteMode } from "../../lib/suite-modes";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
-import { FieldError, Input, Label } from "../ui/input";
+import { FieldError, Input, Label, textareaClasses } from "../ui/input";
 
 type Audience = "ALL" | "ACTIVE" | "LAPSED" | "SEGMENT_1" | "SEGMENT_2" | "SEGMENT_3";
 
@@ -181,7 +181,7 @@ export function BroadcastDialog({
               required
               aria-invalid={Boolean(fieldErrors.body)}
               aria-describedby="broadcast-body-error"
-              className="w-full rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground aria-[invalid=true]:border-danger"
+              className={textareaClasses}
             />
             <FieldError id="broadcast-body-error">{fieldErrors.body}</FieldError>
           </Label>

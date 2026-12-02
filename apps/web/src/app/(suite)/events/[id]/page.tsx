@@ -86,7 +86,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         }
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="stat-grid mb-5 lg:mb-6">
         <StatCard
           label="Signed up"
           value={event.capacity ? `${event.registered} of ${event.capacity}` : String(event.registered)}
@@ -104,7 +104,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         )}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Sign-up list</CardTitle>

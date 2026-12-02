@@ -7,7 +7,7 @@ import { idleFormState } from "../../lib/form-state";
 import { submitWith, useServerForm } from "../../lib/use-server-form";
 import { cn } from "../../lib/utils";
 import { Button } from "./button";
-import { Label } from "./input";
+import { Label, textareaClasses } from "./input";
 
 interface MessagePeopleProps {
   /** Sodia accounts to write to. People added at the desk without an account can't be messaged. */
@@ -57,7 +57,7 @@ export function MessagePeople({ userIds, audience, placeholder, size = "sm" }: M
           rows={3}
           autoFocus
           placeholder={placeholder ?? "Each person gets this in their own conversation with you."}
-          className="w-full rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground placeholder:text-muted-foreground"
+          className={textareaClasses}
         />
       </Label>
       <div className="flex flex-wrap items-center gap-2">

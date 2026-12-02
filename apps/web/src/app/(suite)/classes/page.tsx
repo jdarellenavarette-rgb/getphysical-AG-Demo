@@ -111,7 +111,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
         }
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stat-grid mb-5 lg:mb-6">
         <StatCard label="Classes this week" value={String(live.length)} />
         <StatCard
           label="Places booked"
@@ -126,7 +126,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">
         <Card className="self-start lg:col-span-2">
           <CardHeader>
             <CardTitle>

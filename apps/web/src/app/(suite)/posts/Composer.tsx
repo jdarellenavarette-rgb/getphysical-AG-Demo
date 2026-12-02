@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Send } from "lucide-react";
 import { ActionForm } from "../../../components/ui/action-form";
-import { Input, Label, Select } from "../../../components/ui/input";
+import { Input, Label, Select, textareaClasses } from "../../../components/ui/input";
 import { createPost } from "../../actions/posts";
 
 interface ComposerProps {
@@ -39,7 +39,7 @@ export function Composer({ events, plans, planWord, hasMembers }: ComposerProps)
           rows={5}
           placeholder="A new class, a free court tonight, places left on Saturday…"
           aria-describedby="post-count"
-          className="w-full rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground placeholder:text-muted-foreground"
+          className={textareaClasses}
         />
         <span id="post-count" className="text-sm font-normal text-muted-foreground tabular-nums">
           {body.length} of {LIMIT} characters

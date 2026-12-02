@@ -27,51 +27,48 @@ export default async function LoginPage({
   const params = await searchParams;
 
   return (
-    <main className="grid min-h-screen lg:grid-cols-2">
+    <main className="grid min-h-dvh lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+      {/* Brand panel, from a laptop up. Sizes are in rem and the headline is fluid, so the panel
+          keeps its proportions from a 1024px laptop to a 4K monitor without a ladder of breakpoints. */}
       <section className="relative hidden overflow-hidden bg-zinc-950 text-white lg:block">
         <div aria-hidden className="absolute -top-40 -right-40 size-[34rem] rounded-full bg-rose-600/30 blur-3xl" />
         <div aria-hidden className="absolute -bottom-48 -left-32 size-[30rem] rounded-full bg-rose-500/15 blur-3xl" />
-        {/* One centred column with a capped width, so the panel reads the same on a laptop and an ultrawide. */}
-        <div className="relative mx-auto flex h-full w-full max-w-2xl flex-col justify-between gap-12 px-12 py-12 xl:px-16 xl:py-14 min-[1800px]:max-w-3xl min-[1800px]:py-20 min-[2400px]:max-w-5xl min-[2400px]:py-24">
-          <BrandMark size="lg" className="[&_.text-muted-foreground]:text-zinc-300" tagline />
+        <div className="relative mx-auto flex h-full w-full max-w-[44rem] flex-col justify-between gap-10 px-10 py-10 xl:px-14 xl:py-12">
+          <BrandMark size="xl" className="[&_.text-muted-foreground]:text-zinc-300" tagline />
           <div>
-            <p className="text-sm font-semibold tracking-[0.18em] text-rose-300 uppercase min-[1800px]:text-base">
+            <p className="text-xs font-semibold tracking-[0.18em] text-rose-300 uppercase xl:text-[0.8125rem]">
               For gyms, clubs, coaches and organizers
             </p>
-            <h2 className="font-display mt-4 text-5xl leading-[1.02] text-balance xl:text-6xl min-[1800px]:text-7xl min-[2400px]:text-8xl">
+            <h2 className="font-display mt-4 text-[clamp(2.25rem,1rem+2.9vw,3.75rem)] leading-[1.04] text-balance">
               Run your fitness business from one place.
             </h2>
-            <ul className="mt-10 grid gap-x-8 gap-y-7 xl:grid-cols-2 min-[1800px]:mt-14">
+            <ul className="mt-9 grid gap-x-8 gap-y-6 xl:mt-10 xl:grid-cols-2">
               {WORKSPACES.map(({ icon: Icon, title, text }) => (
-                <li key={title} className="flex gap-4">
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white/10">
-                    <Icon size={22} aria-hidden />
+                <li key={title} className="flex gap-3.5">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/10">
+                    <Icon size={20} aria-hidden />
                   </span>
                   <span>
-                    <span className="block text-base font-semibold min-[1800px]:text-lg min-[2400px]:text-xl">
-                      {title}
-                    </span>
-                    <span className="mt-0.5 block text-sm text-zinc-300 min-[1800px]:text-base min-[2400px]:text-lg">
-                      {text}
-                    </span>
+                    <span className="block text-[0.9375rem] font-semibold">{title}</span>
+                    <span className="mt-0.5 block text-sm text-pretty text-zinc-300">{text}</span>
                   </span>
                 </li>
               ))}
             </ul>
           </div>
-          <p className="text-sm text-zinc-400 min-[1800px]:text-base">
+          <p className="text-[0.8125rem] text-zinc-400">
             Connected to the Sodia app your members, players and clients already use.
           </p>
         </div>
       </section>
 
-      <section className="flex items-center justify-center px-5 py-10" aria-labelledby="login-title">
-        <div className="w-full max-w-sm min-[1800px]:max-w-md min-[2400px]:max-w-lg">
+      <section className="flex flex-col items-center justify-center px-5 py-10 sm:px-8" aria-labelledby="login-title">
+        <div className="w-full max-w-[23rem]">
           <BrandMark size="lg" className="mb-10 lg:hidden" tagline />
-          <h1 id="login-title" className="text-3xl min-[1800px]:text-4xl">
+          <h1 id="login-title" className="text-[1.75rem] leading-tight">
             Sign in
           </h1>
-          <p className="mt-2 mb-7 text-muted-foreground min-[1800px]:text-lg">
+          <p className="mt-1.5 mb-6 text-[0.9375rem] text-muted-foreground">
             Use the same account you use in the Sodia app.
           </p>
           {params.error === "link_expired" && (
@@ -89,13 +86,13 @@ export default async function LoginPage({
             </div>
           )}
           <LoginForm next={params.next ?? "/"} />
-          <p className="mt-6 text-sm text-muted-foreground">
+          <p className="mt-6 text-[0.8125rem] leading-relaxed text-pretty text-muted-foreground">
             By continuing you agree to the{" "}
-            <Link href="/legal/terms" className="font-medium underline underline-offset-4">
+            <Link href="/legal/terms" className="font-medium text-foreground underline underline-offset-4">
               Terms of Service
             </Link>{" "}
             and{" "}
-            <Link href="/legal/privacy" className="font-medium underline underline-offset-4">
+            <Link href="/legal/privacy" className="font-medium text-foreground underline underline-offset-4">
               Privacy Notice
             </Link>
             .

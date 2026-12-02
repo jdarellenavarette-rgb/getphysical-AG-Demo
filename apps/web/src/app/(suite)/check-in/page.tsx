@@ -23,7 +23,7 @@ export default async function CheckInPage() {
       />
       <LiveScanFeed facilityId={active.id} />
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid gap-4 lg:gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardContent>
             <ScannerForm />

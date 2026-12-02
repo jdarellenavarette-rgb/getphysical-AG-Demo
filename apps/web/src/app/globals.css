@@ -6,13 +6,13 @@
  * The accent matches the mobile app (#E11D48).
  */
 :root {
-  --background: #f4f4f5;
+  --background: #f6f7f9;
   --foreground: #09090b;
   --card: #ffffff;
   --card-foreground: #09090b;
   --muted: #f1f5f9;
   --muted-foreground: #475569;
-  --border: #cbd5e1;
+  --border: #e2e5ea;
   --input: #94a3b8;
   --primary: #e11d48;
   --primary-hover: #be123c;
@@ -34,8 +34,8 @@
   --card-foreground: #f8fafc;
   --muted: #1e232e;
   --muted-foreground: #a8b3c4;
-  --border: #323a4a;
-  --input: #64748b;
+  --border: #272d3a;
+  --input: #4b5568;
   --primary: #e11d48;
   --primary-hover: #f43f5e;
   --primary-foreground: #ffffff;
@@ -57,8 +57,8 @@
     --card-foreground: #f8fafc;
     --muted: #1e232e;
     --muted-foreground: #a8b3c4;
-    --border: #323a4a;
-    --input: #64748b;
+    --border: #272d3a;
+    --input: #4b5568;
     --primary: #e11d48;
     --primary-hover: #f43f5e;
     --primary-foreground: #ffffff;
@@ -147,14 +147,94 @@
     U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+/*
+ * Sizing scale. Everything in the suite is sized in rem, so the whole interface follows the root
+ * size: the reader's own browser setting first, then a step up on very large canvases (4K and
+ * ultrawide monitors at 100% scaling), where 16px text would otherwise sit tiny in a sea of space.
+ */
+@layer base {
+  html {
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  @media (min-width: 2200px) {
+    html {
+      font-size: 112.5%;
+    }
+  }
+  @media (min-width: 2800px) {
+    html {
+      font-size: 131.25%;
+    }
+  }
+  @media (min-width: 3600px) {
+    html {
+      font-size: 162.5%;
+    }
+  }
+}
+
+/*
+ * A row of headline numbers. Two across on a phone (an odd last card takes the full row), three
+ * on a tablet, and one row of however many there are on a laptop and up, so four, five or six
+ * numbers never leave an orphan on a row of its own.
+ */
+@utility stat-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  & > :last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+  @media (min-width: 48rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    & > :last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+    /* Four cards read better as two rows of two than as three and one. */
+    &:has(> :nth-child(4):last-child) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    /* Five: three across, then two sharing the row below. */
+    &:has(> :nth-child(5):last-child) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      & > * {
+        grid-column: span 2;
+      }
+      & > :nth-child(n + 4) {
+        grid-column: span 3;
+      }
+    }
+  }
+  @media (min-width: 72rem) {
+    gap: 1rem;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: none;
+    &:has(> :nth-child(4):last-child),
+    &:has(> :nth-child(5):last-child) {
+      grid-template-columns: none;
+      & > *,
+      & > :nth-child(n + 4) {
+        grid-column: auto;
+      }
+    }
+  }
+}
+
 @layer base {
   body {
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
     font-feature-settings: "cv11", "ss03";
+    font-size: 0.875rem;
+    line-height: 1.5;
     letter-spacing: -0.006em;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
   /* Page titles, hero headlines and headline numbers: wide and heavy, like the wordmark. */
   h1,

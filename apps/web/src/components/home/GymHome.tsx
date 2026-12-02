@@ -29,6 +29,8 @@ function greeting(): string {
 }
 
 /** The owner's command centre: everything is computed from the venue's own members, scans and sales. */
+import { pageTitle } from "../ui/states";
+
 export async function GymHome({ session, range }: { session: ActiveSuiteSession; range?: string }) {
   const active = session.active;
   const canManage = canManageFacility(active.role);
@@ -48,12 +50,12 @@ export async function GymHome({ session, range }: { session: ActiveSuiteSession;
 
   return (
     <>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 lg:mb-6">
+        <div className="min-w-0">
+          <h1 className={pageTitle}>
             {greeting()}, {firstName}
           </h1>
-          <p className="mt-1.5 text-muted-foreground">
+          <p className="mt-1 text-muted-foreground">
             {active.name}, {periodLabel}.
           </p>
         </div>
@@ -62,7 +64,7 @@ export async function GymHome({ session, range }: { session: ActiveSuiteSession;
 
       {setup && !setup.complete && <SetupChecklist progress={setup} venueName={active.name} />}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stat-grid">
         <Kpi label="Active members" value={String(center.counts.ACTIVE)}>
           <p className="text-sm text-muted-foreground">
             {usesPasses
@@ -96,12 +98,12 @@ export async function GymHome({ session, range }: { session: ActiveSuiteSession;
         </Kpi>
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-2">
+      <div className="mt-4 grid gap-4 lg:mt-6 lg:gap-6 xl:grid-cols-2">
         <AttentionQueue items={center.attention} />
         <GrowthEquation growth={center.growth} counts={center.counts} usesPasses={usesPasses} />
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
+      <div className="mt-4 grid gap-4 lg:mt-6 lg:gap-6 xl:grid-cols-3">
         <div className="min-w-0 xl:col-span-2">
           <CheckInChart
             series={center.series}
@@ -139,7 +141,7 @@ export async function GymHome({ session, range }: { session: ActiveSuiteSession;
         </Card>
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
+      <div className="mt-4 grid gap-4 lg:mt-6 lg:gap-6 xl:grid-cols-3">
         <div className={usesPasses ? "min-w-0 xl:col-span-2" : "min-w-0 xl:col-span-3"}>
           <Heatmap heatmap={center.heatmap} canManage={canManage} />
         </div>
@@ -147,7 +149,7 @@ export async function GymHome({ session, range }: { session: ActiveSuiteSession;
       </div>
 
       {(usesPasses || center.money) && (
-        <div className="mt-6 grid gap-6 xl:grid-cols-2">
+        <div className="mt-4 grid gap-4 lg:mt-6 lg:gap-6 xl:grid-cols-2">
           {usesPasses && <AtRiskCard members={center.atRisk} lapsedCount={center.counts.LAPSED} />}
           {center.money && <TopPlans money={center.money} rangeLabel={center.range.label} />}
         </div>

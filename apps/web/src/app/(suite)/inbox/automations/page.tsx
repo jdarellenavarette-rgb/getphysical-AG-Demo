@@ -4,7 +4,7 @@ import { ActionButton } from "../../../../components/ui/action-button";
 import { ActionForm } from "../../../../components/ui/action-form";
 import { Badge } from "../../../../components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "../../../../components/ui/card";
-import { Label } from "../../../../components/ui/input";
+import { Label, textareaClasses } from "../../../../components/ui/input";
 import { EmptyState, Notice, PageHeader } from "../../../../components/ui/states";
 import { canManageFacility, requireSection } from "../../../../lib/active-facility";
 import { AUTOMATIONS, automationsFor } from "../../../../lib/automations";
@@ -57,7 +57,7 @@ export default async function AutomationsPage() {
           description="This workspace has no automated messages."
         />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
           {rules.map((rule) => {
             const definition = AUTOMATIONS[rule.kind];
             return (
@@ -84,7 +84,7 @@ export default async function AutomationsPage() {
                           maxLength={1000}
                           rows={4}
                           defaultValue={rule.body}
-                          className="w-full rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground"
+                          className={textareaClasses}
                         />
                       </Label>
                       <label className="flex min-h-11 items-center gap-2 text-sm font-medium">

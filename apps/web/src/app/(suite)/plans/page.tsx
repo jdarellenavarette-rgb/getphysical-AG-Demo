@@ -77,7 +77,7 @@ export default async function PlansPage({
         </div>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid gap-4 lg:gap-6 xl:grid-cols-3">
         <Card className="self-start">
           <CardHeader>
             <CardTitle>What you sell</CardTitle>

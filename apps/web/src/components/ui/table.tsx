@@ -19,12 +19,20 @@ export function Th({ className, ...props }: ThHTMLAttributes<HTMLTableCellElemen
   return (
     <th
       scope="col"
-      className={cn("border-b border-border px-4 py-3 text-sm font-semibold text-muted-foreground", className)}
+      className={cn(
+        "border-b border-border bg-muted/50 px-4 py-2.5 text-xs font-medium whitespace-nowrap text-muted-foreground first:pl-4 sm:first:pl-5 sm:last:pr-5",
+        className,
+      )}
       {...props}
     />
   );
 }
 
 export function Td({ className, ...props }: TdHTMLAttributes<HTMLTableCellElement>) {
-  return <td className={cn("border-b border-border px-4 py-3 align-middle", className)} {...props} />;
+  return (
+    <td
+      className={cn("border-b border-border px-4 py-2.5 align-middle first:pl-4 sm:first:pl-5 sm:last:pr-5", className)}
+      {...props}
+    />
+  );
 }

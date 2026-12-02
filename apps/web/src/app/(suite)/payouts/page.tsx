@@ -65,7 +65,7 @@ export default async function PayoutsPage() {
   return (
     <>
       <PageHeader title="Payouts" description={`How ${active.name} will be paid for what it sells in the Sodia app.`} />
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">
         <div className="grid gap-6 self-start lg:col-span-2">
           <Card>
             <CardHeader>

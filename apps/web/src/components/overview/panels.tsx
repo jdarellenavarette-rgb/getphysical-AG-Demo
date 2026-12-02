@@ -4,6 +4,7 @@ import type { AtRiskMember, AttentionItem, CommandCenter, RangeId } from "../../
 import { RANGES } from "../../lib/data/command-center";
 import { formatPeso } from "../../lib/format";
 import { cn } from "../../lib/utils";
+import { statValue } from "../ui/states";
 import { Badge } from "../ui/badge";
 import { buttonClasses } from "../ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
@@ -11,14 +12,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 /** Time-frame selector. Plain links, so the choice is bookmarkable and works without JavaScript. */
 export function RangeTabs({ active }: { active: RangeId }) {
   return (
-    <nav aria-label="Time frame" className="inline-flex rounded-xl border border-border bg-card p-1 shadow-sm">
+    <nav
+      aria-label="Time frame"
+      className="inline-flex max-w-full rounded-lg border border-border bg-card p-0.5 shadow-xs"
+    >
       {RANGES.map((range) => (
         <Link
           key={range.id}
           href={range.id === "7d" ? "/" : `/?range=${range.id}`}
           aria-current={range.id === active ? "page" : undefined}
           className={cn(
-            "flex h-9 items-center rounded-lg px-3 text-sm font-semibold transition-colors",
+            "flex h-8 items-center rounded-md px-3 text-[0.8125rem] font-semibold whitespace-nowrap transition-colors pointer-coarse:h-10",
             range.id === active ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
           )}
         >
@@ -39,7 +43,7 @@ export function Delta({ current, previous, label }: { current: number; previous:
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 text-sm font-semibold",
+        "inline-flex flex-wrap items-center gap-x-1 text-[0.8125rem] font-semibold",
         change > 0 ? "text-success" : change < 0 ? "text-danger" : "text-muted-foreground",
       )}
     >
@@ -52,10 +56,10 @@ export function Delta({ current, previous, label }: { current: number; previous:
 
 export function Kpi({ label, value, children }: { label: string; value: string; children?: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-      <p className="text-sm font-medium text-muted-foreground">{label}</p>
-      <p className="font-display mt-2 text-4xl tabular-nums">{value}</p>
-      {children && <div className="mt-2">{children}</div>}
+    <div className="min-w-0 rounded-xl border border-border bg-card p-4 shadow-xs lg:p-5">
+      <p className="text-[0.8125rem] leading-snug font-medium text-pretty text-muted-foreground">{label}</p>
+      <p className={statValue}>{value}</p>
+      {children && <div className="mt-1.5">{children}</div>}
     </div>
   );
 }
@@ -122,18 +126,18 @@ export function GrowthEquation({
         <div className="flex flex-wrap items-end gap-x-5 gap-y-4">
           {terms.map((term) => (
             <div key={term.label}>
-              <p className={cn("font-display text-3xl tabular-nums", term.tone)}>
+              <p className={cn("font-display text-2xl tabular-nums", term.tone)}>
                 {term.sign}
                 {term.value}
               </p>
               <p className="text-sm text-muted-foreground">{term.label}</p>
             </div>
           ))}
-          <p className="pb-6 text-2xl font-bold text-muted-foreground" aria-hidden>
+          <p className="pb-5 text-xl font-bold text-muted-foreground" aria-hidden>
             =
           </p>
           <div className="rounded-xl bg-muted px-4 py-2">
-            <p className="font-display text-4xl tabular-nums">
+            <p className="font-display text-[1.75rem] leading-tight tabular-nums">
               {growth.net > 0 ? "+" : growth.net < 0 ? "−" : ""}
               {Math.abs(growth.net)}
             </p>

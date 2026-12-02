@@ -117,7 +117,7 @@ export default async function MembersPage({
         }
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stat-grid mb-5 lg:mb-6">
         <StatCard
           label="Active"
           value={String(counts.ACTIVE)}
@@ -136,7 +136,7 @@ export default async function MembersPage({
         {guests > 0 && <StatCard label="Guests" value={String(guests)} hint="Signed up or booked, not a member" />}
       </div>
 
-      <div className="mb-6 grid gap-6 lg:grid-cols-2">
+      <div className="mb-4 grid gap-4 lg:mb-6 lg:grid-cols-2 lg:gap-6">
         <Card>
           <CardContent>
             <AddMemberForm />

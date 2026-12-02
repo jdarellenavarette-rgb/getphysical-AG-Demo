@@ -71,7 +71,7 @@ export default async function SalesPage() {
         </div>
       )}
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stat-grid mb-5 lg:mb-6">
         <StatCard
           label="Earned in the app, 30 days"
           value={formatPeso(summary.earned30d)}

@@ -176,6 +176,12 @@ Everything a member can book is now bookable from the app. The screens are mobil
 
 Court booking rules, enforced in the database: starts on the hour or half hour; 30 to 180 minutes in half-hour steps; up to 30 days ahead; three upcoming bookings per person per club. Errors to handle: `APP_BOOKING_CLOSED`, `INVALID_BOOKING_TIME`, `INVALID_BOOKING_LENGTH`, `BOOKING_LIMIT_REACHED`, `SPACE_ALREADY_BOOKED`, `SPACE_LAYOUT_CONFLICT`, `BOOKING_NOT_CANCELLABLE`. `taken` already includes the 15-minute changeover around a booking of the same floor in another layout, and never says who booked. No payment is taken: the booking is unpaid until the desk records it.
 
+## Closed businesses (added 2026-12-02)
+
+`facilities.closed_at` is set when an owner closes a business. `facilities_nearby` leaves closed venues out. A venue
+someone already belongs to can still be read directly, so the app should check `closed_at` and show it as closed
+rather than offer passes or bookings; its plans are switched off and `app_booking` is false while it is closed.
+
 ## Mobile status against these contracts (2026-11-18)
 
 Built and covered by automated tests with a stand-in backend; not yet run on a phone against staging.

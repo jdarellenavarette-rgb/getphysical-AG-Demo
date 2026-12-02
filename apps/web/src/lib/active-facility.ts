@@ -29,7 +29,10 @@ export interface SuiteSession {
   displayName: string;
   /** Account roles from the profile (e.g. "coach", "organizer"). Not client-writable. */
   profileRoles: string[];
+  /** Businesses that are open. A closed one is listed separately and cannot be worked in. */
   facilities: ActiveFacility[];
+  /** Businesses this person closed, or is on the team of, that are closed. */
+  closedFacilities: ActiveFacility[];
   active: ActiveFacility | null;
 }
 
@@ -51,7 +54,7 @@ export const getSuiteSession = cache(async (): Promise<SuiteSession | null> => {
       supabase.auth.getUser(),
       supabase
         .from("facility_staff")
-        .select("role, facilities(id, name, registry_type, business_kind, plan, logo_url)")
+        .select("role, facilities(id, name, registry_type, business_kind, plan, logo_url, closed_at)")
         .eq("user_id", userId),
       supabase.from("profiles").select("name, username, roles").eq("id", userId).maybeSingle(),
     ]);
@@ -61,10 +64,11 @@ export const getSuiteSession = cache(async (): Promise<SuiteSession | null> => {
     throw new Error("Could not load your facilities.", { cause: staffError ?? profileError });
   }
 
-  const facilities: ActiveFacility[] = (staffRows ?? []).flatMap((row) =>
+  const all = (staffRows ?? []).flatMap((row) =>
     row.facilities
       ? [
           {
+            closed: row.facilities.closed_at !== null,
             id: row.facilities.id,
             name: row.facilities.name,
             kind: row.facilities.business_kind,
@@ -77,6 +81,10 @@ export const getSuiteSession = cache(async (): Promise<SuiteSession | null> => {
       : [],
   );
 
+  const strip = ({ closed: _closed, ...facility }: (typeof all)[number]): ActiveFacility => facility;
+  const facilities = all.filter((facility) => !facility.closed).map(strip);
+  const closedFacilities = all.filter((facility) => facility.closed).map(strip);
+
   const preferred = (await cookies()).get(ACTIVE_FACILITY_COOKIE)?.value;
   const active = facilities.find((f) => f.id === preferred) ?? facilities[0] ?? null;
 
@@ -86,6 +94,7 @@ export const getSuiteSession = cache(async (): Promise<SuiteSession | null> => {
     displayName: profile?.name || profile?.username || auth.user.email || "Operator",
     profileRoles: profile?.roles ?? [],
     facilities,
+    closedFacilities,
     active,
   };
 });

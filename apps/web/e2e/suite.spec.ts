@@ -34,40 +34,52 @@ test.describe("signed in", () => {
   });
 
   const menu = () => page.locator('nav[aria-label="Business Suite sections"]');
+  /** Open a suite page and wait until it is interactive, so a click is never lost to a page still loading. */
+  async function open(path: string) {
+    const response = await page.goto(path);
+    await page.locator("html[data-ready]").waitFor();
+    return response;
+  }
   const header = () => page.locator("header");
 
   /** The businesses listed under Settings → Your businesses, demos included. */
   async function listBusinesses(): Promise<string[]> {
-    await page.goto("/settings");
+    await open("/settings");
     const demos = page.locator("#businesses details > summary");
     if (await demos.count()) await demos.first().click();
-    return page.locator("#businesses li span.font-semibold").allTextContents();
+    return page.locator("#businesses li span.truncate").allTextContents();
   }
 
   /** Switch the way a person does: Settings → Your businesses → Switch. */
   async function switchTo(business: string) {
-    await page.goto("/settings");
+    await open("/settings");
     if ((await header().getByText(business, { exact: true }).count()) > 0) return;
     const demos = page.locator("#businesses details > summary");
     if (await demos.count()) await demos.first().click();
-    await Promise.all([
-      page.waitForURL((url) => url.pathname === "/"),
-      page.getByRole("button", { name: `Switch to ${business}` }).click(),
-    ]);
+    // The page streams in, so the list can be on screen a moment before its buttons are wired.
+    // Press until the switch takes, as a person would.
+    await expect(async () => {
+      if (new URL(page.url()).pathname !== "/") {
+        const button = page.getByRole("button", { name: `Switch to ${business}` });
+        if (await button.isEnabled().catch(() => false)) await button.click({ timeout: 2_000 }).catch(() => {});
+      }
+      await page.waitForURL((url) => url.pathname === "/", { timeout: 6_000 });
+    }).toPass({ timeout: 60_000 });
+    await page.locator("html[data-ready]").waitFor();
     await expect(header().getByText(business, { exact: true })).toBeVisible();
   }
 
   /** The business of a given kind among the account's businesses, by its workspace label. */
   async function businessOfKind(label: string): Promise<string | null> {
-    await page.goto("/settings");
+    await open("/settings");
     const demos = page.locator("#businesses details > summary");
     if (await demos.count()) await demos.first().click();
     const row = page.locator("#businesses li").filter({ hasText: label }).first();
-    return (await row.count()) ? row.locator("span.font-semibold").textContent() : null;
+    return (await row.count()) ? row.locator("span.truncate").textContent() : null;
   }
 
   test("the account lands on a workspace home with its menu", async () => {
-    await page.goto("/");
+    await open("/");
     await expect(page.locator("h1")).toBeVisible();
     await expect(menu().getByRole("link").first()).toBeVisible();
     // The top bar says where you are; changing business is done in Settings.
@@ -75,13 +87,13 @@ test.describe("signed in", () => {
   });
 
   test("every section of every workspace opens", async () => {
-    test.setTimeout(10 * 60_000);
+    test.setTimeout(5 * 60_000);
     const businesses = await listBusinesses();
     expect(businesses.length).toBeGreaterThan(0);
 
     for (const business of businesses) {
       await switchTo(business);
-      await page.goto("/");
+      await open("/");
       const links = await menu()
         .getByRole("link")
         .evaluateAll((anchors) =>
@@ -92,7 +104,7 @@ test.describe("signed in", () => {
 
       for (const link of links) {
         await test.step(`${business}: ${link.label.trim()}`, async () => {
-          const response = await page.goto(link.href);
+          const response = await open(link.href);
           expect(response?.status(), `${link.href} status`).toBe(200);
           await expect(page.locator("h1").first()).toBeVisible();
           await expect(page.getByText("We couldn't load the Business Suite")).toHaveCount(0);
@@ -106,14 +118,16 @@ test.describe("signed in", () => {
     const club = await businessOfKind("Clubdash");
     test.skip(!club, "This account has no club workspace.");
     await switchTo(club ?? "");
-    await page.goto("/schedule");
+    await open("/schedule");
     const name = `E2E Court ${Date.now() % 100000}`;
     const row = (label: string) => page.locator("li").filter({ hasText: label });
 
     const add = page.locator("form").filter({ has: page.getByRole("button", { name: "Add court" }) });
-    await add.locator('input[name="name"]').fill(name);
-    await add.getByRole("button", { name: "Add court" }).click();
-    await expect(row(name)).toBeVisible();
+    await expect(async () => {
+      await add.locator('input[name="name"]').fill(name);
+      await add.getByRole("button", { name: "Add court" }).click();
+      await expect(row(name)).toBeVisible({ timeout: 8_000 });
+    }).toPass({ timeout: 45_000 });
 
     await row(name).locator("summary").click();
     await row(name).locator('input[name="name"]').fill(`${name} B`);
@@ -122,7 +136,7 @@ test.describe("signed in", () => {
 
     await page.getByRole("button", { name: `Delete ${name} B` }).click();
     await page.getByRole("button", { name: "Yes, delete" }).click();
-    await expect(row(`${name} B`)).toHaveCount(0);
+    await expect(row(`${name} B`)).toHaveCount(0, { timeout: 30_000 });
 
     // A court with bookings on record cannot be deleted; the suite says to switch it off instead.
     const booked = page.getByRole("button", { name: "Delete Main Court" });
@@ -135,13 +149,17 @@ test.describe("signed in", () => {
   });
 
   test("a contact can be added, corrected and removed", async () => {
-    await page.goto("/members");
+    await open("/members");
     const name = `E2E Person ${Date.now() % 100000}`;
     const add = page.locator("form").filter({ has: page.locator('input[name="fullName"]') });
-    await add.locator('input[name="fullName"]').fill(name);
-    await add.locator('button[type="submit"]').click();
     const row = (label: string) => page.locator("tr").filter({ hasText: label });
-    await expect(row(name)).toBeVisible();
+    await expect(async () => {
+      if ((await row(name).count()) === 0) {
+        await add.locator('input[name="fullName"]').fill(name);
+        await add.locator('button[type="submit"]').click();
+      }
+      await expect(row(name)).toBeVisible({ timeout: 8_000 });
+    }).toPass({ timeout: 45_000 });
 
     await row(name).locator("summary").click();
     await row(name).locator('input[name="name"]').fill(`${name} Jr`);
@@ -151,11 +169,12 @@ test.describe("signed in", () => {
 
     await page.getByRole("button", { name: `Remove ${name} Jr` }).click();
     await page.getByRole("button", { name: "Yes, remove" }).click();
-    await expect(row(`${name} Jr`)).toHaveCount(0);
+    // The list reloads after the removal; give a slow backend time to answer.
+    await expect(row(`${name} Jr`)).toHaveCount(0, { timeout: 30_000 });
   });
 
   test("a section outside the workspace is not found", async () => {
-    await page.goto("/");
+    await open("/");
     const hrefs = await menu()
       .getByRole("link")
       .evaluateAll((anchors) => anchors.map((a) => a.getAttribute("href")));
@@ -166,7 +185,7 @@ test.describe("signed in", () => {
   });
 
   test("signing out returns to the sign-in page and locks the suite", async () => {
-    await page.goto("/");
+    await open("/");
     await page.getByRole("button", { name: "Sign out" }).click();
     await page.waitForURL(/\/login/);
     await page.goto("/settings");

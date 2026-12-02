@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -60,6 +61,10 @@ function PendingMark() {
 
 /** Section navigation: a side rail on desktop, a scrollable strip on tablets and phones. */
 export function SuiteNav({ items }: { items: SuiteNavItem[] }) {
+  // Marks the page as interactive, so browser tests know buttons are wired before they click.
+  useEffect(() => {
+    document.documentElement.dataset.ready = "1";
+  }, []);
   const pathname = usePathname();
   return (
     <nav

@@ -47,19 +47,6 @@ export default async function SettingsPage() {
       <PageHeader title="Settings" description="Your business details, your team, and your account here." />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="grid gap-6 lg:col-span-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Business profile</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <VenueProfileForm
-                key={facility.id}
-                venue={venue}
-                canEdit={canManageFacility(facility.role)}
-                showCourtPrice={facility.registryType === "COMMUNITY"}
-              />
-            </CardContent>
-          </Card>
           <Card id="businesses" className="scroll-mt-28">
             <CardHeader>
               <CardTitle>Your businesses</CardTitle>
@@ -91,6 +78,19 @@ export default async function SettingsPage() {
                   Demo workspaces hold sample data only. Nothing you do in them reaches a real customer.
                 </p>
               )}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Business profile</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <VenueProfileForm
+                key={facility.id}
+                venue={venue}
+                canEdit={canManageFacility(facility.role)}
+                showCourtPrice={facility.registryType === "COMMUNITY"}
+              />
             </CardContent>
           </Card>
           <TeamCard

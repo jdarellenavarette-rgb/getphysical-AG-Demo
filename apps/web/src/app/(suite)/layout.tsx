@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { LogOut } from "lucide-react";
 import { WORKSPACES } from "sodia-core";
-import { FacilitySwitcher } from "../../components/shell/FacilitySwitcher";
+import Link from "next/link";
 import { SuiteNav } from "../../components/shell/SuiteNav";
 import { ThemeToggle } from "../../components/shell/ThemeToggle";
 import { Button } from "../../components/ui/button";
@@ -24,14 +24,17 @@ export default async function SuiteLayout({ children }: { children: ReactNode })
       <div className="flex min-w-0 flex-1 flex-col lg:overflow-y-auto">
         <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border bg-card/85 px-4 py-3 backdrop-blur lg:sticky lg:top-0 lg:z-10 lg:px-10">
           <div className="min-w-0">
-            {session.facilities.length > 1 ? (
-              <FacilitySwitcher
-                activeId={facility.id}
-                facilities={session.facilities.map((f) => ({ id: f.id, name: f.name }))}
-              />
-            ) : (
-              <p className="truncate text-base font-bold">{facility.name}</p>
-            )}
+            <p className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+              <span className="truncate text-base font-bold">{facility.name}</span>
+              {session.facilities.length > 1 && (
+                <Link
+                  href="/settings#businesses"
+                  className="text-sm font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                >
+                  Switch business
+                </Link>
+              )}
+            </p>
             <p className="mt-0.5 text-sm text-muted-foreground">
               {WORKSPACES[facility.kind].product} · {WORKSPACES[facility.kind].category} ·{" "}
               {facility.plan === "PRO" ? "Pro plan" : "Free plan"}

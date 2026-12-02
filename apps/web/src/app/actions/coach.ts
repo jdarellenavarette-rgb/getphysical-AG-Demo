@@ -274,3 +274,65 @@ export async function endPlan(planId: string): Promise<ActionResult> {
   if (error) return { ok: false, message: describeDbError(error, {}, "We couldn't end the plan. Please retry.") };
   return { ok: true, message: "Plan ended." };
 }
+
+const packEditSchema = z.object({
+  name: z.string().trim().min(1, "Give the pack a name").max(80, "That name is too long"),
+  sessions: z.coerce.number().int("Sessions must be a whole number").min(1, "At least 1 session").max(500),
+  price: z.union([z.literal(""), z.coerce.number().min(0, "The price can't be negative").max(1_000_000)]),
+});
+
+/** Correct a pack's name, size or price. It cannot hold fewer sessions than have been used. */
+export async function updatePack(packId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const id = clientIdSchema.safeParse(packId);
+  if (!id.success) return { status: "error", message: "That pack could not be found." };
+  const parsed = packEditSchema.safeParse({
+    name: formData.get("name") ?? "",
+    sessions: formData.get("sessions") ?? "",
+    price: formData.get("price") ?? "",
+  });
+  if (!parsed.success) return { status: "form_validation", message: parsed.error.issues[0]?.message };
+  await requireSuiteSession();
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("coach_packs")
+    .update({
+      name: parsed.data.name,
+      sessions_total: parsed.data.sessions,
+      price_php: parsed.data.price === "" ? null : parsed.data.price,
+    })
+    .eq("id", id.data)
+    .select("id");
+  if (error) {
+    return {
+      status: error.message.includes("PACK_SMALLER_THAN_USED") ? "form_validation" : "error",
+      message: describeDbError(
+        error,
+        { PACK_SMALLER_THAN_USED: "More sessions than that have already been held or booked on this pack." },
+        "We couldn't save the pack. Please retry.",
+      ),
+    };
+  }
+  if (data.length === 0) return { status: "error", message: "That pack could not be found." };
+  return { status: "success", message: "Pack saved." };
+}
+
+/** Delete a pack made by mistake. One with sessions or a payment on record is kept. */
+export async function deletePack(packId: string): Promise<ActionResult> {
+  const id = clientIdSchema.safeParse(packId);
+  if (!id.success) return { ok: false, message: "That pack could not be found." };
+  await requireSuiteSession();
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.from("coach_packs").delete().eq("id", id.data).select("id");
+  if (error) {
+    return {
+      ok: false,
+      message: describeDbError(
+        error,
+        { PACK_IN_USE: "This pack has sessions or a payment on record, so it can't be deleted." },
+        "We couldn't delete the pack. Please retry.",
+      ),
+    };
+  }
+  if (data.length === 0) return { ok: false, message: "That pack could not be found." };
+  return { ok: true, message: "Pack deleted." };
+}

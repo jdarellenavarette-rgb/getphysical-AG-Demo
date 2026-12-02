@@ -49,3 +49,44 @@ export async function addDeskContact(_prev: FormState, formData: FormData): Prom
     message: `${parsed.data.fullName} is on your list. You can book and note things for them now.`,
   };
 }
+
+const contactEditSchema = z.object({
+  name: z.string().trim().min(1, "Enter their name").max(120, "That name is too long"),
+  phone: z
+    .string()
+    .trim()
+    .max(32, "That number is too long")
+    .transform((value) => value || null),
+  email: z.union([z.literal(""), z.string().trim().email("Enter a valid email address").max(254)]),
+});
+
+/** Correct a contact's name, mobile or email. */
+export async function updateContact(contactId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const id = z.string().uuid().safeParse(contactId);
+  if (!id.success) return { status: "error", message: "That record could not be found." };
+  const parsed = contactEditSchema.safeParse({
+    name: formData.get("name") ?? "",
+    phone: formData.get("phone") ?? "",
+    email: formData.get("email") ?? "",
+  });
+  if (!parsed.success) return { status: "form_validation", message: parsed.error.issues[0]?.message };
+  const { active } = await requireSuiteSession();
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("facility_imported_members")
+    .update({ full_name: parsed.data.name, phone: parsed.data.phone, email: parsed.data.email || null })
+    .eq("id", id.data)
+    .eq("facility_id", active.id)
+    .select("id");
+  if (error) {
+    return {
+      status: error.code === "23505" ? "form_validation" : "error",
+      message:
+        error.code === "23505"
+          ? "Someone with the same name and contact details is already on your list."
+          : "We couldn't save that. Please retry.",
+    };
+  }
+  if (data.length === 0) return { status: "error", message: "That record is no longer on your list." };
+  return { status: "success", message: "Details saved." };
+}

@@ -33,28 +33,55 @@ test.describe("signed in", () => {
     await page.close();
   });
 
-  const switcher = () => page.locator('select[aria-label="Business"]');
   const menu = () => page.locator('nav[aria-label="Business Suite sections"]');
+  const header = () => page.locator("header");
+
+  /** The businesses listed under Settings → Your businesses, demos included. */
+  async function listBusinesses(): Promise<string[]> {
+    await page.goto("/settings");
+    const demos = page.locator("#businesses details > summary");
+    if (await demos.count()) await demos.first().click();
+    return page.locator("#businesses li span.font-semibold").allTextContents();
+  }
+
+  /** Switch the way a person does: Settings → Your businesses → Switch. */
+  async function switchTo(business: string) {
+    await page.goto("/settings");
+    if ((await header().getByText(business, { exact: true }).count()) > 0) return;
+    const demos = page.locator("#businesses details > summary");
+    if (await demos.count()) await demos.first().click();
+    await Promise.all([
+      page.waitForURL((url) => url.pathname === "/"),
+      page.getByRole("button", { name: `Switch to ${business}` }).click(),
+    ]);
+    await expect(header().getByText(business, { exact: true })).toBeVisible();
+  }
+
+  /** The business of a given kind among the account's businesses, by its workspace label. */
+  async function businessOfKind(label: string): Promise<string | null> {
+    await page.goto("/settings");
+    const demos = page.locator("#businesses details > summary");
+    if (await demos.count()) await demos.first().click();
+    const row = page.locator("#businesses li").filter({ hasText: label }).first();
+    return (await row.count()) ? row.locator("span.font-semibold").textContent() : null;
+  }
 
   test("the account lands on a workspace home with its menu", async () => {
     await page.goto("/");
     await expect(page.locator("h1")).toBeVisible();
     await expect(menu().getByRole("link").first()).toBeVisible();
+    // The top bar says where you are; changing business is done in Settings.
+    await expect(header().locator("select")).toHaveCount(0);
   });
 
   test("every section of every workspace opens", async () => {
     test.setTimeout(10 * 60_000);
-    await page.goto("/");
-    const businesses = await switcher().locator("option").allTextContents();
+    const businesses = await listBusinesses();
     expect(businesses.length).toBeGreaterThan(0);
 
     for (const business of businesses) {
+      await switchTo(business);
       await page.goto("/");
-      if ((await switcher().locator("option:checked").textContent()) !== business) {
-        // Choosing a business reloads the suite on that business's home.
-        await Promise.all([page.waitForEvent("load"), switcher().selectOption({ label: business })]);
-        await expect(switcher().locator("option:checked")).toHaveText(business);
-      }
       const links = await menu()
         .getByRole("link")
         .evaluateAll((anchors) =>
@@ -73,6 +100,58 @@ test.describe("signed in", () => {
       }
     }
     expect(pageErrors, "errors thrown in the browser").toEqual([]);
+  });
+
+  test("a court can be added, renamed and deleted, and a booked court is kept", async () => {
+    const club = await businessOfKind("Clubdash");
+    test.skip(!club, "This account has no club workspace.");
+    await switchTo(club ?? "");
+    await page.goto("/schedule");
+    const name = `E2E Court ${Date.now() % 100000}`;
+    const row = (label: string) => page.locator("li").filter({ hasText: label });
+
+    const add = page.locator("form").filter({ has: page.getByRole("button", { name: "Add court" }) });
+    await add.locator('input[name="name"]').fill(name);
+    await add.getByRole("button", { name: "Add court" }).click();
+    await expect(row(name)).toBeVisible();
+
+    await row(name).locator("summary").click();
+    await row(name).locator('input[name="name"]').fill(`${name} B`);
+    await row(name).getByRole("button", { name: "Save" }).click();
+    await expect(row(`${name} B`)).toBeVisible();
+
+    await page.getByRole("button", { name: `Delete ${name} B` }).click();
+    await page.getByRole("button", { name: "Yes, delete" }).click();
+    await expect(row(`${name} B`)).toHaveCount(0);
+
+    // A court with bookings on record cannot be deleted; the suite says to switch it off instead.
+    const booked = page.getByRole("button", { name: "Delete Main Court" });
+    if (await booked.count()) {
+      await booked.click();
+      await page.getByRole("button", { name: "Yes, delete" }).click();
+      await expect(page.getByText("has bookings on record")).toBeVisible();
+      await expect(row("Main Court").first()).toBeVisible();
+    }
+  });
+
+  test("a contact can be added, corrected and removed", async () => {
+    await page.goto("/members");
+    const name = `E2E Person ${Date.now() % 100000}`;
+    const add = page.locator("form").filter({ has: page.locator('input[name="fullName"]') });
+    await add.locator('input[name="fullName"]').fill(name);
+    await add.locator('button[type="submit"]').click();
+    const row = (label: string) => page.locator("tr").filter({ hasText: label });
+    await expect(row(name)).toBeVisible();
+
+    await row(name).locator("summary").click();
+    await row(name).locator('input[name="name"]').fill(`${name} Jr`);
+    await row(name).locator('input[name="phone"]').fill("09170000000");
+    await row(name).getByRole("button", { name: "Save" }).click();
+    await expect(row(`${name} Jr`)).toBeVisible();
+
+    await page.getByRole("button", { name: `Remove ${name} Jr` }).click();
+    await page.getByRole("button", { name: "Yes, remove" }).click();
+    await expect(row(`${name} Jr`)).toHaveCount(0);
   });
 
   test("a section outside the workspace is not found", async () => {

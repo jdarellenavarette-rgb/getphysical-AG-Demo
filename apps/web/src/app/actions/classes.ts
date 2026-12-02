@@ -153,3 +153,68 @@ export async function setClassAttendance(bookingId: string, present: boolean): P
   if (error) return { ok: false, message: describeDbError(error, KNOWN, "We couldn't save that. Please retry.") };
   return { ok: true, message: present ? "Marked as attended." : "Attendance undone." };
 }
+
+const classEditSchema = z
+  .object({
+    title: z.string().trim().min(2, "Give the class a name").max(80, "That name is too long"),
+    instructor: z
+      .string()
+      .trim()
+      .max(80, "That name is too long")
+      .transform((value) => value || null),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date"),
+    start: z.string().regex(/^\d{2}:\d{2}$/, "Choose a start time"),
+    minutes: z.coerce.number().int().min(15, "At least 15 minutes").max(480, "At most 8 hours"),
+    capacity: z.coerce.number().int("Places must be a whole number").min(1, "At least 1 place").max(1000),
+    price: z.union([z.literal(""), z.coerce.number().min(0, "The price can't be negative").max(100000)]),
+  })
+  .transform((value, ctx) => {
+    const startsAt = new Date(`${value.date}T${value.start}:00+08:00`);
+    if (Number.isNaN(startsAt.getTime())) ctx.addIssue({ code: "custom", message: "Choose a valid date and time" });
+    else if (startsAt.getTime() < Date.now())
+      ctx.addIssue({ code: "custom", message: "The class must start in the future" });
+    return { ...value, startsAt, endsAt: new Date(startsAt.getTime() + value.minutes * 60_000) };
+  });
+
+/** Change one class: its name, instructor, time, places or price. Changing the time notifies nobody. */
+export async function updateClass(sessionId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const id = z.string().uuid().safeParse(sessionId);
+  if (!id.success) return { status: "error", message: "That class could not be found." };
+  const parsed = classEditSchema.safeParse({
+    title: formData.get("title") ?? "",
+    instructor: formData.get("instructor") ?? "",
+    date: formData.get("date") ?? "",
+    start: formData.get("start") ?? "",
+    minutes: formData.get("minutes") ?? "",
+    capacity: formData.get("capacity") ?? "",
+    price: formData.get("price") ?? "",
+  });
+  if (!parsed.success) return { status: "form_validation", message: parsed.error.issues[0]?.message };
+  const { active } = await requireSuiteSession();
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("class_sessions")
+    .update({
+      title: parsed.data.title,
+      instructor: parsed.data.instructor,
+      starts_at: parsed.data.startsAt.toISOString(),
+      ends_at: parsed.data.endsAt.toISOString(),
+      capacity: parsed.data.capacity,
+      price_php: parsed.data.price === "" || parsed.data.price === 0 ? null : parsed.data.price,
+    })
+    .eq("id", id.data)
+    .eq("facility_id", active.id)
+    .select("id");
+  if (error) {
+    return {
+      status: error.message.includes("CLASS_CAPACITY_BELOW_BOOKED") ? "form_validation" : "error",
+      message: describeDbError(
+        error,
+        { CLASS_CAPACITY_BELOW_BOOKED: "More people are booked than that. Remove someone first, or keep more places." },
+        "We couldn't save the class. Please retry.",
+      ),
+    };
+  }
+  if (data.length === 0) return { status: "error", message: "That class could not be found." };
+  return { status: "success", message: "Class saved." };
+}

@@ -8,6 +8,8 @@ import { loadTeam } from "../../../lib/data/team";
 import { loadVenueProfile } from "../../../lib/data/venue";
 import { createServerSupabase } from "../../../lib/supabase/server";
 import { DemoVenueButton } from "../../welcome/DemoVenueButton";
+import { Disclosure } from "../../../components/ui/disclosure";
+import { BusinessList, type BusinessRow } from "./BusinessList";
 import { TeamCard } from "./TeamCard";
 import { VenueProfileForm } from "./VenueProfileForm";
 
@@ -22,6 +24,14 @@ export default async function SettingsPage() {
     (await createServerSupabase()).rpc("payments_mode"),
   ]);
   const isDemo = facility.id.startsWith("demo_");
+  const toRow = (business: (typeof session.facilities)[number]): BusinessRow => ({
+    id: business.id,
+    name: business.name,
+    workspace: `${WORKSPACES[business.kind].product} · ${WORKSPACES[business.kind].category}`,
+    role: business.role.charAt(0) + business.role.slice(1).toLowerCase(),
+  });
+  const real = session.facilities.filter((business) => !business.id.startsWith("demo_")).map(toRow);
+  const demos = session.facilities.filter((business) => business.id.startsWith("demo_")).map(toRow);
   const facts = [
     {
       label: "Type",
@@ -48,6 +58,39 @@ export default async function SettingsPage() {
                 canEdit={canManageFacility(facility.role)}
                 showCourtPrice={facility.registryType === "COMMUNITY"}
               />
+            </CardContent>
+          </Card>
+          <Card id="businesses" className="scroll-mt-28">
+            <CardHeader>
+              <CardTitle>Your businesses</CardTitle>
+              <Link href="/welcome?new=1" className="text-sm font-semibold underline underline-offset-4">
+                Open another business
+              </Link>
+            </CardHeader>
+            <CardContent className="grid gap-4">
+              {real.length > 0 ? (
+                <BusinessList businesses={real} activeId={facility.id} />
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  You have not opened a business of your own yet. You are looking at a demo.
+                </p>
+              )}
+              {demos.length > 0 &&
+                (isDemo || real.length === 0 ? (
+                  <div className="grid gap-2">
+                    <p className="text-sm font-semibold">Demo workspaces</p>
+                    <BusinessList businesses={demos} activeId={facility.id} />
+                  </div>
+                ) : (
+                  <Disclosure label={`Show demo workspaces (${demos.length})`}>
+                    <BusinessList businesses={demos} activeId={facility.id} />
+                  </Disclosure>
+                ))}
+              {demos.length > 0 && (
+                <p className="text-sm text-muted-foreground">
+                  Demo workspaces hold sample data only. Nothing you do in them reaches a real customer.
+                </p>
+              )}
             </CardContent>
           </Card>
           <TeamCard
@@ -105,7 +148,7 @@ export default async function SettingsPage() {
             {isDemo && (
               <p className="mt-5 border-t border-border pt-5 text-sm text-muted-foreground">
                 This is a demo business. Everything in it is sample data, and payments run in test mode. Switch between
-                the four demo workspaces at the top of the page.
+                the demo workspaces under Your businesses.
               </p>
             )}
           </CardContent>

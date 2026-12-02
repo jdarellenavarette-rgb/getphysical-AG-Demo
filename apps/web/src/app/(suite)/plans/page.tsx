@@ -9,6 +9,8 @@ import Link from "next/link";
 import { loadPayoutStatus } from "../../../lib/data/payouts";
 import { loadProducts, loadSellingSettings, type SellingSettings } from "../../../lib/data/products";
 import { formatPeso } from "../../../lib/format";
+import { ActionButton } from "../../../components/ui/action-button";
+import { deleteProduct } from "../../actions/products";
 import { ProductForm } from "./ProductForm";
 import { ProductToggle } from "./ProductToggle";
 import { SellingSettingsForm } from "./SellingSettingsForm";
@@ -186,11 +188,24 @@ export default async function PlansPage({
                           </Td>
                           {canEdit && (
                             <Td className="text-right">
-                              <ProductToggle
-                                productId={product.id}
-                                productName={product.name}
-                                isActive={product.is_active}
-                              />
+                              <span className="inline-flex flex-wrap justify-end gap-1">
+                                <ProductToggle
+                                  productId={product.id}
+                                  productName={product.name}
+                                  isActive={product.is_active}
+                                />
+                                {product.legacy_sku === null && (
+                                  <ActionButton
+                                    action={deleteProduct.bind(null, product.id)}
+                                    pendingLabel="Deleting…"
+                                    variant="ghost"
+                                    aria-label={`Delete ${product.name}`}
+                                    confirm={{ question: `Delete ${product.name}?`, yes: "Yes, delete" }}
+                                  >
+                                    Delete
+                                  </ActionButton>
+                                )}
+                              </span>
                             </Td>
                           )}
                         </tr>

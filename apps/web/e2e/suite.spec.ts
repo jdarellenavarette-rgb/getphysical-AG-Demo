@@ -47,7 +47,13 @@ test.describe("signed in", () => {
     await open("/settings");
     const demos = page.locator("#businesses details > summary");
     if (await demos.count()) await demos.first().click();
-    return page.locator("#businesses li span.truncate").allTextContents();
+    // Only businesses that can be worked in: the current one and those with a Switch button.
+    // A closed business is listed in the same card but cannot be switched to.
+    return page
+      .locator("#businesses li")
+      .filter({ has: page.locator('button[aria-label^="Switch to"], :text("You are here")') })
+      .locator("span.truncate")
+      .allTextContents();
   }
 
   /** Switch the way a person does: Settings → Your businesses → Switch. */
@@ -171,6 +177,74 @@ test.describe("signed in", () => {
     await page.getByRole("button", { name: "Yes, remove" }).click();
     // The list reloads after the removal; give a slow backend time to answer.
     await expect(row(`${name} Jr`)).toHaveCount(0, { timeout: 30_000 });
+  });
+
+  /** Press a button that asks first, then confirm. Retries the first press until the page responds. */
+  async function confirmAction(label: string, yes: string) {
+    await expect(async () => {
+      const confirm = page.getByRole("button", { name: yes });
+      if ((await confirm.count()) === 0)
+        await page.getByRole("button", { name: label }).first().click({ timeout: 3_000 });
+      await expect(confirm).toBeVisible({ timeout: 3_000 });
+    }).toPass({ timeout: 45_000 });
+    await page.getByRole("button", { name: yes }).click();
+  }
+
+  const businessName = `E2E Gym ${Date.now() % 100000}`;
+
+  test("a business can be opened, closed and reopened", async () => {
+    await page.goto("/welcome?new=1");
+    await expect(async () => {
+      if (new URL(page.url()).pathname === "/welcome") {
+        await page.locator('input[name="name"]').fill(businessName);
+        await page.locator('input[name="kind"][value="GYM"]').check();
+        await page.locator('input[name="acceptTerms"]').check();
+        await page.locator('form:has(input[name="acceptTerms"]) button[type="submit"]').click();
+      }
+      await page.waitForURL((url) => url.pathname === "/", { timeout: 10_000 });
+    }).toPass({ timeout: 60_000 });
+    await expect(header().getByText(businessName, { exact: true })).toBeVisible();
+
+    await open("/settings");
+    await confirmAction("Close this business", "Yes, close it");
+    // Closing leaves the suite in another business; the closed one is listed, not lost.
+    await expect(header().getByText(businessName, { exact: true })).toHaveCount(0, { timeout: 30_000 });
+    await open("/settings");
+    const closed = page.locator("#businesses li").filter({ hasText: businessName });
+    await expect(closed).toContainText("Closed");
+
+    await expect(async () => {
+      const confirm = page.getByRole("button", { name: "Yes, reopen" });
+      if ((await confirm.count()) === 0) await closed.getByRole("button", { name: "Reopen" }).click({ timeout: 3_000 });
+      await expect(confirm).toBeVisible({ timeout: 3_000 });
+    }).toPass({ timeout: 45_000 });
+    await page.getByRole("button", { name: "Yes, reopen" }).click();
+    await expect(header().getByText(businessName, { exact: true })).toBeVisible({ timeout: 30_000 });
+  });
+
+  test("demo workspaces can be removed and brought back", async () => {
+    await switchTo(businessName);
+    await open("/settings");
+    await expect(page.locator("#businesses")).toContainText("(Demo)");
+    await confirmAction("Remove the demo workspaces", "Yes, remove them");
+    await page.waitForURL((url) => url.pathname === "/", { timeout: 30_000 });
+    await open("/settings");
+    await expect(page.locator("#businesses")).not.toContainText("(Demo)");
+
+    // Opening the demo again restores the same workspaces.
+    await expect(async () => {
+      if (new URL(page.url()).pathname === "/settings") {
+        await page.getByRole("button", { name: "Open a demo venue" }).click({ timeout: 3_000 });
+      }
+      await page.waitForURL((url) => url.pathname === "/", { timeout: 20_000 });
+    }).toPass({ timeout: 90_000 });
+    expect((await listBusinesses()).filter((name) => name.includes("(Demo)")).length).toBe(4);
+
+    // Leave the account as it started: the test business closed and out of the way.
+    await switchTo(businessName);
+    await open("/settings");
+    await confirmAction("Close this business", "Yes, close it");
+    await expect(header().getByText(businessName, { exact: true })).toHaveCount(0, { timeout: 30_000 });
   });
 
   test("a section outside the workspace is not found", async () => {

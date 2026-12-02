@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { BrandMark } from "../../components/shell/BrandMark";
 import { getSuiteSession } from "../../lib/active-facility";
 import { signOut } from "../actions/auth";
+import { reopenBusiness } from "../actions/facility";
+import { BusinessAction } from "../(suite)/settings/BusinessActions";
 import { createServerSupabase } from "../../lib/supabase/server";
 import { CreateFacilityForm } from "./CreateFacilityForm";
 import { DemoVenueButton } from "./DemoVenueButton";
@@ -36,6 +38,31 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
           </p>
           <CreateFacilityForm />
         </section>
+        {session.closedFacilities.some((business) => business.role === "OWNER") && (
+          <section className="mt-5 rounded-3xl border border-border bg-card p-6">
+            <h2 className="font-semibold">Businesses you closed</h2>
+            <p className="mt-1 mb-4 text-sm text-muted-foreground">
+              Every record was kept. Reopening makes the business findable again; switch your plans back on to sell.
+            </p>
+            <ul className="grid gap-2">
+              {session.closedFacilities
+                .filter((business) => business.role === "OWNER")
+                .map((business) => (
+                  <li key={business.id} className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="min-w-0 truncate font-semibold">{business.name}</span>
+                    <BusinessAction
+                      action={reopenBusiness.bind(null, business.id)}
+                      label="Reopen"
+                      pendingLabel="Reopening…"
+                      question={`Reopen ${business.name}?`}
+                      yes="Yes, reopen"
+                      variant="secondary"
+                    />
+                  </li>
+                ))}
+            </ul>
+          </section>
+        )}
         {demoAvailable && !adding && (
           <section className="mt-5 rounded-3xl border border-dashed border-border p-6">
             <h2 className="font-semibold">Just looking around?</h2>

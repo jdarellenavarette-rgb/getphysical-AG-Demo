@@ -9,6 +9,8 @@ import { loadVenueProfile } from "../../../lib/data/venue";
 import { createServerSupabase } from "../../../lib/supabase/server";
 import { DemoVenueButton } from "../../welcome/DemoVenueButton";
 import { Disclosure } from "../../../components/ui/disclosure";
+import { closeBusiness, leaveBusiness, removeDemoWorkspaces, reopenBusiness } from "../../actions/facility";
+import { BusinessAction } from "./BusinessActions";
 import { BusinessList, type BusinessRow } from "./BusinessList";
 import { TeamCard } from "./TeamCard";
 import { VenueProfileForm } from "./VenueProfileForm";
@@ -74,9 +76,81 @@ export default async function SettingsPage() {
                   </Disclosure>
                 ))}
               {demos.length > 0 && (
-                <p className="text-sm text-muted-foreground">
-                  Demo workspaces hold sample data only. Nothing you do in them reaches a real customer.
-                </p>
+                <div className="grid gap-2">
+                  <p className="text-sm text-muted-foreground">
+                    Demo workspaces hold sample data only. Nothing you do in them reaches a real customer.
+                  </p>
+                  <BusinessAction
+                    action={removeDemoWorkspaces}
+                    label="Remove the demo workspaces"
+                    pendingLabel="Removing…"
+                    question="Remove all demo workspaces from your account? You can open the demo again later."
+                    yes="Yes, remove them"
+                  />
+                </div>
+              )}
+              {session.closedFacilities.length > 0 && (
+                <div className="grid gap-2 border-t border-border pt-4">
+                  <p className="text-sm font-semibold">Closed businesses</p>
+                  <ul className="grid gap-2">
+                    {session.closedFacilities.map((business) => (
+                      <li
+                        key={business.id}
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3"
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate font-semibold">{business.name}</span>
+                          <span className="block text-sm text-muted-foreground">
+                            Closed. Not shown in the app and not selling; every record is kept.
+                          </span>
+                        </span>
+                        {business.role === "OWNER" && (
+                          <BusinessAction
+                            action={reopenBusiness.bind(null, business.id)}
+                            label="Reopen"
+                            pendingLabel="Reopening…"
+                            question={`Reopen ${business.name}?`}
+                            yes="Yes, reopen"
+                            variant="secondary"
+                          />
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {!isDemo && (
+                <div className="grid gap-2 border-t border-border pt-4">
+                  <p className="text-sm font-semibold">{facility.name}</p>
+                  {facility.role === "OWNER" ? (
+                    <>
+                      <p className="text-sm text-muted-foreground">
+                        Closing takes the business out of the app and stops it selling. Members, bookings, payments and
+                        messages are all kept, and you can reopen it from this page.
+                      </p>
+                      <BusinessAction
+                        action={closeBusiness}
+                        label="Close this business"
+                        pendingLabel="Closing…"
+                        question={`Close ${facility.name}? It stops selling and is no longer found in the app.`}
+                        yes="Yes, close it"
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm text-muted-foreground">
+                        Leaving takes away your access to this business. An owner or admin can add you back.
+                      </p>
+                      <BusinessAction
+                        action={leaveBusiness}
+                        label="Leave this business"
+                        pendingLabel="Leaving…"
+                        question={`Leave ${facility.name}? You lose access straight away.`}
+                        yes="Yes, leave"
+                      />
+                    </>
+                  )}
+                </div>
               )}
             </CardContent>
           </Card>

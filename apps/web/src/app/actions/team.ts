@@ -79,3 +79,23 @@ export async function makeOwner(userId: string): Promise<ActionResult> {
   }
   return { ok: true, message: "Ownership handed over." };
 }
+
+/** Change what someone on the team can do. The owner's role is changed only by handing the business over. */
+export async function changeTeamRole(userId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const id = z.string().uuid().safeParse(userId);
+  const role = z.enum(["ADMIN", "STAFF", "COACH"]).safeParse(formData.get("role"));
+  if (!id.success || !role.success) return { status: "form_validation", message: "Choose a role" };
+  const { active } = await requireSuiteSession();
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("facility_staff")
+    .update({ role: role.data })
+    .eq("facility_id", active.id)
+    .eq("user_id", id.data)
+    .select("user_id");
+  if (error)
+    return { status: "error", message: describeDbError(error, KNOWN, "We couldn't change the role. Please retry.") };
+  if (data.length === 0)
+    return { status: "error", message: "Only the owner or an admin can change roles, and not the owner's." };
+  return { status: "success", message: `Now ${ROLE_WORDS[role.data]}.` };
+}

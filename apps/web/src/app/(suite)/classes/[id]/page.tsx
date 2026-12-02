@@ -14,10 +14,18 @@ import { requireSection } from "../../../../lib/active-facility";
 import { loadClass } from "../../../../lib/data/classes";
 import { loadDeskPaid, paidKey } from "../../../../lib/data/desk";
 import { loadPeople } from "../../../../lib/data/people";
-import { formatDateTime, formatPeso } from "../../../../lib/format";
-import { addToClass, cancelClass, cancelPlace, setClassAttendance } from "../../../actions/classes";
+import { SUITE_TIME_ZONE, formatDateTime, formatPeso } from "../../../../lib/format";
+import { addToClass, cancelClass, cancelPlace, setClassAttendance, updateClass } from "../../../actions/classes";
 
 export const metadata = { title: "Class" };
+
+const dayKey = new Intl.DateTimeFormat("en-CA", { timeZone: SUITE_TIME_ZONE });
+const time24 = new Intl.DateTimeFormat("en-GB", {
+  timeZone: SUITE_TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
 
 export default async function ClassPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -231,6 +239,79 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
           </Card>
         </div>
       </div>
+      {open && (
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle>Edit class</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ActionForm
+              action={updateClass.bind(null, session.id)}
+              submitLabel="Save changes"
+              pendingLabel="Saving…"
+              keepValues
+              className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4"
+            >
+              <Label className="sm:col-span-2">
+                Class name
+                <Input name="title" required maxLength={80} defaultValue={session.title} />
+              </Label>
+              <Label className="sm:col-span-2">
+                Instructor (optional)
+                <Input name="instructor" maxLength={80} defaultValue={session.instructor ?? ""} />
+              </Label>
+              <Label>
+                Date
+                <Input name="date" type="date" required defaultValue={dayKey.format(new Date(session.startsAt))} />
+              </Label>
+              <Label>
+                Starts
+                <Input name="start" type="time" required defaultValue={time24.format(new Date(session.startsAt))} />
+              </Label>
+              <Label>
+                Length in minutes
+                <Input
+                  name="minutes"
+                  type="number"
+                  min={15}
+                  max={480}
+                  step={5}
+                  required
+                  inputMode="numeric"
+                  defaultValue={Math.round(
+                    (new Date(session.endsAt).getTime() - new Date(session.startsAt).getTime()) / 60_000,
+                  )}
+                />
+              </Label>
+              <Label>
+                Places
+                <Input
+                  name="capacity"
+                  type="number"
+                  min={1}
+                  required
+                  inputMode="numeric"
+                  defaultValue={session.capacity}
+                />
+              </Label>
+              <Label>
+                Drop-in price in ₱ (empty if free)
+                <Input
+                  name="price"
+                  type="number"
+                  min={0}
+                  step="any"
+                  inputMode="decimal"
+                  defaultValue={session.price ?? ""}
+                />
+              </Label>
+            </ActionForm>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Changing the time does not notify anyone. Use “Message everyone booked” above to tell them.
+            </p>
+          </CardContent>
+        </Card>
+      )}
     </>
   );
 }

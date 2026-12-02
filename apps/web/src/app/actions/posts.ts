@@ -123,3 +123,28 @@ export async function publishPostNow(postId: string): Promise<ActionResult> {
 export async function archivePost(postId: string): Promise<ActionResult> {
   return updatePost(postId, { status: "ARCHIVED" }, "Post removed.");
 }
+
+/** Correct the text of a post. A live post changes for everyone who can see it. */
+export async function editPost(postId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const id = idSchema.safeParse(postId);
+  if (!id.success) return { status: "error", message: "That post could not be found." };
+  const body = z
+    .string()
+    .trim()
+    .min(1, "Write something first")
+    .max(1000, "Keep the post under 1,000 characters")
+    .safeParse(formData.get("body") ?? "");
+  if (!body.success) return { status: "form_validation", message: body.error.issues[0]?.message };
+  const { active } = await requireSuiteSession();
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("business_posts")
+    .update({ body: body.data })
+    .eq("id", id.data)
+    .eq("facility_id", active.id)
+    .select("id");
+  if (error)
+    return { status: "error", message: describeDbError(error, {}, "We couldn't save the post. Please retry.") };
+  if (data.length === 0) return { status: "error", message: "That post could not be found." };
+  return { status: "success", message: "Post updated." };
+}

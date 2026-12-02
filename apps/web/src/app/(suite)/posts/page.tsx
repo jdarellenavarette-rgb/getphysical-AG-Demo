@@ -7,10 +7,34 @@ import { EmptyState, Notice, PageHeader, StatCard } from "../../../components/ui
 import { requireSection } from "../../../lib/active-facility";
 import { loadPostDesk, type BusinessPost } from "../../../lib/data/posts";
 import { formatDateTime, initialsOf } from "../../../lib/format";
-import { archivePost, publishPostNow } from "../../actions/posts";
+import { ActionForm } from "../../../components/ui/action-form";
+import { Disclosure } from "../../../components/ui/disclosure";
+import { Label, textareaClasses } from "../../../components/ui/input";
+import { archivePost, editPost, publishPostNow } from "../../actions/posts";
 import { Composer } from "./Composer";
 
 export const metadata = { title: "Posts" };
+
+/** Correct the wording of a post, in place. */
+function EditPost({ post }: { post: BusinessPost }) {
+  return (
+    <Disclosure label="Edit" ariaLabel={`Edit the post from ${formatDateTime(post.publishAt)}`} className="order-last">
+      <ActionForm action={editPost.bind(null, post.id)} submitLabel="Save" pendingLabel="Saving…" keepValues>
+        <Label className="w-full">
+          Post text
+          <textarea
+            name="body"
+            required
+            maxLength={1000}
+            rows={4}
+            defaultValue={post.body}
+            className={textareaClasses}
+          />
+        </Label>
+      </ActionForm>
+    </Disclosure>
+  );
+}
 
 /** A post as followers see it: the business as the author, the text, and what it points to. */
 function PostCard({
@@ -121,6 +145,7 @@ export default async function PostsPage() {
                         <ActionButton action={publishPostNow.bind(null, post.id)} pendingLabel="Posting…">
                           Post now
                         </ActionButton>
+                        <EditPost post={post} />
                         <ActionButton
                           action={archivePost.bind(null, post.id)}
                           pendingLabel="Cancelling…"
@@ -154,6 +179,7 @@ export default async function PostsPage() {
                 <ul className="grid gap-3">
                   {live.map((post) => (
                     <PostCard key={post.id} post={post} businessName={active.name}>
+                      <EditPost post={post} />
                       <ActionButton
                         action={archivePost.bind(null, post.id)}
                         pendingLabel="Removing…"

@@ -97,6 +97,11 @@ for "today" can be empty and an event may have passed. Use the day arrows, or ad
 - **Message everyone** on an event's sign-up list, a class, or quiet clients.
 - **Inbox → Automated messages**: welcome, pass ending, win-back, event, class and quiet-client messages. All start off.
 
+- **Settings → Your businesses** is where you switch between businesses. Demo workspaces are grouped apart there;
+  the top bar only says which business you are in.
+- **Edit and remove**: courts (rename, delete if never booked), classes, plans (delete if never sold), contacts,
+  posts and session packs can all be corrected. Where a record has history it is kept and switched off instead.
+
 Not built yet: collecting money online for anything but gym plans, booking from the app, double-elimination and
 round-robin draws, form-check video for coaches, staff clock-in, refunds, and recurring billing.
 Payments work for gyms only (Maya test mode); clubs, coaches and organizers are routed to Stripe, which is not set up.

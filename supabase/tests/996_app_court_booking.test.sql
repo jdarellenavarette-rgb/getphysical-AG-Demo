@@ -16,7 +16,8 @@ insert into public.facility_spaces (id, facility_id, parent_id, name, sport, rat
 
 -- A slot tomorrow at 10:00 Manila time, well inside the booking window.
 create temporary table slot on commit drop as
-  select ((current_date + 1)::timestamp + interval '10 hours') at time zone 'Asia/Manila' as at,
+  -- Both from the Manila calendar day, so the test holds whatever the UTC date is.
+  select (((now() at time zone 'Asia/Manila')::date + 1)::timestamp + interval '10 hours') at time zone 'Asia/Manila' as at,
          ((now() at time zone 'Asia/Manila')::date + 1) as day;
 grant select on slot to authenticated;
 

@@ -69,6 +69,63 @@ export async function setSpaceActive(spaceId: string, isActive: boolean): Promis
   return { ok: true, message: isActive ? "Court is back in use." : "Court switched off." };
 }
 
+const spaceEditSchema = z.object({
+  name: z.string().trim().min(1, "Give the court a name").max(60, "That name is too long"),
+  sport: z
+    .string()
+    .trim()
+    .max(40, "Keep the sport to 40 characters")
+    .transform((value) => value || null),
+});
+
+/** Rename a court or change its sport. Owners and admins only. */
+export async function updateSpace(spaceId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const id = idSchema.safeParse(spaceId);
+  if (!id.success) return { status: "error", message: "That court could not be found." };
+  const parsed = spaceEditSchema.safeParse({ name: formData.get("name") ?? "", sport: formData.get("sport") ?? "" });
+  if (!parsed.success) return { status: "form_validation", message: parsed.error.issues[0]?.message };
+  const { active } = await requireSuiteSession();
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("facility_spaces")
+    .update(parsed.data)
+    .eq("id", id.data)
+    .eq("facility_id", active.id)
+    .select("id");
+  if (error) {
+    return { status: "error", message: describeDbError(error, KNOWN, "We couldn't save the court. Please retry.") };
+  }
+  if (data.length === 0) return { status: "error", message: "Only the owner or an admin can change a court." };
+  return { status: "success", message: "Court saved." };
+}
+
+/**
+ * Delete a court that has never been booked. One with bookings, past or cancelled included, is
+ * kept so its history and payments still add up; switch it off instead.
+ */
+export async function deleteSpace(spaceId: string): Promise<ActionResult> {
+  const id = idSchema.safeParse(spaceId);
+  if (!id.success) return { ok: false, message: "That court could not be found." };
+  await requireSuiteSession();
+  const supabase = await createServerSupabase();
+  const { error } = await supabase.rpc("delete_court", { p_space_id: id.data });
+  if (error) {
+    return {
+      ok: false,
+      message: describeDbError(
+        error,
+        {
+          COURT_HAS_BOOKINGS:
+            "This court has bookings on record, so it can't be deleted. Switch it off to take it out of use.",
+          FORBIDDEN: "Only the owner or an admin can delete a court.",
+        },
+        "We couldn't delete the court. Please retry.",
+      ),
+    };
+  }
+  return { ok: true, message: "Court deleted." };
+}
+
 const bookingSchema = z
   .object({
     bookingId: z.union([z.literal(""), z.string().uuid()]),

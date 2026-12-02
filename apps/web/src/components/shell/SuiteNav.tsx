@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -102,6 +103,10 @@ export function SuiteNav({
   onClose: () => void;
   footer?: React.ReactNode;
 }) {
+  // Marks the page as interactive, so browser tests know buttons are wired before they click.
+  useEffect(() => {
+    document.documentElement.dataset.ready = "1";
+  }, []);
   const pathname = usePathname();
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const grouped = GROUPS.map((group) => ({

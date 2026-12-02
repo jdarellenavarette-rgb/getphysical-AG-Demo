@@ -12,6 +12,9 @@ import { loadJoinCode } from "../../../lib/data/join-code";
 import { loadMembers, type MemberRow } from "../../../lib/data/members";
 import { loadPeople, type MemberExtras, type OtherPerson } from "../../../lib/data/people";
 import { formatDate, formatDateTime } from "../../../lib/format";
+import { ActionForm } from "../../../components/ui/action-form";
+import { Disclosure } from "../../../components/ui/disclosure";
+import { updateContact } from "../../actions/contacts";
 import { removeImportedMember } from "../../actions/imports";
 import { ActionButton } from "../../../components/ui/action-button";
 import { AddContactForm } from "./AddContactForm";
@@ -280,7 +283,28 @@ export default async function MembersPage({
                   {canManage && (
                     <Td>
                       {person.contactId && !person.onApp && (
-                        <div className="flex justify-end">
+                        <div className="flex flex-wrap justify-end gap-1">
+                          <Disclosure label="Edit" ariaLabel={`Edit ${person.name}`} className="order-last">
+                            <ActionForm
+                              action={updateContact.bind(null, person.contactId)}
+                              submitLabel="Save"
+                              pendingLabel="Saving…"
+                              keepValues
+                            >
+                              <Label className="min-w-40 flex-1">
+                                Full name
+                                <Input name="name" required maxLength={120} defaultValue={person.name} />
+                              </Label>
+                              <Label className="min-w-32 flex-1">
+                                Mobile
+                                <Input name="phone" maxLength={32} defaultValue={person.phone ?? ""} />
+                              </Label>
+                              <Label className="min-w-40 flex-1">
+                                Email
+                                <Input name="email" type="email" maxLength={254} defaultValue={person.email ?? ""} />
+                              </Label>
+                            </ActionForm>
+                          </Disclosure>
                           <ActionButton
                             action={removeImportedMember.bind(null, person.contactId)}
                             pendingLabel="Removing…"

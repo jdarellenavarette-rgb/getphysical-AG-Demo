@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
-import { LogOut } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeftRight, LogOut } from "lucide-react";
 import { WORKSPACES } from "sodia-core";
-import { FacilitySwitcher } from "../../components/shell/FacilitySwitcher";
 import { SuiteShell } from "../../components/shell/SuiteShell";
 import { ThemeToggle } from "../../components/shell/ThemeToggle";
 import { Badge } from "../../components/ui/badge";
 import { iconButtonClasses } from "../../components/ui/button";
 import { requireSuiteSession } from "../../lib/active-facility";
 import { suiteNavFor } from "../../lib/nav";
+import { cn } from "../../lib/utils";
 import { signOut } from "../actions/auth";
 
 export const dynamic = "force-dynamic";
@@ -31,16 +32,21 @@ export default async function SuiteLayout({ children }: { children: ReactNode })
       items={suiteNavFor(facility.role, facility.kind)}
       business={
         <>
-          <div className="min-w-0 max-w-[min(100%,20rem)]">
-            {session.facilities.length > 1 ? (
-              <FacilitySwitcher
-                activeId={facility.id}
-                facilities={session.facilities.map((f) => ({ id: f.id, name: f.name }))}
-              />
-            ) : (
-              <p className="truncate px-2 text-[0.9375rem] font-semibold">{facility.name}</p>
-            )}
-          </div>
+          {/* The bar says where you are. Changing business is occasional, so it lives in Settings. */}
+          <p className="min-w-0 truncate pl-1 text-[0.9375rem] font-semibold lg:pl-0">{facility.name}</p>
+          {session.facilities.length > 1 && (
+            <Link
+              href="/settings#businesses"
+              title="Switch business"
+              className={cn(
+                iconButtonClasses,
+                "-ml-1.5 sm:ml-0 sm:h-8 sm:w-auto sm:gap-1.5 sm:border sm:border-border sm:px-2.5 sm:text-[0.8125rem] sm:font-semibold sm:pointer-coarse:h-10",
+              )}
+            >
+              <ArrowLeftRight size={16} aria-hidden />
+              <span className="sr-only sm:not-sr-only">Switch business</span>
+            </Link>
+          )}
           <div className="hidden shrink-0 items-center gap-1.5 md:flex">
             <Badge>{workspace.product}</Badge>
             <Badge>{facility.plan === "PRO" ? "Pro plan" : "Free plan"}</Badge>

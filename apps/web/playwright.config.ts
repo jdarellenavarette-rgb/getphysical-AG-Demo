@@ -8,7 +8,7 @@ const PORT = 3100;
  * The signed-out tests need no backend. The signed-in tests need a Supabase project and an
  * account: in CI that is a local stack made for the run (`e2e/prepare-local.mjs`); elsewhere set
  * E2E_EMAIL and E2E_PASSWORD, with NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY set
- * when the app was built. They only read; they change no data.
+ * when the app was built. The ones that add records remove them again.
  */
 export default defineConfig({
   testDir: "./e2e",

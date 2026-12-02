@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { DayGrid } from "../../../components/schedule/DayGrid";
 import { ActionButton } from "../../../components/ui/action-button";
+import { Disclosure } from "../../../components/ui/disclosure";
 import { ActionForm } from "../../../components/ui/action-form";
 import { Badge } from "../../../components/ui/badge";
 import { buttonClasses } from "../../../components/ui/button";
@@ -14,7 +15,15 @@ import { loadDeskPaid, paidKey } from "../../../lib/data/desk";
 import { loadPeople } from "../../../lib/data/people";
 import { loadDaySchedule, parseDay, shiftDay, todayKey } from "../../../lib/data/schedule";
 import { SUITE_TIME_ZONE, formatPeso } from "../../../lib/format";
-import { cancelBooking, createBooking, createSpace, setSpaceActive, updateCourtPrices } from "../../actions/schedule";
+import {
+  cancelBooking,
+  createBooking,
+  createSpace,
+  deleteSpace,
+  setSpaceActive,
+  updateCourtPrices,
+  updateSpace,
+} from "../../actions/schedule";
 import { PayButton } from "../../../components/ui/pay-button";
 
 export const metadata = { title: "Schedule" };
@@ -265,14 +274,44 @@ export default async function SchedulePage({
                         </span>
                       </span>
                       {canManage && (
-                        <ActionButton
-                          action={setSpaceActive.bind(null, space.id, !space.isActive)}
-                          pendingLabel="Saving…"
-                          variant="ghost"
-                          aria-label={`${space.isActive ? "Switch off" : "Switch on"} ${space.name}`}
-                        >
-                          {space.isActive ? "Switch off" : "Switch on"}
-                        </ActionButton>
+                        <span className="flex flex-wrap items-center gap-1">
+                          <ActionButton
+                            action={setSpaceActive.bind(null, space.id, !space.isActive)}
+                            pendingLabel="Saving…"
+                            variant="ghost"
+                            aria-label={`${space.isActive ? "Switch off" : "Switch on"} ${space.name}`}
+                          >
+                            {space.isActive ? "Switch off" : "Switch on"}
+                          </ActionButton>
+                          <ActionButton
+                            action={deleteSpace.bind(null, space.id)}
+                            pendingLabel="Deleting…"
+                            variant="ghost"
+                            aria-label={`Delete ${space.name}`}
+                            confirm={{ question: `Delete ${space.name}?`, yes: "Yes, delete" }}
+                          >
+                            Delete
+                          </ActionButton>
+                        </span>
+                      )}
+                      {canManage && (
+                        <Disclosure label="Edit" ariaLabel={`Edit ${space.name}`}>
+                          <ActionForm
+                            action={updateSpace.bind(null, space.id)}
+                            submitLabel="Save"
+                            pendingLabel="Saving…"
+                            keepValues
+                          >
+                            <Label className="min-w-32 flex-1">
+                              Court name
+                              <Input name="name" required maxLength={60} defaultValue={space.name} />
+                            </Label>
+                            <Label className="min-w-32 flex-1">
+                              Sport
+                              <Input name="sport" maxLength={40} defaultValue={space.sport ?? ""} />
+                            </Label>
+                          </ActionForm>
+                        </Disclosure>
                       )}
                     </li>
                   ))}

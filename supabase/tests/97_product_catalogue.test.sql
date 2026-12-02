@@ -44,9 +44,7 @@ select tests.throws(
 select tests.throws(
   $$insert into public.facility_products (facility_id, name, kind, price_php, duration_days, legacy_sku) values ('cat_gym', 'Sneaky', 'PASS', 100, 1, 'DAY_PASS')$$,
   'permission denied', 'the standard-product link is not client-writable');
-select tests.throws(
-  $$delete from public.facility_products where id = 'd3000000-0000-0000-0000-000000000003'$$,
-  'permission denied', 'products are switched off, never deleted');
+-- Deleting a plan: see 997_edit_and_remove.test.sql (unsold plans only, never a standard one).
 
 -- standard products mirror into the original price columns
 select public.create_standard_product('cat_gym', 'DAY_PASS', 300);

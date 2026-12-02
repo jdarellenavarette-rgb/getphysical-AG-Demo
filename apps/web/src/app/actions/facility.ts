@@ -6,7 +6,8 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { ACTIVE_FACILITY_COOKIE } from "../../lib/active-facility";
+import { ACTIVE_FACILITY_COOKIE, requireSuiteSession } from "../../lib/active-facility";
+import { describeDbError, type ActionResult } from "../../lib/form-state";
 import { createServerSupabase } from "../../lib/supabase/server";
 
 export interface FacilityFormState {
@@ -113,4 +114,65 @@ export async function openDemoVenue(_prev: FacilityFormState, _formData: FormDat
   (await cookies()).set(ACTIVE_FACILITY_COOKIE, data, activeFacilityCookieOptions);
   revalidatePath("/", "layout");
   redirect("/");
+}
+
+const lifecycleErrors = {
+  FORBIDDEN: "Only the owner can do that.",
+  OWNER_CANNOT_LEAVE: "The owner can't leave. Hand the business to someone on the team first, or close it.",
+  STAFF_NOT_FOUND: "You are no longer on that team.",
+};
+
+/**
+ * Close the business you are in. It stops being found in the app and stops selling; every record
+ * is kept, and the owner can reopen it. Owner only.
+ */
+export async function closeBusiness(): Promise<ActionResult> {
+  const { active } = await requireSuiteSession();
+  const supabase = await createServerSupabase();
+  const { error } = await supabase.rpc("close_facility", { p_facility_id: active.id });
+  if (error)
+    return {
+      ok: false,
+      message: describeDbError(error, lifecycleErrors, "We couldn't close the business. Please retry."),
+    };
+  (await cookies()).delete(ACTIVE_FACILITY_COOKIE);
+  return { ok: true, message: `${active.name} is closed.` };
+}
+
+/** Reopen a business you closed. Plans stay switched off until you turn them back on. */
+export async function reopenBusiness(facilityId: string): Promise<ActionResult> {
+  const id = z.string().min(1).max(80).safeParse(facilityId);
+  if (!id.success) return { ok: false, message: "That business could not be found." };
+  const supabase = await createServerSupabase();
+  const { error } = await supabase.rpc("reopen_facility", { p_facility_id: id.data });
+  if (error)
+    return {
+      ok: false,
+      message: describeDbError(error, lifecycleErrors, "We couldn't reopen the business. Please retry."),
+    };
+  (await cookies()).set(ACTIVE_FACILITY_COOKIE, id.data, activeFacilityCookieOptions);
+  return { ok: true, message: "Reopened. Switch your plans back on when you are ready to sell." };
+}
+
+/** Take yourself off the team of the business you are in. */
+export async function leaveBusiness(): Promise<ActionResult> {
+  const { active } = await requireSuiteSession();
+  const supabase = await createServerSupabase();
+  const { error } = await supabase.rpc("leave_team", { p_facility_id: active.id });
+  if (error)
+    return { ok: false, message: describeDbError(error, lifecycleErrors, "We couldn't do that. Please retry.") };
+  (await cookies()).delete(ACTIVE_FACILITY_COOKIE);
+  return { ok: true, message: `You have left ${active.name}.` };
+}
+
+/** Take the demo workspaces off your account. Opening the demo again brings them back. */
+export async function removeDemoWorkspaces(): Promise<ActionResult> {
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.rpc("remove_demo_workspaces");
+  if (error) return { ok: false, message: "We couldn't remove the demo workspaces. Please retry." };
+  (await cookies()).delete(ACTIVE_FACILITY_COOKIE);
+  return {
+    ok: true,
+    message: Number(data ?? 0) > 0 ? "Demo workspaces removed." : "There were no demo workspaces to remove.",
+  };
 }

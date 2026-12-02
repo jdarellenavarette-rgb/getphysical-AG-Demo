@@ -194,8 +194,17 @@ name, instructor, time, places, price), plans (delete when never sold; standard 
 contacts (edit name, mobile, email), posts (edit text), session packs (edit; delete when unused). The business
 switcher moved from the top bar into Settings → Your businesses, with demo workspaces grouped apart.
 
+**Built on 2026-12-02, part two.** The rest of the audit:
+
+- Close a business (owner): it stops being found and stops selling, every record is kept, and the owner can reopen
+  it from Settings or the welcome page. Plans stay off after reopening until switched back on.
+- Leave a business you are on the team of. The owner cannot leave; they hand over or close.
+- Remove the demo workspaces from an account. They are closed and detached, not deleted, because their sample sales
+  sit in the permanent ledger; opening the demo again restores them.
+- Change a teammate's role from the Team card.
+
 Still add-only by design: desk payments and door scans (reversed, never edited), closed till shifts, and messages.
-Not yet possible: closing or deleting a business, removing demo workspaces, and leaving a business you are staff of.
+Not built: permanently deleting a business and its data, which needs a retention decision first.
 
 ### Phase G — The ecosystem · after the workspaces have payments
 

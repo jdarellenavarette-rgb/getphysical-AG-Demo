@@ -5,7 +5,8 @@ import { Badge } from "../../../components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "../../../components/ui/card";
 import { Input, Label, Select } from "../../../components/ui/input";
 import type { TeamMember } from "../../../lib/data/team";
-import { addTeamMember, makeOwner, removeTeamMember } from "../../actions/team";
+import { Disclosure } from "../../../components/ui/disclosure";
+import { addTeamMember, changeTeamRole, makeOwner, removeTeamMember } from "../../actions/team";
 
 const ROLE_LABELS = { OWNER: "Owner", ADMIN: "Admin", STAFF: "Front desk", COACH: "Coach" } as const;
 
@@ -44,7 +45,7 @@ export function TeamCard({
                 </span>
                 {member.username && <span className="block text-sm text-muted-foreground">@{member.username}</span>}
               </span>
-              <span className="flex items-center gap-3">
+              <span className="flex flex-wrap items-center justify-end gap-3">
                 <Badge tone={member.role === "OWNER" ? "success" : "neutral"}>{ROLE_LABELS[member.role]}</Badge>
                 {isOwner && member.role !== "OWNER" && (
                   <ActionButton
@@ -59,6 +60,29 @@ export function TeamCard({
                   >
                     Make owner
                   </ActionButton>
+                )}
+                {canManage && member.role !== "OWNER" && member.userId !== currentUserId && (
+                  <Disclosure
+                    label="Change role"
+                    ariaLabel={`Change the role of ${member.name}`}
+                    className="order-last"
+                  >
+                    <ActionForm
+                      action={changeTeamRole.bind(null, member.userId)}
+                      submitLabel="Save"
+                      pendingLabel="Saving…"
+                      keepValues
+                    >
+                      <Label className="min-w-40 flex-1">
+                        Role
+                        <Select name="role" defaultValue={member.role}>
+                          <option value="STAFF">Front desk</option>
+                          <option value="COACH">Coach</option>
+                          <option value="ADMIN">Admin</option>
+                        </Select>
+                      </Label>
+                    </ActionForm>
+                  </Disclosure>
                 )}
                 {canManage && member.role !== "OWNER" && member.userId !== currentUserId && (
                   <ActionButton

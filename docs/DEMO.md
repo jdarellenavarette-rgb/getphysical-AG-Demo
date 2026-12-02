@@ -102,6 +102,10 @@ for "today" can be empty and an event may have passed. Use the day arrows, or ad
 - **Edit and remove**: courts (rename, delete if never booked), classes, plans (delete if never sold), contacts,
   posts and session packs can all be corrected. Where a record has history it is kept and switched off instead.
 
+- **Settings → Your businesses** also closes or reopens a business, lets a team member leave, and removes the demo
+  workspaces (opening the demo again brings them back). **Settings → Team → Change role** changes what a teammate
+  can do.
+
 Not built yet: collecting money online for anything but gym plans, booking from the app, double-elimination and
 round-robin draws, form-check video for coaches, staff clock-in, refunds, and recurring billing.
 Payments work for gyms only (Maya test mode); clubs, coaches and organizers are routed to Stripe, which is not set up.

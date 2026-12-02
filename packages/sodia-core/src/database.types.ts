@@ -1076,6 +1076,7 @@ export type Database = {
           business_kind: Database["public"]["Enums"]["business_kind"]
           category: string
           challenge_title: string | null
+          closed_at: string | null
           coords: NonNullable<Json>
           court_hourly_price: number | null
           court_hourly_price_php: number | null
@@ -1127,6 +1128,7 @@ export type Database = {
           business_kind: Database["public"]["Enums"]["business_kind"]
           category?: string
           challenge_title?: string | null
+          closed_at?: string | null
           coords?: NonNullable<Json>
           court_hourly_price?: number | null
           court_hourly_price_php?: number | null
@@ -1177,6 +1179,7 @@ export type Database = {
           business_kind?: Database["public"]["Enums"]["business_kind"]
           category?: string
           challenge_title?: string | null
+          closed_at?: string | null
           coords?: NonNullable<Json>
           court_hourly_price?: number | null
           court_hourly_price_php?: number | null
@@ -2907,6 +2910,7 @@ export type Database = {
         Args: { p_counted_cash: number; p_note?: string; p_shift_id: string }
         Returns: Json
       }
+      close_facility: { Args: { p_facility_id: string }; Returns: undefined }
       close_payment_order: {
         Args: {
           p_order_id: string
@@ -3297,6 +3301,7 @@ export type Database = {
         }
       }
       leave_facility: { Args: { p_facility_id: string }; Returns: undefined }
+      leave_team: { Args: { p_facility_id: string }; Returns: undefined }
       mark_conversation_read: {
         Args: { p_conversation_id: string }
         Returns: undefined
@@ -3368,10 +3373,15 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      remove_demo_workspaces: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       remove_facility_staff: {
         Args: { p_facility_id: string; p_user_id: string }
         Returns: undefined
       }
+      reopen_facility: { Args: { p_facility_id: string }; Returns: undefined }
       request_live_payouts: { Args: { p_facility_id: string }; Returns: string }
       resolve_qr_code: { Args: { p_token: string }; Returns: Json }
       respond_coach_invite: {

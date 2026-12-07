@@ -5,9 +5,7 @@ import { getSuiteSession } from "../../lib/active-facility";
 import { signOut } from "../actions/auth";
 import { reopenBusiness } from "../actions/facility";
 import { BusinessAction } from "../(suite)/settings/BusinessActions";
-import { createServerSupabase } from "../../lib/supabase/server";
 import { CreateFacilityForm } from "./CreateFacilityForm";
-import { DemoVenueButton } from "./DemoVenueButton";
 
 export const metadata = { title: "Open a business" };
 export const dynamic = "force-dynamic";
@@ -19,8 +17,6 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
   // Someone who already runs a business comes here on purpose to open another one.
   const adding = Boolean(session.active) && (await searchParams).new === "1";
   if (session.active && !adding) redirect("/");
-  const { data: mode } = await (await createServerSupabase()).rpc("payments_mode");
-  const demoAvailable = mode === "sandbox";
 
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
@@ -61,16 +57,6 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
                   </li>
                 ))}
             </ul>
-          </section>
-        )}
-        {demoAvailable && !adding && (
-          <section className="mt-5 rounded-3xl border border-dashed border-border p-6">
-            <h2 className="font-semibold">Just looking around?</h2>
-            <p className="mt-1 mb-4 text-sm text-muted-foreground">
-              Open four demo businesses, one per workspace: a gym, a sports club, a coaching business and an event
-              organizer. Nothing in them is real, and payments run in test mode.
-            </p>
-            <DemoVenueButton />
           </section>
         )}
         {adding && (

@@ -7,7 +7,6 @@ import {
   Dumbbell,
   CreditCard,
   RefreshCw,
-  Database,
   Settings as SettingsIcon,
   ChevronRight,
 } from "lucide-react-native";
@@ -37,7 +36,7 @@ export function MenuDrawerModal({
   onSelectProfile,
   onOpenSettings,
 }: MenuDrawerModalProps) {
-  const { profile, loadDemoData, resetToEmpty } = useEcosystemStore();
+  const { profile, resetToEmpty } = useEcosystemStore();
   const { colors } = useThemeStore();
 
   return (
@@ -191,22 +190,6 @@ export function MenuDrawerModal({
                     <Text style={[styles.toolTitle, { color: colors.textPrimary }]}>Reset to Empty State</Text>
                     <Text style={[styles.toolDesc, { color: colors.textMuted }]}>
                       Clear active passes, workouts & posts
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  onPress={() => {
-                    loadDemoData();
-                    onClose();
-                  }}
-                  style={[styles.toolBtn, { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor }]}
-                >
-                  <Database size={16} color="#3B82F6" />
-                  <View style={styles.toolTextWrap}>
-                    <Text style={[styles.toolTitle, { color: colors.textPrimary }]}>Load Demo Seed Data</Text>
-                    <Text style={[styles.toolDesc, { color: colors.textMuted }]}>
-                      Populate 3 feed posts & BGC passes
                     </Text>
                   </View>
                 </TouchableOpacity>

@@ -81,7 +81,7 @@ The scripted walk-through for the five accounts is in `PIONEER_TEST_PLAN.md`.
 
 Everything starts empty and fills from that person's own activity: no posts, no stories, no messages, no notifications, no passes, no workouts, no personal bests, and a profile with their own name and zero counts.
 
-Two areas still show built-in sample content and are next to be connected to the database:
+No built-in sample content is left in the app (removed 2026-12-07). Two areas are empty until they are connected to the database:
 
-- **Venues, coaches and clubs** on the Venues tab.
-- **The coach, staff and organizer workspaces**, which appear only for accounts holding those roles.
+- **Coaches and clubs** on the Venues tab. Venues themselves are read from the database.
+- **The coach and organizer workspaces**, which appear only for accounts holding those roles. The staff workspace opens the real check-in scanner.

@@ -222,7 +222,30 @@ test.describe("signed in", () => {
     await expect(header().getByText(businessName, { exact: true })).toBeVisible({ timeout: 30_000 });
   });
 
-  test("demo workspaces can be removed and brought back", async () => {
+  /**
+   * Nothing in the app creates demo workspaces any more: they are scaffolding for these tests,
+   * made straight in the database (see prepare-local.mjs). This puts back the ones a test removed.
+   */
+  async function recreateDemoWorkspaces() {
+    const apiUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!apiUrl || !anonKey) throw new Error("NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY are not set.");
+    const post = async (path: string, bearer: string, body: object) => {
+      const response = await fetch(`${apiUrl}${path}`, {
+        method: "POST",
+        headers: { apikey: anonKey, Authorization: `Bearer ${bearer}`, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!response.ok) throw new Error(`${path} failed with ${response.status}`);
+      return (await response.json()) as unknown;
+    };
+    const session = (await post("/auth/v1/token?grant_type=password", anonKey, { email, password })) as {
+      access_token: string;
+    };
+    await post("/rest/v1/rpc/create_demo_venue", session.access_token, {});
+  }
+
+  test("demo workspaces can be removed, and the app offers no way to open them", async () => {
     await switchTo(businessName);
     await open("/settings");
     await expect(page.locator("#businesses")).toContainText("(Demo)");
@@ -231,13 +254,11 @@ test.describe("signed in", () => {
     await open("/settings");
     await expect(page.locator("#businesses")).not.toContainText("(Demo)");
 
-    // Opening the demo again restores the same workspaces.
-    await expect(async () => {
-      if (new URL(page.url()).pathname === "/settings") {
-        await page.getByRole("button", { name: "Open a demo venue" }).click({ timeout: 3_000 });
-      }
-      await page.waitForURL((url) => url.pathname === "/", { timeout: 20_000 });
-    }).toPass({ timeout: 90_000 });
+    await expect(page.getByRole("button", { name: /demo/i })).toHaveCount(0);
+
+    // Put the test scaffolding back for the tests that follow.
+    await recreateDemoWorkspaces();
+    await open("/settings");
     expect((await listBusinesses()).filter((name) => name.includes("(Demo)")).length).toBe(4);
 
     // Leave the account as it started: the test business closed and out of the way.

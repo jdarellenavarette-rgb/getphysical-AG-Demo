@@ -12,6 +12,12 @@ How to show the Business Suite and the Sodia app working together. Last verified
 | Maya           | Sandbox keys set; payment webhooks point at `webhook-maya`                                                           |
 | Sign-in        | Google and email; redirects allowed for `localhost:3000`, `getphysical-ag-demo.vercel.app` and its preview addresses |
 
+> **Changed 2026-12-07.** The app no longer creates sample data. The "Explore with a demo venue" and "Open a demo
+> venue" buttons are gone from the Business Suite, and the mobile app ships with no sample venues, coaches, clubs,
+> posts or passes. The walkthrough below describes the demo workspaces as they were; accounts that already have
+> them can still use them, and remove them under Settings → Your businesses. `create_demo_venue()` remains in the
+> database for the automated browser tests only.
+
 ## Business Suite (web)
 
 1. Open the deployed site (Vercel project `getphysical-ag-demo`) and sign in with Google or email.

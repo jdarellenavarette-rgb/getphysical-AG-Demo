@@ -282,7 +282,8 @@ test.describe("signed in", () => {
     await expect(tour).toContainText("Welcome to");
 
     // The second stop points at the first menu item and names it.
-    const firstItem = (await menu().getByRole("link").first().innerText()).trim();
+    // (The menu's very first link is the logo, so look for the first section instead.)
+    const firstItem = (await menu().locator("a[data-tour]").first().innerText()).trim();
     await tour.getByRole("button", { name: "Next", exact: true }).click();
     await expect(tour).toContainText("Step 2 of");
     await expect(tour.getByRole("heading")).toHaveText(firstItem);

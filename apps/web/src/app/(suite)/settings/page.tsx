@@ -6,9 +6,11 @@ import { PageHeader } from "../../../components/ui/states";
 import { canManageFacility, requireSection } from "../../../lib/active-facility";
 import { loadTeam } from "../../../lib/data/team";
 import { loadVenueProfile } from "../../../lib/data/venue";
-import { createServerSupabase } from "../../../lib/supabase/server";
-import { DemoVenueButton } from "../../welcome/DemoVenueButton";
 import { Disclosure } from "../../../components/ui/disclosure";
+import { ActionButton } from "../../../components/ui/action-button";
+import { TourButton } from "../../../components/shell/TourButton";
+import { readSetupPreferences } from "../../../lib/setup-preferences";
+import { restoreSetupGuide } from "../../actions/setup";
 import { closeBusiness, leaveBusiness, removeDemoWorkspaces, reopenBusiness } from "../../actions/facility";
 import { BusinessAction } from "./BusinessActions";
 import { BusinessList, type BusinessRow } from "./BusinessList";
@@ -20,11 +22,12 @@ export const metadata = { title: "Settings" };
 export default async function SettingsPage() {
   const session = await requireSection("settings");
   const facility = session.active;
-  const [venue, team, { data: mode }] = await Promise.all([
+  const [venue, team, guide] = await Promise.all([
     loadVenueProfile(facility.id),
     loadTeam(facility.id),
-    (await createServerSupabase()).rpc("payments_mode"),
+    readSetupPreferences(facility.id),
   ]);
+  const guideTrimmed = guide.hidden || guide.skipped.size > 0;
   const isDemo = facility.id.startsWith("demo_");
   const toRow = (business: (typeof session.facilities)[number]): BusinessRow => ({
     id: business.id,
@@ -84,7 +87,7 @@ export default async function SettingsPage() {
                     action={removeDemoWorkspaces}
                     label="Remove the demo workspaces"
                     pendingLabel="Removing…"
-                    question="Remove all demo workspaces from your account? You can open the demo again later."
+                    question="Remove all demo workspaces from your account? They cannot be opened again from here."
                     yes="Yes, remove them"
                   />
                 </div>
@@ -200,6 +203,20 @@ export default async function SettingsPage() {
               </span>
             </p>
             <div className="mt-5 border-t border-border pt-5">
+              <p className="text-sm font-semibold">Help</p>
+              <p className="mt-1 mb-3 text-sm text-muted-foreground">
+                A one-minute walk through the menu. Nothing in your business is changed by it.
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <TourButton />
+                {guideTrimmed && (
+                  <ActionButton action={restoreSetupGuide} pendingLabel="Bringing it back…">
+                    Show the getting-started guide again
+                  </ActionButton>
+                )}
+              </div>
+            </div>
+            <div className="mt-5 border-t border-border pt-5">
               <p className="mb-2 text-sm font-semibold">Terms and policies</p>
               <ul className="grid gap-1.5 text-sm">
                 {LEGAL_DOCUMENTS.map((document) => (
@@ -211,14 +228,6 @@ export default async function SettingsPage() {
                 ))}
               </ul>
             </div>
-            {mode === "sandbox" && !isDemo && (
-              <div className="mt-5 border-t border-border pt-5">
-                <p className="mb-3 text-sm text-muted-foreground">
-                  Want to see the suite with data in it? Open a demo gym with sample members, check-ins and sales.
-                </p>
-                <DemoVenueButton label="Open a demo venue" />
-              </div>
-            )}
             {isDemo && (
               <p className="mt-5 border-t border-border pt-5 text-sm text-muted-foreground">
                 This is a demo business. Everything in it is sample data, and payments run in test mode. Switch between

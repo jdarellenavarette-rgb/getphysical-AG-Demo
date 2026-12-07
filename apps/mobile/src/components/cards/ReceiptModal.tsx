@@ -52,15 +52,9 @@ export function ReceiptModal({ visible, pass, onClose }: ReceiptModalProps) {
             {/* SUCCESS BANNER */}
             <View style={styles.successBanner}>
               <CheckCircle2 size={36} color="#10B981" />
-              <Text style={[styles.bannerTitle, { color: colors.textPrimary }]}>
-                {purchase?.isPreview ? "DEMO PASS" : "PASS ISSUED"}
-              </Text>
+              <Text style={[styles.bannerTitle, { color: colors.textPrimary }]}>PASS ISSUED</Text>
               <Text style={[styles.bannerSub, { color: colors.textMuted }]}>
-                {purchase?.isPreview
-                  ? "Preview only. No payment was taken."
-                  : isGift
-                    ? `${venue} gave you this pass. Nothing was charged.`
-                    : "Thank you for your purchase."}
+                {isGift ? `${venue} gave you this pass. Nothing was charged.` : "Thank you for your purchase."}
               </Text>
             </View>
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonClasses } from "../../../components/ui/button";
 import { CalendarPlus, Trophy } from "lucide-react";
 import { ActionForm } from "../../../components/ui/action-form";
 import { Badge } from "../../../components/ui/badge";
@@ -98,7 +99,12 @@ export default async function EventsPage() {
               <EmptyState
                 icon={Trophy}
                 title="Nothing scheduled"
-                description="Publish your first event with the form on this page. It appears in the Sodia app for people to sign up."
+                description="Events you publish are listed here with their sign-ups. Each one appears in the Sodia app for people to sign up."
+                action={
+                  <a href="#new-event" className={buttonClasses("primary", "sm")}>
+                    Publish your first event
+                  </a>
+                }
               />
             ) : (
               <EventTable events={upcoming} past={false} />
@@ -106,7 +112,7 @@ export default async function EventsPage() {
           </CardContent>
         </Card>
 
-        <Card className="self-start">
+        <Card id="new-event" className="scroll-mt-24 self-start">
           <CardHeader>
             <CardTitle>New event</CardTitle>
           </CardHeader>

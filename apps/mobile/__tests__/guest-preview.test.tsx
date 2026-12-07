@@ -1,6 +1,6 @@
 /**
- * Offline preview (no Supabase config): a guest still gets the sample venues and
- * sample plans, an empty wallet, and a sign-in prompt where an account is needed.
+ * No Supabase config: a guest gets an app with nothing invented in it. No venues,
+ * an empty wallet, and a sign-in prompt where an account is needed.
  * Renders the app exactly as Expo Go starts it: app/index.tsx → AuthGate → App.
  */
 import React from "react";
@@ -12,7 +12,7 @@ const METRICS = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top:
 
 jest.setTimeout(30000);
 
-it("keeps the guest preview working: sample venues, sample plans, empty wallet, sign-in prompts", async () => {
+it("shows a guest an empty app: no sample venues, empty wallet, sign-in prompts", async () => {
   render(
     <SafeAreaProvider initialMetrics={METRICS}>
       <Page />
@@ -21,15 +21,10 @@ it("keeps the guest preview working: sample venues, sample plans, empty wallet, 
   fireEvent.press(await screen.findByText("Continue as guest", {}, { timeout: 10000 }));
   await screen.findByText("Your feed is empty", {}, { timeout: 10000 });
 
-  // Venues: the bundled samples, each opening a sheet with sample plans.
+  // Venues: none are bundled with the app.
   fireEvent.press(screen.getByLabelText("Venues"));
-  fireEvent.press(await screen.findByLabelText("Metro Core Arena. See plans"));
-  expect(await screen.findByText("CHOOSE A PLAN")).toBeTruthy();
-  expect(screen.getByText("All-Access Day Pass")).toBeTruthy();
-  expect(screen.getByText("Proceed to Checkout")).toBeTruthy();
-  fireEvent.press(screen.getByText("Proceed to Checkout"));
-  expect(await screen.findByText("Sign In to Buy")).toBeTruthy();
-  fireEvent.press(screen.getByText("Close"));
+  expect(await screen.findByText("No venues yet")).toBeTruthy();
+  expect(screen.queryByText(/Metro Core Arena/)).toBeNull();
 
   // Wallet: nothing invented, one way forward.
   fireEvent.press(screen.getByLabelText("Wallet"));

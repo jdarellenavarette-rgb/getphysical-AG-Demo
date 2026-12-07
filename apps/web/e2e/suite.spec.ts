@@ -22,6 +22,11 @@ test.describe("signed in", () => {
     page = await browser.newPage();
     page.on("pageerror", (error) => pageErrors.push(error.message));
     await page.goto("/login");
+    // The first-run tour covers the page until it is finished or skipped. It has its own test
+    // below; everywhere else this account counts as having seen it.
+    await page.evaluate(() => {
+      document.cookie = "gp_tour_seen=1; path=/; max-age=31536000; samesite=lax";
+    });
     const form = page.locator('form:has(input[name="password"])');
     await form.locator('input[name="email"]').fill(email ?? "");
     await form.locator('input[name="password"]').fill(password ?? "");
@@ -222,7 +227,30 @@ test.describe("signed in", () => {
     await expect(header().getByText(businessName, { exact: true })).toBeVisible({ timeout: 30_000 });
   });
 
-  test("demo workspaces can be removed and brought back", async () => {
+  /**
+   * Nothing in the app creates demo workspaces any more: they are scaffolding for these tests,
+   * made straight in the database (see prepare-local.mjs). This puts back the ones a test removed.
+   */
+  async function recreateDemoWorkspaces() {
+    const apiUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!apiUrl || !anonKey) throw new Error("NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY are not set.");
+    const post = async (path: string, bearer: string, body: object) => {
+      const response = await fetch(`${apiUrl}${path}`, {
+        method: "POST",
+        headers: { apikey: anonKey, Authorization: `Bearer ${bearer}`, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!response.ok) throw new Error(`${path} failed with ${response.status}`);
+      return (await response.json()) as unknown;
+    };
+    const session = (await post("/auth/v1/token?grant_type=password", anonKey, { email, password })) as {
+      access_token: string;
+    };
+    await post("/rest/v1/rpc/create_demo_venue", session.access_token, {});
+  }
+
+  test("demo workspaces can be removed, and the app offers no way to open them", async () => {
     await switchTo(businessName);
     await open("/settings");
     await expect(page.locator("#businesses")).toContainText("(Demo)");
@@ -231,13 +259,11 @@ test.describe("signed in", () => {
     await open("/settings");
     await expect(page.locator("#businesses")).not.toContainText("(Demo)");
 
-    // Opening the demo again restores the same workspaces.
-    await expect(async () => {
-      if (new URL(page.url()).pathname === "/settings") {
-        await page.getByRole("button", { name: "Open a demo venue" }).click({ timeout: 3_000 });
-      }
-      await page.waitForURL((url) => url.pathname === "/", { timeout: 20_000 });
-    }).toPass({ timeout: 90_000 });
+    await expect(page.getByRole("button", { name: /demo/i })).toHaveCount(0);
+
+    // Put the test scaffolding back for the tests that follow.
+    await recreateDemoWorkspaces();
+    await open("/settings");
     expect((await listBusinesses()).filter((name) => name.includes("(Demo)")).length).toBe(4);
 
     // Leave the account as it started: the test business closed and out of the way.
@@ -245,6 +271,30 @@ test.describe("signed in", () => {
     await open("/settings");
     await confirmAction("Close this business", "Yes, close it");
     await expect(header().getByText(businessName, { exact: true })).toHaveCount(0, { timeout: 30_000 });
+  });
+
+  test("the tour can be replayed from Settings, walked through and skipped", async () => {
+    await open("/settings");
+    const tour = page.getByRole("dialog");
+    await expect(tour).toHaveCount(0);
+    await page.getByRole("button", { name: "Take the tour" }).click();
+    await expect(tour).toContainText("Step 1 of");
+    await expect(tour).toContainText("Welcome to");
+
+    // The second stop points at the first menu item and names it.
+    // (The menu's very first link is the logo, so look for the first section instead.)
+    const firstItem = (await menu().locator("a[data-tour]").first().innerText()).trim();
+    await tour.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(tour).toContainText("Step 2 of");
+    await expect(tour.getByRole("heading")).toHaveText(firstItem);
+    await tour.getByRole("button", { name: "Back", exact: true }).click();
+    await expect(tour).toContainText("Step 1 of");
+
+    await tour.getByRole("button", { name: "Skip tour" }).click();
+    await expect(tour).toHaveCount(0);
+    // Skipping is remembered: the tour does not open by itself on the next page.
+    await open("/");
+    await expect(tour).toHaveCount(0);
   });
 
   test("a section outside the workspace is not found", async () => {

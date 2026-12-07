@@ -5,8 +5,6 @@ export interface PassPurchase {
   baseAmountPhp: number;
   billingKind: "one_time_pass" | "recurring_subscription";
   facilityName: string;
-  /** True when no payment was taken (signed-out product preview). */
-  isPreview: boolean;
 }
 
 export function formatPhp(amount: number): string {

@@ -199,12 +199,12 @@ Still open on mobile:
 
 - No signal for "payment confirmed": the wallet polls for about three minutes after checkout opens. A realtime subscription on `passes` would be more direct.
 - One-tap copy of the username needs `expo-clipboard`, which is not on the approved list.
-- Sample coaches, clubs and the court grid are hidden when a backend is configured, because nothing behind them can be sold yet.
+- The sample venues, coaches, clubs and court grid were removed from the app on 2026-12-07. Discover lists only venues read from the database.
 - After joining by venue code, "View passes" opens the web link instead of the in-app venue sheet.
 
 ## Demo venue
 
-`create_demo_venue()` (test mode only) gives the signed-in person a sample gym they own. The Business Suite offers it on first run. Sample members use `@demo.getphysical.test` addresses and cannot sign in.
+`create_demo_venue()` (test mode only) gives the signed-in person a sample gym they own. The Business Suite no longer offers it (buttons removed 2026-12-07); the browser tests call it directly, and Settings still lets someone remove demo workspaces they already have. Sample members use `@demo.getphysical.test` addresses and cannot sign in.
 
 ## What web will not do without agreement
 

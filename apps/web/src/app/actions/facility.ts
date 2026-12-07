@@ -96,26 +96,6 @@ export async function selectFacility(facilityId: string): Promise<void> {
   }
 }
 
-/** Test mode only: give the signed-in person a ready-made demo venue and switch to it. */
-export async function openDemoVenue(_prev: FacilityFormState, _formData: FormData): Promise<FacilityFormState> {
-  const supabase = await createServerSupabase();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) redirect("/login");
-
-  const { data, error } = await supabase.rpc("create_demo_venue");
-  if (error || !data) {
-    return {
-      status: "error",
-      message: error?.message.includes("DEMO_DISABLED")
-        ? "Demo venues aren't available here."
-        : "We couldn't set up the demo venue. Please retry.",
-    };
-  }
-  (await cookies()).set(ACTIVE_FACILITY_COOKIE, data, activeFacilityCookieOptions);
-  revalidatePath("/", "layout");
-  redirect("/");
-}
-
 const lifecycleErrors = {
   FORBIDDEN: "Only the owner can do that.",
   OWNER_CANNOT_LEAVE: "The owner can't leave. Hand the business to someone on the team first, or close it.",
@@ -165,7 +145,7 @@ export async function leaveBusiness(): Promise<ActionResult> {
   return { ok: true, message: `You have left ${active.name}.` };
 }
 
-/** Take the demo workspaces off your account. Opening the demo again brings them back. */
+/** Take the demo workspaces off your account. Nothing in the app creates them any more. */
 export async function removeDemoWorkspaces(): Promise<ActionResult> {
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.rpc("remove_demo_workspaces");

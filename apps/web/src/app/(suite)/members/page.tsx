@@ -140,7 +140,7 @@ export default async function MembersPage({
       </div>
 
       <div className="mb-6 grid gap-6 lg:grid-cols-2">
-        <Card>
+        <Card id="add-member" className="scroll-mt-24">
           <CardContent>
             <AddMemberForm />
             <div className="mt-2 border-t border-border pt-5">
@@ -180,11 +180,16 @@ export default async function MembersPage({
         {total === 0 ? (
           <EmptyState
             icon={Users}
-            title="No members yet"
+            title={`No ${noun} yet`}
             description={
               usesPasses
                 ? "Add someone above by their Sodia username, or show the venue code. People who buy a pass in the app appear here automatically."
                 : "Add someone above by their Sodia username, or show the join code for people to scan."
+            }
+            action={
+              <a href="#add-member" className={buttonClasses("primary", "sm")}>
+                Add your first {workspace.people.one}
+              </a>
             }
           />
         ) : shown === 0 ? (

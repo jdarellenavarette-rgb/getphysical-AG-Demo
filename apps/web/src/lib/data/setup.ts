@@ -1,5 +1,6 @@
 import "server-only";
 import type { BusinessKind } from "sodia-core";
+import { readSetupPreferences, type SetupPreferences } from "../setup-preferences";
 import { createServerSupabase } from "../supabase/server";
 
 export interface SetupStep {
@@ -9,23 +10,42 @@ export interface SetupStep {
   href: string;
   action: string;
   done: boolean;
+  /** Can be set aside: the business works without it, and it can be filled in later. */
+  optional?: boolean;
+  /** Set aside for later by this person. Only ever true for an optional step that is not done. */
+  skipped: boolean;
 }
+
+/** A step as each workspace defines it, before this person's choices are applied. */
+type StepDefinition = Omit<SetupStep, "skipped">;
 
 export interface SetupProgress {
   steps: SetupStep[];
   doneCount: number;
+  skippedCount: number;
+  /** Nothing left to show: every step is done or set aside, or the guide was put away. */
   complete: boolean;
 }
 
-function summarise(steps: SetupStep[]): SetupProgress {
+function summarise(definitions: StepDefinition[], preferences: SetupPreferences): SetupProgress {
+  const steps = definitions.map((step) => ({
+    ...step,
+    skipped: !step.done && Boolean(step.optional) && preferences.skipped.has(step.id),
+  }));
   const doneCount = steps.filter((s) => s.done).length;
-  return { steps, doneCount, complete: doneCount === steps.length };
+  const skippedCount = steps.filter((s) => s.skipped).length;
+  return {
+    steps,
+    doneCount,
+    skippedCount,
+    complete: preferences.hidden || doneCount + skippedCount === steps.length,
+  };
 }
 
 const HEAD = { count: "exact", head: true } as const;
 
 /** What a new gym or studio still has to do before it is really operating. */
-async function gymSetup(facilityId: string): Promise<SetupProgress> {
+async function gymSetup(facilityId: string): Promise<StepDefinition[]> {
   const supabase = await createServerSupabase();
   const [venue, plans, payout, mode, members, scans] = await Promise.all([
     supabase.from("facilities").select("address, hours").eq("id", facilityId).single(),
@@ -43,9 +63,10 @@ async function gymSetup(facilityId: string): Promise<SetupProgress> {
   if (error) throw new Error("Could not load your setup progress.", { cause: error });
 
   const payoutsReady = Boolean(payout.data?.charges_enabled) && (!payout.data?.is_sandbox || mode.data === "sandbox");
-  return summarise([
+  return [
     {
       id: "details",
+      optional: true,
       title: "Add your address and opening hours",
       description: "So members can find you and know when you're open.",
       href: "/settings",
@@ -62,6 +83,7 @@ async function gymSetup(facilityId: string): Promise<SetupProgress> {
     },
     {
       id: "payouts",
+      optional: true,
       title: "Set up payouts",
       description: "Members can only buy once you can be paid.",
       href: "/payouts",
@@ -78,17 +100,18 @@ async function gymSetup(facilityId: string): Promise<SetupProgress> {
     },
     {
       id: "checkin",
+      optional: true,
       title: "Check a member in",
       description: "Scan a membership card at the front desk.",
       href: "/check-in",
       action: "Open check-in",
       done: (scans.count ?? 0) > 0,
     },
-  ]);
+  ];
 }
 
 /** A club is ready once it has courts, players and a booking on the calendar. */
-async function clubSetup(facilityId: string): Promise<SetupProgress> {
+async function clubSetup(facilityId: string): Promise<StepDefinition[]> {
   const supabase = await createServerSupabase();
   const [venue, courts, players, bookings] = await Promise.all([
     supabase.from("facilities").select("address, hours").eq("id", facilityId).single(),
@@ -98,9 +121,10 @@ async function clubSetup(facilityId: string): Promise<SetupProgress> {
   ]);
   const error = venue.error ?? courts.error ?? players.error ?? bookings.error;
   if (error) throw new Error("Could not load your setup progress.", { cause: error });
-  return summarise([
+  return [
     {
       id: "details",
+      optional: true,
       title: "Add your address and opening hours",
       description: "So players can find you and know when you're open.",
       href: "/settings",
@@ -125,23 +149,24 @@ async function clubSetup(facilityId: string): Promise<SetupProgress> {
     },
     {
       id: "booking",
+      optional: true,
       title: "Take your first booking",
       description: "Book a court for someone at the desk.",
       href: "/schedule",
       action: "Open the calendar",
       done: (bookings.count ?? 0) > 0,
     },
-  ]);
+  ];
 }
 
 /** A coach is ready once someone has accepted their invitation. */
-async function coachSetup(userId: string): Promise<SetupProgress> {
+async function coachSetup(userId: string): Promise<StepDefinition[]> {
   const supabase = await createServerSupabase();
   const links = () => supabase.from("coach_clients").select("client_id", HEAD).eq("coach_id", userId);
   const [invited, accepted] = await Promise.all([links(), links().eq("status", "ACTIVE")]);
   const error = invited.error ?? accepted.error;
   if (error) throw new Error("Could not load your setup progress.", { cause: error });
-  return summarise([
+  return [
     {
       id: "invite",
       title: "Invite your first client",
@@ -152,22 +177,23 @@ async function coachSetup(userId: string): Promise<SetupProgress> {
     },
     {
       id: "accepted",
+      optional: true,
       title: "Have a client accept",
       description: "Their training shows up here once they agree to be coached by you.",
       href: "/clients",
       action: "See invitations",
       done: (accepted.count ?? 0) > 0,
     },
-  ]);
+  ];
 }
 
 /** An organizer is ready once an event is published, has sign-ups, and someone has been checked in. */
-async function organizerSetup(facilityId: string): Promise<SetupProgress> {
+async function organizerSetup(facilityId: string): Promise<StepDefinition[]> {
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.rpc("facility_events", { p_facility_id: facilityId });
   if (error) throw new Error("Could not load your setup progress.", { cause: error });
   const events = data ?? [];
-  return summarise([
+  return [
     {
       id: "event",
       title: "Publish your first event",
@@ -178,6 +204,7 @@ async function organizerSetup(facilityId: string): Promise<SetupProgress> {
     },
     {
       id: "signup",
+      optional: true,
       title: "Get your first sign-up",
       description: "Share the event code; people sign up by scanning it in the Sodia app.",
       href: "/events",
@@ -186,19 +213,31 @@ async function organizerSetup(facilityId: string): Promise<SetupProgress> {
     },
     {
       id: "arrival",
+      optional: true,
       title: "Check someone in on the day",
       description: "Open the event and mark people as they arrive.",
       href: "/events",
       action: "Open events",
       done: events.some((event) => event.checked_in > 0),
     },
-  ]);
+  ];
 }
 
 /** What a new business still has to do before it is really operating: different for each kind. */
-export function loadSetupProgress(facilityId: string, kind: BusinessKind, userId: string): Promise<SetupProgress> {
-  if (kind === "CLUB") return clubSetup(facilityId);
-  if (kind === "COACH") return coachSetup(userId);
-  if (kind === "ORGANIZER") return organizerSetup(facilityId);
-  return gymSetup(facilityId);
+export async function loadSetupProgress(
+  facilityId: string,
+  kind: BusinessKind,
+  userId: string,
+): Promise<SetupProgress> {
+  const [steps, preferences] = await Promise.all([
+    kind === "CLUB"
+      ? clubSetup(facilityId)
+      : kind === "COACH"
+        ? coachSetup(userId)
+        : kind === "ORGANIZER"
+          ? organizerSetup(facilityId)
+          : gymSetup(facilityId),
+    readSetupPreferences(facilityId),
+  ]);
+  return summarise(steps, preferences);
 }

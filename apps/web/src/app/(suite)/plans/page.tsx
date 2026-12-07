@@ -1,4 +1,5 @@
 import { Tags } from "lucide-react";
+import { buttonClasses } from "../../../components/ui/button";
 import { calculateHybridServiceFee, describeProductLength, type FacilityProduct } from "sodia-core";
 import { Badge } from "../../../components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "../../../components/ui/card";
@@ -95,7 +96,7 @@ export default async function PlansPage({
 
         <div className="grid min-w-0 gap-6 xl:col-span-2">
           {canEdit && (
-            <Card>
+            <Card id="add-plan" className="scroll-mt-24">
               <CardHeader>
                 <CardTitle>Add a plan</CardTitle>
               </CardHeader>
@@ -134,7 +135,14 @@ export default async function PlansPage({
               <EmptyState
                 icon={Tags}
                 title="No plans yet"
-                description="Add your first plan above, for example a day pass. Members can buy it in the Sodia app once it is on sale."
+                description="Plans you add are listed here with their price and length. Start with one, for example a day pass; members can buy it in the Sodia app once it is on sale."
+                action={
+                  canEdit ? (
+                    <a href="#add-plan" className={buttonClasses("primary", "sm")}>
+                      Add your first plan
+                    </a>
+                  ) : undefined
+                }
               />
             ) : (
               <div className="pt-3">

@@ -1,4 +1,5 @@
 import { CalendarClock, Megaphone } from "lucide-react";
+import { buttonClasses } from "../../../components/ui/button";
 import { WORKSPACES } from "sodia-core";
 import { ActionButton } from "../../../components/ui/action-button";
 import { Badge } from "../../../components/ui/badge";
@@ -109,7 +110,7 @@ export default async function PostsPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">
-        <Card className="self-start lg:col-span-2">
+        <Card id="new-post" className="scroll-mt-24 self-start lg:col-span-2">
           <CardHeader>
             <CardTitle>New post</CardTitle>
           </CardHeader>
@@ -173,7 +174,12 @@ export default async function PostsPage() {
                 <EmptyState
                   icon={Megaphone}
                   title="No posts yet"
-                  description="Your first post introduces you to everyone who follows your business."
+                  description="Posts you publish are listed here. Your first one introduces you to everyone who follows your business."
+                  action={
+                    <a href="#new-post" className={buttonClasses("primary", "sm")}>
+                      Write your first post
+                    </a>
+                  }
                 />
               ) : (
                 <ul className="grid gap-3">

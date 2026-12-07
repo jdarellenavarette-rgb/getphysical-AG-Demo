@@ -1,4 +1,5 @@
 import { BellRing, ClipboardList, UserPlus } from "lucide-react";
+import { buttonClasses } from "../../../components/ui/button";
 import { ActionButton } from "../../../components/ui/action-button";
 import { ActionForm } from "../../../components/ui/action-form";
 import { Badge } from "../../../components/ui/badge";
@@ -142,7 +143,7 @@ export default async function ClientsPage() {
           </CardContent>
         </Card>
 
-        <Card className="self-start">
+        <Card id="add-client" className="scroll-mt-24 self-start">
           <CardHeader>
             <CardTitle>Add a client</CardTitle>
           </CardHeader>
@@ -189,7 +190,12 @@ export default async function ClientsPage() {
             <EmptyState
               icon={ClipboardList}
               title="No clients yet"
-              description="Invite your first client by username. They accept in the Sodia app and appear here."
+              description="Clients you invite are listed here with when they last trained. They accept in the Sodia app first."
+              action={
+                <a href="#add-client" className={buttonClasses("primary", "sm")}>
+                  Invite your first client
+                </a>
+              }
             />
           ) : (
             <Table>

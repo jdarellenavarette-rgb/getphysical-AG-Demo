@@ -22,6 +22,11 @@ test.describe("signed in", () => {
     page = await browser.newPage();
     page.on("pageerror", (error) => pageErrors.push(error.message));
     await page.goto("/login");
+    // The first-run tour covers the page until it is finished or skipped. It has its own test
+    // below; everywhere else this account counts as having seen it.
+    await page.evaluate(() => {
+      document.cookie = "gp_tour_seen=1; path=/; max-age=31536000; samesite=lax";
+    });
     const form = page.locator('form:has(input[name="password"])');
     await form.locator('input[name="email"]').fill(email ?? "");
     await form.locator('input[name="password"]').fill(password ?? "");
@@ -266,6 +271,29 @@ test.describe("signed in", () => {
     await open("/settings");
     await confirmAction("Close this business", "Yes, close it");
     await expect(header().getByText(businessName, { exact: true })).toHaveCount(0, { timeout: 30_000 });
+  });
+
+  test("the tour can be replayed from Settings, walked through and skipped", async () => {
+    await open("/settings");
+    const tour = page.getByRole("dialog");
+    await expect(tour).toHaveCount(0);
+    await page.getByRole("button", { name: "Take the tour" }).click();
+    await expect(tour).toContainText("Step 1 of");
+    await expect(tour).toContainText("Welcome to");
+
+    // The second stop points at the first menu item and names it.
+    const firstItem = (await menu().getByRole("link").first().innerText()).trim();
+    await tour.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(tour).toContainText("Step 2 of");
+    await expect(tour.getByRole("heading")).toHaveText(firstItem);
+    await tour.getByRole("button", { name: "Back", exact: true }).click();
+    await expect(tour).toContainText("Step 1 of");
+
+    await tour.getByRole("button", { name: "Skip tour" }).click();
+    await expect(tour).toHaveCount(0);
+    // Skipping is remembered: the tour does not open by itself on the next page.
+    await open("/");
+    await expect(tour).toHaveCount(0);
   });
 
   test("a section outside the workspace is not found", async () => {

@@ -81,6 +81,7 @@ export function SuiteNav({ items }: { items: SuiteNavItem[] }) {
           <Link
             key={item.href}
             href={item.href}
+            data-tour={item.icon}
             aria-current={active ? "page" : undefined}
             className={cn(
               "group flex h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-sm font-semibold whitespace-nowrap transition-colors",

@@ -17,6 +17,10 @@ How to show the Business Suite and the Sodia app working together. Last verified
 > posts or passes. The walkthrough below describes the demo workspaces as they were; accounts that already have
 > them can still use them, and remove them under Settings → Your businesses. `create_demo_venue()` remains in the
 > database for the automated browser tests only.
+>
+> In its place a new owner gets a guided tour of the menu on first sign-in (replay it under Settings → Help), a
+> getting-started list on the home screen whose optional steps can be skipped or the whole list hidden, and a
+> button on each empty page that jumps to the form for adding the first item.
 
 ## Business Suite (web)
 

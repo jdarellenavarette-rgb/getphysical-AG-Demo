@@ -18,7 +18,8 @@ getphysical-AG-Demo/
 │
 ├── apps/
 │   ├── mobile/             # Sodia — Expo (SDK 58) app: sign-in, feed, Discover, Cards, Track, Profile, role portals
-│   └── web/                # Business Suite — Next.js: GymDash / Clubdash / CoachDash (deployed on Vercel from apps/web)
+│   ├── web/                # Business Suite — Next.js: GymDash / Clubdash / CoachDash (deployed on Vercel from apps/web)
+│   └── site/               # Public website — Next.js: home page and contact form (its own Vercel project, from apps/site)
 │
 ├── packages/
 │   └── sodia-core/         # Shared TypeScript: DB types, column selectors, Zod schemas, 10-state types, TOTP, QR, fees

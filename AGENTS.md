@@ -6,6 +6,7 @@
 You must strictly place code in the correct Turborepo workspaces. Do not mix web and mobile logic.
 *   `/apps/mobile`: B2C React Native application (Expo Router strictly) — Sodia consumer harness & mobile role portals (Staff Selfie DTR/Scanner, CoachDash, Organizer Pro).
 *   `/apps/web`: B2B/B2B2C Next.js 14+ dashboards (App Router strictly) — GymDash (Registry A), Clubdash (Registry B), and CoachDash Web OS.
+*   `/apps/site`: Public marketing website (Next.js App Router). Separate from the Business Suite: no sign-in, no database, its own deployment. It may use `three` and `lenis` for its 3D and scrolling effects; see `apps/site/README.md`.
 *   `/packages/sodia-core`: Shared TypeScript core package containing Supabase database types, explicit column selectors, Zod schemas, 10-State flow contracts, WRE scoring types, TOTP/QR utilities, and cross-platform business rules.
 
 ## 2. STRICT TECH STACK & APPROVED LIBRARIES

@@ -33,6 +33,7 @@ getphysical-AG-Demo/
 └── docs/
     ├── specs/                          # Master architecture & 10-state flow matrices
     ├── BACKEND.md                      # Backend architecture, security model, deploy runbook
+    ├── DOMAINS.md                      # Which address serves what, DNS records and the settings that follow them
     ├── RUN_MOBILE.md                   # Run the app in Expo Go + troubleshooting
     ├── SOCIAL_SIGN_IN.md               # Google & Apple sign-in setup
     ├── EMAIL_AND_AUTH_LIMITS.md        # Resend + Supabase auth limits

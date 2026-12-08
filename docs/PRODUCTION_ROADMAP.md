@@ -1,6 +1,6 @@
 # Production Roadmap
 
-**Written:** 2026-11-21 · **Scope:** the Business Suite (`apps/web`), its database, and what it needs from the Sodia app · **Companion to:** `COORDINATION.md`, `DEMO.md`, `PIONEER_TEST_PLAN.md`
+**Written:** 2026-11-21 · **Scope:** the Business Suite (`apps/web`), its database, and what it needs from the GetPhysical app · **Companion to:** `COORDINATION.md`, `DEMO.md`, `PIONEER_TEST_PLAN.md`
 
 This is the map from "demo on staging" to "real businesses taking real money". It says what exists, what blocks launch, the order to do it in, who does each part, and the decisions only the owner can make.
 
@@ -118,7 +118,7 @@ Starts as soon as decisions 1 and 2 are made. The provider's approval is the lon
 | --- | ------------------------------------------------------------------------------------------------ | -------------------- | ---- |
 | C1  | Terms of service, privacy notice, merchant agreement, refund policy; consent recorded at sign-up | You (lawyer) + Suite | M    |
 | C2  | Run `PIONEER_TEST_PLAN.md` on real phones against production                                     | You + Mobile         | M    |
-| C3  | Sodia app in the app stores (or TestFlight and internal testing for the pilot)                   | Mobile + You         | L    |
+| C3  | GetPhysical app in the app stores (or TestFlight and internal testing for the pilot)             | Mobile + You         | L    |
 | C4  | Onboard two or three gyms: import their members, set up plans, train the front desk              | You + Suite          | M    |
 | C5  | A way for a gym to reach you, and a place where you see problems first                           | You                  | S    |
 
@@ -140,13 +140,13 @@ This was "Phase 3" of the earlier plan. It can run in parallel with B and C.
 
 The suite side of each exists. Until the app does these, the feature is half a feature.
 
-| #   | Work                                                                                              | Owner          | Size |
-| --- | ------------------------------------------------------------------------------------------------- | -------------- | ---- |
-| E1  | Business profile and Follow button; posts in the Sodia feed (`business_profile`, `business_feed`) | Mobile         | L    |
-| E2  | Events list and sign-up without scanning a code                                                   | Mobile         | M    |
-| E3  | Accept or decline a coach's invitation (`respond_coach_invite`)                                   | Mobile         | S    |
-| E4  | Role portals follow the four workspaces (`WORKSPACES` in `sodia-core`)                            | Mobile         | M    |
-| E5  | "Is this you?" for a contact record, replacing email-only matching                                | Mobile + Suite | M    |
+| #   | Work                                                                                                    | Owner          | Size |
+| --- | ------------------------------------------------------------------------------------------------------- | -------------- | ---- |
+| E1  | Business profile and Follow button; posts in the GetPhysical feed (`business_profile`, `business_feed`) | Mobile         | L    |
+| E2  | Events list and sign-up without scanning a code                                                         | Mobile         | M    |
+| E3  | Accept or decline a coach's invitation (`respond_coach_invite`)                                         | Mobile         | S    |
+| E4  | Role portals follow the four workspaces (`WORKSPACES` in `sodia-core`)                                  | Mobile         | M    |
+| E5  | "Is this you?" for a contact record, replacing email-only matching                                      | Mobile + Suite | M    |
 
 ### Phase F — Depth per trade · F6, F7 and F8 are on the launch path now that all four launch together
 

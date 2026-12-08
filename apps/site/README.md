@@ -1,12 +1,12 @@
-# GetPhysical website
+# Official GetPhysical website
 
-The public website for GetPhysical. It is a separate app from the Business Suite (`apps/web`): its own
+The official GetPhysical website. It is a separate app from the Business Suite (`apps/web`): its own
 Next.js project and its own deployment, sharing only the logo.
 
-| Page       | What it is                                                                                            |
-| ---------- | ----------------------------------------------------------------------------------------------------- |
-| `/`        | Home: for businesses (GymDash, Clubdash, CoachDash, Organizer Pro), for members (Sodia), how it works |
-| `/contact` | Contact and waitlist form. `/contact?role=member` opens with "I train" chosen                         |
+| Page       | What it is                                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------------- |
+| `/`        | Home: for businesses (GymDash, Clubdash, CoachDash, Organizer Pro), for members (the GetPhysical app), how it works |
+| `/contact` | Contact and waitlist form. `/contact?role=member` opens with "I train" chosen                                       |
 
 Next.js (App Router), Tailwind CSS, Lucide icons, Zod. No database.
 

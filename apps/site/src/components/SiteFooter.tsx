@@ -14,7 +14,7 @@ const COLUMNS = [
   {
     heading: "For members",
     links: [
-      { href: "/#members", label: "The Sodia app" },
+      { href: "/#members", label: "The GetPhysical app" },
       { href: "/contact?role=member", label: "Join the waitlist" },
     ],
   },

@@ -1,7 +1,7 @@
 # GetPhysical Master Ecosystem Specification & 10-State User Flow Matrix
 
 **Version:** 4.1.0 (Consolidated End-to-End Blueprint — All Gaps Resolved & Locked)  
-**Scope:** Sodia B2C (`apps/mobile`), Mobile Role Portals (`apps/mobile`), GymDash / Clubdash / CoachDash Web OS (`apps/web`), and Shared Core (`packages/sodia-core`).
+**Scope:** GetPhysical B2C (`apps/mobile`), Mobile Role Portals (`apps/mobile`), GymDash / Clubdash / CoachDash Web OS (`apps/web`), and Shared Core (`packages/sodia-core`).
 
 ---
 
@@ -42,7 +42,7 @@ Every screen, bottom sheet, and data flow across `apps/mobile` and `apps/web` mu
 7. **`permission_denied`**: Triggered when OS permission (Location, Camera, Contacts, HealthKit/Garmin, Biometrics) is denied; renders non-breaking fallback UI + `"Open Settings"` deep link.
 8. **`session_expired`**: Triggered when access JWT is stale/locked; invokes native Biometric prompt to refresh via Secure Enclave token without losing unsaved form/workout drafts.
 9. **`form_validation`**: Real-time `react-hook-form` + `zod` field-level validation (inline error copy, border highlight, shake animation, and character counters).
-10. **`success`**: Confirmed or optimistic state transition with haptic feedback, ledger/cache invalidation, and contextual next-step CTA (`"Share to Sodia"`, `"Show QR"`).
+10. **`success`**: Confirmed or optimistic state transition with haptic feedback, ledger/cache invalidation, and contextual next-step CTA (`"Share to GetPhysical"`, `"Show QR"`).
 
 ---
 
@@ -56,25 +56,25 @@ Every screen, bottom sheet, and data flow across `apps/mobile` and `apps/web` mu
 | **`empty`** | New profile setup screens start with clean guided inputs; Find Friends with zero contact matches displays `"No contacts found on GetPhysical yet"` + WRE local suggested athletes. | Queries `public.profiles` by `home_location` when contact hash intersection returns `[]`. |
 | **`loading`** | Splash renders branded emblem pulse while reading Secure Enclave; OTP & Username checks show inline spinner inside input suffix. | Asynchronous read from `expo-secure-store`; debounced RPC `check_username_available`. |
 | **`error`** | Rate-limit banner (`"Too many OTP attempts. Try again in Xm"`) or SSO handshake failure toast with `"Retry"`. | Supabase Auth rate-limit `429` or RPC exception mapped to `TenStateEnvelope` error state. |
-| **`no_internet`** | If valid token exists in Secure Enclave on launch, opens Sodia in read-only cached mode with top `"Offline Mode"` banner. On Auth screens, disables `"Send OTP"` with offline retry banner. | Hydrates TanStack Query cache from device storage; queues profile preference edits locally. |
+| **`no_internet`** | If valid token exists in Secure Enclave on launch, opens the GetPhysical app in read-only cached mode with top `"Offline Mode"` banner. On Auth screens, disables `"Send OTP"` with offline retry banner. | Hydrates TanStack Query cache from device storage; queues profile preference edits locally. |
 | **`slow_network`** | Shows `"Verifying code, connection is slow..."` helper text after `2.5s`; locks OTP boxes to prevent double-submit. | Extends RPC timeout to `15s` with idempotency key on `public.profiles` upsert. |
 | **`no_search_results`** | Home Location city/neighborhood autocomplete returns `"City not found — select nearest metro area"`. | Queries PostGIS gazetteer index; falls back to macro region coordinates. |
 | **`permission_denied`** | Contacts denied -> switches Find Friends to `"Search by @username"`. Camera/Photos denied on Avatar -> falls back to default monogram avatar picker. | Skips contact SHA-256 hashing; logs permission state locally to avoid nagging OS prompts. |
 | **`session_expired`** | Splash Condition B (token stale/locked) -> triggers native FaceID/Biometric prompt. Failure routes to Auth Landing. | Exchanges Secure Enclave refresh token for fresh short-lived access JWT. |
 | **`form_validation`** | Invalid +63 phone (inline error); wrong 6-digit OTP (horizontal shake + red border); `@username` taken (red badge + 3 live available suggestions); `DOB < 13` (`"You must be 13 or older"`, Next disabled); Goals `<1` or `>5` blocked. | Enforced via Zod schema in `sodia-core` and Postgres `CHECK` constraints on `public.profiles`. |
-| **`success`** | Valid OTP auto-advances; `"Complete Profile"` seeds WRE cold-start weights and transitions to Sodia Main Feed. | Writes `public.profiles` and `user_preferences` JSONB; initializes `user_weights`. |
+| **`success`** | Valid OTP auto-advances; `"Complete Profile"` seeds WRE cold-start weights and transitions to GetPhysical Main Feed. | Writes `public.profiles` and `user_preferences` JSONB; initializes `user_weights`. |
 
 ---
 
-### Phase 2: Sodia Social Engine, Stories, PR Challenges & Inbox (`apps/mobile`)
-* **Screens:** Sodia Main Feed (WRE Discovery Card every 4th/5th slot + Streak Chip), Story Creator & Viewer (24h expiry, Location Tags, Draggable Stamps, `"Post As"` Toggle), Post Creator & Viewer, Comments & Live Leaderboard, Repost/Quote Sheet, Create/Submit Verified PR Challenge, Activity (Heart), Inbox & DM Threads (with B2B Staff Handshake Cards & Coach Raw Data Bubbles), User/Facility/Coach Profiles, Albums (Before/After Compare), Bookmarks.
+### Phase 2: GetPhysical Social Engine, Stories, PR Challenges & Inbox (`apps/mobile`)
+* **Screens:** GetPhysical Main Feed (WRE Discovery Card every 4th/5th slot + Streak Chip), Story Creator & Viewer (24h expiry, Location Tags, Draggable Stamps, `"Post As"` Toggle), Post Creator & Viewer, Comments & Live Leaderboard, Repost/Quote Sheet, Create/Submit Verified PR Challenge, Activity (Heart), Inbox & DM Threads (with B2B Staff Handshake Cards & Coach Raw Data Bubbles), User/Facility/Coach Profiles, Albums (Before/After Compare), Bookmarks.
 
 | State | Frontend Behavior & UX | Backend / System Operation |
 | :--- | :--- | :--- |
 | **`empty`** | New user feed -> `"Follow athletes & clubs near you"` + suggested roster. Empty Activity -> `"Nothing yet. Post or accept a challenge."` Empty Bookmarks -> `"No saved items yet"` + `"Explore Discover"`. | WRE view `wre_feed_view` falls back to geo-proximate public posts when `follows` count is `0`. |
 | **`loading`** | `@shopify/flash-list` renders 3 post card skeletons and 6 circular story ring skeletons. | Fetches paginated cursor using explicit column selector (zero `select('*')`). |
 | **`error`** | Feed/Comment/Upload failure shows inline retry banner; failed DM bubble displays red `"Failed to send • Tap to retry"`. | Failed FFmpeg/Storage upload preserves local temp media URI and coordinate JSON for 1-tap retry. |
-| **`no_internet`** | Renders cached Sodia feed and cached DM threads;Likes/Bookmarks queue optimistically; Story/Post creation saves to `"Offline Drafts"`. | TanStack Query mutation queue persists likes/bookmarks and flushes on reconnect. |
+| **`no_internet`** | Renders cached GetPhysical feed and cached DM threads;Likes/Bookmarks queue optimistically; Story/Post creation saves to `"Offline Drafts"`. | TanStack Query mutation queue persists likes/bookmarks and flushes on reconnect. |
 | **`slow_network`** | Autoplay videos downgrade to static poster + tap-to-load; `"Posting..."` progress bar stays pinned at top of feed while background upload completes. | Multipart chunked upload to Supabase Storage with 720p H.264 compression. |
 | **`no_search_results`** | Inbox thread search, `@mention` lookup, or Facility tag picker shows `"No matching users or facilities"`. | Indexed prefix query on `profiles.username` and `facilities.name`. |
 | **`permission_denied`** | Story/Lift Challenge camera or mic denied -> shows Permission Primer with `"Enable Camera & Mic in Settings"` button + gallery picker fallback where allowed. | Blocks live viewfinder mount; prevents unhandled native camera crash. |
@@ -116,7 +116,7 @@ Every screen, bottom sheet, and data flow across `apps/mobile` and `apps/web` mu
 | **`permission_denied`** | Camera denied on `"Scan"` (Join Facility standee) -> switches modal to manual Facility Code / Directory Search input. Biometric denied on `"Confirm & Pay"` -> prompts device PIN/passcode fallback or blocks high-friction checkout. | Enforces high-friction auth rule on checkout while keeping QR generation zero-friction. |
 | **`session_expired`** | High-friction biometric prompt refreshes stale session directly inside the Universal Checkout sheet before executing payment hold. | Refreshes JWT prior to invoking checkout Edge Function / Server Action. |
 | **`form_validation`** | Validates Court Booking extras (date, time slot, duration, player count within court cap), Promo Code validity, Gift recipient eligibility (existing user, non-membership SKU), and Minor Age Gate (`<18` payment hard-block). | Validates via Zod + Postgres RLS and inventory capacity constraints. |
-| **`success`** | Pass injects into 3D stack with spring animation; SOA logs `"Day Pass • Twins Fitness"` (or `"Gift Sent"` / `"Gift Received"`); confirmation sheet displays `"You're in!"` with `"Show QR"` and `"Share to Sodia"`. | Writes immutable row to `ledger_transactions`, provisions `passes` row, and routes split payout via webhook. |
+| **`success`** | Pass injects into 3D stack with spring animation; SOA logs `"Day Pass • Twins Fitness"` (or `"Gift Sent"` / `"Gift Received"`); confirmation sheet displays `"You're in!"` with `"Show QR"` and `"Share to GetPhysical"`. | Writes immutable row to `ledger_transactions`, provisions `passes` row, and routes split payout via webhook. |
 
 ---
 
@@ -134,12 +134,12 @@ Every screen, bottom sheet, and data flow across `apps/mobile` and `apps/web` mu
 | **`permission_denied`** | Background Location denied in GPS Move mode -> warns `"Background tracking disabled; screen must stay on"` with Settings deep link. Barcode camera denied -> opens text search. HealthKit/Garmin denied -> shows manual sync instructions. | Degrades GPS tracker to foreground-only watcher or indoor Manual Entry mode (marked `is_manual = true`, ineligible for PR Challenges). |
 | **`session_expired`** | Never interrupts an active workout or live GPS run! Session refresh is deferred until workout completion (`"Finish"`) before cloud sync. | Local SQLite stores completed session first, then triggers biometric token refresh to upload. |
 | **`form_validation`** | Validates NASM Calculator inputs (Age, Weight, Height), 1RM Calculator inputs, Set Weight/Reps numeric bounds, and Court Post-Match Score + `@opponent` tag. | Zod validation schemas in `sodia-core`; Epley 1RM math calculated deterministically. |
-| **`success`** | Workout Finish triggers confetti modal, flags new PRs against `personal_bests`, updates weekly Streak & 12 Achievement Badges, syncs `actual_track` with CoachDash, and launches Stamp Editor (`Pinch/Drag/Tap-to-Invert`) for Sodia sharing. | Commits `workout_logs`, recalculates `personal_bests`, evaluates badge unlock triggers, and updates WRE `user_weights`. |
+| **`success`** | Workout Finish triggers confetti modal, flags new PRs against `personal_bests`, updates weekly Streak & 12 Achievement Badges, syncs `actual_track` with CoachDash, and launches Stamp Editor (`Pinch/Drag/Tap-to-Invert`) for sharing to the feed. | Commits `workout_logs`, recalculates `personal_bests`, evaluates badge unlock triggers, and updates WRE `user_weights`. |
 
 ---
 
 ### Phase 6 & 7: Settings, Safety, Moderation & Role Switching (`apps/mobile`)
-* **Screens:** Business & Operations (`Switch to Business Mode`, `Switch to Coach Dash`, Identity Chooser), Account (Payment Methods, Subscriptions & GP+, Personal Info, Privacy, Account Actions: Download Data / Deactivate / Delete Account), App Settings (Theme, Default Launch Screen `Sodia | Cards`, Streak Goal `1–7`, Notifications, Wearable Integrations, Permissions Overview), Support & Legal (Contextual Support Chat with `transaction_id` pre-attached), Report/Block/Mute Sheets.
+* **Screens:** Business & Operations (`Switch to Business Mode`, `Switch to Coach Dash`, Identity Chooser), Account (Payment Methods, Subscriptions & GP+, Personal Info, Privacy, Account Actions: Download Data / Deactivate / Delete Account), App Settings (Theme, Default Launch Screen `Feed | Cards`, Streak Goal `1–7`, Notifications, Wearable Integrations, Permissions Overview), Support & Legal (Contextual Support Chat with `transaction_id` pre-attached), Report/Block/Mute Sheets.
 
 | State | Frontend Behavior & UX | Backend / System Operation |
 | :--- | :--- | :--- |
@@ -169,7 +169,7 @@ Every screen, bottom sheet, and data flow across `apps/mobile` and `apps/web` mu
 | **`error`** | **Deep Dive 28:** Tablet camera hardware failure -> Staff taps `"Manual Lookup / Keyboard"` to check in member by Phone/Name (logged as `manual_staff_override`). Cascading tournament refund failure -> Stripe issues negative balance fallback on organizer wallet. | Logs all manual overrides and blind-count discrepancies outside branch tolerance to Manager's `"Needs Attention"` queue. |
 | **`no_internet`** | **Deep Dive 1 & 17:** GymDash Quickdash tablet flashes `"OFFLINE"` badge in Top Command Bar; scanner verifies member QRs/6-digit TOTPs against local SQLite `active_passes` cache; Cash POS sales queue locally with idempotency keys and sync automatically via WebSocket on reconnect. | Local SQLite cache downloaded at shift start; flushes `local_sqlite_queue` to `ledger_transactions` upon reconnection. |
 | **`slow_network`** | Live `"Inside Now"` counter and Game-Day Bracket scores update optimistically on local terminal while Supabase Realtime broadcast propagates; POS locks `"Provision"` button during tender to prevent duplicate ledger rows. | Idempotent Next.js Server Actions backed by `idempotency_key` unique constraint on `ledger_transactions`. |
-| **`no_search_results`** | Walk-in phone lookup on POS Data Gate returns `"No Sodia profile found"` -> offers `"New Offline Walk-In"` (prints receipt with Claim QR for later OTP digitization). | Queries `public.profiles` and `offline_members` (from Legacy CSV Import). |
+| **`no_search_results`** | Walk-in phone lookup on POS Data Gate returns `"No GetPhysical profile found"` -> offers `"New Offline Walk-In"` (prints receipt with Claim QR for later OTP digitization). | Queries `public.profiles` and `offline_members` (from Legacy CSV Import). |
 | **`permission_denied`** | Staff Mobile Selfie Clock-In outside facility geofence or with Camera/GPS denied -> hard-blocks HR Clock-In (`"Must be on-site with camera & location enabled"`). | Validates Haversine distance against `facilities.lat/lng` before inserting attendance record. |
 | **`session_expired`** | POS Register Float Gate and Manager Override / Void actions require active Staff/Manager 4-digit PIN (or remote Manager biometric push approval) independent of browser session. | Decouples HR attendance from Cash Drawer liability; binds every till transaction to `active_shift_id`. |
 | **`form_validation`** | **POS Mixed Cart Rule:** Adding an `[Access]` SKU + `[Store]` SKU dynamically disables `[Pay via App]` to protect platform split routing, forcing unified Cash/External Terminal tender. **SKU Engine:** Blocks hard deletes and overwrites (creates `V2` row and sets `V1` to `hidden_from_new_sales`). **RLS Caps:** Rejects 20th free Community Club member or 4th free Coach client. | Enforced via Postgres triggers (append-only ledger immutability), spatial parent/child lock constraints, and Supabase RLS policies. |

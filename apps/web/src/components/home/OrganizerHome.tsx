@@ -98,7 +98,7 @@ export async function OrganizerHome({ session }: { session: ActiveSuiteSession }
               <EmptyState
                 icon={Trophy}
                 title="No event scheduled"
-                description="Publish a tournament, race or open-play day. People sign up by scanning its code in the Sodia app."
+                description="Publish a tournament, race or open-play day. People sign up by scanning its code in the GetPhysical app."
               />
             )}
           </CardContent>

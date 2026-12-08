@@ -242,7 +242,7 @@ export default async function SchedulePage({
                 </ActionForm>
                 <p className="mt-2 text-sm text-muted-foreground">
                   {hasPrices ? "The price is worked out from the court's rate. " : ""}Bookings are taken at the desk for
-                  now. Booking and paying from the Sodia app is not available yet.
+                  now. Booking and paying from the GetPhysical app is not available yet.
                 </p>
               </CardContent>
             </Card>
@@ -432,7 +432,7 @@ export default async function SchedulePage({
                       className="mt-0.5 size-5 accent-primary"
                     />
                     <span>
-                      Take bookings from the Sodia app
+                      Take bookings from the GetPhysical app
                       <span className="block font-normal text-muted-foreground">
                         People book free slots themselves, up to three at a time and 30 days ahead. Bookings arrive
                         unpaid; record the payment at the desk.

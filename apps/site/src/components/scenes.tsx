@@ -195,7 +195,7 @@ export function EventScene({ className }: { className?: string }) {
   );
 }
 
-/** Real screens from the Sodia app (public/app). Each is 780 by 1688 pixels. */
+/** Real screens from the GetPhysical app (public/app). Each is 780 by 1688 pixels. */
 export const APP_SCREENS = {
   venuesMap: {
     src: "/app/venues-map.webp",

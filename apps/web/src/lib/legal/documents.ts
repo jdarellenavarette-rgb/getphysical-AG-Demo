@@ -1,5 +1,5 @@
 /**
- * The platform's legal documents, as shown in the Business Suite and linked from the Sodia app.
+ * The platform's legal documents, as shown in the Business Suite and linked from the GetPhysical app.
  *
  * THESE ARE DRAFTS. They describe how the platform actually works today and follow the structure
  * such documents normally have in the Philippines, but they have not been reviewed by a lawyer and
@@ -33,14 +33,14 @@ export interface LegalDocument {
 const terms: LegalDocument = {
   slug: "terms",
   title: "Terms of Service",
-  audience: "Everyone who uses the Sodia app or the GetPhysical Business Suite",
+  audience: "Everyone who uses the GetPhysical app or the GetPhysical Business Suite",
   summary:
     "The rules for using GetPhysical: your account, what you can and cannot do, how purchases work, and the limits of our responsibility.",
   sections: [
     {
       heading: "1. Who we are and what this covers",
       body: [
-        `GetPhysical is operated by ${COMPANY} ("GetPhysical", "we"). These terms cover the Sodia mobile app and the GetPhysical Business Suite (together, the "Service").`,
+        `GetPhysical is operated by ${COMPANY} ("GetPhysical", "we"). These terms cover the GetPhysical mobile app and the GetPhysical Business Suite (together, the "Service").`,
         'The Service connects people who train with the gyms, studios, sports clubs, coaches and event organizers that serve them (each a "Business"). Businesses are independent. They are not our employees, agents or partners, and they set their own prices, rules and schedules.',
         "By creating an account or using the Service you agree to these terms and to the Privacy Notice. If you run a Business on the Service, the Business Terms also apply.",
       ],
@@ -124,7 +124,7 @@ const terms: LegalDocument = {
 const privacy: LegalDocument = {
   slug: "privacy",
   title: "Privacy Notice",
-  audience: "Everyone who uses the Sodia app or the GetPhysical Business Suite",
+  audience: "Everyone who uses the GetPhysical app or the GetPhysical Business Suite",
   summary:
     "What personal information we collect, why, who sees it, how long we keep it, and your rights under the Data Privacy Act of 2012.",
   sections: [
@@ -231,7 +231,7 @@ const businessTerms: LegalDocument = {
     {
       heading: "2. What GetPhysical provides",
       body: [
-        "A workspace for your kind of business in the Business Suite, a profile in the Sodia app, and the tools described there: member and customer records, check-in, court scheduling, events, client lists, messaging, posts, plans and prices, and sales records.",
+        "A workspace for your kind of business in the Business Suite, a profile in the GetPhysical app, and the tools described there: member and customer records, check-in, court scheduling, events, client lists, messaging, posts, plans and prices, and sales records.",
         "We may add, change or retire features. We will give reasonable notice before removing a feature you rely on.",
       ],
     },
@@ -308,7 +308,7 @@ const businessTerms: LegalDocument = {
 const refunds: LegalDocument = {
   slug: "refunds",
   title: "Refund and Cancellation Policy",
-  audience: "Anyone who buys in the Sodia app, and every business that sells there",
+  audience: "Anyone who buys in the GetPhysical app, and every business that sells there",
   summary:
     "When you can cancel or get your money back, who decides, and how a refund is made. Businesses may be more generous than this, never less.",
   sections: [

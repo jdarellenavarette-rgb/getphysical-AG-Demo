@@ -98,7 +98,7 @@ export function OrganizerMeetModal({ visible, onClose }: OrganizerMeetModalProps
             <View style={[styles.splitLedgerBox, { backgroundColor: colors.bgCardSecondary }]}>
               <Shield size={14} color="#10B981" />
               <Text style={[styles.splitLedgerText, { color: colors.textSecondary }]}>
-                Escrow Active: ₱150/player fee collected automatically via Sodia Split.
+                Escrow Active: ₱150/player fee collected automatically via GetPhysical Split.
               </Text>
             </View>
           </View>

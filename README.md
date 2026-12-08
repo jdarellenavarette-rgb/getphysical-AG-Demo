@@ -1,6 +1,6 @@
 # GetPhysical: The Fitness Super App Ecosystem
 
-**GetPhysical** is a B2B2C fitness ecosystem. We provide enterprise-grade, free operational software to physical gyms and sports clubs (**GymDash**, **Clubdash**, **CoachDash**, and **Organizer Pro**). By powering the facility's front desk, spatial court bookings, and access gates, we drive their consumer base to download the **Sodia** mobile app to gain physical entry, track workouts, and book services.
+**GetPhysical** is a B2B2C fitness ecosystem. We provide enterprise-grade, free operational software to physical gyms and sports clubs (**GymDash**, **Clubdash**, **CoachDash**, and **Organizer Pro**). By powering the facility's front desk, spatial court bookings, and access gates, we drive their consumer base to download the **GetPhysical** mobile app to gain physical entry, track workouts, and book services.
 
 ## Repository Map (Turborepo + pnpm)
 
@@ -17,9 +17,9 @@ getphysical-AG-Demo/
 ├── .github/workflows/      # CI: typecheck, unit + launch tests, web build, database tests
 │
 ├── apps/
-│   ├── mobile/             # Sodia — Expo (SDK 58) app: sign-in, feed, Discover, Cards, Track, Profile, role portals
+│   ├── mobile/             # GetPhysical app — Expo (SDK 58) app: sign-in, feed, Discover, Cards, Track, Profile, role portals
 │   ├── web/                # Business Suite — Next.js: GymDash / Clubdash / CoachDash (deployed on Vercel from apps/web)
-│   └── site/               # Public website — Next.js: home page and contact form (its own Vercel project, from apps/site)
+│   └── site/               # Official GetPhysical website — Next.js: home page and contact form (its own Vercel project, from apps/site)
 │
 ├── packages/
 │   └── sodia-core/         # Shared TypeScript: DB types, column selectors, Zod schemas, 10-state types, TOTP, QR, fees

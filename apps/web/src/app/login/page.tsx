@@ -60,7 +60,7 @@ export default async function LoginPage({
             </ul>
           </div>
           <p className="text-sm text-zinc-400 min-[1800px]:text-base">
-            Connected to the Sodia app your members, players and clients already use.
+            Connected to the GetPhysical app your members, players and clients already use.
           </p>
         </div>
       </section>
@@ -72,7 +72,7 @@ export default async function LoginPage({
             Sign in
           </h1>
           <p className="mt-2 mb-7 text-muted-foreground min-[1800px]:text-lg">
-            Use the same account you use in the Sodia app.
+            Use the same account you use in the GetPhysical app.
           </p>
           {params.error === "link_expired" && (
             <div className="mb-5">

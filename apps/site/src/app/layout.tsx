@@ -6,7 +6,7 @@ import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const DESCRIPTION =
-  "GetPhysical runs the front desk, courts, classes and client lists for gyms, clubs, coaches and organizers, and gives their members Sodia: the app that gets them through the door.";
+  "GetPhysical runs the front desk, courts, classes and client lists for gyms, clubs, coaches and organizers, and gives their members the GetPhysical app, which gets them through the door.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

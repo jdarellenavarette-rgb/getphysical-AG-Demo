@@ -8,7 +8,7 @@ import { ContactForm } from "./ContactForm";
 export const metadata: Metadata = {
   title: "Get in touch",
   description:
-    "Bring your gym, club, coaching business or events onto GetPhysical, or join the waitlist for the Sodia app.",
+    "Bring your gym, club, coaching business or events onto GetPhysical, or join the waitlist for the GetPhysical app.",
   alternates: { canonical: "/contact" },
 };
 

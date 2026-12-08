@@ -10,7 +10,7 @@ import { Button } from "./button";
 import { Label } from "./input";
 
 interface MessagePeopleProps {
-  /** Sodia accounts to write to. People added at the desk without an account can't be messaged. */
+  /** GetPhysical accounts to write to. People added at the desk without an account can't be messaged. */
   userIds: string[];
   /** Who this reaches, as it reads on the button: "everyone signed up", "Ana". */
   audience: string;

@@ -117,7 +117,7 @@ const STEPS = [
   },
   {
     title: "Members join with a code",
-    body: "Each business has its own code. Members enter it in Sodia and are matched to their record.",
+    body: "Each business has its own code. Members enter it in the GetPhysical app and are matched to their record.",
   },
   {
     title: "Everyone scans in",
@@ -295,9 +295,10 @@ export default function HomePage() {
       {/* Members */}
       <section id="members" className="mx-auto max-w-6xl px-5 pb-20 sm:px-8 lg:pb-24">
         <div className="mx-auto max-w-3xl text-center">
-          <h2 className={HEADLINE}>Sodia is how you walk in</h2>
+          <h2 className={HEADLINE}>The GetPhysical app is how you walk in</h2>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
-            Sodia is being tested with its first venues. Leave your email and we will tell you when it opens.
+            The GetPhysical app is being tested with its first venues. Leave your email and we will tell you when it
+            opens.
           </p>
           <ButtonLink href="/contact?role=member" className="mt-8">
             Join the waitlist

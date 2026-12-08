@@ -229,8 +229,8 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
               </Label>
             </ActionForm>
             <p className="mt-2 text-sm text-muted-foreground">
-              Times are in Philippine time. Places are booked at the desk for now; booking from the Sodia app arrives
-              with the app&apos;s next update.
+              Times are in Philippine time. Places are booked at the desk for now; booking from the GetPhysical app
+              arrives with the app&apos;s next update.
             </p>
           </CardContent>
         </Card>

@@ -3,7 +3,7 @@ import { ActionForm } from "../../../components/ui/action-form";
 import { Input, Label } from "../../../components/ui/input";
 import { addDeskContact } from "../../actions/contacts";
 
-/** For someone who is not on the Sodia app: a walk-in, or a regular who books by phone. */
+/** For someone who is not on the GetPhysical app: a walk-in, or a regular who books by phone. */
 export function AddContactForm() {
   return (
     <ActionForm

@@ -109,7 +109,7 @@ export default async function MembersPage({
           usesPasses
             ? `Everyone connected to your ${workspace.noun}. Active means they hold a valid pass today.`
             : active.kind === "ORGANIZER"
-              ? "Everyone who follows your events. They join by scanning your code in the Sodia app."
+              ? "Everyone who follows your events. They join by scanning your code in the GetPhysical app."
               : `Everyone who belongs to your ${workspace.noun}.`
         }
         actions={
@@ -183,8 +183,8 @@ export default async function MembersPage({
             title="No members yet"
             description={
               usesPasses
-                ? "Add someone above by their Sodia username, or show the venue code. People who buy a pass in the app appear here automatically."
-                : "Add someone above by their Sodia username, or show the join code for people to scan."
+                ? "Add someone above by their GetPhysical username, or show the venue code. People who buy a pass in the app appear here automatically."
+                : "Add someone above by their GetPhysical username, or show the join code for people to scan."
             }
           />
         ) : shown === 0 ? (

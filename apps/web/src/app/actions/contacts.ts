@@ -19,7 +19,7 @@ const contactSchema = z.object({
 });
 
 /**
- * Add someone who is not on the Sodia app yet: a walk-in, or a regular who books by phone.
+ * Add someone who is not on the GetPhysical app yet: a walk-in, or a regular who books by phone.
  * If they later join with the same confirmed email, the record is matched to their account.
  */
 export async function addDeskContact(_prev: FormState, formData: FormData): Promise<FormState> {

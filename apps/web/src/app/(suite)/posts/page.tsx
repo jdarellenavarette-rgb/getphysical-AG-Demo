@@ -102,8 +102,8 @@ export default async function PostsPage() {
 
       <div className="mb-6">
         <Notice tone="warning" role="note">
-          Posts are stored and scheduled today. They appear on your profile and in followers&apos; feeds once the Sodia
-          app&apos;s next update adds business profiles. To reach people right now, tick &quot;Also send to
+          Posts are stored and scheduled today. They appear on your profile and in followers&apos; feeds once the
+          GetPhysical app&apos;s next update adds business profiles. To reach people right now, tick &quot;Also send to
           members&apos; inboxes&quot; when you post.
         </Notice>
       </div>

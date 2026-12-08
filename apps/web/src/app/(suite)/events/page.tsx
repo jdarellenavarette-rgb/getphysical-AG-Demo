@@ -75,7 +75,7 @@ export default async function EventsPage() {
     <>
       <PageHeader
         title="Events"
-        description="Tournaments, classes and open-play days. People sign up in the Sodia app and you check them in on the day."
+        description="Tournaments, classes and open-play days. People sign up in the GetPhysical app and you check them in on the day."
       />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
@@ -98,7 +98,7 @@ export default async function EventsPage() {
               <EmptyState
                 icon={Trophy}
                 title="Nothing scheduled"
-                description="Publish your first event with the form on this page. It appears in the Sodia app for people to sign up."
+                description="Publish your first event with the form on this page. It appears in the GetPhysical app for people to sign up."
               />
             ) : (
               <EventTable events={upcoming} past={false} />

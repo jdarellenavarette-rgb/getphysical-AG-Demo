@@ -26,8 +26,8 @@ export async function verifyScan(_prev: ScanResultState, formData: FormData): Pr
       at,
       message:
         parsed.type === "identity"
-          ? "That is a profile code, not a membership card. Ask the member to open their card in the Sodia app."
-          : "That isn't a GetPhysical membership card. Scan the code on the member's card in the Sodia app.",
+          ? "That is a profile code, not a membership card. Ask the member to open their card in the GetPhysical app."
+          : "That isn't a GetPhysical membership card. Scan the code on the member's card in the GetPhysical app.",
     };
   }
 

@@ -69,7 +69,7 @@ export function ContactForm({
         <h2 className="font-display mt-5 text-2xl">Thank you. We have your message.</h2>
         <p className="mt-3 leading-7 text-muted-foreground">
           {state.role === "member"
-            ? "You are on the list. We will email you when Sodia opens near you."
+            ? "You are on the list. We will email you when the GetPhysical app opens near you."
             : "We will reply by email. In the meantime you can look around the Business Suite with a demo venue."}
         </p>
         <ButtonLink href="/" variant="outline" className="mt-7">

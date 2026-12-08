@@ -6,7 +6,7 @@ export const ROLES = [
   { value: "club", label: "Sports club or courts", product: "Clubdash" },
   { value: "coach", label: "Coach or trainer", product: "CoachDash" },
   { value: "organizer", label: "Event organizer", product: "Organizer Pro" },
-  { value: "member", label: "I train", product: "Sodia" },
+  { value: "member", label: "I train", product: "GetPhysical app" },
 ] as const;
 
 export type Role = (typeof ROLES)[number]["value"];

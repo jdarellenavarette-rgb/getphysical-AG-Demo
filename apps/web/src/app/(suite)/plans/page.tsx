@@ -51,7 +51,7 @@ export default async function PlansPage({
     <>
       <PageHeader
         title="Plans and prices"
-        description={`What ${active.name} sells in the Sodia app. You choose the names, prices and lengths.`}
+        description={`What ${active.name} sells in the GetPhysical app. You choose the names, prices and lengths.`}
       />
       {payouts?.state === "NOT_SET_UP" && (
         <div className="mb-6">
@@ -134,7 +134,7 @@ export default async function PlansPage({
               <EmptyState
                 icon={Tags}
                 title="No plans yet"
-                description="Add your first plan above, for example a day pass. Members can buy it in the Sodia app once it is on sale."
+                description="Add your first plan above, for example a day pass. Members can buy it in the GetPhysical app once it is on sale."
               />
             ) : (
               <div className="pt-3">

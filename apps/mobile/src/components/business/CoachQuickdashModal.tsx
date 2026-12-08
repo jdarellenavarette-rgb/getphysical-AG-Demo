@@ -116,7 +116,7 @@ export function CoachQuickdashModal({ visible, onClose }: CoachQuickdashModalPro
                 <View style={styles.splitFeeBox}>
                   <ShieldCheck size={14} color="#10B981" />
                   <Text style={styles.splitFeeText}>
-                    ₱{c.feeDeductedPhp} Floor Fee Deducted via Sodia Split (Venue Paid)
+                    ₱{c.feeDeductedPhp} Floor Fee Deducted via GetPhysical Split (Venue Paid)
                   </Text>
                 </View>
 

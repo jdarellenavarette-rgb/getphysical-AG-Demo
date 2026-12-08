@@ -13,6 +13,8 @@ Read this before starting work in either app. Update it when a shared change lan
 | `apps/site`                        | Website session                                                                                                                                                     | Public website. Does not import from `apps/web` or `apps/mobile`; shares only the logo files                                                  |
 | `supabase/`, `packages/sodia-core` | One session at a time (currently: web session; migrations `20261118000001` member relationships, `20261118000002` product catalogue, `20261118000003` payout setup) | Additive only. New migration files; never edit an applied one. Lands as its own small pull request with database tests and regenerated types. |
 
+Reviewers for each lane are listed in `.github/CODEOWNERS`. Update that file when a lane changes hands.
+
 ## Contracts both apps rely on today
 
 Do not rename or change the shape of these without updating both apps in the same change.

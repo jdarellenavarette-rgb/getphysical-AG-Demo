@@ -41,7 +41,9 @@ Set these in `.env.local` locally and in the host's environment settings when de
 | `CONTACT_FROM_EMAIL`   | Sender, on a domain verified in Resend (for example `GetPhysical <no-reply@contact.getphysical.fitness>`). |
 
 Until the three contact settings are present, the form shows "not switched on yet" and its button is disabled.
-Submissions are emailed and not stored anywhere else.
+Submissions are emailed and not stored anywhere else. The sender also gets a short "we received your
+message" email; it never repeats what they typed, and replies to it go to `CONTACT_TO_EMAIL`. Each
+submission therefore uses two emails from the Resend allowance.
 
 ## Deploy
 

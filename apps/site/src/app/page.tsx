@@ -13,7 +13,7 @@ import {
 import { ButtonLink } from "@/components/Button";
 import { Tilt } from "@/components/Tilt";
 import { WebGLLayer } from "@/components/WebGLLayer";
-import { AppScreen, ClientsScene, CourtScene, DeskScene, Emblem, EventScene, WalletPhone } from "@/components/scenes";
+import { AppScreen, ClientsScene, Emblem, EventScene, SuiteScreen, WalletPhone } from "@/components/scenes";
 import { LINKS } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +30,8 @@ interface Workspace {
   scene: React.ReactNode;
   /** Backdrop behind the scene. */
   tile: string;
+  /** True when the scene is a real screenshot: it fills the tile from the top instead of floating in it. */
+  real?: boolean;
 }
 
 const WORKSPACES: Workspace[] = [
@@ -37,15 +39,17 @@ const WORKSPACES: Workspace[] = [
     name: "GymDash",
     audience: "Gyms and studios",
     body: "Scan members in, see who is inside, and keep passes, classes and waitlists in order.",
-    scene: <DeskScene />,
+    scene: <SuiteScreen screen="overview" sizes="(min-width: 768px) 520px, 92vw" className="w-full" />,
     tile: "bg-brand",
+    real: true,
   },
   {
     name: "Clubdash",
     audience: "Sports clubs and courts",
     body: "A court calendar that knows one hall can be two courts, with hourly and peak prices worked out for you.",
-    scene: <CourtScene />,
+    scene: <SuiteScreen screen="schedule" sizes="(min-width: 768px) 520px, 92vw" className="w-full" />,
     tile: "bg-muted",
+    real: true,
   },
   {
     name: "CoachDash",
@@ -208,10 +212,8 @@ export default function HomePage() {
         <ButtonLink href="#businesses" className="relative mt-8">
           For businesses
         </ButtonLink>
-        <div className="drift relative mt-14 flex flex-1 items-end justify-center gap-6">
-          <CourtScene className="hidden translate-y-10 -rotate-3 text-left lg:block" />
-          <DeskScene className="translate-y-6 scale-110 text-left sm:scale-125" />
-          <ClientsScene className="hidden translate-y-10 rotate-3 text-left lg:block" />
+        <div className="relative mt-14 flex w-full max-w-4xl flex-1 flex-col justify-end">
+          <SuiteScreen screen="overview" priority className="rounded-b-none" />
         </div>
       </section>
 
@@ -255,16 +257,17 @@ export default function HomePage() {
         <div className="mt-16 grid gap-x-8 gap-y-14 md:grid-cols-2">
           {WORKSPACES.map((workspace) => (
             <article key={workspace.name} className="reveal min-w-0 text-center">
-              <Tilt max={7}>
-                <div
-                  className={cn(
-                    "flex h-[23.75rem] items-center justify-center overflow-hidden rounded-[2rem] text-left",
-                    workspace.tile,
-                  )}
-                >
-                  <div className="max-[379px]:scale-[0.86]">{workspace.scene}</div>
-                </div>
-              </Tilt>
+              <div
+                className={cn(
+                  "flex justify-center overflow-hidden rounded-[2rem] text-left",
+                  workspace.real
+                    ? "items-start px-5 pt-6 sm:px-8 sm:pt-8 md:h-[23.75rem]"
+                    : "h-[23.75rem] items-center",
+                  workspace.tile,
+                )}
+              >
+                {workspace.real ? workspace.scene : <div className="max-[379px]:scale-[0.86]">{workspace.scene}</div>}
+              </div>
               <h3 className="font-display mt-8 text-2xl">{workspace.name}</h3>
               <p className="mt-1 text-sm font-semibold tracking-[0.14em] text-accent uppercase">{workspace.audience}</p>
               <p className="mx-auto mt-3 max-w-sm leading-7 text-muted-foreground">{workspace.body}</p>
@@ -274,26 +277,25 @@ export default function HomePage() {
       </section>
 
       {/* In every workspace */}
-      <section className="mx-auto grid max-w-6xl gap-12 px-5 pb-24 sm:px-8 lg:grid-cols-[1fr_1.2fr] lg:gap-20 lg:pb-32">
-        <div>
-          <h2 className={cn(HEADLINE, "text-3xl sm:text-4xl")}>The same tools in every workspace</h2>
-          <p className="mt-5 text-lg leading-8 text-muted-foreground">
-            Whatever kind of business you run, you talk to your people, sell and work as a team the same way.
-          </p>
-          <ButtonLink href="/contact" variant="outline" className="mt-8">
-            Talk to us first
-          </ButtonLink>
+      <section className="mx-auto max-w-6xl px-5 pb-24 sm:px-8 lg:pb-32">
+        <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.35fr] lg:gap-16">
+          <div>
+            <h2 className={cn(HEADLINE, "text-3xl sm:text-4xl")}>The same tools in every workspace</h2>
+            <p className="mt-5 text-lg leading-8 text-muted-foreground">
+              Whatever kind of business you run, you talk to your people, sell and work as a team the same way.
+            </p>
+            <ButtonLink href="/contact" variant="outline" className="mt-8">
+              Talk to us first
+            </ButtonLink>
+          </div>
+          <SuiteScreen screen="inbox" sizes="(min-width: 1024px) 640px, 92vw" className="reveal" />
         </div>
-        <ul className="space-y-3">
+        <ul className="mt-12 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {SHARED.map((item) => (
-            <li key={item.title} className="reveal flex items-center gap-5 rounded-3xl bg-card p-5">
-              <span className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-accent">
-                <item.icon className="size-7" />
-              </span>
-              <div>
-                <h3 className="font-semibold">{item.title}</h3>
-                <p className="mt-1 text-sm leading-6 text-muted-foreground">{item.body}</p>
-              </div>
+            <li key={item.title} className="reveal">
+              <item.icon className="size-6 text-accent" />
+              <h3 className="mt-3 font-semibold">{item.title}</h3>
+              <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{item.body}</p>
             </li>
           ))}
         </ul>

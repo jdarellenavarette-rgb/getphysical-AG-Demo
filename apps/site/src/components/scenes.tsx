@@ -246,3 +246,66 @@ export function AppScreen({
     </div>
   );
 }
+
+/** Real screens from the Business Suite (public/app), captured from a demo venue. */
+export const SUITE_SCREENS = {
+  overview: {
+    src: "/app/suite-overview.webp",
+    width: 1245,
+    height: 980,
+    alt: "GymDash overview: active members, check-ins and earnings for the week, a needs-attention list, member growth and the latest check-ins at the door.",
+  },
+  schedule: {
+    src: "/app/suite-schedule.webp",
+    width: 1250,
+    height: 870,
+    alt: "Clubdash schedule: a day of court bookings across four courts, with a form to book a court.",
+  },
+  inbox: {
+    src: "/app/suite-inbox.webp",
+    width: 1218,
+    height: 660,
+    alt: "The inbox: conversations with members, each marked active or lapsed, and a button to send a broadcast.",
+  },
+} as const;
+
+/** A Business Suite screenshot in a plain browser frame. */
+export function SuiteScreen({
+  screen,
+  className,
+  sizes = "(min-width: 1024px) 900px, 100vw",
+  priority = false,
+}: {
+  screen: keyof typeof SUITE_SCREENS;
+  className?: string;
+  sizes?: string;
+  priority?: boolean;
+}) {
+  const { src, alt, width, height } = SUITE_SCREENS[screen];
+  return (
+    <div
+      className={cn(
+        "overflow-hidden rounded-2xl bg-[#1d1f25] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.7)] ring-1 ring-white/10",
+        className,
+      )}
+    >
+      <div aria-hidden className="flex h-9 items-center gap-1.5 px-4">
+        <span className="size-2.5 rounded-full bg-white/20" />
+        <span className="size-2.5 rounded-full bg-white/20" />
+        <span className="size-2.5 rounded-full bg-white/20" />
+        <span className="mx-auto truncate rounded-full bg-white/8 px-4 py-1 text-[0.6875rem] text-muted-foreground">
+          business.getphysical.fitness
+        </span>
+      </div>
+      <Image
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        sizes={sizes}
+        priority={priority}
+        className="block h-auto w-full"
+      />
+    </div>
+  );
+}

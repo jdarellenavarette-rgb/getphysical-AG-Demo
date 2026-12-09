@@ -28,13 +28,14 @@ const COLUMNS = [
   },
 ] as const;
 
-const LINK_CLASS = "text-sm text-muted-foreground transition-colors hover:text-foreground";
+const LINK_CLASS =
+  "inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors hover:text-foreground";
 
 export function SiteFooter() {
   return (
     <footer className="ink border-t border-border bg-background text-foreground">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_repeat(3,1fr)]">
-        <div>
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 sm:grid-cols-3 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
+        <div className="sm:col-span-3 lg:col-span-1">
           <BrandMark />
           <p className="mt-4 max-w-xs text-sm leading-6 text-muted-foreground">
             Software for the places people train, and the app that gets their members through the door.
@@ -43,7 +44,7 @@ export function SiteFooter() {
         {COLUMNS.map((column) => (
           <nav key={column.heading} aria-label={column.heading}>
             <h2 className="text-xs font-semibold tracking-[0.16em] text-foreground uppercase">{column.heading}</h2>
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-2">
               {column.links.map((link) => (
                 <li key={link.label}>
                   {link.href.startsWith("http") ? (

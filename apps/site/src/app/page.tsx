@@ -20,6 +20,8 @@ import { cn } from "@/lib/utils";
 const HEADLINE = "font-display text-balance text-4xl leading-[1.05] sm:text-5xl";
 /** One screen tall, less the header. */
 const PANEL = "relative flex min-h-[calc(100svh-4rem)] flex-col items-center overflow-hidden px-5 text-center sm:px-8";
+/** For panels that end in a picture: on very tall screens they stop growing, so the gap above the picture stays sensible. */
+const PANEL_CAPPED = "min-h-[min(calc(100svh-4rem),58rem)]";
 
 interface Workspace {
   name: string;
@@ -144,18 +146,21 @@ export default function HomePage() {
   return (
     <>
       {/* Panel 1: the emblem, then the promise. With WebGL the emblem becomes a cloud of points. */}
-      <section className={cn(PANEL, "justify-center")}>
+      <section className={cn(PANEL, "justify-center py-12")}>
         <WebGLLayer scene="emblem" placeholder="hero-emblem" />
-        <div id="hero-emblem" className="hero-emblem relative w-64 sm:w-[26rem]">
+        <div
+          id="hero-emblem"
+          className="hero-emblem relative w-56 min-[380px]:w-64 sm:w-[26rem] [@media(max-height:520px)]:w-48"
+        >
           <Emblem className="w-full" />
         </div>
         <p
-          className="fade-in relative mt-10 text-xs font-semibold tracking-[0.24em] text-muted-foreground uppercase"
+          className="fade-in relative mt-8 text-xs font-semibold tracking-[0.24em] text-muted-foreground uppercase sm:mt-10"
           style={{ "--i": 0 } as React.CSSProperties}
         >
           Now in early access
         </p>
-        <h1 className="relative mx-auto mt-5 max-w-4xl text-5xl leading-[1.02] sm:text-7xl">
+        <h1 className="relative mx-auto mt-5 max-w-4xl text-[2.5rem] leading-[1.02] min-[380px]:text-5xl sm:text-7xl [@media(max-height:520px)]:text-5xl">
           <span className="rise-line" style={{ "--i": 1 } as React.CSSProperties}>
             <span>Run your venue.</span>
           </span>{" "}
@@ -168,7 +173,7 @@ export default function HomePage() {
         </div>
         <p
           aria-hidden
-          className="fade-in absolute bottom-7 text-[11px] font-semibold tracking-[0.3em] text-muted-foreground uppercase"
+          className="fade-in absolute bottom-7 hidden text-[11px] font-semibold tracking-[0.3em] text-muted-foreground uppercase [@media(min-height:780px)]:block"
           style={{ "--i": 6 } as React.CSSProperties}
         >
           Scroll
@@ -192,7 +197,7 @@ export default function HomePage() {
       </div>
 
       {/* Panel 2: businesses. Like the front of the card: a plain surface with the gradient stripe down the left edge. */}
-      <section className={cn(PANEL, "bg-card pt-20 sm:pt-24")}>
+      <section className={cn(PANEL, PANEL_CAPPED, "bg-card pt-20 sm:pt-24")}>
         <span
           aria-hidden
           className="absolute inset-y-0 left-0 w-3 bg-linear-to-b from-brand-coral via-brand-pink to-brand-magenta sm:w-8"
@@ -213,6 +218,7 @@ export default function HomePage() {
       <section
         className={cn(
           PANEL,
+          PANEL_CAPPED,
           "bg-linear-to-b from-brand-magenta via-brand-pink to-brand-coral pt-20 text-white sm:pt-24",
         )}
       >
@@ -228,7 +234,7 @@ export default function HomePage() {
             screen="trackRun"
             priority
             sizes="320px"
-            className="relative z-10 w-[280px] sm:w-[320px] lg:-mx-6"
+            className="relative z-10 w-[17.5rem] sm:w-[20rem] lg:-mx-6"
           />
           <AppScreen screen="courtBooking" className="mt-16 hidden rotate-6 lg:block" />
         </div>
@@ -247,15 +253,15 @@ export default function HomePage() {
         </div>
         <div className="mt-16 grid gap-x-8 gap-y-14 md:grid-cols-2">
           {WORKSPACES.map((workspace) => (
-            <article key={workspace.name} className="reveal text-center">
+            <article key={workspace.name} className="reveal min-w-0 text-center">
               <Tilt max={7}>
                 <div
                   className={cn(
-                    "flex h-[380px] items-center justify-center overflow-hidden rounded-[2rem] text-left",
+                    "flex h-[23.75rem] items-center justify-center overflow-hidden rounded-[2rem] text-left",
                     workspace.tile,
                   )}
                 >
-                  {workspace.scene}
+                  <div className="max-[379px]:scale-[0.86]">{workspace.scene}</div>
                 </div>
               </Tilt>
               <h3 className="font-display mt-8 text-2xl">{workspace.name}</h3>
@@ -336,7 +342,7 @@ export default function HomePage() {
           className="mt-12 flex snap-x snap-mandatory gap-6 overflow-x-auto px-5 pb-10 sm:px-8 xl:justify-center"
         >
           {APP_TOUR.map((item) => (
-            <li key={item.screen} className="reveal w-[250px] shrink-0 snap-center">
+            <li key={item.screen} className="reveal w-[15.625rem] shrink-0 snap-center">
               <AppScreen screen={item.screen} />
               <h3 className="mt-6 font-semibold">{item.title}</h3>
               <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{item.body}</p>

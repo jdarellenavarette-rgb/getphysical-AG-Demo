@@ -137,6 +137,9 @@ export async function mount(
   renderer.setPixelRatio(pixelRatio);
   renderer.setClearColor(0x000000, 0);
 
+  // Point size follows the emblem's size, so the cloud looks the same on a phone and on a large monitor.
+  const baseSize = (compact ? 2.8 : 2.4) * pixelRatio;
+
   const scene = new Scene();
   const camera = new PerspectiveCamera(35, 1, 1, 10000);
 
@@ -156,7 +159,7 @@ export async function mount(
       uScatter: { value: 1 },
       uPointer: { value: [9999, 9999] },
       uRadius: { value: 90 },
-      uSize: { value: (compact ? 2.8 : 2.4) * pixelRatio },
+      uSize: { value: baseSize },
       uDistance: { value: 1 },
       uCoral: { value: BRAND.coral },
       uPink: { value: BRAND.pink },
@@ -183,6 +186,7 @@ export async function mount(
     uniforms.uDistance!.value = distance;
     uniforms.uScale!.value = spot.width;
     uniforms.uRadius!.value = Math.max(60, spot.width * 0.22);
+    uniforms.uSize!.value = baseSize * Math.min(1.8, Math.max(1, spot.width / 416));
     points.position.set(
       spot.left + spot.width / 2 - (box.left + box.width / 2),
       -(spot.top + spot.height / 2 - (box.top + box.height / 2)),

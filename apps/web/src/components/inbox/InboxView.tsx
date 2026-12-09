@@ -235,7 +235,7 @@ export function InboxView({ facilityId, facilityName, suiteMode, initialAudience
                     disabled={sending}
                     onClick={() =>
                       send(
-                        `Hi ${active.memberName}, you don't have an active pass at ${facilityName} right now. You can renew in the Sodia app from the ${facilityName} page.`,
+                        `Hi ${active.memberName}, you don't have an active pass at ${facilityName} right now. You can renew in the GetPhysical app from the ${facilityName} page.`,
                       )
                     }
                   >

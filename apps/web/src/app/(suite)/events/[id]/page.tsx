@@ -119,7 +119,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
               <EmptyState
                 icon={Users}
                 title="No sign-ups yet"
-                description="Share the event code so people can sign up in the Sodia app. They appear here straight away."
+                description="Share the event code so people can sign up in the GetPhysical app. They appear here straight away."
               />
             ) : (
               <Table>
@@ -190,7 +190,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
               <>
                 <QrCode modules={code.modules} label={`QR code for ${event.title}`} />
                 <p className="max-w-52 text-sm text-muted-foreground">
-                  Put this on a poster or a post. Scanning it in the Sodia app opens the event to sign up.
+                  Put this on a poster or a post. Scanning it in the GetPhysical app opens the event to sign up.
                 </p>
               </>
             ) : (

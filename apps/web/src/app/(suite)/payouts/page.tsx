@@ -15,7 +15,7 @@ const STATE_COPY: Record<PayoutState, { label: string; tone: "success" | "warnin
   NOT_SET_UP: {
     label: "Under construction",
     tone: "warning",
-    text: "Online payments are being built. What you sell is saved and people can see it in the Sodia app, but nobody can pay in the app yet. Keep taking payment the way you do today.",
+    text: "Online payments are being built. What you sell is saved and people can see it in the GetPhysical app, but nobody can pay in the app yet. Keep taking payment the way you do today.",
   },
   TEST_MODE: {
     label: "Test mode",
@@ -25,7 +25,7 @@ const STATE_COPY: Record<PayoutState, { label: string; tone: "success" | "warnin
   LIVE: {
     label: "Live",
     tone: "success",
-    text: "People can buy from you in the Sodia app, and each payment is split to your account as it is made.",
+    text: "People can buy from you in the GetPhysical app, and each payment is split to your account as it is made.",
   },
 };
 
@@ -64,7 +64,10 @@ export default async function PayoutsPage() {
 
   return (
     <>
-      <PageHeader title="Payouts" description={`How ${active.name} will be paid for what it sells in the Sodia app.`} />
+      <PageHeader
+        title="Payouts"
+        description={`How ${active.name} will be paid for what it sells in the GetPhysical app.`}
+      />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="grid gap-6 self-start lg:col-span-2">
           <Card>
@@ -83,7 +86,7 @@ export default async function PayoutsPage() {
                     Test payments run on <MayaMark /> sandbox
                   </p>
                   <Notice tone="warning" role="note">
-                    To try a purchase, buy in the Sodia app and pay with one of the provider&apos;s published test
+                    To try a purchase, buy in the GetPhysical app and pay with one of the provider&apos;s published test
                     cards. Real cards are refused in test mode.
                   </Notice>
                 </>

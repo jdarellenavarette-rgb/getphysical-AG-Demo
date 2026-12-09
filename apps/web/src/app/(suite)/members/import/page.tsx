@@ -35,9 +35,9 @@ export default async function ImportMembersPage() {
 
       <div className="mb-6">
         <Notice tone="warning" role="note">
-          Imported records are not Sodia accounts: they can&apos;t check in at the door or receive messages until the
-          person joins in the app. When someone joins with the same confirmed email, their record is matched to their
-          account automatically and appears on their row in your list.
+          Imported records are not GetPhysical accounts: they can&apos;t check in at the door or receive messages until
+          the person joins in the app. When someone joins with the same confirmed email, their record is matched to
+          their account automatically and appears on their row in your list.
         </Notice>
       </div>
 

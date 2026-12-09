@@ -154,7 +154,7 @@ export default async function ClientsPage() {
               icon={<UserPlus size={16} aria-hidden />}
             >
               <Label className="min-w-48 flex-1">
-                Client&apos;s Sodia username
+                Client&apos;s GetPhysical username
                 <Input name="username" placeholder="@username" autoComplete="off" autoCapitalize="none" required />
               </Label>
             </ActionForm>
@@ -162,7 +162,8 @@ export default async function ClientsPage() {
               <div className="flex flex-wrap items-center gap-4 border-t border-border pt-5">
                 <QrCode modules={code.modules} label="Your coach code" />
                 <p className="max-w-52 text-sm text-muted-foreground">
-                  Or have them scan your coach code in the Sodia app. Their request appears below for you to accept.
+                  Or have them scan your coach code in the GetPhysical app. Their request appears below for you to
+                  accept.
                 </p>
               </div>
             ) : (
@@ -189,7 +190,7 @@ export default async function ClientsPage() {
             <EmptyState
               icon={ClipboardList}
               title="No clients yet"
-              description="Invite your first client by username. They accept in the Sodia app and appear here."
+              description="Invite your first client by username. They accept in the GetPhysical app and appear here."
             />
           ) : (
             <Table>

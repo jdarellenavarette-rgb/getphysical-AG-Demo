@@ -1,4 +1,4 @@
-# Run the Sodia app in Expo Go
+# Run the GetPhysical app in Expo Go
 
 The app targets **Expo SDK 58**. Expo Go only runs the SDK it was built for, so keep the Expo Go app updated.
 

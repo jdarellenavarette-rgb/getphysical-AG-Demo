@@ -32,7 +32,7 @@ export interface DaySchedule {
   bookings: Booking[];
   /** Hours (Philippine time) when the peak rate applies; null when there is no peak. */
   peak: { start: number; end: number } | null;
-  /** The club takes court bookings from the Sodia app. */
+  /** The club takes court bookings from the GetPhysical app. */
   appBooking: boolean;
 }
 

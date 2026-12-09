@@ -1,6 +1,6 @@
 # Demo Guide
 
-How to show the Business Suite and the Sodia app working together. Last verified 2026-11-18 against the staging project (`cmahltbjopkihcfkzzex`).
+How to show the Business Suite and the GetPhysical app working together. Last verified 2026-11-18 against the staging project (`cmahltbjopkihcfkzzex`).
 
 ## What is set up on staging
 
@@ -110,7 +110,7 @@ Not built yet: collecting money online for anything but gym plans, booking from 
 round-robin draws, form-check video for coaches, staff clock-in, refunds, and recurring billing.
 Payments work for gyms only (Maya test mode); clubs, coaches and organizers are routed to Stripe, which is not set up.
 
-## Sodia app (mobile)
+## GetPhysical app (mobile)
 
 Point the app at the same project in `apps/mobile/.env`:
 

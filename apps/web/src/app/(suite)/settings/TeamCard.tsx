@@ -109,7 +109,7 @@ export function TeamCard({
               icon={<UserPlus size={16} aria-hidden />}
             >
               <Label className="min-w-48 flex-1">
-                Sodia username
+                GetPhysical username
                 <Input name="username" placeholder="@username" autoComplete="off" autoCapitalize="none" required />
               </Label>
               <Label className="min-w-40">
@@ -123,7 +123,7 @@ export function TeamCard({
             </ActionForm>
             <p className="text-sm text-muted-foreground">
               Front desk and coaches run check-in, members, schedule and the inbox. Admins also see prices, payouts and
-              sales, and can manage the team. The person needs a Sodia account first.
+              sales, and can manage the team. The person needs a GetPhysical account first.
             </p>
           </div>
         ) : (

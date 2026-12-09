@@ -9,7 +9,7 @@ export default function LegalIndexPage() {
     <>
       <h1 className="text-3xl">Terms and policies</h1>
       <p className="mt-2 mb-6 text-muted-foreground">
-        The agreements and policies for the Sodia app and the GetPhysical Business Suite.
+        The agreements and policies for the GetPhysical app and the GetPhysical Business Suite.
       </p>
       <DraftNotice />
       <ul className="mt-6 grid gap-3">

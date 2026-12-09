@@ -28,7 +28,7 @@ export async function loadQrCode(kind: QrKind, target: string | null): Promise<J
   return { payload, modules: encodeQr(payload, { ecc: "M" }).modules };
 }
 
-/** The venue's own code. Members scan it in the Sodia app to join a club or open the venue. */
+/** The venue's own code. Members scan it in the GetPhysical app to join a club or open the venue. */
 export function loadJoinCode(facilityId: string): Promise<JoinCode | null> {
   return loadQrCode("FACILITY", facilityId);
 }

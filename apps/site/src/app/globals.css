@@ -198,12 +198,10 @@ html.lenis {
 [data-webgl="on"] > .webgl-layer {
   opacity: 1;
 }
-/* The particle emblem replaces the static one, which keeps its space in the layout. */
-.hero-emblem {
-  transition: opacity 500ms ease;
-}
+/* With WebGL, the solid emblem and the particle cloud trade places: `--cloud` (set each frame by
+   the scene) is 0 at rest, when the solid emblem shows, and 1 while the cloud is moving. */
 [data-webgl="on"] .hero-emblem {
-  opacity: 0;
+  opacity: calc(1 - var(--cloud, 1));
 }
 
 /* Pointer tilt (see Tilt). */

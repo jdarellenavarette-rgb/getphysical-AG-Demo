@@ -145,7 +145,7 @@ function Rings({ className }: { className?: string }) {
 export default function HomePage() {
   return (
     <>
-      {/* Panel 1: the emblem, then the promise. With WebGL the emblem becomes a cloud of points. */}
+      {/* Panel 1: the emblem, then the promise. With WebGL the emblem assembles from points and reacts to the pointer. */}
       <section className={cn(PANEL, "justify-center py-12")}>
         <WebGLLayer scene="emblem" placeholder="hero-emblem" />
         <div
@@ -168,16 +168,17 @@ export default function HomePage() {
             <span className="text-brand">Find your people.</span>
           </span>
         </h1>
-        <div className="fade-in relative mt-10" style={{ "--i": 4 } as React.CSSProperties}>
-          <ButtonLink href="#how-it-works">How it works</ButtonLink>
-        </div>
-        <p
-          aria-hidden
-          className="fade-in absolute bottom-7 hidden text-[11px] font-semibold tracking-[0.3em] text-muted-foreground uppercase [@media(min-height:780px)]:block"
-          style={{ "--i": 6 } as React.CSSProperties}
+        <div
+          className="fade-in relative mt-9 flex flex-wrap items-center justify-center gap-3"
+          style={{ "--i": 4 } as React.CSSProperties}
         >
-          Scroll
-        </p>
+          <ButtonLink href={LINKS.signIn}>
+            Open your business <ArrowRight className="size-4" />
+          </ButtonLink>
+          <ButtonLink href="#how-it-works" variant="outline">
+            See how it works
+          </ButtonLink>
+        </div>
       </section>
 
       {/* A moving band of who it is for. Decorative: the same words are in the sections below. */}

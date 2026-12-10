@@ -18,7 +18,7 @@ export default function SuiteError({ error, reset }: { error: Error & { digest?:
         alignItems: "center",
         justifyContent: "center",
         padding: "24px 16px",
-        background: "#0B0D12",
+        background: "#0C0C0F",
         color: "#F3F4F6",
         fontFamily: "system-ui, sans-serif",
       }}
@@ -35,7 +35,7 @@ export default function SuiteError({ error, reset }: { error: Error & { digest?:
             padding: "12px 20px",
             borderRadius: 10,
             border: "none",
-            background: "#E11D48",
+            background: "#D6117F",
             color: "#FFFFFF",
             fontWeight: 700,
             fontSize: 15,

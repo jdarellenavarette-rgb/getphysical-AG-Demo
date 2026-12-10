@@ -27,7 +27,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
       <div className="w-full max-w-xl">
         <BrandMark size="lg" tagline className="mb-8" />
         <section className="rounded-3xl border border-border bg-card p-7 shadow-sm sm:p-9">
-          <p className="text-sm font-semibold tracking-wide text-primary uppercase">
+          <p className="text-sm font-semibold tracking-wide text-accent uppercase">
             {adding ? "Another business" : "Step 1 of 2"}
           </p>
           <h1 className="mt-1 text-3xl">Open your business profile</h1>

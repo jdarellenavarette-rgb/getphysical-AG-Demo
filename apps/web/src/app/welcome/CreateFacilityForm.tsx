@@ -73,7 +73,7 @@ export function CreateFacilityForm() {
               key={id}
               className={cn(
                 "cursor-pointer rounded-2xl border-2 p-4 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring",
-                kind === id ? "border-primary bg-primary/5" : "border-border hover:bg-muted",
+                kind === id ? "border-accent bg-accent/8" : "border-border hover:bg-muted",
               )}
             >
               <input
@@ -84,7 +84,7 @@ export function CreateFacilityForm() {
                 onChange={() => setKind(id)}
                 className="sr-only"
               />
-              <Icon size={22} aria-hidden className={kind === id ? "text-primary" : "text-muted-foreground"} />
+              <Icon size={22} aria-hidden className={kind === id ? "text-accent" : "text-muted-foreground"} />
               <span className="mt-2 block font-semibold">{label}</span>
               <span className="block text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                 {product}

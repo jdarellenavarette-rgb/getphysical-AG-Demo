@@ -52,7 +52,7 @@ function PendingMark() {
     <span
       aria-hidden
       className={cn(
-        "ml-auto size-2 shrink-0 rounded-full bg-primary transition-opacity",
+        "ml-auto size-2 shrink-0 rounded-full bg-accent transition-opacity",
         pending ? "animate-pulse opacity-100" : "opacity-0",
       )}
     />
@@ -83,11 +83,12 @@ export function SuiteNav({ items }: { items: SuiteNavItem[] }) {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "group flex h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-sm font-semibold whitespace-nowrap transition-colors",
+              "group relative flex h-11 shrink-0 items-center gap-3 overflow-hidden rounded-xl px-3 text-sm font-semibold whitespace-nowrap transition-colors",
               active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
-            <Icon size={18} aria-hidden className={cn(active ? "text-primary" : "text-current")} />
+            {active && <span aria-hidden className="bg-brand absolute inset-y-0 left-0 w-1" />}
+            <Icon size={18} aria-hidden />
             {item.label}
             <PendingMark />
           </Link>

@@ -9,7 +9,7 @@ export default function NotFound() {
         alignItems: "center",
         justifyContent: "center",
         padding: "24px 16px",
-        background: "#0B0D12",
+        background: "#0C0C0F",
         color: "#F3F4F6",
         fontFamily: "system-ui, sans-serif",
       }}
@@ -19,7 +19,7 @@ export default function NotFound() {
         <p style={{ color: "#D1D5DB", fontSize: 15, margin: "0 0 20px" }}>
           That address doesn&apos;t exist in the Business Suite.
         </p>
-        <Link href="/" style={{ color: "#FDA4AF", fontWeight: 700 }}>
+        <Link href="/" style={{ color: "#FF6FAE", fontWeight: 700 }}>
           Go to the dashboard
         </Link>
       </section>

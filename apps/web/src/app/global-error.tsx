@@ -11,7 +11,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
 
   return (
     <html lang="en">
-      <body style={{ margin: 0, background: "#0B0D12", color: "#F3F4F6", fontFamily: "system-ui, sans-serif" }}>
+      <body style={{ margin: 0, background: "#0C0C0F", color: "#F3F4F6", fontFamily: "system-ui, sans-serif" }}>
         <main
           role="alert"
           style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24, textAlign: "center" }}
@@ -26,7 +26,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
                 padding: "12px 20px",
                 borderRadius: 10,
                 border: "none",
-                background: "#E11D48",
+                background: "#D6117F",
                 color: "#FFFFFF",
                 fontWeight: 700,
                 cursor: "pointer",

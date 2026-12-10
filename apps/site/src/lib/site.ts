@@ -13,7 +13,7 @@ export const SITE_URL = clean(
 );
 
 /** The Business Suite web app, where businesses sign in. */
-export const APP_URL = clean(process.env.NEXT_PUBLIC_APP_URL ?? "https://business.getphysical.fitness");
+export const APP_URL = clean(process.env.NEXT_PUBLIC_APP_URL ?? "https://getphysical-ag-demo.vercel.app");
 
 export const LINKS = {
   signIn: `${APP_URL}/login`,

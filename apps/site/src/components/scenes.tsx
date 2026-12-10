@@ -39,7 +39,7 @@ export function WalletPhone({ className }: { className?: string }) {
       width={WALLET_PHONE.width}
       height={WALLET_PHONE.height}
       sizes="320px"
-      className={cn("h-auto w-[300px] drop-shadow-[0_30px_40px_rgb(0_0_0/0.6)]", className)}
+      className={cn("h-auto w-[18.75rem] drop-shadow-[0_30px_40px_rgb(0_0_0/0.6)]", className)}
     />
   );
 }
@@ -47,7 +47,7 @@ export function WalletPhone({ className }: { className?: string }) {
 /** The venue's check-in screen. */
 export function DeskScene({ className }: { className?: string }) {
   return (
-    <div aria-hidden className={cn(SURFACE, "w-[300px] p-5 select-none", className)}>
+    <div aria-hidden className={cn(SURFACE, "w-[18.75rem] p-5 select-none", className)}>
       <div className="flex items-center justify-between">
         <Caption>Check-in</Caption>
         <ScanLine className="size-4 text-muted-foreground" />
@@ -86,7 +86,7 @@ export function DeskScene({ className }: { className?: string }) {
 export function CourtScene({ className }: { className?: string }) {
   const hours = ["4 PM", "5 PM", "6 PM", "7 PM"];
   return (
-    <div aria-hidden className={cn(SURFACE, "w-[300px] p-5 select-none", className)}>
+    <div aria-hidden className={cn(SURFACE, "w-[18.75rem] p-5 select-none", className)}>
       <Caption>Courts · Today</Caption>
       <div className="mt-3 grid grid-cols-[2.5rem_1fr_1fr] gap-x-2 text-[11px]">
         <span />
@@ -134,7 +134,7 @@ export function ClientsScene({ className }: { className?: string }) {
     { name: "Ben", note: "Session 2 of 5", used: 40, flag: false },
   ];
   return (
-    <div aria-hidden className={cn(SURFACE, "w-[300px] p-5 select-none", className)}>
+    <div aria-hidden className={cn(SURFACE, "w-[18.75rem] p-5 select-none", className)}>
       <Caption>Clients</Caption>
       <ul className="mt-3 space-y-3">
         {clients.map((client) => (
@@ -163,7 +163,7 @@ export function ClientsScene({ className }: { className?: string }) {
 /** An event filling up, with a small bracket. */
 export function EventScene({ className }: { className?: string }) {
   return (
-    <div aria-hidden className={cn(SURFACE, "w-[300px] p-5 select-none", className)}>
+    <div aria-hidden className={cn(SURFACE, "w-[18.75rem] p-5 select-none", className)}>
       <Caption>Next event</Caption>
       <p className="font-display mt-2 text-lg leading-tight">Saturday Open Doubles</p>
       <div className="mt-3 flex items-end justify-between">
@@ -230,7 +230,7 @@ export function AppScreen({
   return (
     <div
       className={cn(
-        "w-[250px] shrink-0 overflow-hidden rounded-[2.25rem] bg-[#1d1f25] p-1.5 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.7)] ring-1 ring-white/15",
+        "w-[15.625rem] shrink-0 overflow-hidden rounded-[2.25rem] bg-[#1d1f25] p-1.5 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.7)] ring-1 ring-white/15",
         className,
       )}
     >
@@ -242,6 +242,69 @@ export function AppScreen({
         sizes={sizes}
         priority={priority}
         className="h-auto w-full rounded-[1.9rem]"
+      />
+    </div>
+  );
+}
+
+/** Real screens from the Business Suite (public/app), captured from a demo venue. */
+export const SUITE_SCREENS = {
+  overview: {
+    src: "/app/suite-overview.webp",
+    width: 1245,
+    height: 980,
+    alt: "GymDash overview: active members, check-ins and earnings for the week, a needs-attention list, member growth and the latest check-ins at the door.",
+  },
+  schedule: {
+    src: "/app/suite-schedule.webp",
+    width: 1250,
+    height: 870,
+    alt: "Clubdash schedule: a day of court bookings across four courts, with a form to book a court.",
+  },
+  inbox: {
+    src: "/app/suite-inbox.webp",
+    width: 1218,
+    height: 660,
+    alt: "The inbox: conversations with members, each marked active or lapsed, and a button to send a broadcast.",
+  },
+} as const;
+
+/** A Business Suite screenshot in a plain browser frame. */
+export function SuiteScreen({
+  screen,
+  className,
+  sizes = "(min-width: 1024px) 900px, 100vw",
+  priority = false,
+}: {
+  screen: keyof typeof SUITE_SCREENS;
+  className?: string;
+  sizes?: string;
+  priority?: boolean;
+}) {
+  const { src, alt, width, height } = SUITE_SCREENS[screen];
+  return (
+    <div
+      className={cn(
+        "overflow-hidden rounded-2xl bg-[#1d1f25] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.7)] ring-1 ring-white/10",
+        className,
+      )}
+    >
+      <div aria-hidden className="flex h-9 items-center gap-1.5 px-4">
+        <span className="size-2.5 rounded-full bg-white/20" />
+        <span className="size-2.5 rounded-full bg-white/20" />
+        <span className="size-2.5 rounded-full bg-white/20" />
+        <span className="mx-auto truncate rounded-full bg-white/8 px-4 py-1 text-[0.6875rem] text-muted-foreground">
+          business.getphysical.fitness
+        </span>
+      </div>
+      <Image
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        sizes={sizes}
+        priority={priority}
+        className="block h-auto w-full"
       />
     </div>
   );

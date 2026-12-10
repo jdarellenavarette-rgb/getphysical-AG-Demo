@@ -126,6 +126,23 @@
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
   }
+  /* Large monitors: everything is sized in rem, so a larger base size scales the whole layout
+     instead of leaving a small page in the middle of a big screen. */
+  @media (min-width: 1920px) {
+    html {
+      font-size: 112.5%;
+    }
+  }
+  @media (min-width: 2400px) {
+    html {
+      font-size: 131.25%;
+    }
+  }
+  /* Nothing may cause sideways scrolling, even a tilted or scaled picture near an edge. `clip`
+     (unlike `hidden`) keeps the header's sticky positioning working. */
+  body {
+    overflow-x: clip;
+  }
   h1,
   .font-display {
     font-family: var(--font-display);
@@ -181,12 +198,10 @@ html.lenis {
 [data-webgl="on"] > .webgl-layer {
   opacity: 1;
 }
-/* The particle emblem replaces the static one, which keeps its space in the layout. */
-.hero-emblem {
-  transition: opacity 500ms ease;
-}
+/* With WebGL, the solid emblem and the particle cloud trade places: `--cloud` (set each frame by
+   the scene) is 0 at rest, when the solid emblem shows, and 1 while the cloud is moving. */
 [data-webgl="on"] .hero-emblem {
-  opacity: 0;
+  opacity: calc(1 - var(--cloud, 1));
 }
 
 /* Pointer tilt (see Tilt). */
@@ -205,10 +220,14 @@ html.lenis {
   width: max-content;
 }
 
+/* Each headline line sits on its own row, with or without the entrance animation. */
+.rise-line {
+  display: block;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* Hero headline: each line rises into place on load. */
   .rise-line {
-    display: block;
     overflow: hidden;
     padding-bottom: 0.08em;
   }

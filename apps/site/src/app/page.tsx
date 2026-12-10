@@ -13,13 +13,15 @@ import {
 import { ButtonLink } from "@/components/Button";
 import { Tilt } from "@/components/Tilt";
 import { WebGLLayer } from "@/components/WebGLLayer";
-import { AppScreen, ClientsScene, CourtScene, DeskScene, Emblem, EventScene, WalletPhone } from "@/components/scenes";
+import { AppScreen, ClientsScene, Emblem, EventScene, SuiteScreen, WalletPhone } from "@/components/scenes";
 import { LINKS } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const HEADLINE = "font-display text-balance text-4xl leading-[1.05] sm:text-5xl";
 /** One screen tall, less the header. */
 const PANEL = "relative flex min-h-[calc(100svh-4rem)] flex-col items-center overflow-hidden px-5 text-center sm:px-8";
+/** For panels that end in a picture: on very tall screens they stop growing, so the gap above the picture stays sensible. */
+const PANEL_CAPPED = "min-h-[min(calc(100svh-4rem),58rem)]";
 
 interface Workspace {
   name: string;
@@ -28,6 +30,8 @@ interface Workspace {
   scene: React.ReactNode;
   /** Backdrop behind the scene. */
   tile: string;
+  /** True when the scene is a real screenshot: it fills the tile from the top instead of floating in it. */
+  real?: boolean;
 }
 
 const WORKSPACES: Workspace[] = [
@@ -35,15 +39,17 @@ const WORKSPACES: Workspace[] = [
     name: "GymDash",
     audience: "Gyms and studios",
     body: "Scan members in, see who is inside, and keep passes, classes and waitlists in order.",
-    scene: <DeskScene />,
+    scene: <SuiteScreen screen="overview" sizes="(min-width: 768px) 520px, 92vw" className="w-full" />,
     tile: "bg-brand",
+    real: true,
   },
   {
     name: "Clubdash",
     audience: "Sports clubs and courts",
     body: "A court calendar that knows one hall can be two courts, with hourly and peak prices worked out for you.",
-    scene: <CourtScene />,
+    scene: <SuiteScreen screen="schedule" sizes="(min-width: 768px) 520px, 92vw" className="w-full" />,
     tile: "bg-muted",
+    real: true,
   },
   {
     name: "CoachDash",
@@ -143,19 +149,22 @@ function Rings({ className }: { className?: string }) {
 export default function HomePage() {
   return (
     <>
-      {/* Panel 1: the emblem, then the promise. With WebGL the emblem becomes a cloud of points. */}
-      <section className={cn(PANEL, "justify-center")}>
+      {/* Panel 1: the emblem, then the promise. With WebGL the emblem assembles from points and reacts to the pointer. */}
+      <section className={cn(PANEL, "justify-center py-12")}>
         <WebGLLayer scene="emblem" placeholder="hero-emblem" />
-        <div id="hero-emblem" className="hero-emblem relative w-64 sm:w-[26rem]">
+        <div
+          id="hero-emblem"
+          className="hero-emblem relative w-56 min-[380px]:w-64 sm:w-[26rem] [@media(max-height:520px)]:w-48"
+        >
           <Emblem className="w-full" />
         </div>
         <p
-          className="fade-in relative mt-10 text-xs font-semibold tracking-[0.24em] text-muted-foreground uppercase"
+          className="fade-in relative mt-8 text-xs font-semibold tracking-[0.24em] text-muted-foreground uppercase sm:mt-10"
           style={{ "--i": 0 } as React.CSSProperties}
         >
           Now in early access
         </p>
-        <h1 className="relative mx-auto mt-5 max-w-4xl text-5xl leading-[1.02] sm:text-7xl">
+        <h1 className="relative mx-auto mt-5 max-w-4xl text-[2.5rem] leading-[1.02] min-[380px]:text-5xl sm:text-7xl [@media(max-height:520px)]:text-5xl">
           <span className="rise-line" style={{ "--i": 1 } as React.CSSProperties}>
             <span>Run your venue.</span>
           </span>{" "}
@@ -163,16 +172,17 @@ export default function HomePage() {
             <span className="text-brand">Find your people.</span>
           </span>
         </h1>
-        <div className="fade-in relative mt-10" style={{ "--i": 4 } as React.CSSProperties}>
-          <ButtonLink href="#how-it-works">How it works</ButtonLink>
-        </div>
-        <p
-          aria-hidden
-          className="fade-in absolute bottom-7 text-[11px] font-semibold tracking-[0.3em] text-muted-foreground uppercase"
-          style={{ "--i": 6 } as React.CSSProperties}
+        <div
+          className="fade-in relative mt-9 flex flex-wrap items-center justify-center gap-3"
+          style={{ "--i": 4 } as React.CSSProperties}
         >
-          Scroll
-        </p>
+          <ButtonLink href={LINKS.signIn}>
+            Open your business <ArrowRight className="size-4" />
+          </ButtonLink>
+          <ButtonLink href="#how-it-works" variant="outline">
+            See how it works
+          </ButtonLink>
+        </div>
       </section>
 
       {/* A moving band of who it is for. Decorative: the same words are in the sections below. */}
@@ -192,7 +202,7 @@ export default function HomePage() {
       </div>
 
       {/* Panel 2: businesses. Like the front of the card: a plain surface with the gradient stripe down the left edge. */}
-      <section className={cn(PANEL, "bg-card pt-20 sm:pt-24")}>
+      <section className={cn(PANEL, PANEL_CAPPED, "bg-card pt-20 sm:pt-24")}>
         <span
           aria-hidden
           className="absolute inset-y-0 left-0 w-3 bg-linear-to-b from-brand-coral via-brand-pink to-brand-magenta sm:w-8"
@@ -202,10 +212,8 @@ export default function HomePage() {
         <ButtonLink href="#businesses" className="relative mt-8">
           For businesses
         </ButtonLink>
-        <div className="drift relative mt-14 flex flex-1 items-end justify-center gap-6">
-          <CourtScene className="hidden translate-y-10 -rotate-3 text-left lg:block" />
-          <DeskScene className="translate-y-6 scale-110 text-left sm:scale-125" />
-          <ClientsScene className="hidden translate-y-10 rotate-3 text-left lg:block" />
+        <div className="relative mt-14 flex w-full max-w-4xl flex-1 flex-col justify-end">
+          <SuiteScreen screen="overview" priority className="rounded-b-none" />
         </div>
       </section>
 
@@ -213,6 +221,7 @@ export default function HomePage() {
       <section
         className={cn(
           PANEL,
+          PANEL_CAPPED,
           "bg-linear-to-b from-brand-magenta via-brand-pink to-brand-coral pt-20 text-white sm:pt-24",
         )}
       >
@@ -228,7 +237,7 @@ export default function HomePage() {
             screen="trackRun"
             priority
             sizes="320px"
-            className="relative z-10 w-[280px] sm:w-[320px] lg:-mx-6"
+            className="relative z-10 w-[17.5rem] sm:w-[20rem] lg:-mx-6"
           />
           <AppScreen screen="courtBooking" className="mt-16 hidden rotate-6 lg:block" />
         </div>
@@ -247,17 +256,18 @@ export default function HomePage() {
         </div>
         <div className="mt-16 grid gap-x-8 gap-y-14 md:grid-cols-2">
           {WORKSPACES.map((workspace) => (
-            <article key={workspace.name} className="reveal text-center">
-              <Tilt max={7}>
-                <div
-                  className={cn(
-                    "flex h-[380px] items-center justify-center overflow-hidden rounded-[2rem] text-left",
-                    workspace.tile,
-                  )}
-                >
-                  {workspace.scene}
-                </div>
-              </Tilt>
+            <article key={workspace.name} className="reveal min-w-0 text-center">
+              <div
+                className={cn(
+                  "flex justify-center overflow-hidden rounded-[2rem] text-left",
+                  workspace.real
+                    ? "items-start px-5 pt-6 sm:px-8 sm:pt-8 md:h-[23.75rem]"
+                    : "h-[23.75rem] items-center",
+                  workspace.tile,
+                )}
+              >
+                {workspace.real ? workspace.scene : <div className="max-[379px]:scale-[0.86]">{workspace.scene}</div>}
+              </div>
               <h3 className="font-display mt-8 text-2xl">{workspace.name}</h3>
               <p className="mt-1 text-sm font-semibold tracking-[0.14em] text-accent uppercase">{workspace.audience}</p>
               <p className="mx-auto mt-3 max-w-sm leading-7 text-muted-foreground">{workspace.body}</p>
@@ -267,26 +277,25 @@ export default function HomePage() {
       </section>
 
       {/* In every workspace */}
-      <section className="mx-auto grid max-w-6xl gap-12 px-5 pb-24 sm:px-8 lg:grid-cols-[1fr_1.2fr] lg:gap-20 lg:pb-32">
-        <div>
-          <h2 className={cn(HEADLINE, "text-3xl sm:text-4xl")}>The same tools in every workspace</h2>
-          <p className="mt-5 text-lg leading-8 text-muted-foreground">
-            Whatever kind of business you run, you talk to your people, sell and work as a team the same way.
-          </p>
-          <ButtonLink href="/contact" variant="outline" className="mt-8">
-            Talk to us first
-          </ButtonLink>
+      <section className="mx-auto max-w-6xl px-5 pb-24 sm:px-8 lg:pb-32">
+        <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.35fr] lg:gap-16">
+          <div>
+            <h2 className={cn(HEADLINE, "text-3xl sm:text-4xl")}>The same tools in every workspace</h2>
+            <p className="mt-5 text-lg leading-8 text-muted-foreground">
+              Whatever kind of business you run, you talk to your people, sell and work as a team the same way.
+            </p>
+            <ButtonLink href="/contact" variant="outline" className="mt-8">
+              Talk to us first
+            </ButtonLink>
+          </div>
+          <SuiteScreen screen="inbox" sizes="(min-width: 1024px) 640px, 92vw" className="reveal" />
         </div>
-        <ul className="space-y-3">
+        <ul className="mt-12 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {SHARED.map((item) => (
-            <li key={item.title} className="reveal flex items-center gap-5 rounded-3xl bg-card p-5">
-              <span className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-accent">
-                <item.icon className="size-7" />
-              </span>
-              <div>
-                <h3 className="font-semibold">{item.title}</h3>
-                <p className="mt-1 text-sm leading-6 text-muted-foreground">{item.body}</p>
-              </div>
+            <li key={item.title} className="reveal">
+              <item.icon className="size-6 text-accent" />
+              <h3 className="mt-3 font-semibold">{item.title}</h3>
+              <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{item.body}</p>
             </li>
           ))}
         </ul>
@@ -336,7 +345,7 @@ export default function HomePage() {
           className="mt-12 flex snap-x snap-mandatory gap-6 overflow-x-auto px-5 pb-10 sm:px-8 xl:justify-center"
         >
           {APP_TOUR.map((item) => (
-            <li key={item.screen} className="reveal w-[250px] shrink-0 snap-center">
+            <li key={item.screen} className="reveal w-[15.625rem] shrink-0 snap-center">
               <AppScreen screen={item.screen} />
               <h3 className="mt-6 font-semibold">{item.title}</h3>
               <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{item.body}</p>

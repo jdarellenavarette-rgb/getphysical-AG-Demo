@@ -13,8 +13,9 @@ import { BRAND, runWhileVisible, type Dispose } from "./shared";
  * The hero: the GP emblem as a cloud of points.
  *
  * The points are sampled from the emblem artwork, so the shape is exactly the logo. They assemble
- * when the page loads, drift a little, move away from the pointer, tilt with it, and scatter as
- * the visitor scrolls past. The scene is measured in CSS pixels (one unit is one pixel at depth
+ * when the page loads, then hand over to the solid emblem, which is what shows at rest. The cloud
+ * returns while the pointer is over the emblem (points move away from it) and as the visitor
+ * scrolls past (points scatter). The scene is measured in CSS pixels (one unit is one pixel at depth
  * zero), so the cloud sits precisely over the static emblem it replaces.
  */
 
@@ -23,6 +24,7 @@ const VERTEX = /* glsl */ `
   uniform float uTime;
   uniform float uScale;     // width of the emblem in pixels
   uniform float uScatter;   // 0 = assembled, 1 = fully scattered
+  uniform float uAlpha;     // 0 = cloud hidden (the solid emblem shows), 1 = cloud fully shown
   uniform vec2 uPointer;    // pointer position relative to the emblem's centre, in pixels
   uniform float uRadius;    // how far the pointer pushes
   uniform float uSize;
@@ -57,7 +59,7 @@ const VERTEX = /* glsl */ `
     float x = position.x + 0.5;
     vColor = mix(mix(uCoral, uPink, smoothstep(0.0, 0.5, x)), uMagenta, smoothstep(0.45, 1.0, x));
     vColor += push * 0.35;
-    vAlpha = 1.0 - uScatter * 0.75;
+    vAlpha = (1.0 - uScatter * 0.75) * uAlpha;
   }
 `;
 
@@ -137,6 +139,9 @@ export async function mount(
   renderer.setPixelRatio(pixelRatio);
   renderer.setClearColor(0x000000, 0);
 
+  // Point size follows the emblem's size, so the cloud looks the same on a phone and on a large monitor.
+  const baseSize = (compact ? 2.8 : 2.4) * pixelRatio;
+
   const scene = new Scene();
   const camera = new PerspectiveCamera(35, 1, 1, 10000);
 
@@ -154,9 +159,10 @@ export async function mount(
       uTime: { value: 0 },
       uScale: { value: 1 },
       uScatter: { value: 1 },
+      uAlpha: { value: 1 },
       uPointer: { value: [9999, 9999] },
       uRadius: { value: 90 },
-      uSize: { value: (compact ? 2.8 : 2.4) * pixelRatio },
+      uSize: { value: baseSize },
       uDistance: { value: 1 },
       uCoral: { value: BRAND.coral },
       uPink: { value: BRAND.pink },
@@ -183,6 +189,7 @@ export async function mount(
     uniforms.uDistance!.value = distance;
     uniforms.uScale!.value = spot.width;
     uniforms.uRadius!.value = Math.max(60, spot.width * 0.22);
+    uniforms.uSize!.value = baseSize * Math.min(1.8, Math.max(1, spot.width / 416));
     points.position.set(
       spot.left + spot.width / 2 - (box.left + box.width / 2),
       -(spot.top + spot.height / 2 - (box.top + box.height / 2)),
@@ -195,6 +202,9 @@ export async function mount(
 
   // Pointer, relative to the cloud's centre. Far away until the pointer first moves.
   const pointer = { x: 9999, y: 9999, tiltX: 0, tiltY: 0 };
+  // How much the pointer is disturbing the emblem, eased between 0 and 1.
+  let touch = 0;
+  let shown = -1;
   const onPointerMove = (event: PointerEvent) => {
     const box = section.getBoundingClientRect();
     pointer.x = event.clientX - (box.left + box.width / 2) - points.position.x;
@@ -217,8 +227,22 @@ export async function mount(
       const intro = 1 - easeOutCubic(clamp01(seconds / 1.8));
       const scrolled = clamp01(window.scrollY / (section.offsetHeight * 0.85));
       uniforms.uTime!.value = seconds;
-      uniforms.uScatter!.value = Math.max(intro, scrolled * scrolled);
+      const scatter = Math.max(intro, scrolled * scrolled);
+      uniforms.uScatter!.value = scatter;
       uniforms.uPointer!.value = [pointer.x, pointer.y];
+
+      // At rest the solid emblem shows and the cloud is hidden. The cloud takes over only while
+      // something is moving it: the entrance, the pointer passing over it, or scrolling away.
+      const scale = uniforms.uScale!.value as number;
+      const near = Math.abs(pointer.x) < scale * 0.75 && Math.abs(pointer.y) < scale * 0.5;
+      touch += ((near ? 1 : 0) - touch) * 0.09;
+      const cloud = clamp01(Math.max(scatter * 5, touch * 1.4));
+      uniforms.uAlpha!.value = cloud;
+      const rounded = Math.round(cloud * 100) / 100;
+      if (rounded !== shown) {
+        shown = rounded;
+        section.style.setProperty("--cloud", String(rounded));
+      }
       points.rotation.y += (pointer.tiltY - points.rotation.y) * 0.06;
       points.rotation.x += (pointer.tiltX - points.rotation.x) * 0.06;
       renderer.render(scene, camera);
@@ -228,6 +252,7 @@ export async function mount(
 
   return () => {
     stop();
+    section.style.removeProperty("--cloud");
     resize.disconnect();
     window.removeEventListener("pointermove", onPointerMove);
     document.documentElement.removeEventListener("pointerleave", onPointerLeave);

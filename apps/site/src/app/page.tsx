@@ -201,23 +201,7 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* Panel 2: businesses. Like the front of the card: a plain surface with the gradient stripe down the left edge. */}
-      <section className={cn(PANEL, PANEL_CAPPED, "bg-card pt-20 sm:pt-24")}>
-        <span
-          aria-hidden
-          className="absolute inset-y-0 left-0 w-3 bg-linear-to-b from-brand-coral via-brand-pink to-brand-magenta sm:w-8"
-        />
-        <Rings className="bottom-0 text-foreground" />
-        <h2 className={cn(HEADLINE, "relative max-w-3xl sm:text-6xl")}>Software for the places people train</h2>
-        <ButtonLink href="#businesses" className="relative mt-8">
-          For businesses
-        </ButtonLink>
-        <div className="relative mt-14 flex w-full max-w-4xl flex-1 flex-col justify-end">
-          <SuiteScreen screen="overview" priority className="rounded-b-none" />
-        </div>
-      </section>
-
-      {/* Panel 3: members, on the full gradient. Magenta sits behind the headline so white text stays readable. */}
+      {/* Members, on the full gradient. Magenta sits behind the headline so white text stays readable. */}
       <section
         className={cn(
           PANEL,

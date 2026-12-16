@@ -5,6 +5,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "GetPhysical Business Suite", template: "%s | GetPhysical Business Suite" },
   description: "Members, check-in, messaging and sales for gyms and clubs on GetPhysical.",
+  // A signed-in tool, not a public site: keep every page out of search results.
+  robots: { index: false, follow: false },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

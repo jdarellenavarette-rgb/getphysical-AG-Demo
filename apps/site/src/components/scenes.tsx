@@ -55,7 +55,7 @@ export function DeskScene({ className }: { className?: string }) {
       <div className="mt-3 flex items-center gap-3 rounded-2xl bg-success-muted p-3.5">
         <CheckCircle2 className="size-8 shrink-0 text-success" />
         <div>
-          <p className="text-sm font-semibold">Welcome in, Mika</p>
+          <p className="text-sm font-semibold">Welcome in</p>
           <p className="text-xs text-white/85">Monthly pass · Active</p>
         </div>
       </div>
@@ -107,7 +107,7 @@ export function CourtScene({ className }: { className?: string }) {
                     row === 0 ? "bg-muted" : row === 2 ? "bg-accent/15" : "",
                   )}
                 >
-                  {row === 0 ? "Open play" : row === 2 ? "Reyes · 4" : ""}
+                  {row === 0 ? "Open play" : row === 2 ? "Booked · 4" : ""}
                 </span>
                 <span
                   className={cn(
@@ -115,7 +115,7 @@ export function CourtScene({ className }: { className?: string }) {
                     row === 3 ? "bg-accent/15" : row === 0 ? "bg-muted" : "",
                   )}
                 >
-                  {row === 3 ? "Santos · 2" : row === 0 ? "Open play" : ""}
+                  {row === 3 ? "Booked · 2" : row === 0 ? "Open play" : ""}
                 </span>
               </>
             )}
@@ -129,9 +129,9 @@ export function CourtScene({ className }: { className?: string }) {
 /** A coach's client list with session packs counting down. */
 export function ClientsScene({ className }: { className?: string }) {
   const clients = [
-    { name: "Ana", note: "Session 7 of 10", used: 70, flag: false },
-    { name: "Jo", note: "Quiet for 9 days", used: 30, flag: true },
-    { name: "Ben", note: "Session 2 of 5", used: 40, flag: false },
+    { name: "Client A", initial: "A", note: "Session 7 of 10", used: 70, flag: false },
+    { name: "Client B", initial: "B", note: "Quiet for 9 days", used: 30, flag: true },
+    { name: "Client C", initial: "C", note: "Session 2 of 5", used: 40, flag: false },
   ];
   return (
     <div aria-hidden className={cn(SURFACE, "w-[18.75rem] p-5 select-none", className)}>
@@ -140,7 +140,7 @@ export function ClientsScene({ className }: { className?: string }) {
         {clients.map((client) => (
           <li key={client.name} className="flex items-center gap-3 rounded-2xl bg-muted p-3">
             <span className="font-display flex size-9 shrink-0 items-center justify-center rounded-full bg-accent/12 text-sm text-accent">
-              {client.name[0]}
+              {client.initial}
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-2">
@@ -165,7 +165,7 @@ export function EventScene({ className }: { className?: string }) {
   return (
     <div aria-hidden className={cn(SURFACE, "w-[18.75rem] p-5 select-none", className)}>
       <Caption>Next event</Caption>
-      <p className="font-display mt-2 text-lg leading-tight">Saturday Open Doubles</p>
+      <p className="font-display mt-2 text-lg leading-tight">Open doubles</p>
       <div className="mt-3 flex items-end justify-between">
         <p className="font-display text-3xl">
           26<span className="text-base text-muted-foreground"> / 32</span>
@@ -177,7 +177,7 @@ export function EventScene({ className }: { className?: string }) {
       </div>
       <div className="mt-5 grid grid-cols-[1fr_1fr] items-center gap-4 text-[11px]">
         <div className="space-y-2">
-          {["Cruz / Lim", "Tan / Uy", "Diaz / Go", "Ramos / Sy"].map((pair, index) => (
+          {["Pair 1", "Pair 2", "Pair 3", "Pair 4"].map((pair, index) => (
             <p
               key={pair}
               className={cn("rounded-lg px-2.5 py-1.5", index % 2 === 0 ? "bg-accent/15 font-semibold" : "bg-muted")}
@@ -187,8 +187,8 @@ export function EventScene({ className }: { className?: string }) {
           ))}
         </div>
         <div className="space-y-9">
-          <p className="rounded-lg bg-brand px-2.5 py-1.5 font-semibold text-[#0c0c0f]">Cruz / Lim</p>
-          <p className="rounded-lg bg-muted px-2.5 py-1.5">Diaz / Go</p>
+          <p className="rounded-lg bg-brand px-2.5 py-1.5 font-semibold text-[#0c0c0f]">Pair 1</p>
+          <p className="rounded-lg bg-muted px-2.5 py-1.5">Pair 3</p>
         </div>
       </div>
     </div>

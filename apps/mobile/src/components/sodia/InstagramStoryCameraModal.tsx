@@ -134,7 +134,7 @@ export function InstagramStoryCameraModal({ visible, onClose }: InstagramStoryCa
                 <Camera size={52} color="#FFFFFF" />
                 <Text style={styles.permTitle}>Camera Access Required</Text>
                 <Text style={styles.permDesc}>
-                  Allow access to your camera to capture live workout stories and reels directly in Sodia.
+                  Allow access to your camera to capture live workout stories and reels directly in the GetPhysical app.
                 </Text>
                 <TouchableOpacity onPress={handleEnableCamera} style={styles.enablePermBtn} accessibilityRole="button">
                   <Text style={styles.enablePermBtnText}>

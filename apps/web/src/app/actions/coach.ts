@@ -10,10 +10,10 @@ const usernameSchema = z
   .string()
   .trim()
   .transform((value) => value.replace(/^@/, ""))
-  .pipe(z.string().min(3, "Enter your client's Sodia username").max(30, "That username is too long"));
+  .pipe(z.string().min(3, "Enter your client's GetPhysical username").max(30, "That username is too long"));
 
 const KNOWN = {
-  USER_NOT_FOUND: "No Sodia account has that username. Ask your client to check it in their app.",
+  USER_NOT_FOUND: "No GetPhysical account has that username. Ask your client to check it in their app.",
   CANNOT_COACH_SELF: "That is your own account.",
   COACH_FREE_CLIENT_CAP_REACHED: "The free plan covers 3 clients. Upgrade to Pro to take on more.",
   COACH_LINK_NEEDS_CONSENT: "Your client has to accept before they join your list.",

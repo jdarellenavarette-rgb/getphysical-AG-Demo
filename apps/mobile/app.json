@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Sodia - GetPhysical",
+    "name": "GetPhysical",
     "slug": "getphysical-sodia",
     "version": "1.0.0",
     "icon": "./assets/brand/icon.png",
@@ -17,10 +17,10 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.getphysical.sodia",
       "infoPlist": {
-        "NSCameraUsageDescription": "Sodia needs camera access to capture workout stories, PR challenges, and reels.",
-        "NSMicrophoneUsageDescription": "Sodia needs microphone access to record audio with workout reels.",
-        "NSPhotoLibraryUsageDescription": "Sodia needs photo library access to attach workout media.",
-        "NSLocationWhenInUseUsageDescription": "Sodia uses your location to show gyms, clubs and courts near you and to map your runs."
+        "NSCameraUsageDescription": "GetPhysical needs camera access to capture workout stories, PR challenges, and reels.",
+        "NSMicrophoneUsageDescription": "GetPhysical needs microphone access to record audio with workout reels.",
+        "NSPhotoLibraryUsageDescription": "GetPhysical needs photo library access to attach workout media.",
+        "NSLocationWhenInUseUsageDescription": "GetPhysical uses your location to show gyms, clubs and courts near you and to map your runs."
       },
       "usesAppleSignIn": true
     },
@@ -39,14 +39,14 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Sodia uses your location to show gyms, clubs and courts near you and to map your runs."
+          "locationWhenInUsePermission": "GetPhysical uses your location to show gyms, clubs and courts near you and to map your runs."
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow Sodia to access your camera to capture workout stories and reels.",
-          "microphonePermission": "Allow Sodia to access your microphone to record workout audio."
+          "cameraPermission": "Allow GetPhysical to access your camera to capture workout stories and reels.",
+          "microphonePermission": "Allow GetPhysical to access your microphone to record workout audio."
         }
       ],
       "expo-image-picker",

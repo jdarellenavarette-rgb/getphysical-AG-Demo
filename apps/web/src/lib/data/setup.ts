@@ -170,7 +170,7 @@ async function coachSetup(userId: string): Promise<StepDefinition[]> {
     {
       id: "invite",
       title: "Invite your first client",
-      description: "By their Sodia username, or have them scan your coach code.",
+      description: "By their GetPhysical username, or have them scan your coach code.",
       href: "/clients",
       action: "Invite a client",
       done: (invited.count ?? 0) > 0,
@@ -206,7 +206,7 @@ async function organizerSetup(facilityId: string): Promise<StepDefinition[]> {
       id: "signup",
       optional: true,
       title: "Get your first sign-up",
-      description: "Share the event code; people sign up by scanning it in the Sodia app.",
+      description: "Share the event code; people sign up by scanning it in the GetPhysical app.",
       href: "/events",
       action: "Get the event code",
       done: events.some((event) => event.registered > 0),

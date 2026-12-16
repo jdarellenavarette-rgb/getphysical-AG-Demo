@@ -1,0 +1,29 @@
+# Who must review a change to each part of the repository.
+#
+# GitHub asks these people for a review automatically on every pull request that touches their
+# paths. It only *blocks* merging once branch protection on `main` has "Require review from Code
+# Owners" switched on (Settings → Branches).
+#
+# One owner holds everything for now. To hand a part over, replace the name on its line.
+# The last matching line wins, so the specific paths below override the first line.
+
+# Anything not listed below
+*                         @jdarellenavarette-rgb
+
+# The three apps. A change inside one of these folders cannot affect the other two.
+/apps/mobile/             @jdarellenavarette-rgb
+/apps/web/                @jdarellenavarette-rgb
+/apps/site/               @jdarellenavarette-rgb
+
+# Shared by the GetPhysical app and the Business Suite. A change here can affect both,
+# so it always needs a review. See docs/COORDINATION.md.
+/packages/sodia-core/     @jdarellenavarette-rgb
+/supabase/                @jdarellenavarette-rgb
+
+# Repository-wide settings: the checks, the rules for contributors, and the dependency lockfile.
+/.github/                 @jdarellenavarette-rgb
+/AGENTS.md                @jdarellenavarette-rgb
+/docs/                    @jdarellenavarette-rgb
+/pnpm-lock.yaml           @jdarellenavarette-rgb
+/pnpm-workspace.yaml      @jdarellenavarette-rgb
+/package.json             @jdarellenavarette-rgb

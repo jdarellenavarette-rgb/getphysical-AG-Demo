@@ -15,9 +15,9 @@ const usernameSchema = z
   .string()
   .trim()
   .transform((value) => value.replace(/^@/, ""))
-  .pipe(z.string().min(3, "Enter the member's Sodia username").max(30, "That username is too long"));
+  .pipe(z.string().min(3, "Enter the member's GetPhysical username").max(30, "That username is too long"));
 
-/** Add an existing Sodia user as a member of the active facility. Caps and permissions are enforced by the database. */
+/** Add an existing GetPhysical user as a member of the active facility. Caps and permissions are enforced by the database. */
 export async function addMember(_prev: MemberFormState, formData: FormData): Promise<MemberFormState> {
   const parsed = usernameSchema.safeParse(formData.get("username"));
   if (!parsed.success) return { status: "form_validation", message: parsed.error.issues[0]?.message };
@@ -33,7 +33,7 @@ export async function addMember(_prev: MemberFormState, formData: FormData): Pro
   if (!profile) {
     return {
       status: "form_validation",
-      message: `No Sodia account has the username @${parsed.data}. Ask the member to check it in their app.`,
+      message: `No GetPhysical account has the username @${parsed.data}. Ask the member to check it in their app.`,
     };
   }
 
@@ -95,7 +95,7 @@ export async function grantPass(userId: string, days: number): Promise<MemberAct
   return {
     ok: true,
     message: result.success
-      ? `Pass granted until ${formatDate(result.data.valid_until)}. It appears on the member's card in the Sodia app.`
+      ? `Pass granted until ${formatDate(result.data.valid_until)}. It appears on the member's card in the GetPhysical app.`
       : "Pass granted.",
   };
 }

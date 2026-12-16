@@ -8,7 +8,7 @@ export interface ImportedMember {
   phone: string | null;
   planName: string | null;
   expiresOn: string | null;
-  /** Matched to a Sodia account. */
+  /** Matched to a GetPhysical account. */
   onApp: boolean;
   source: string;
 }

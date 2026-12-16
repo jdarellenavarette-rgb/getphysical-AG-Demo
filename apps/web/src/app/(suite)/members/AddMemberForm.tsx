@@ -22,7 +22,7 @@ export function AddMemberForm() {
     <form ref={formRef} onSubmit={submitWith(action)} noValidate className="grid gap-2">
       <div className="flex flex-wrap items-end gap-3">
         <Label className="min-w-56 flex-1">
-          Add a member by Sodia username
+          Add a member by GetPhysical username
           <Input
             name="username"
             placeholder="@username"

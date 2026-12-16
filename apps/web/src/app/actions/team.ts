@@ -6,7 +6,7 @@ import { describeDbError, type ActionResult, type FormState } from "../../lib/fo
 import { createServerSupabase } from "../../lib/supabase/server";
 
 const KNOWN = {
-  USER_NOT_FOUND: "No Sodia account has that username. Ask them to check it in their app.",
+  USER_NOT_FOUND: "No GetPhysical account has that username. Ask them to check it in their app.",
   OWNER_ROLE_FIXED: "The owner's role can't be changed.",
   STAFF_NOT_FOUND: "That person is no longer on the team.",
   FORBIDDEN: "Only the owner or an admin can manage the team.",
@@ -19,7 +19,7 @@ const staffSchema = z.object({
     .string()
     .trim()
     .transform((value) => value.replace(/^@/, ""))
-    .pipe(z.string().min(3, "Enter their Sodia username").max(30, "That username is too long")),
+    .pipe(z.string().min(3, "Enter their GetPhysical username").max(30, "That username is too long")),
   role: z.enum(["ADMIN", "STAFF", "COACH"], { message: "Choose a role" }),
 });
 

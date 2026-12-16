@@ -1,4 +1,4 @@
-# Mobile QA Assessment — Sodia (apps/mobile)
+# Mobile QA Assessment — GetPhysical app (apps/mobile)
 
 **Date:** 2026-11-17 · **Build assessed:** branch `claude/tender-allen-wallk8` · **Scope:** the consumer mobile app only.
 

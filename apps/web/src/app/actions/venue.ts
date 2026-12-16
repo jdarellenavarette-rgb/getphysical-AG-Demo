@@ -42,7 +42,7 @@ const venueSchema = z.object({
     ),
 });
 
-/** Update the venue details members see in the Sodia app. Only owners and admins may; RLS enforces it. */
+/** Update the venue details members see in the GetPhysical app. Only owners and admins may; RLS enforces it. */
 export async function updateVenueProfile(_prev: VenueFormState, formData: FormData): Promise<VenueFormState> {
   const parsed = venueSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {

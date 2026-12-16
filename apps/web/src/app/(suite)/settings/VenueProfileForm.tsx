@@ -92,7 +92,7 @@ export function VenueProfileForm({
           <FieldError id="venue-capacity-error">{errors.maxCapacity}</FieldError>
         </Label>
         <Label className="sm:col-span-2">
-          About (shown on your profile in the Sodia app)
+          About (shown on your profile in the GetPhysical app)
           <textarea
             name="about"
             defaultValue={venue.about}

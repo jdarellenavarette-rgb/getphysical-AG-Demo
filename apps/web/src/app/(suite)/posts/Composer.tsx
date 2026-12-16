@@ -110,7 +110,7 @@ export function Composer({ events, plans, planWord, hasMembers }: ComposerProps)
           <span>
             <span className="font-medium">Also send to members&apos; inboxes</span>
             <span className="block text-muted-foreground">
-              Arrives as a message in the Sodia app today. Members who muted you are skipped.
+              Arrives as a message in the GetPhysical app today. Members who muted you are skipped.
             </span>
           </span>
         </label>

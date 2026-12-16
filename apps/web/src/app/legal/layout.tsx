@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandMark } from "../../components/shell/BrandMark";
 
-/** Public pages: readable without signing in, and linked from the Sodia app. */
+/** Public pages: readable without signing in, and linked from the GetPhysical app. */
 export default function LegalLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen">

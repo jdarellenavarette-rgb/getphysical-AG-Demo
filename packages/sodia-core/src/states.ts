@@ -1,6 +1,6 @@
 /**
  * Canonical 10-State Frontend-Backend Architecture Contract
- * Enforced across all Sodia (Mobile) and GymDash/Clubdash/CoachDash (Web) flows.
+ * Enforced across all GetPhysical app (Mobile) and GymDash/Clubdash/CoachDash (Web) flows.
  */
 
 export const UI_STATE_KINDS = [

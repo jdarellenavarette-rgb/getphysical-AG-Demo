@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   checks:
-    name: Typecheck, unit tests, web build
+    name: Typecheck, unit tests, web and site builds
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +29,9 @@ jobs:
       - run: pnpm test
       - run: pnpm --filter @getphysical/mobile test
       - run: pnpm --filter @getphysical/web build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      - run: pnpm --filter @getphysical/site build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
 

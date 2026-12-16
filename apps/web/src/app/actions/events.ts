@@ -65,7 +65,7 @@ function readEventForm(formData: FormData) {
   });
 }
 
-/** Publish a new event at the active venue. People sign up in the Sodia app; capacity is enforced by the database. */
+/** Publish a new event at the active venue. People sign up in the GetPhysical app; capacity is enforced by the database. */
 export async function createEvent(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = readEventForm(formData);
   if (!parsed.success) return { status: "form_validation", message: parsed.error.issues[0]?.message };
@@ -87,7 +87,10 @@ export async function createEvent(_prev: FormState, formData: FormData): Promise
   });
   if (error)
     return { status: "error", message: describeDbError(error, {}, "We couldn't publish the event. Please retry.") };
-  return { status: "success", message: `${parsed.data.title} is published. People can sign up in the Sodia app.` };
+  return {
+    status: "success",
+    message: `${parsed.data.title} is published. People can sign up in the GetPhysical app.`,
+  };
 }
 
 const idSchema = z.string().uuid();

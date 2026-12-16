@@ -44,7 +44,7 @@ export default async function SalesPage() {
     <>
       <PageHeader
         title="Sales"
-        description={`What ${active.name} took at the desk, and what it sold in the Sodia app.`}
+        description={`What ${active.name} took at the desk, and what it sold in the GetPhysical app.`}
         actions={
           sales.length > 0 && (
             <a href="/sales/export" className={buttonClasses("secondary", "md")}>

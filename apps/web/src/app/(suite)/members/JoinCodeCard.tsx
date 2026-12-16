@@ -22,8 +22,8 @@ export function JoinCodeCard({ code, isClub, venueName }: { code: JoinCode; isCl
         </div>
         <p className="max-w-sm text-sm text-muted-foreground">
           {isClub
-            ? `People scan this in the Sodia app to join ${venueName}. They appear in the list below straight away.`
-            : `People scan this in the Sodia app to open ${venueName} and buy a pass. They appear in the list below once they have one.`}
+            ? `People scan this in the GetPhysical app to join ${venueName}. They appear in the list below straight away.`
+            : `People scan this in the GetPhysical app to open ${venueName} and buy a pass. They appear in the list below once they have one.`}
         </p>
       </CardContent>
     </Card>

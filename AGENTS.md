@@ -4,8 +4,9 @@
 
 ## 1. ARCHITECTURE & MONOREPO ROUTING
 You must strictly place code in the correct Turborepo workspaces. Do not mix web and mobile logic.
-*   `/apps/mobile`: B2C React Native application (Expo Router strictly) — Sodia consumer harness & mobile role portals (Staff Selfie DTR/Scanner, CoachDash, Organizer Pro).
+*   `/apps/mobile`: B2C React Native application (Expo Router strictly) — GetPhysical consumer harness & mobile role portals (Staff Selfie DTR/Scanner, CoachDash, Organizer Pro).
 *   `/apps/web`: B2B/B2B2C Next.js 14+ dashboards (App Router strictly) — GymDash (Registry A), Clubdash (Registry B), and CoachDash Web OS.
+*   `/apps/site`: Official GetPhysical website (Next.js App Router). Separate from the Business Suite: no sign-in, no database, its own deployment. It may use `three` and `lenis` for its 3D and scrolling effects; see `apps/site/README.md`.
 *   `/packages/sodia-core`: Shared TypeScript core package containing Supabase database types, explicit column selectors, Zod schemas, 10-State flow contracts, WRE scoring types, TOTP/QR utilities, and cross-platform business rules.
 
 ## 2. STRICT TECH STACK & APPROVED LIBRARIES
@@ -21,16 +22,16 @@ Do not install unapproved dependencies. Use `pnpm` exclusively.
 
 ## 3. MANDATORY 10-STATE FRONTEND-BACKEND ARCHITECTURE
 Every screen, bottom sheet, query, and mutation across `/apps/mobile` and `/apps/web` MUST deterministically handle and transition across the **10 Canonical States** defined in `sodia-core`:
-1.  `empty`: Zero-data state with illustration, 1-line explanation, and 1 primary CTA (e.g., Sodia feed -> "Find Friends", Cards -> "Add your first pass").
+1.  `empty`: Zero-data state with illustration, 1-line explanation, and 1 primary CTA (e.g., GetPhysical feed -> "Find Friends", Cards -> "Add your first pass").
 2.  `loading`: Skeleton placeholders matching exact layout geometry; never render blank screens or blocking full-screen spinners on initial load.
 3.  `error`: Friendly actionable error message with a `"Retry"` trigger and correlation code; distinguishes 5xx server faults from client faults.
-4.  `no_internet`: Offline mode banner + fallback execution (read-only cached Sodia feed, local SQLite/TanStack offline queue for Lift/Move/Food logs, 60s local TOTP fallback code on VIP Cards, local SQLite active pass verification on GymDash Quickdash).
+4.  `no_internet`: Offline mode banner + fallback execution (read-only cached GetPhysical feed, local SQLite/TanStack offline queue for Lift/Move/Food logs, 60s local TOTP fallback code on VIP Cards, local SQLite active pass verification on GymDash Quickdash).
 5.  `slow_network`: Degraded latency indicator (>2500ms threshold); triggers optimistic UI updates, disables duplicate non-idempotent taps, and downgrades media prefetch to low-res thumbnails.
 6.  `no_search_results`: Query returned zero matches; displays clear query reset plus WRE-seeded suggested alternatives or manual entry fallback (e.g., unrecognized UPC barcode or food search -> `"Add it manually"`).
 7.  `permission_denied`: OS permission blocked (Location, Camera, Contacts, Health, Biometrics); renders contextual fallback UI (e.g., blurred Discover map with City/Zip seed input, manual lookup keyboard on scanner, username search on Find Friends) + deep link to OS Settings.
 8.  `session_expired`: Access token stale/locked; triggers native biometric prompt (FaceID/TouchID) to refresh via Secure Enclave refresh token while preserving all in-progress workout/post drafts, falling back to Auth Landing only on failure.
 9.  `form_validation`: Inline, real-time `react-hook-form` + `zod` field-level validation (e.g., OTP shake + red border, live username uniqueness with 3 suggestions, Age Gate <13 hard block / <18 payment block, caption char limits 280c/150c).
-10. `success`: Optimistic or confirmed completion state (haptic feedback, ledger/pass injection, confetti/PR flags, or `"Share to Sodia"` harness trigger).
+10. `success`: Optimistic or confirmed completion state (haptic feedback, ledger/pass injection, confetti/PR flags, or `"Share to GetPhysical"` harness trigger).
 
 ## 4. DATABASE TRUTH & CONNECTION SCALING
 You are writing against a single, optimized PostgreSQL schema.
@@ -41,7 +42,7 @@ You are writing against a single, optimized PostgreSQL schema.
 *   **Query Optimization:** NEVER use `any`. Every query must use types from `sodia-core`. **STRICTLY FORBIDDEN:** You must never write `select('*')`. You must explicitly define exact columns.
 *   **JSONB Payloads:** Use `jsonb` columns for sport-agnostic data (e.g., varied workout sets, tournament brackets, sticker overlay coordinates). Validate payloads with Zod before inserting.
 
-## 5. MOBILE EXECUTION RULES (Expo / Sodia App)
+## 5. MOBILE EXECUTION RULES (Expo / GetPhysical App)
 *   **Component Limits:** No file may exceed 250 lines. Abstract logic into custom hooks.
 *   **List Performance:** You are **STRICTLY FORBIDDEN** from using React Native's `<FlatList>` or `<ScrollView>` for arrays. You must use `@shopify/flash-list` with an accurate `estimatedItemSize`.
 *   **Actionable-Object Principle:** Tapping a facility tag, coach widget, or challenge **MUST NOT** trigger `router.push()`. It must trigger a `@gorhom/bottom-sheet` to preserve feed context.

@@ -53,7 +53,9 @@ jobs:
       # the demo businesses. The signed-in tests use it, so they need no secrets and no shared data.
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # An exact version: "latest" asks GitHub's API on every run, and that request is
+          # sometimes refused with "rate limit exceeded", failing the job before any test runs.
+          version: 3.6.0
       - run: supabase start
       - name: Create the test account and demo businesses
         run: node apps/web/e2e/prepare-local.mjs | tee -a "$GITHUB_ENV" | grep -v "PASSWORD\|ANON_KEY"

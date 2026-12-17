@@ -12,6 +12,8 @@ import { haptics } from "../../lib/haptics";
 import { TenStateView } from "../common/TenStateView";
 import { createSuccessState } from "sodia-core";
 import { SodiaPostCard } from "./SodiaPostCard";
+import { BusinessPostCard } from "./BusinessPostCard";
+import { useBusinessFeed } from "../../hooks/useBusinessFeed";
 
 interface SodiaFeedProps {
   onPressFacilityCTA?: (facilityId: string) => void;
@@ -20,6 +22,8 @@ interface SodiaFeedProps {
   onOpenStory?: (storyId: string) => void;
   onOpenComments?: (postId: string) => void;
   onPressAuthor?: (userId: string, name: string, avatar?: string | null) => void;
+  /** Opens the events list, from a business post about an event. */
+  onOpenEvents?: () => void;
 }
 
 export function SodiaFeed({
@@ -29,8 +33,19 @@ export function SodiaFeed({
   onOpenStory,
   onOpenComments,
   onPressAuthor,
+  onOpenEvents,
 }: SodiaFeedProps) {
-  const { posts, profile, userStory, deletePost } = useEcosystemStore();
+  const { posts, profile, userStory, deletePost, isGuest, facilities } = useEcosystemStore();
+  const business = useBusinessFeed(!isGuest);
+  // People's posts and business posts, newest first.
+  const items = [
+    ...posts.map((post) => ({ kind: "person" as const, at: post.created_at ?? "", post })),
+    ...business.posts.map((row) => ({ kind: "business" as const, at: row.published_at, row })),
+  ].sort((a, b) => b.at.localeCompare(a.at));
+  // A business name opens its sheet only when it is a venue the app lists.
+  const openBusiness = (facilityId: string) => {
+    if (facilities.some((f) => f.id === facilityId)) onPressFacilityCTA?.(facilityId);
+  };
   const { colors } = useThemeStore();
   const { likedPostIds, joinedChallengeIds, commentsByPost, toggleLike, toggleChallenge, forgetPost } = useFeedStore();
 
@@ -55,7 +70,7 @@ export function SodiaFeed({
   ];
 
   // The empty feed has its own message above; the state view covers loading and errors.
-  const feedState = createSuccessState(posts);
+  const feedState = createSuccessState(items);
 
   return (
     <ScrollView
@@ -111,11 +126,18 @@ export function SodiaFeed({
       </ScrollView>
 
       {/* 2. FEED POSTS */}
-      {posts.length === 0 && (
+      {business.failed ? (
+        <TouchableOpacity onPress={() => void business.refresh()} style={styles.notice} accessibilityRole="button">
+          <Text style={[styles.noticeText, { color: colors.textMuted }]}>
+            Couldn't load news from businesses you follow. Tap to retry.
+          </Text>
+        </TouchableOpacity>
+      ) : null}
+      {items.length === 0 && (
         <EmptyState
           icon={Users}
           title="Your feed is empty"
-          body="Share a workout or a photo, and posts from people you follow will show up here."
+          body="Share a workout or a photo. Follow a venue on its page to see its news here too."
           actionLabel="Create a post"
           onAction={onOpenCreatePost}
         />
@@ -123,26 +145,36 @@ export function SodiaFeed({
       <TenStateView state={feedState} onRetry={onOpenCreatePost}>
         {() => (
           <View style={styles.feedList}>
-            {posts.map((post) => (
-              <SodiaPostCard
-                key={post.id}
-                post={post}
-                profileAvatar={profile.avatar_url}
-                isLiked={likedPostIds[post.id] ?? false}
-                isOwn={post.user_id === profile.id}
-                isChallengeJoined={
-                  joinedChallengeIds[String((post.stamp as { challengeId?: string } | null)?.challengeId ?? post.id)] ??
-                  false
-                }
-                commentCount={commentsByPost[post.id]?.length ?? 0}
-                onToggleLike={likePost}
-                onToggleChallenge={joinChallenge}
-                onDelete={handleDelete}
-                onOpenComments={onOpenComments}
-                onPressFacilityCTA={onPressFacilityCTA}
-                onPressAuthor={onPressAuthor}
-              />
-            ))}
+            {items.map(({ kind, ...item }) =>
+              kind === "business" && "row" in item ? (
+                <BusinessPostCard
+                  key={`b_${item.row.post_id}`}
+                  post={item.row}
+                  onOpenBusiness={openBusiness}
+                  onOpenEvents={onOpenEvents}
+                />
+              ) : "post" in item ? (
+                <SodiaPostCard
+                  key={item.post.id}
+                  post={item.post}
+                  profileAvatar={profile.avatar_url}
+                  isLiked={likedPostIds[item.post.id] ?? false}
+                  isOwn={item.post.user_id === profile.id}
+                  isChallengeJoined={
+                    joinedChallengeIds[
+                      String((item.post.stamp as { challengeId?: string } | null)?.challengeId ?? item.post.id)
+                    ] ?? false
+                  }
+                  commentCount={commentsByPost[item.post.id]?.length ?? 0}
+                  onToggleLike={likePost}
+                  onToggleChallenge={joinChallenge}
+                  onDelete={handleDelete}
+                  onOpenComments={onOpenComments}
+                  onPressFacilityCTA={onPressFacilityCTA}
+                  onPressAuthor={onPressAuthor}
+                />
+              ) : null,
+            )}
           </View>
         )}
       </TenStateView>
@@ -182,4 +214,6 @@ const styles = StyleSheet.create({
   },
   storyLabel: { fontSize: 11, fontWeight: "600", marginTop: 5, textAlign: "center" },
   feedList: { gap: 18, marginTop: 12 },
+  notice: { minHeight: 44, justifyContent: "center", paddingHorizontal: 16 },
+  noticeText: { fontSize: 12 },
 });

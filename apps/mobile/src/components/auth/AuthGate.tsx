@@ -6,6 +6,7 @@ import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useFeedStore } from "../../store/feedStore";
 import { useTrackingStore } from "../../store/trackingStore";
 import { useLiftSessionStore } from "../../store/liftSessionStore";
+import { useBusinessFeedStore } from "../../store/businessFeedStore";
 import { useMemberStore } from "../../store/memberStore";
 import { OpeningLoadingScreen } from "../common/OpeningLoadingScreen";
 import { ProfileSetupScreen } from "./ProfileSetupScreen";
@@ -41,6 +42,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     resetFeed();
     resetTracking();
     useMemberStore.getState().resetMember();
+    useBusinessFeedStore.getState().reset();
     useLiftSessionStore.getState().end();
   }, [state, resetSession, resetFeed, resetTracking]);
 

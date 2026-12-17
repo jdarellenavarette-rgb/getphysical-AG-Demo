@@ -68,6 +68,11 @@ Added 2026-12-17 (migration `20261118000023`), all called by **Mobile (member)**
 
 Row schemas: `upcomingEventRowSchema`, `myCoachRowSchema`.
 
+Booking from the app (no new database functions): the venue sheet calls `facility_classes`, `book_class`,
+`cancel_class_booking`, `court_availability`, `book_court` and `cancel_court_booking`, and reads the member's own
+rows of `class_bookings` and `space_bookings`. Shared in `sodia-core` (`bookings.ts`): `facilityClassRowSchema`,
+`courtAvailabilitySchema`, `freeCourtStarts()` and `courtPrice()`, which mirrors `price_space_booking`.
+
 Shared helpers in `sodia-core` (`memberships.ts`): `memberStandingSchema`, `myMembershipRowSchema`, `memberDirectoryRowSchema`, `describeStanding()` (the same badge text and one-line explanation for both apps), `standingAllowsEntry()`.
 
 ## Venue catalogue and selling settings (added 2026-11-18)

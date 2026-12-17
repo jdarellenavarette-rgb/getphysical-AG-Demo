@@ -7,6 +7,10 @@ import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
 import { useSwipeDownToClose } from "../../hooks/useDismissGestures";
 import { useVenuePlans, type FacilityPassOption } from "../../hooks/useVenuePlans";
 import { VenuePlansSection } from "./VenuePlansSection";
+import { VenueClassesSection } from "./VenueClassesSection";
+import { VenueProfileSection } from "./VenueProfileSection";
+import { VenueBusyMeter } from "./VenueBusyMeter";
+import { VenueCourtsSection } from "./VenueCourtsSection";
 import { formatPhp } from "../../lib/passDisplay";
 
 export type { FacilityPassOption };
@@ -36,10 +40,6 @@ export function FacilityDetailSheet({ facility, visible, onClose, onSelectPass }
   const amenities: readonly string[] = Array.isArray(facility.amenities)
     ? facility.amenities.filter((item): item is string => typeof item === "string")
     : [];
-  const inside = facility.inside_now_count ?? 0;
-  const capacity = facility.max_capacity ?? 0;
-  const fill = capacity > 0 ? inside / capacity : 0;
-  const busyLabel = fill >= 0.8 ? "Very busy" : fill >= 0.5 ? "Getting busy" : "Not busy";
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -90,40 +90,7 @@ export function FacilityDetailSheet({ facility, visible, onClose, onSelectPass }
                 </Text>
               </View>
 
-              {/* LIVE OCCUPANCY METER */}
-              <View
-                style={[
-                  styles.occupancyBox,
-                  { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor },
-                ]}
-              >
-                <View style={styles.occupancyHeader}>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                    <View style={styles.greenDot} />
-                    <Text style={[styles.occupancyTitle, { color: colors.textPrimary }]}>HOW BUSY</Text>
-                  </View>
-                  {capacity > 0 && (
-                    <Text style={styles.occupancyCounts}>
-                      {inside} / {capacity} people
-                    </Text>
-                  )}
-                </View>
-                <View style={[styles.meterTrack, { backgroundColor: colors.borderColor }]}>
-                  <View
-                    style={[
-                      styles.meterFill,
-                      {
-                        width: `${Math.min(100, Math.round(fill * 100))}%`,
-                      },
-                    ]}
-                  />
-                </View>
-                <Text style={[styles.occupancySub, { color: colors.textMuted }]}>
-                  {[capacity > 0 ? busyLabel : null, facility.hours ? `Open ${facility.hours}` : null]
-                    .filter(Boolean)
-                    .join(" • ") || "Opening hours not listed"}
-                </Text>
-              </View>
+              <VenueBusyMeter facility={facility} />
             </View>
 
             {/* AMENITIES */}
@@ -144,6 +111,10 @@ export function FacilityDetailSheet({ facility, visible, onClose, onSelectPass }
                 ))}
               </View>
             </View>
+
+            <VenueProfileSection facilityId={facility.id} visible={visible} />
+            <VenueClassesSection facilityId={facility.id} visible={visible} />
+            {facility.app_booking ? <VenueCourtsSection facilityId={facility.id} visible={visible} /> : null}
 
             <VenuePlansSection
               plans={plans}
@@ -230,14 +201,6 @@ const styles = StyleSheet.create({
   ratingText: { color: "#FBBF24", fontSize: 11, fontWeight: "800" },
   locationRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 6 },
   addressText: { fontSize: 12 },
-  occupancyBox: { borderRadius: 14, padding: 12, marginTop: 14, borderWidth: 1 },
-  occupancyHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  greenDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#10B981" },
-  occupancyTitle: { fontSize: 10, fontWeight: "800", letterSpacing: 0.5 },
-  occupancyCounts: { color: "#10B981", fontSize: 11, fontWeight: "800" },
-  meterTrack: { height: 6, borderRadius: 3, marginTop: 8, overflow: "hidden" },
-  meterFill: { height: "100%", backgroundColor: "#10B981", borderRadius: 3 },
-  occupancySub: { fontSize: 10, marginTop: 6 },
   amenitiesSection: { marginBottom: 20 },
   sectionHeader: { fontSize: 10, fontWeight: "800", letterSpacing: 0.8, marginBottom: 10 },
   amenitiesRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },

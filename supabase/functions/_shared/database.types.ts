@@ -3249,6 +3249,13 @@ export type Database = {
           user_id: string
         }[]
       }
+      desk_totals: {
+        Args: { p_facility_id: string; p_since: string }
+        Returns: {
+          kind: string
+          total_php: number
+        }[]
+      }
       disconnect_sandbox_payouts: {
         Args: { p_facility_id: string }
         Returns: undefined
@@ -3690,6 +3697,16 @@ export type Database = {
       }
       run_all_automations: { Args: Record<PropertyKey, never>; Returns: number }
       run_automations: { Args: { p_facility_id: string }; Returns: number }
+      sell_pass_at_desk: {
+        Args: {
+          p_facility_id: string
+          p_method: string
+          p_payer_name?: string
+          p_product_id: string
+          p_user_id: string
+        }
+        Returns: Json
+      }
       send_crm_broadcast: {
         Args: {
           p_audience: string

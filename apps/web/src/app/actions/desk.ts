@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { requireSuiteSession } from "../../lib/active-facility";
 import { describeDbError, type ActionResult } from "../../lib/form-state";
-import { formatPeso } from "../../lib/format";
+import { formatDate, formatPeso } from "../../lib/format";
 import { createServerSupabase } from "../../lib/supabase/server";
 
 const paymentSchema = z.object({
@@ -60,4 +60,54 @@ export async function reverseDeskPayment(paymentId: string): Promise<ActionResul
     };
   }
   return { ok: true, message: "Payment reversed." };
+}
+
+const saleSchema = z.object({
+  userId: z.string().uuid(),
+  productId: z.string().uuid(),
+  method: z.enum(["CASH", "EWALLET", "CARD", "BANK", "OTHER"]),
+});
+const saleResultSchema = z.object({
+  valid_until: z.string(),
+  renewed: z.boolean(),
+  amount_php: z.coerce.number(),
+  product_name: z.string(),
+});
+
+/**
+ * Sell one of the business's passes or memberships at the desk: the member gets the pass and the
+ * payment is recorded with it. A member who still holds that pass has it extended from its end date.
+ */
+export async function sellPassAtDesk(input: z.infer<typeof saleSchema>): Promise<ActionResult> {
+  const parsed = saleSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: "Choose what was sold and how it was paid." };
+  const { active } = await requireSuiteSession();
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.rpc("sell_pass_at_desk", {
+    p_facility_id: active.id,
+    p_user_id: parsed.data.userId,
+    p_product_id: parsed.data.productId,
+    p_method: parsed.data.method,
+  });
+  if (error) {
+    return {
+      ok: false,
+      message: describeDbError(
+        error,
+        {
+          PRODUCT_NOT_FOUND: "That plan is switched off or no longer exists.",
+          USER_NOT_FOUND: "That member's account is closed.",
+          FORBIDDEN: "Only your team can sell at the desk.",
+        },
+        "We couldn't record the sale. Please retry.",
+      ),
+    };
+  }
+  const sale = saleResultSchema.safeParse(data);
+  if (!sale.success) return { ok: true, message: "Sold." };
+  const until = formatDate(sale.data.valid_until);
+  return {
+    ok: true,
+    message: `${sale.data.renewed ? "Renewed" : "Sold"} ${sale.data.product_name} for ${formatPeso(sale.data.amount_php)}. Valid until ${until}.`,
+  };
 }

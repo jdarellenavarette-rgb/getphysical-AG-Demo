@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { Appearance } from "react-native";
-import * as SecureStore from "expo-secure-store";
+import * as SecureStore from "../lib/secureStorage";
 
 export type ThemeMode = "dark" | "light";
 

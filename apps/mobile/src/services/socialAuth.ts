@@ -10,7 +10,9 @@ import { getSupabase } from "../lib/supabase";
  *  - Apple on iOS: native sheet → identity token → Supabase signInWithIdToken (nonce-protected)
  *  - Google (all platforms) and Apple on Android: Supabase OAuth in a secure
  *    browser session with PKCE, returning to the app's auth/callback link
- * Both end with a normal Supabase session stored in SecureStore.
+ *  - On the web build: the whole page goes to Google or Apple and comes back
+ *    to the app's own address, where Supabase finishes the sign-in on load
+ * All end with a normal Supabase session in the device's protected storage.
  */
 /**
  * Where the browser hands control back after sign-in. In an installed build
@@ -80,6 +82,15 @@ export function signInWithGoogle(): Promise<SocialResult> {
 async function signInWithOAuthBrowser(provider: "google" | "apple"): Promise<SocialResult> {
   const supabase = getSupabase();
   if (!supabase) return { ok: false, cancelled: false, message: "Sign-in is unavailable in this build." };
+
+  if (Platform.OS === "web") {
+    // The page leaves for the provider; getSupabase() completes the sign-in when it returns.
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: window.location.origin },
+    });
+    return error ? { ok: false, cancelled: false, message: "Couldn't start sign-in. Please retry." } : CANCELLED;
+  }
 
   const redirectTo = oauthRedirectUrl();
   const { data, error } = await supabase.auth.signInWithOAuth({

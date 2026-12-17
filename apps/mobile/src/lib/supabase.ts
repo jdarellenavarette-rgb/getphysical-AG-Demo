@@ -1,11 +1,13 @@
-import * as SecureStore from "expo-secure-store";
-import { AppState } from "react-native";
+import * as SecureStore from "./secureStorage";
+import { AppState, Platform } from "react-native";
 import { createGetPhysicalClient, SupabaseConfigError, type GetPhysicalClient } from "sodia-core";
 
 /**
  * Session storage backed by the iOS Keychain / Android Keystore (AGENTS.md §5:
  * refresh tokens live in the secure enclave, never AsyncStorage).
  * SecureStore values are size-limited, so the session JSON is chunked.
+ * The web build keeps it in the browser instead (see secureStorage.web.ts) and
+ * picks up the sign-in code that Google or Apple hand back in the address.
  */
 const CHUNK_SIZE = 1800;
 const SECURE_OPTIONS: SecureStore.SecureStoreOptions = {
@@ -64,7 +66,12 @@ export function getSupabase(): GetPhysicalClient | null {
         supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL,
         supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
       },
-      { storage: secureSessionStorage, persistSession: true, detectSessionInUrl: false, flowType: "pkce" },
+      {
+        storage: secureSessionStorage,
+        persistSession: true,
+        detectSessionInUrl: Platform.OS === "web",
+        flowType: "pkce",
+      },
     );
   } catch (error) {
     if (error instanceof SupabaseConfigError) return null;

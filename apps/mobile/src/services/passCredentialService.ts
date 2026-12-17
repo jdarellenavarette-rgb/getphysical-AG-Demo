@@ -1,4 +1,4 @@
-import * as SecureStore from "expo-secure-store";
+import * as SecureStore from "../lib/secureStorage";
 import { SodiaQueries } from "sodia-core";
 import { getSessionUserId, getSupabase } from "../lib/supabase";
 

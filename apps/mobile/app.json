@@ -53,6 +53,15 @@
       "expo-video",
       "expo-apple-authentication",
       "expo-web-browser"
-    ]
+    ],
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "GetPhysical",
+      "shortName": "GetPhysical",
+      "lang": "en",
+      "themeColor": "#000000",
+      "backgroundColor": "#000000"
+    }
   }
 }

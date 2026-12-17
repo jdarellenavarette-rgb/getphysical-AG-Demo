@@ -1,7 +1,7 @@
 /**
  * A stand-in for the Supabase client that records what the app asks for and
  * answers from canned rows, so the member ↔ venue flows can be exercised
- * without a network. It applies `eq`, `in`, `gt`, `lte`, `is` and `not like` filters, and inserts, updates and deletes rows, like PostgREST does.
+ * without a network. It applies `eq`, `in`, `gt`, `gte`, `lt`, `lte`, `is` and `not like` filters (times compared as times), and inserts, updates and deletes rows, like PostgREST does.
  */
 type Row = Record<string, unknown>;
 type Reply = { data: unknown; error: { message: string; code?: string } | null };
@@ -73,6 +73,14 @@ class FakeQuery implements PromiseLike<Reply> {
     this.removing = true;
     return this;
   }
+  gte(column: string, value: unknown) {
+    this.query.filters.push({ op: "gte", column, value });
+    return this;
+  }
+  lt(column: string, value: unknown) {
+    this.query.filters.push({ op: "lt", column, value });
+    return this;
+  }
   lte(column: string, value: unknown) {
     this.query.filters.push({ op: "lte", column, value });
     return this;
@@ -123,6 +131,8 @@ class FakeQuery implements PromiseLike<Reply> {
         if (f.op === "eq") return row[f.column] === f.value;
         if (f.op === "in") return (f.value as unknown[]).includes(row[f.column]);
         if (f.op === "not.is") return row[f.column] !== f.value;
+        if (f.op === "gte") return Date.parse(String(row[f.column])) >= Date.parse(String(f.value));
+        if (f.op === "lt") return Date.parse(String(row[f.column])) < Date.parse(String(f.value));
         if (f.op === "lte") return String(row[f.column] ?? "") <= String(f.value);
         if (f.op === "gt") return String(row[f.column] ?? "") > String(f.value);
         if (f.op === "is") return (row[f.column] ?? null) === f.value;

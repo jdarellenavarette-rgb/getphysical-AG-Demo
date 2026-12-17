@@ -230,6 +230,11 @@ The suite side of each exists. Until the app does these, the feature is half a f
   their email or exactly their name, only at businesses they already came to, showing only the business and the
   name on the record. An email match links at once; a name match waits for the business, which confirms or turns
   it down on its members page (`contact_claims`).
+- E4 the app's business screens follow the businesses a person actually works at (Settings → Your businesses),
+  each in its own workspace: GymDash opens the check-in scanner (a coach at a gym sees their clients), Clubdash
+  shows today's court bookings, CoachDash the clients and when each last trained, Organizer Pro the upcoming
+  events with sign-ups. Each links to the full suite on the web. The old screens chosen from `profiles.user_roles`
+  are gone.
 
 **Built on 2026-11-25:** booking a court from the app, database side (`court_availability`, `book_court`,
 `cancel_court_booking`), off until a club switches it on under Courts. With classes and events already bookable,

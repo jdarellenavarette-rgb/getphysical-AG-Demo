@@ -1,19 +1,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Modal, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import {
-  ArrowLeft,
-  Briefcase,
-  UserCheck,
-  Calendar,
-  ChevronRight,
-  Moon,
-  Sun,
-  Smartphone,
-  LogIn,
-  LogOut,
-  type LucideIcon,
-} from "lucide-react-native";
+import { ArrowLeft, Moon, Sun, Smartphone, LogIn, LogOut, type LucideIcon } from "lucide-react-native";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useThemeStore, type ThemePreference } from "../../theme/theme";
 import { haptics } from "../../lib/haptics";
@@ -21,6 +9,8 @@ import { signOut } from "../../services/authService";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { SettingsMemberCard } from "./SettingsMemberCard";
 import { SettingsHelpCard } from "./SettingsHelpCard";
+import { SettingsBusinessCard } from "./SettingsBusinessCard";
+import type { Workplace } from "sodia-core";
 
 const THEME_OPTIONS: { value: ThemePreference; label: string; Icon: LucideIcon }[] = [
   { value: "system", label: "System", Icon: Smartphone },
@@ -31,9 +21,7 @@ const THEME_OPTIONS: { value: ThemePreference; label: string; Icon: LucideIcon }
 interface SettingsModalProps {
   visible: boolean;
   onClose: () => void;
-  onOpenStaffDash?: () => void;
-  onOpenCoachDash?: () => void;
-  onOpenOrganizer?: () => void;
+  onOpenWorkplace?: (workplace: Workplace) => void;
   onOpenMyVenues?: () => void;
   onOpenMyCoaches?: () => void;
   onReportProblem?: () => void;
@@ -42,9 +30,7 @@ interface SettingsModalProps {
 export function SettingsModal({
   visible,
   onClose,
-  onOpenStaffDash,
-  onOpenCoachDash,
-  onOpenOrganizer,
+  onOpenWorkplace,
   onOpenMyVenues,
   onOpenMyCoaches,
   onReportProblem,
@@ -53,11 +39,6 @@ export function SettingsModal({
   const edgeBack = useEdgeSwipeBack(() => onClose());
   const { profile, isGuest, setIsGuest } = useEcosystemStore();
   const { colors, preference, setPreference } = useThemeStore();
-  // Workspaces are offered only for roles this account actually holds.
-  const roles: readonly string[] = profile.user_roles ?? [];
-  const canStaff = roles.includes("staff");
-  const canCoach = roles.includes("coach");
-  const canOrganize = roles.includes("organizer");
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
@@ -173,60 +154,13 @@ export function SettingsModal({
             </TouchableOpacity>
           </View>
 
-          {/* BUSINESS WORKSPACES */}
-          {(canStaff || canCoach || canOrganize) && (
-            <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-              <View style={styles.cardTitleRow}>
-                <Briefcase size={15} color="#71717A" />
-                <Text style={styles.cardHeader}>BUSINESS WORKSPACES</Text>
-              </View>
-              {canStaff && (
-                <TouchableOpacity
-                  onPress={() => {
-                    onClose();
-                    onOpenStaffDash?.();
-                  }}
-                  style={[styles.roleSubRow, { borderBottomColor: colors.borderLight }]}
-                >
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                    <Briefcase size={14} color="#10B981" />
-                    <Text style={[styles.roleSubTitle, { color: colors.textPrimary }]}>Staff Check-in Scanner</Text>
-                  </View>
-                  <ChevronRight size={14} color="#71717A" />
-                </TouchableOpacity>
-              )}
-              {canCoach && (
-                <TouchableOpacity
-                  onPress={() => {
-                    onClose();
-                    onOpenCoachDash?.();
-                  }}
-                  style={[styles.roleSubRow, { borderBottomColor: colors.borderLight }]}
-                >
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                    <UserCheck size={14} color="#3B82F6" />
-                    <Text style={[styles.roleSubTitle, { color: colors.textPrimary }]}>Coach Workspace</Text>
-                  </View>
-                  <ChevronRight size={14} color="#71717A" />
-                </TouchableOpacity>
-              )}
-              {canOrganize && (
-                <TouchableOpacity
-                  onPress={() => {
-                    onClose();
-                    onOpenOrganizer?.();
-                  }}
-                  style={[styles.roleSubRow, { borderBottomColor: colors.borderLight }]}
-                >
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                    <Calendar size={14} color="#F59E0B" />
-                    <Text style={[styles.roleSubTitle, { color: colors.textPrimary }]}>Organizer Workspace</Text>
-                  </View>
-                  <ChevronRight size={14} color="#71717A" />
-                </TouchableOpacity>
-              )}
-            </View>
-          )}
+          <SettingsBusinessCard
+            enabled={visible && !isGuest}
+            onOpenWorkplace={(workplace) => {
+              onClose();
+              onOpenWorkplace?.(workplace);
+            }}
+          />
         </ScrollView>
       </View>
     </Modal>
@@ -248,7 +182,6 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 16, fontWeight: "800" },
   scrollContent: { padding: 16, paddingBottom: 60, gap: 14 },
   card: { borderRadius: 16, padding: 16, borderWidth: 1 },
-  cardTitleRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 },
   cardHeader: { color: "#71717A", fontSize: 10, fontWeight: "800", letterSpacing: 0.8 },
   themeToggleRow: {
     flexDirection: "row",
@@ -288,12 +221,4 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   authActionBtnText: { fontSize: 13, fontWeight: "800" },
-  roleSubRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-  },
-  roleSubTitle: { fontSize: 13, fontWeight: "700" },
 });

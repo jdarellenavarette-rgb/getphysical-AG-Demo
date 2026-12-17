@@ -12,8 +12,8 @@ import { TrackHub } from "./components/track/TrackHub";
 import { ProfileHub } from "./components/profile/ProfileHub";
 import { StoryViewerModal } from "./components/sodia/StoryViewerModal";
 import { CommentsBottomSheet } from "./components/sodia/CommentsBottomSheet";
-import { InboxView, type DMThread } from "./components/sodia/InboxView";
-import { DMChatView } from "./components/sodia/DMChatView";
+import type { DMThread } from "./components/sodia/InboxView";
+import { InboxModal } from "./components/sodia/InboxModal";
 import { ActivityView } from "./components/sodia/ActivityView";
 import { CreatePostModal } from "./components/sodia/CreatePostModal";
 import { InstagramStoryCameraModal } from "./components/sodia/InstagramStoryCameraModal";
@@ -23,16 +23,14 @@ import { MyVenuesModal } from "./components/profile/MyVenuesModal";
 import { MyCoachesModal } from "./components/profile/MyCoachesModal";
 import { EventsModal } from "./components/discover/EventsModal";
 import { ReportProblemModal } from "./components/common/ReportProblemModal";
-import { StaffQuickdashModal } from "./components/business/StaffQuickdashModal";
-import { CoachQuickdashModal } from "./components/business/CoachQuickdashModal";
-import { OrganizerMeetModal } from "./components/profile/OrganizerMeetModal";
+import { WorkspaceModal } from "./components/business/WorkspaceModal";
 import { AthleteProfileModal, type AthleteProfileData } from "./components/profile/AthleteProfileModal";
 import { athleteProfileFromPost } from "./lib/athleteProfile";
 import { useEcosystemStore } from "./store/ecosystemStore";
 import { useCrmMessagingStore } from "./store/crmMessagingStore";
 import { CrmToastBanner } from "./components/common/CrmToastBanner";
 import { useThemeStore } from "./theme/theme";
-import type { FacilityRow } from "sodia-core";
+import type { FacilityRow, Workplace } from "sodia-core";
 import { useCheckout } from "./hooks/useCheckout";
 import { useRequireAccount } from "./hooks/useRequireAccount";
 import { useMemberSync } from "./hooks/useMemberSync";
@@ -52,13 +50,11 @@ export default function App() {
   const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isStaffDashOpen, setIsStaffDashOpen] = useState(false);
-  const [isCoachDashOpen, setIsCoachDashOpen] = useState(false);
-  const [isOrganizerOpen, setIsOrganizerOpen] = useState(false);
   const [isMyVenuesOpen, setIsMyVenuesOpen] = useState(false);
   const [isMyCoachesOpen, setIsMyCoachesOpen] = useState(false);
   const [isEventsOpen, setIsEventsOpen] = useState(false);
   const [isReportOpen, setIsReportOpen] = useState(false);
+  const [openWorkplace, setOpenWorkplace] = useState<Workplace | null>(null);
 
   const { facilities, isGuest } = useEcosystemStore();
   const { colors } = useThemeStore();
@@ -168,21 +164,12 @@ export default function App() {
       />
       <InstagramStoryCameraModal visible={isStoryCameraOpen} onClose={() => setIsStoryCameraOpen(false)} />
 
-      <Modal
+      <InboxModal
         visible={isInboxOpen}
-        animationType="slide"
-        onRequestClose={() => {
-          // Back inside a chat returns to the list; back on the list closes the inbox.
-          if (activeChatThread) setActiveChatThread(null);
-          else setIsInboxOpen(false);
-        }}
-      >
-        {activeChatThread ? (
-          <DMChatView thread={activeChatThread} onBack={() => setActiveChatThread(null)} />
-        ) : (
-          <InboxView onBack={() => setIsInboxOpen(false)} onSelectThread={(t) => setActiveChatThread(t)} />
-        )}
-      </Modal>
+        thread={activeChatThread}
+        onSelectThread={setActiveChatThread}
+        onClose={() => setIsInboxOpen(false)}
+      />
 
       <Modal visible={isActivityOpen} animationType="slide" onRequestClose={() => setIsActivityOpen(false)}>
         <ActivityView onBack={() => setIsActivityOpen(false)} />
@@ -202,16 +189,15 @@ export default function App() {
       <SettingsModal
         visible={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
-        onOpenStaffDash={() => setIsStaffDashOpen(true)}
-        onOpenCoachDash={() => setIsCoachDashOpen(true)}
-        onOpenOrganizer={() => setIsOrganizerOpen(true)}
         onOpenMyVenues={() => setIsMyVenuesOpen(true)}
         onOpenMyCoaches={() => setIsMyCoachesOpen(true)}
         onReportProblem={() => setIsReportOpen(true)}
+        onOpenWorkplace={setOpenWorkplace}
       />
       <MyCoachesModal visible={isMyCoachesOpen} onClose={() => setIsMyCoachesOpen(false)} />
       <EventsModal visible={isEventsOpen} onClose={() => setIsEventsOpen(false)} />
       <ReportProblemModal visible={isReportOpen} onClose={() => setIsReportOpen(false)} />
+      <WorkspaceModal workplace={openWorkplace} onClose={() => setOpenWorkplace(null)} />
       <MyVenuesModal
         visible={isMyVenuesOpen}
         onClose={() => setIsMyVenuesOpen(false)}
@@ -220,10 +206,6 @@ export default function App() {
           setCurrentTab("discover");
         }}
       />
-
-      <StaffQuickdashModal visible={isStaffDashOpen} onClose={() => setIsStaffDashOpen(false)} />
-      <CoachQuickdashModal visible={isCoachDashOpen} onClose={() => setIsCoachDashOpen(false)} />
-      <OrganizerMeetModal visible={isOrganizerOpen} onClose={() => setIsOrganizerOpen(false)} />
 
       <FacilityDetailSheet
         facility={selectedFacilityForModal}

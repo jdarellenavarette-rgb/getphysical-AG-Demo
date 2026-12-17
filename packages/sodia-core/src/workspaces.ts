@@ -1,4 +1,5 @@
 import type { Database } from "./database.types";
+import type { FacilityRole } from "./db";
 
 /**
  * The four products of the Business Suite. Each kind of business works differently, so each gets
@@ -168,4 +169,24 @@ export function workspaceSections(kind: BusinessKind, role: StaffRole): Workspac
 /** Whether a section exists for this role in this workspace. Pages outside it are not found. */
 export function workspaceHas(kind: BusinessKind, role: StaffRole, section: WorkspaceSection): boolean {
   return workspaceSections(kind, role).some((entry) => entry.id === section);
+}
+
+/** A business the signed-in person works at, for the role screens in the app. */
+export interface Workplace {
+  facilityId: string;
+  name: string;
+  kind: BusinessKind;
+  role: FacilityRole;
+}
+
+const ROLE_LABELS: Record<FacilityRole, string> = {
+  OWNER: "Owner",
+  ADMIN: "Admin",
+  STAFF: "Front desk",
+  COACH: "Coach",
+};
+
+/** How a role is shown to the person who holds it. */
+export function roleLabel(role: FacilityRole): string {
+  return ROLE_LABELS[role];
 }

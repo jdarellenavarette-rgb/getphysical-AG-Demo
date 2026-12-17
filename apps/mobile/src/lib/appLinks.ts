@@ -10,3 +10,14 @@ export const APP_HOSTS: readonly string[] = [new URL(APP_URL).hostname.toLowerCa
 export function facilityLink(slug: string): string {
   return `${APP_URL}/f/${encodeURIComponent(slug)}`;
 }
+
+/** The Business Suite. It also publishes the platform's policies, to everyone, signed in or not. */
+export const SUITE_URL = (process.env.EXPO_PUBLIC_SUITE_URL ?? "https://business.getphysical.fitness").replace(
+  /\/+$/,
+  "",
+);
+
+export const LEGAL_LINKS = {
+  terms: `${SUITE_URL}/legal/terms`,
+  privacy: `${SUITE_URL}/legal/privacy`,
+} as const;

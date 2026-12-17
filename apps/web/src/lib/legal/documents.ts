@@ -4,11 +4,11 @@
  * THESE ARE DRAFTS. They describe how the platform actually works today and follow the structure
  * such documents normally have in the Philippines, but they have not been reviewed by a lawyer and
  * are not in force. Text in [square brackets] is a placeholder to be filled in before launch.
- * Change LEGAL_VERSION whenever the meaning of a document changes: a business records the version
- * it accepted (facilities.terms_version).
+ * Change LEGAL_VERSION (in sodia-core) whenever the meaning of a document changes: businesses record the
+ * version they accepted (facilities.terms_version) and members are asked again in the app.
  */
-export const LEGAL_VERSION = "draft-0.1";
-export const LEGAL_UPDATED = "23 November 2026";
+// The version lives in sodia-core so the app asks people to accept the same version published here.
+export { LEGAL_UPDATED, LEGAL_VERSION } from "sodia-core";
 
 /** Used throughout; replace before launch. */
 const COMPANY = "[Registered company name]";

@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { getSupabase } from "../lib/supabase";
-import { needsProfileSetup } from "../services/authService";
+import { pendingAccountStep } from "../services/authService";
 
 /**
  * unconfigured  → build has no Supabase env: run the offline product preview
  * loading       → restoring the session from secure storage
  * signed_out    → show sign-in
  * needs_profile → signed in, but name / username / DOB (age gate) missing
+ * needs_terms   → signed in, but the current Terms of Service and Privacy Notice not accepted yet
  * ready         → full app
  */
-export type AuthGateState = "unconfigured" | "loading" | "signed_out" | "needs_profile" | "ready";
+export type AuthGateState = "unconfigured" | "loading" | "signed_out" | "needs_profile" | "needs_terms" | "ready";
 
 export function useAuthGate() {
   const [state, setState] = useState<AuthGateState>(() => (getSupabase() ? "loading" : "unconfigured"));
@@ -19,7 +20,8 @@ export function useAuthGate() {
     if (!supabase) return setState("unconfigured");
     const { data } = await supabase.auth.getSession();
     if (!data.session) return setState("signed_out");
-    setState((await needsProfileSetup()) ? "needs_profile" : "ready");
+    const step = await pendingAccountStep();
+    setState(step === "profile" ? "needs_profile" : step === "terms" ? "needs_terms" : "ready");
   }, []);
 
   useEffect(() => {

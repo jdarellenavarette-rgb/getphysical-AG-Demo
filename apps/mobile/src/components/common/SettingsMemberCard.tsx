@@ -19,6 +19,7 @@ interface SettingsMemberCardProps {
  */
 export function SettingsMemberCard({ onOpenMyVenues, onOpenMyCoaches }: SettingsMemberCardProps) {
   const invitations = useMemberStore((state) => state.coaches.filter((c) => c.status === "PENDING").length);
+  const toCheck = useMemberStore((state) => state.suggestions.length);
   const { profile, isGuest } = useEcosystemStore();
   const { colors } = useThemeStore();
   const [copied, setCopied] = useState(false);
@@ -88,7 +89,14 @@ export function SettingsMemberCard({ onOpenMyVenues, onOpenMyCoaches }: Settings
           <MapPin size={15} color={colors.accent} />
           <Text style={[styles.linkTitle, { color: colors.textPrimary }]}>My venues</Text>
         </View>
-        <ChevronRight size={14} color="#71717A" />
+        <View style={styles.linkLeft}>
+          {toCheck > 0 ? (
+            <View style={[styles.badge, { backgroundColor: colors.accent }]}>
+              <Text style={styles.badgeText}>{toCheck} to check</Text>
+            </View>
+          ) : null}
+          <ChevronRight size={14} color="#71717A" />
+        </View>
       </TouchableOpacity>
 
       <TouchableOpacity

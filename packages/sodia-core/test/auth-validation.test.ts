@@ -36,3 +36,25 @@ describe("profile setup age gate", () => {
     expect(profileSetupSchema.safeParse({ ...base, username: "no spaces!", dob: "1990-01-01" }).success).toBe(false);
   });
 });
+
+describe("terms acceptance", () => {
+  it("counts only both documents at the current version", async () => {
+    const { hasAcceptedCurrentTerms, LEGAL_VERSION, acceptTermsSchema } = await import("../src/legal");
+    const at = "2026-12-17T00:00:00Z";
+    expect(hasAcceptedCurrentTerms([])).toBe(false);
+    expect(
+      hasAcceptedCurrentTerms([
+        { document: "terms", version: LEGAL_VERSION, accepted_at: at },
+        { document: "privacy", version: LEGAL_VERSION, accepted_at: at },
+      ]),
+    ).toBe(true);
+    expect(
+      hasAcceptedCurrentTerms([
+        { document: "terms", version: LEGAL_VERSION, accepted_at: at },
+        { document: "privacy", version: "older", accepted_at: at },
+      ]),
+    ).toBe(false);
+    expect(acceptTermsSchema.safeParse(false).success).toBe(false);
+    expect(acceptTermsSchema.safeParse(true).success).toBe(true);
+  });
+});

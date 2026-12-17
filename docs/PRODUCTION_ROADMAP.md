@@ -219,6 +219,22 @@ The suite side of each exists. Until the app does these, the feature is half a f
   feed next to people's posts, newest first; a post about an event opens the events list (`business_feed`,
   `business_profile`, `business_follows`). Coaches and organizers have no page in the app yet, so their posts show
   in the feed without a link.
+- C5 "Report a problem" in the app (Settings → Help) and the Business Suite (top bar), read by the GetPhysical
+  team on `/admin/reports` (`problem_reports`, `docs/PROBLEM_REPORTS.md`).
+- C1 (the recording half) consent at sign-up: profile setup in the app has a required "I agree to the Terms of
+  Service and Privacy Notice" box, and any account that has not accepted the current version is asked once before
+  using the app. Each acceptance is a permanent row in `legal_acceptances` with the version and the time; opening
+  a business records the Business Terms there too. The version is `LEGAL_VERSION` in `sodia-core`: when the
+  lawyer's text replaces the drafts, change it and everyone is asked again.
+- E5 "Is this you?": the app offers a member a business's record (added at the desk or imported) that is under
+  their email or exactly their name, only at businesses they already came to, showing only the business and the
+  name on the record. An email match links at once; a name match waits for the business, which confirms or turns
+  it down on its members page (`contact_claims`).
+- E4 the app's business screens follow the businesses a person actually works at (Settings → Your businesses),
+  each in its own workspace: GymDash opens the check-in scanner (a coach at a gym sees their clients), Clubdash
+  shows today's court bookings, CoachDash the clients and when each last trained, Organizer Pro the upcoming
+  events with sign-ups. Each links to the full suite on the web. The old screens chosen from `profiles.user_roles`
+  are gone.
 
 **Built on 2026-11-25:** booking a court from the app, database side (`court_availability`, `book_court`,
 `cancel_court_booking`), off until a club switches it on under Courts. With classes and events already bookable,

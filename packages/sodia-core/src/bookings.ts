@@ -124,3 +124,39 @@ export function manilaDays(now: Date, count: number): string[] {
   }
   return days;
 }
+
+/** A court booking at the club today, as front-desk staff see it in the app. */
+export const todayCourtBookingSchema = z.object({
+  id: z.string().uuid(),
+  starts_at: z.string(),
+  ends_at: z.string(),
+  booked_for: z.string(),
+  price_php: z.number().nullable(),
+  facility_spaces: z.object({ name: z.string() }).nullable(),
+});
+export type TodayCourtBooking = z.infer<typeof todayCourtBookingSchema>;
+
+/** One row of `facility_events(p_facility_id)`, as the organizer sees it in the app. */
+export const organizerEventRowSchema = z.object({
+  id: z.string().uuid(),
+  title: z.string(),
+  starts_at: z.string(),
+  ends_at: z.string().nullable(),
+  capacity: z.number().int().nullable(),
+  status: z.enum(["DRAFT", "PUBLISHED", "CANCELLED"]),
+  registered: z.number().int(),
+  checked_in: z.number().int(),
+});
+export type OrganizerEventRow = z.infer<typeof organizerEventRowSchema>;
+
+/** One row of `coach_roster()`, as the coach sees it in the app. */
+export const coachRosterRowSchema = z.object({
+  client_id: z.string().uuid(),
+  name: z.string(),
+  username: z.string().nullable(),
+  avatar_url: z.string().nullable(),
+  status: z.enum(["ACTIVE", "PENDING", "CANCELLED"]),
+  last_workout_at: z.string().nullable(),
+  workouts_7d: z.number().int().nullable(),
+});
+export type CoachRosterRow = z.infer<typeof coachRosterRowSchema>;

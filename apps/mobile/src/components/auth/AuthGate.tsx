@@ -9,6 +9,7 @@ import { useLiftSessionStore } from "../../store/liftSessionStore";
 import { useBusinessFeedStore } from "../../store/businessFeedStore";
 import { useMemberStore } from "../../store/memberStore";
 import { OpeningLoadingScreen } from "../common/OpeningLoadingScreen";
+import { TermsUpdateScreen } from "./TermsUpdateScreen";
 import { ProfileSetupScreen } from "./ProfileSetupScreen";
 import { SignInScreen } from "./SignInScreen";
 
@@ -63,6 +64,11 @@ export function AuthGate({ children }: { children: ReactNode }) {
   // 3. Authenticated user needs profile setup (first-time OAuth / email sign-in)
   if (state === "needs_profile" && !isGuest) {
     return <ProfileSetupScreen onDone={() => void refresh()} />;
+  }
+
+  // 3b. Signed in, but the current Terms of Service and Privacy Notice are not accepted yet
+  if (state === "needs_terms" && !isGuest) {
+    return <TermsUpdateScreen onDone={() => void refresh()} />;
   }
 
   // 4. Signed out, or a build without a backend: sign in or continue as guest

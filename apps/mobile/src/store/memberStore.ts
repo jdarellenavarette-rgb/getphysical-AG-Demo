@@ -1,7 +1,14 @@
 import { create } from "zustand";
-import type { MyCoachRow, MyMembershipRow } from "sodia-core";
+import type { ContactSuggestionRow, MyCoachRow, MyMembershipRow } from "sodia-core";
 import { endCoaching, loadMyCoaches, respondToCoachInvite } from "../services/coachService";
-import { leaveVenue, loadMyMemberships, loadWallet, setVenueBroadcastsMuted } from "../services/memberService";
+import {
+  answerContactSuggestion,
+  leaveVenue,
+  loadContactSuggestions,
+  loadMyMemberships,
+  loadWallet,
+  setVenueBroadcastsMuted,
+} from "../services/memberService";
 import { loadVenues } from "../services/venueService";
 import { useEcosystemStore } from "./ecosystemStore";
 
@@ -43,6 +50,15 @@ export interface MemberState {
   /** Both resolve to null on success, or a message to show next to the coach. */
   answerCoachInvite: (coachId: string, accept: boolean) => Promise<string | null>;
   endCoaching: (coachId: string) => Promise<string | null>;
+
+  /** Records businesses hold that may be the member ("Is this you?"). */
+  suggestions: readonly ContactSuggestionRow[];
+  refreshSuggestions: () => Promise<void>;
+  /** Resolves to what happened, or a message to show on the card. */
+  answerSuggestion: (
+    contactId: string,
+    isMe: boolean,
+  ) => Promise<{ ok: true; outcome: "LINKED" | "PENDING" | "DISMISSED" } | { ok: false; message: string }>;
 
   /** Forget everything that belonged to the previous account. */
   resetMember: () => void;
@@ -163,9 +179,24 @@ export const useMemberStore = create<MemberState>((set, get) => ({
     return null;
   },
 
+  suggestions: [],
+  refreshSuggestions: async () => {
+    const startedIn = session;
+    const result = await loadContactSuggestions();
+    // A suggestion is a nicety: when it can't be read, nothing is shown rather than an error.
+    if (startedIn === session && result.ok) set({ suggestions: result.data });
+  },
+  answerSuggestion: async (contactId, isMe) => {
+    const result = await answerContactSuggestion(contactId, isMe);
+    if (!result.ok) return { ok: false, message: result.message };
+    set((state) => ({ suggestions: state.suggestions.filter((s) => s.contact_id !== contactId) }));
+    return { ok: true, outcome: result.data };
+  },
+
   resetMember: () => {
     session += 1;
     set({
+      suggestions: [],
       coaches: [],
       coachesSync: "idle",
       coachesError: null,

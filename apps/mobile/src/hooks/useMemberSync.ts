@@ -47,9 +47,10 @@ export function useMemberSync(signedIn: boolean) {
 
   useEffect(() => {
     if (!signedIn) return;
-    const { refreshWallet, refreshMemberships, refreshCoaches } = useMemberStore.getState();
+    const { refreshWallet, refreshMemberships, refreshCoaches, refreshSuggestions } = useMemberStore.getState();
     void refreshWallet();
     void refreshMemberships();
+    void refreshSuggestions();
     // So an invitation from a coach is flagged in Settings without opening the coaches screen first.
     void refreshCoaches();
     const subscription = AppState.addEventListener("change", (state) => {

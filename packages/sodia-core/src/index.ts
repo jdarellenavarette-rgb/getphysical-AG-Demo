@@ -18,3 +18,5 @@ export * from "./workspaces";
 export * from "./bracket";
 export * from "./bookings";
 export * from "./business";
+export * from "./support";
+export * from "./legal";

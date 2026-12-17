@@ -68,6 +68,19 @@ Added 2026-12-17 (migration `20261118000023`), all called by **Mobile (member)**
 
 Row schemas: `upcomingEventRowSchema`, `myCoachRowSchema`.
 
+Added 2026-12-17 (migrations `20261118000024` to `20261118000026`):
+
+| Function                                                                 | Who calls it        | What it does                                                            |
+| ------------------------------------------------------------------------ | ------------------- | ----------------------------------------------------------------------- |
+| `submit_problem_report(...)`                                             | Both apps           | Sends a report to the GetPhysical team; 10 an hour per account          |
+| `problem_report_inbox(...)`, `set_problem_report_status(...)`            | Web (platform team) | The team's inbox; only accounts in `private.platform_admins`            |
+| `accept_legal_documents(p_version, p_source)`, `my_legal_acceptances()`  | **Mobile (member)** | Records and reads acceptance of `LEGAL_VERSION` (`sodia-core/legal.ts`) |
+| `my_contact_suggestions()`, `answer_contact_suggestion(p_contact_id, …)` | **Mobile (member)** | "Is this you?" for a business's record; email matches link at once      |
+| `facility_contact_claims(p_facility_id)`, `decide_contact_claim(...)`    | Web (staff)         | Name-only claims the business confirms or turns down                    |
+
+The app's business screens read `facility_staff` (with the business), `coach_roster()`, `facility_events()` and
+today's `space_bookings`; see `WorkspaceModal` in the app.
+
 Booking from the app (no new database functions): the venue sheet calls `facility_classes`, `book_class`,
 `cancel_class_booking`, `court_availability`, `book_court` and `cancel_court_booking`, and reads the member's own
 rows of `class_bookings` and `space_bookings`. Shared in `sodia-core` (`bookings.ts`): `facilityClassRowSchema`,

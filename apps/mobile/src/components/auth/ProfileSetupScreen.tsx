@@ -11,9 +11,15 @@ import {
 } from "react-native";
 import { Controller, useForm, type FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { profileSetupSchema, type ProfileSetupInput } from "sodia-core";
+import type { z } from "zod";
+import { acceptTermsSchema, profileSetupSchema } from "sodia-core";
 import { completeProfile, getProfileDraft, isUsernameAvailable, signOut } from "../../services/authService";
 import { authStyles as s } from "./auth.styles";
+import { TermsCheckbox } from "./TermsCheckbox";
+
+/** The profile, plus accepting the Terms of Service and Privacy Notice on the same screen. */
+const setupSchema = profileSetupSchema.extend({ acceptTerms: acceptTermsSchema });
+type SetupInput = z.infer<typeof setupSchema>;
 
 function suggestions(base: string): string[] {
   const clean =
@@ -29,10 +35,10 @@ function suggestions(base: string): string[] {
 export function ProfileSetupScreen({ onDone }: { onDone: () => void }) {
   const [formError, setFormError] = useState<string | null>(null);
   const [alternatives, setAlternatives] = useState<string[]>([]);
-  const form = useForm<ProfileSetupInput>({
-    resolver: zodResolver(profileSetupSchema),
+  const form = useForm<SetupInput>({
+    resolver: zodResolver(setupSchema),
     mode: "onChange",
-    defaultValues: { firstName: "", lastName: "", username: "", dob: "" },
+    defaultValues: { firstName: "", lastName: "", username: "", dob: "", acceptTerms: false },
   });
 
   // Prefill names that Google / Apple already gave us.
@@ -64,7 +70,7 @@ export function ProfileSetupScreen({ onDone }: { onDone: () => void }) {
   });
 
   const field = (
-    name: FieldPath<ProfileSetupInput>,
+    name: Exclude<FieldPath<SetupInput>, "acceptTerms">,
     label: string,
     props: Partial<React.ComponentProps<typeof TextInput>> = {},
   ) => (
@@ -131,6 +137,13 @@ export function ProfileSetupScreen({ onDone }: { onDone: () => void }) {
           keyboardType: "numbers-and-punctuation",
           maxLength: 10,
         })}
+        <Controller
+          control={form.control}
+          name="acceptTerms"
+          render={({ field: f, fieldState }) => (
+            <TermsCheckbox value={f.value} onChange={f.onChange} error={fieldState.error?.message} />
+          )}
+        />
         {formError && <Text style={s.formError}>{formError}</Text>}
         <TouchableOpacity
           onPress={() => void submit()}

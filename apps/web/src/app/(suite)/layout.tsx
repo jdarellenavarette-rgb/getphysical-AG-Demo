@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { LogOut } from "lucide-react";
+import { Inbox, LifeBuoy, LogOut } from "lucide-react";
 import { WORKSPACES } from "sodia-core";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -8,6 +8,7 @@ import { SuiteTour } from "../../components/shell/SuiteTour";
 import { ThemeToggle } from "../../components/shell/ThemeToggle";
 import { Button } from "../../components/ui/button";
 import { requireSuiteSession } from "../../lib/active-facility";
+import { isPlatformAdmin } from "../../lib/data/support";
 import { suiteNavFor } from "../../lib/nav";
 import { TOUR_SEEN_COOKIE, tourStepsFor } from "../../lib/tour";
 import { signOut } from "../actions/auth";
@@ -21,7 +22,10 @@ export default async function SuiteLayout({ children }: { children: ReactNode })
   const session = await requireSuiteSession();
   const facility = session.active;
   const navItems = suiteNavFor(facility.role, facility.kind);
-  const tourSeen = (await cookies()).has(TOUR_SEEN_COOKIE);
+  const [tourSeen, platformAdmin] = await Promise.all([
+    cookies().then((jar) => jar.has(TOUR_SEEN_COOKIE)),
+    isPlatformAdmin(),
+  ]);
 
   return (
     <div className="flex min-h-screen flex-col lg:h-screen lg:flex-row lg:overflow-hidden">
@@ -48,6 +52,22 @@ export default async function SuiteLayout({ children }: { children: ReactNode })
             </p>
           </div>
           <div className="flex items-center gap-3">
+            {platformAdmin && (
+              <Link
+                href="/admin/reports"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
+              >
+                <Inbox size={16} aria-hidden />
+                Reports
+              </Link>
+            )}
+            <Link
+              href="/report"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            >
+              <LifeBuoy size={16} aria-hidden />
+              Report a problem
+            </Link>
             <div className="text-right text-sm leading-tight">
               <p className="font-semibold">{session.displayName}</p>
               <p className="text-muted-foreground">{ROLE_LABELS[facility.role]}</p>

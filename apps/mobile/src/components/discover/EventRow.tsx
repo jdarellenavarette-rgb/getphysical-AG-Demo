@@ -5,6 +5,7 @@ import { CalendarDays, CircleCheck } from "lucide-react-native";
 import type { UpcomingEventRow } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { formatPhp } from "../../lib/passDisplay";
+import { formatDayTime } from "../../lib/manilaTime";
 import { haptics } from "../../lib/haptics";
 
 interface EventRowProps {
@@ -14,13 +15,6 @@ interface EventRowProps {
   onCancel: (eventId: string) => Promise<string | null>;
   /** False for a guest: asks them to sign in and returns whether the action may go ahead. */
   requireAccount: () => boolean;
-}
-
-function formatWhen(startsAt: string): string {
-  const date = new Date(startsAt);
-  const day = date.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
-  const time = date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-  return `${day} · ${time}`;
 }
 
 /** One event: when, who runs it, what it costs, the places left, and the member's own sign-up. */
@@ -71,7 +65,7 @@ export function EventRow({ event, onSignUp, onCancel, requireAccount }: EventRow
       <Text style={[styles.title, { color: colors.textPrimary }]}>{event.title}</Text>
       <View style={styles.whenRow}>
         <CalendarDays size={13} color={colors.accent} />
-        <Text style={[styles.when, { color: colors.textPrimary }]}>{formatWhen(event.starts_at)}</Text>
+        <Text style={[styles.when, { color: colors.textPrimary }]}>{formatDayTime(event.starts_at)}</Text>
       </View>
       <Text style={[styles.meta, { color: colors.textSecondary }]}>
         {[event.host_name, event.sport].filter(Boolean).join(" · ")}

@@ -4,7 +4,7 @@
  * shows them, sends the member's choice, and says plainly when it is refused.
  */
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, screen, waitForElementToBeRemoved } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import type * as FakeSupabase from "./helpers/fakeSupabase";
 import { VenueClassesSection } from "../src/components/discover/VenueClassesSection";
@@ -141,8 +141,11 @@ describe("courts", () => {
     });
     expect(await screen.findByText("YOUR BOOKINGS HERE")).toBeTruthy();
 
+    const yours = screen.getByText("YOUR BOOKINGS HERE");
     fireEvent.press(screen.getByLabelText("Cancel this court booking"));
-    await waitFor(() => expect(screen.queryByText("YOUR BOOKINGS HERE")).toBeNull(), { timeout: 3000 });
+    await waitForElementToBeRemoved(() => screen.queryByText("YOUR BOOKINGS HERE"));
+    expect(yours).toBeTruthy();
+    expect(backend.rpcCalls.some((call) => call.name === "cancel_court_booking")).toBe(true);
     expect(screen.queryByText("Booked. Pay at the desk when you arrive.")).toBeNull();
   });
 

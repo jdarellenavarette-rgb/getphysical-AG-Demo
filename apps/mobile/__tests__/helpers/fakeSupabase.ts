@@ -1,7 +1,7 @@
 /**
  * A stand-in for the Supabase client that records what the app asks for and
  * answers from canned rows, so the member ↔ venue flows can be exercised
- * without a network. It applies `eq`, `in`, `gt`, `is` and `not like` filters like PostgREST does.
+ * without a network. It applies `eq`, `in`, `gt`, `lte`, `is` and `not like` filters, and inserts, updates and deletes rows, like PostgREST does.
  */
 type Row = Record<string, unknown>;
 type Reply = { data: unknown; error: { message: string; code?: string } | null };
@@ -43,6 +43,7 @@ class FakeQuery implements PromiseLike<Reply> {
   private single = false;
   private max: number | null = null;
   private patch: Record<string, unknown> | null = null;
+  private removing = false;
 
   constructor(
     private readonly backend: FakeBackend,
@@ -54,6 +55,26 @@ class FakeQuery implements PromiseLike<Reply> {
 
   select(columns: string) {
     this.query.columns = columns;
+    return this;
+  }
+  /** Adds a row, like an INSERT. Fails with a unique-violation code when an identical row exists. */
+  insert(values: Record<string, unknown>) {
+    const failure = this.backend.failing[this.query.table];
+    if (failure) return Promise.resolve<Reply>({ data: null, error: { message: failure } });
+    const rows = (this.backend.tables[this.query.table] ??= []);
+    const duplicate = rows.some((row) => Object.entries(values).every(([key, value]) => row[key] === value));
+    if (!duplicate) rows.push({ user_id: this.backend.userId, ...values });
+    return Promise.resolve<Reply>(
+      duplicate ? { data: null, error: { message: "duplicate key", code: "23505" } } : { data: null, error: null },
+    );
+  }
+  /** Removes the rows the filters match, like a DELETE. */
+  delete() {
+    this.removing = true;
+    return this;
+  }
+  lte(column: string, value: unknown) {
+    this.query.filters.push({ op: "lte", column, value });
     return this;
   }
   /** Changes the rows the filters match, like an UPDATE. */
@@ -102,12 +123,20 @@ class FakeQuery implements PromiseLike<Reply> {
         if (f.op === "eq") return row[f.column] === f.value;
         if (f.op === "in") return (f.value as unknown[]).includes(row[f.column]);
         if (f.op === "not.is") return row[f.column] !== f.value;
+        if (f.op === "lte") return String(row[f.column] ?? "") <= String(f.value);
         if (f.op === "gt") return String(row[f.column] ?? "") > String(f.value);
         if (f.op === "is") return (row[f.column] ?? null) === f.value;
         if (f.op === "not.like") return !likeToRegExp(String(f.value)).test(String(row[f.column] ?? ""));
         return true;
       }),
     );
+    if (this.removing) {
+      const doomed = new Set(rows);
+      this.backend.tables[this.query.table] = (this.backend.tables[this.query.table] ?? []).filter(
+        (row) => !doomed.has(row),
+      );
+      return { data: null, error: null };
+    }
     if (this.patch) {
       for (const row of rows) Object.assign(row, this.patch);
       return { data: null, error: null };

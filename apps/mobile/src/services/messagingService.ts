@@ -1,5 +1,7 @@
 import { EXPLICIT_COLUMNS, type CrmChatMessage, type GetPhysicalClient, type MessageRow } from "sodia-core";
 import type { DMThread } from "../components/sodia/InboxView";
+import { getSessionUserId, getSupabase } from "../lib/supabase";
+import type { ServiceResult } from "./serviceResult";
 
 /**
  * Reads the signed-in athlete's conversations (facility CRM threads + DMs).
@@ -20,7 +22,7 @@ export function formatTimeAgo(iso: string | null): string {
   return `${Math.floor(hours / 24)}d ago`;
 }
 
-function formatClock(iso: string | null): string {
+export function formatClock(iso: string | null): string {
   return iso ? new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
 }
 
@@ -114,4 +116,18 @@ export async function loadInbox(supabase: GetPhysicalClient, userId: string): Pr
     });
   }
   return { threads, messages };
+}
+
+/** The direct conversation with another member, opened (or found) in the account. */
+export async function openDirectConversation(otherUserId: string): Promise<ServiceResult<string>> {
+  const supabase = getSupabase();
+  if (!supabase || !(await getSessionUserId())) {
+    return { ok: false, reason: "signed_out", message: "Sign in to send messages." };
+  }
+  const { data, error } = await supabase.rpc("open_direct_conversation", { p_other_user_id: otherUserId });
+  if (!error && data) return { ok: true, data };
+  if (/fetch|network/i.test(error?.message ?? "")) {
+    return { ok: false, reason: "offline", message: "You're offline. Reconnect and retry." };
+  }
+  return { ok: false, reason: "forbidden", message: "You can't message this person." };
 }

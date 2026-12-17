@@ -117,3 +117,12 @@ export const profileSetupSchema = z.object({
   dob: dobSchema.pipe(ageGateSchema),
 });
 export type ProfileSetupInput = z.infer<typeof profileSetupSchema>;
+
+/** Editing your profile later: names, username and a short bio (the date of birth stays as set). */
+export const profileEditSchema = z.object({
+  firstName: z.string().trim().min(1, "First name is required").max(40),
+  lastName: z.string().trim().min(1, "Last name is required").max(40),
+  username: usernameSchema,
+  bio: z.string().trim().max(150, "Keep your bio under 150 characters"),
+});
+export type ProfileEditInput = z.infer<typeof profileEditSchema>;

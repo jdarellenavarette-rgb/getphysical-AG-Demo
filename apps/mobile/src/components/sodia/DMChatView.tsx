@@ -65,8 +65,12 @@ export function DMChatView({ thread, onBack }: DMChatViewProps) {
   const handleSendMessage = () => {
     if (!inputText.trim()) return;
     haptics.tap();
-    sendMessage(thread.id, inputText.trim());
+    const text = inputText.trim();
     setInputText("");
+    // Not sent: the words come back to the box, so nothing is lost.
+    void sendMessage(thread.id, text).then((sent) => {
+      if (!sent) setInputText((current) => current || text);
+    });
     setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 150);
   };
 

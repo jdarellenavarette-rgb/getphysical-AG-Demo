@@ -30,7 +30,19 @@ create table if not exists auth.users (
   phone text,
   raw_user_meta_data jsonb default '{}'::jsonb,
   email_confirmed_at timestamptz default now(),
+  banned_until timestamptz,
   created_at timestamptz default now()
+);
+
+-- Sign-in methods and live sessions, as far as account deletion touches them.
+create table if not exists auth.identities (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  provider text not null default 'email'
+);
+create table if not exists auth.sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade
 );
 
 create or replace function auth.jwt() returns jsonb

@@ -2,7 +2,7 @@ import React from "react";
 import { Animated, View, Text, TouchableOpacity, StyleSheet, Modal, ScrollView, Alert } from "react-native";
 import { X, Send } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
-import { useEcosystemStore } from "../../store/ecosystemStore";
+import { useFeedStore } from "../../store/feedStore";
 import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
 import { useSwipeDownToClose } from "../../hooks/useDismissGestures";
 
@@ -31,20 +31,24 @@ interface MemoryDetailModalProps {
 export function MemoryDetailModal({ visible, item, onClose }: MemoryDetailModalProps) {
   const { colors } = useThemeStore();
   const swipe = useSwipeDownToClose(() => onClose());
-  const { addPost } = useEcosystemStore();
+  const addPost = useFeedStore((state) => state.addPost);
 
   if (!visible || !item) return null;
 
-  const handleShareToFeed = () => {
-    addPost(`${item.title} (${item.duration})`, undefined, {
+  const handleShareToFeed = async () => {
+    const shared = await addPost(`${item.title} (${item.duration})`, undefined, {
       id: `stamp_mem_${Date.now()}`,
       type: item.badge.includes("STRENGTH") ? "lift" : "move",
       title: item.title,
       primaryMetric: item.cals,
       isVerified: false,
     });
-    Alert.alert("Shared to feed", "Your session has been posted.");
-    onClose();
+    if (shared) {
+      Alert.alert("Shared to feed", "Your session has been posted.");
+      onClose();
+    } else {
+      Alert.alert("Not shared", useFeedStore.getState().lastError ?? "Please retry.");
+    }
   };
 
   return (

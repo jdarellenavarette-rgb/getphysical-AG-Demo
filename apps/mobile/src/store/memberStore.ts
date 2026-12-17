@@ -11,6 +11,8 @@ import {
 } from "../services/memberService";
 import { loadVenues } from "../services/venueService";
 import { useEcosystemStore } from "./ecosystemStore";
+import { getSessionUserId } from "../lib/supabase";
+import { readWalletCache, saveWalletCache } from "../lib/walletCache";
 
 /** idle: not asked yet · signed_out: needs an account · ready: loaded (the list may be empty). */
 export type SyncState = "idle" | "loading" | "ready" | "error" | "signed_out";
@@ -90,9 +92,15 @@ export const useMemberStore = create<MemberState>((set, get) => ({
     if (!options?.quiet) set({ walletSync: "loading", walletError: null });
     const result = await loadWallet();
     if (startedIn !== session) return false;
+    const userId = await getSessionUserId();
     if (!result.ok) {
       // A background check that fails leaves what is on screen alone.
       if (options?.quiet && hadLoaded) return false;
+      // Offline with nothing on screen: the passes saved on this phone.
+      if (result.reason === "offline" && userId && useEcosystemStore.getState().passes.length === 0) {
+        const cached = await readWalletCache(userId);
+        if (cached && startedIn === session) useEcosystemStore.getState().setWallet({ ...cached, purchases: {} });
+      }
       set(
         result.reason === "signed_out"
           ? { walletSync: "signed_out" }
@@ -102,6 +110,7 @@ export const useMemberStore = create<MemberState>((set, get) => ({
     }
     const known = new Set(useEcosystemStore.getState().passes.map((p) => p.id));
     useEcosystemStore.getState().setWallet(result.data);
+    if (userId) void saveWalletCache(userId, result.data);
     set({ walletSync: "ready" });
     return hadLoaded && result.data.passes.some((p) => !known.has(p.id));
   },

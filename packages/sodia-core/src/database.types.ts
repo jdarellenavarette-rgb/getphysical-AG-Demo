@@ -1783,7 +1783,9 @@ export type Database = {
           created_at: string | null
           fat: number | null
           id: string
+          items: Json | null
           name: string
+          notes: string | null
           protein: number | null
           user_id: string
         }
@@ -1794,7 +1796,9 @@ export type Database = {
           created_at?: string | null
           fat?: number | null
           id?: string
+          items?: Json | null
           name: string
+          notes?: string | null
           protein?: number | null
           user_id?: string
         }
@@ -1804,7 +1808,9 @@ export type Database = {
           created_at?: string | null
           fat?: number | null
           id?: string
+          items?: Json | null
           name?: string
+          notes?: string | null
           protein?: number | null
           user_id?: string
         }
@@ -2733,6 +2739,45 @@ export type Database = {
           },
         ]
       }
+      training_programs: {
+        Row: {
+          created_at: string
+          days: Json
+          description: string | null
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          days?: Json
+          description?: string | null
+          id?: string
+          title: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          days?: Json
+          description?: string | null
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_programs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workouts_lift: {
         Row: {
           created_at: string | null
@@ -2774,8 +2819,10 @@ export type Database = {
       }
       workouts_move: {
         Row: {
+          calories: number | null
           created_at: string | null
           current_pace: string | null
+          details: Json | null
           distance_km: number | null
           duration_seconds: number | null
           ended_at: string | null
@@ -2786,15 +2833,19 @@ export type Database = {
           route: unknown
           route_geojson: Json | null
           score: string | null
+          sport: string | null
           started_at: string | null
+          title: string | null
           type: string
           user_id: string
           verified_stamp: Json | null
         }
         ComputedFields: never
         Insert: {
+          calories?: number | null
           created_at?: string | null
           current_pace?: string | null
+          details?: Json | null
           distance_km?: number | null
           duration_seconds?: number | null
           ended_at?: string | null
@@ -2805,14 +2856,18 @@ export type Database = {
           route?: unknown
           route_geojson?: Json | null
           score?: string | null
+          sport?: string | null
           started_at?: string | null
+          title?: string | null
           type?: string
           user_id?: string
           verified_stamp?: Json | null
         }
         Update: {
+          calories?: number | null
           created_at?: string | null
           current_pace?: string | null
+          details?: Json | null
           distance_km?: number | null
           duration_seconds?: number | null
           ended_at?: string | null
@@ -2823,7 +2878,9 @@ export type Database = {
           route?: unknown
           route_geojson?: Json | null
           score?: string | null
+          sport?: string | null
           started_at?: string | null
+          title?: string | null
           type?: string
           user_id?: string
           verified_stamp?: Json | null
@@ -3176,6 +3233,7 @@ export type Database = {
         }
       }
       delete_court: { Args: { p_space_id: string }; Returns: undefined }
+      delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined }
       derive_business_kind: {
         Args: {
           p_category: string

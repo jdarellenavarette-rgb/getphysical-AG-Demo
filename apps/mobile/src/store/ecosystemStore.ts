@@ -1,12 +1,5 @@
 import { create } from "zustand";
-import {
-  type FacilityRow,
-  type PassRow,
-  type SodiaPostRow,
-  type PRChallengeRow,
-  type ProfileRow,
-  type UserRole,
-} from "sodia-core";
+import { type FacilityRow, type PassRow, type PRChallengeRow, type ProfileRow, type UserRole } from "sodia-core";
 import type { PassPurchase } from "../lib/passDisplay";
 
 export interface MobileEcosystemState {
@@ -31,7 +24,6 @@ export interface MobileEcosystemState {
     purchases: Readonly<Record<string, PassPurchase>>;
     venueNames: Readonly<Record<string, string>>;
   }) => void;
-  posts: readonly SodiaPostRow[];
   challenges: readonly PRChallengeRow[];
   userStory: { image: string; text?: string; createdAt: string } | null;
   isOffline: boolean;
@@ -49,8 +41,6 @@ export interface MobileEcosystemState {
   startRestTimer: (seconds?: number) => void;
   adjustRestTimer: (deltaSeconds: number) => void;
   stopRestTimer: () => void;
-  addPost: (content: string, facilityId?: string, stamp?: SodiaPostRow["stamp"], mediaUrl?: string | null) => void;
-  deletePost: (postId: string) => void;
   addUserStory: (image: string, text?: string) => void;
   startWorkout: (title?: string) => void;
   finishWorkout: () => void;
@@ -101,7 +91,6 @@ export const useEcosystemStore = create<MobileEcosystemState>((set) => ({
       passes: [],
       purchases: {},
       venueNames: {},
-      posts: [],
       challenges: [],
       userStory: null,
       activeWorkout: IDLE_WORKOUT,
@@ -114,7 +103,6 @@ export const useEcosystemStore = create<MobileEcosystemState>((set) => ({
   purchases: {},
   venueNames: {},
   setWallet: ({ passes, purchases, venueNames }) => set({ passes, purchases, venueNames }),
-  posts: [],
   challenges: [],
   userStory: null,
   isOffline: false,
@@ -175,36 +163,6 @@ export const useEcosystemStore = create<MobileEcosystemState>((set) => ({
       },
     }),
 
-  addPost: (content, facilityId, stamp, mediaUrl) =>
-    set((state) => {
-      const facility = state.facilities.find((f) => f.id === facilityId);
-      const newPost: SodiaPostRow = {
-        id: `post_${Date.now()}`,
-        user_id: state.profile.id,
-        author_name: `${state.profile.first_name ?? ""} ${state.profile.last_name ?? ""}`.trim(),
-        author_avatar: state.profile.avatar_url,
-        author_role: state.currentRole,
-        content,
-        media_url: mediaUrl ?? null,
-        likes_count: 0,
-        comments_count: 0,
-        facility_tag: facility
-          ? {
-              id: facility.id,
-              name: facility.name,
-              registry: facility.registry,
-              actionCTA: facility.registry === "A" ? "Drop In" : "Book Court",
-              price: facility.day_pass_price_php ?? facility.court_hourly_price_php ?? 0,
-            }
-          : null,
-        stamp: stamp ?? null,
-        created_at: new Date().toISOString(),
-      };
-      return { posts: [newPost, ...state.posts] };
-    }),
-
-  deletePost: (postId) => set((state) => ({ posts: state.posts.filter((p) => p.id !== postId) })),
-
   addUserStory: (image, text) =>
     set({
       userStory: {
@@ -219,7 +177,6 @@ export const useEcosystemStore = create<MobileEcosystemState>((set) => ({
       passes: [],
       purchases: {},
       venueNames: {},
-      posts: [],
       challenges: [],
       activeWorkout: {
         title: "",

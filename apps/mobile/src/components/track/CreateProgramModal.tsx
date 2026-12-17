@@ -12,6 +12,7 @@ import {
   Platform,
 } from "react-native";
 import { X, Plus, Trash2, Dumbbell, Calendar, Check } from "lucide-react-native";
+import * as Crypto from "expo-crypto";
 import { useThemeStore } from "../../theme/theme";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import {
@@ -110,7 +111,7 @@ export function CreateProgramModal({ visible, onClose }: CreateProgramModalProps
   const handleSave = () => {
     if (!title.trim()) return Alert.alert("Title Missing", "Please enter a title for your program.");
     const newProg: TrainingProgram = {
-      id: `prog_${Date.now()}`,
+      id: Crypto.randomUUID(),
       title: title.trim(),
       description: description.trim() || "Custom athletic program",
       days,

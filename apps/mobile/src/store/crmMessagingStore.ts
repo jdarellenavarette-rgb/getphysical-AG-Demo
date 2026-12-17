@@ -3,7 +3,7 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 import type { CrmChatMessage, MessageRow } from "sodia-core";
 import type { DMThread } from "../components/sodia/InboxView";
 import { getSessionUserId, getSupabase } from "../lib/supabase";
-import { loadInbox, toChatMessage } from "../services/messagingService";
+import { formatClock, loadInbox, openDirectConversation, toChatMessage } from "../services/messagingService";
 
 export interface CrmNotificationToast {
   id: string;
@@ -29,11 +29,14 @@ export interface CrmMessagingState {
   setActiveThread: (threadId: string | null) => void;
   /** Returns the existing thread with this person, or adds a new empty one to the inbox. */
   ensureThread: (thread: DMThread) => DMThread;
+  /** The direct conversation with this person, opened in the account; null with lastError set when it can't be. */
+  openDirectThread: (person: { userId: string; name: string; avatar: string }) => Promise<DMThread | null>;
 
   /** Load the inbox and subscribe to new messages. Returns the teardown. */
   initRealtimeSubscription: () => () => void;
   dismissToast: () => void;
-  sendMessage: (threadId: string, text: string) => Promise<void>;
+  /** True once the message is saved; false (with lastError set) when it was not sent. */
+  sendMessage: (threadId: string, text: string) => Promise<boolean>;
   markThreadAsRead: (threadId: string) => void;
   refreshInbox: () => Promise<void>;
 }
@@ -69,10 +72,21 @@ export const useCrmMessagingStore = create<CrmMessagingState>((set, get) => ({
   },
 
   ensureThread: (thread) => {
-    const existing = get().threads.find((t) => t.id === thread.id || t.name === thread.name);
+    const existing = get().threads.find((t) => t.id === thread.id);
     if (existing) return existing;
     set((state) => ({ threads: [thread, ...state.threads] }));
     return thread;
+  },
+
+  openDirectThread: async ({ userId, name, avatar }) => {
+    const opened = await openDirectConversation(userId);
+    if (!opened.ok) {
+      set({ lastError: opened.message });
+      return null;
+    }
+    set({ lastError: null });
+    const empty = { lastMessage: "", timeAgo: "", unreadCount: 0, type: "direct" as const };
+    return get().ensureThread({ id: opened.data, name, avatar, ...empty });
   },
 
   dismissToast: () => set({ activeToast: null }),
@@ -170,31 +184,26 @@ export const useCrmMessagingStore = create<CrmMessagingState>((set, get) => ({
 
   sendMessage: async (threadId, text) => {
     const body = text.trim();
-    if (!body) return;
+    if (!body) return false;
+    const supabase = getSupabase();
+    if (!supabase || !currentUserId) {
+      set({ lastError: "Sign in to send messages." });
+      return false;
+    }
     const optimisticId = `pending_${Date.now()}`;
     const optimistic: CrmChatMessage = {
       id: optimisticId,
       threadId,
-      senderId: currentUserId ?? PREVIEW_SENDER_ID,
+      senderId: currentUserId,
       senderName: "You",
       text: body,
-      time: "Just now",
+      time: "Sending…",
       createdAt: new Date().toISOString(),
     };
     set((state) => ({
       threadMessages: { ...state.threadMessages, [threadId]: [...(state.threadMessages[threadId] ?? []), optimistic] },
-      // The conversation you just wrote in moves to the top of the inbox.
-      threads: [
-        ...state.threads
-          .filter((t) => t.id === threadId)
-          .map((t) => ({ ...t, lastMessage: body, timeAgo: "Just now" })),
-        ...state.threads.filter((t) => t.id !== threadId),
-      ],
       lastError: null,
     }));
-
-    const supabase = getSupabase();
-    if (!supabase || !currentUserId || get().syncState !== "live") return; // signed-out preview: local only
 
     const { data, error } = await supabase
       .from("messages")
@@ -207,13 +216,34 @@ export const useCrmMessagingStore = create<CrmMessagingState>((set, get) => ({
         ...state.threadMessages,
         [threadId]: (state.threadMessages[threadId] ?? []).flatMap((m) => {
           if (m.id !== optimisticId) return [m];
-          if (error) return []; // roll back the optimistic bubble
+          if (error) return []; // roll back the bubble: it was not sent
           // Drop it if the Realtime echo already delivered the confirmed row.
           if ((state.threadMessages[threadId] ?? []).some((x) => x.id === data.id)) return [];
-          return [{ ...m, id: data.id, createdAt: data.created_at ?? m.createdAt }];
+          return [
+            {
+              ...m,
+              id: data.id,
+              time: formatClock(data.created_at ?? new Date().toISOString()),
+              createdAt: data.created_at ?? m.createdAt,
+            },
+          ];
         }),
       },
-      lastError: error ? "Message not sent. Check your connection and retry." : state.lastError,
+      // Only a saved message moves its conversation to the top of the inbox.
+      threads: error
+        ? state.threads
+        : [
+            ...state.threads
+              .filter((t) => t.id === threadId)
+              .map((t) => ({ ...t, lastMessage: body, timeAgo: "Just now" })),
+            ...state.threads.filter((t) => t.id !== threadId),
+          ],
+      lastError: error
+        ? /RATE_LIMITED/.test(error.message)
+          ? "You're sending messages too fast. Wait a little and retry."
+          : "Message not sent. Check your connection and retry."
+        : state.lastError,
     }));
+    return !error;
   },
 }));

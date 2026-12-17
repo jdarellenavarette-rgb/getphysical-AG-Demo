@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { View, Text, TouchableOpacity, ScrollView, Alert } from "react-native";
 import { Play, Pause, Square, CheckCircle2, RotateCcw, Send } from "lucide-react-native";
 import * as Location from "expo-location";
-import { useEcosystemStore } from "../../store/ecosystemStore";
+import { useFeedStore } from "../../store/feedStore";
 import { useThemeStore } from "../../theme/theme";
 import { useTrackingStore, type MoveSportType } from "../../store/trackingStore";
 import { requestAndFetchUserLocation, DEFAULT_BGC_COORDS, calculateHaversineKm } from "../../services/locationService";
@@ -15,7 +15,7 @@ import { styles } from "./MoveTrackerView.styles";
 const MIN_SAVE_SECONDS = 10;
 
 export function MoveTrackerView() {
-  const { addPost } = useEcosystemStore();
+  const addPost = useFeedStore((state) => state.addPost);
   const { colors } = useThemeStore();
   const { saveMoveActivity } = useTrackingStore();
 
@@ -81,7 +81,8 @@ export function MoveTrackerView() {
             const nextPt: [number, number] = [lat, lng];
             setCurrentCoords(nextPt);
             setRoute((prev) => [...prev, nextPt]);
-            setDistanceKm((d) => +(d + movedKm).toFixed(2));
+            // Keep the full sum; rounding every few metres lost distance. Rounded only for display.
+            setDistanceKm((d) => d + movedKm);
           }
         },
       )
@@ -134,7 +135,7 @@ export function MoveTrackerView() {
       sport: selectedSport,
       title: `${activeSportObj.label} Session`,
       durationSeconds: seconds,
-      distanceKm,
+      distanceKm: +distanceKm.toFixed(3),
       paceMinKm: formatPace(),
       avgSpeedKmH: +(distanceKm / (seconds / 3600 || 1)).toFixed(1),
       caloriesBurned: calBurned,

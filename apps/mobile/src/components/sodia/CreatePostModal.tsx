@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { X, MapPin, Check, Video } from "lucide-react-native";
 import { useEcosystemStore } from "../../store/ecosystemStore";
+import { useFeedStore } from "../../store/feedStore";
 import { useThemeStore } from "../../theme/theme";
 import { SODIA_FIELD_LIMITS } from "sodia-core";
 import { PostMediaAttachmentBar } from "./PostMediaAttachmentBar";
@@ -40,7 +41,8 @@ const BG_GRADIENTS = [
 ];
 
 export function CreatePostModal({ visible, onClose, onOpenStoryCamera, defaultMode = "post" }: CreatePostModalProps) {
-  const { profile, facilities, addPost } = useEcosystemStore();
+  const { profile, facilities } = useEcosystemStore();
+  const addPost = useFeedStore((state) => state.addPost);
   const { colors } = useThemeStore();
   const swipe = useSwipeDownToClose(() => handleClose());
   const [activeTab, setActiveTab] = useState<"post" | "status">(defaultMode);
@@ -80,15 +82,16 @@ export function CreatePostModal({ visible, onClose, onOpenStoryCamera, defaultMo
         selectedFacilityId ?? undefined,
         {
           type: "reel",
+          // Replaced by the uploaded video's address when the post is saved.
           videoUrl: media.uri,
           duration: formatClipDuration(media.durationSeconds),
           audioTrack: `Original Audio • ${profile.username}`,
           viewsCount: "0",
         },
-        media.uri,
+        { uri: media.uri, kind: "video" },
       );
     } else {
-      addPost(text, selectedFacilityId ?? undefined, undefined, media?.uri ?? null);
+      addPost(text, selectedFacilityId ?? undefined, undefined, media ? { uri: media.uri, kind: "photo" } : null);
     }
     haptics.success();
     handleClose();

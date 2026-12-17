@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Modal, TextInput, Alert } from "react-native";
 import { Plus, Minus, Award, Flame, Timer } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
-import { useEcosystemStore } from "../../store/ecosystemStore";
+import { useFeedStore } from "../../store/feedStore";
 import { useTrackingStore, type LoggedSet, type ProgramExercise } from "../../store/trackingStore";
 import { BLANK_SETS, useLiftSessionStore } from "../../store/liftSessionStore";
 import { LiftLaunchpadView } from "./LiftLaunchpadView";
@@ -16,7 +16,7 @@ const formatClock = (seconds: number): string => `${Math.floor(seconds / 60)}:${
 
 export function LiftTracker() {
   const { colors } = useThemeStore();
-  const { addPost } = useEcosystemStore();
+  const addPost = useFeedStore((state) => state.addPost);
   const { liftSessions, saveLiftSession } = useTrackingStore();
 
   const {

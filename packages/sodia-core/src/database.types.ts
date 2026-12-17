@@ -2996,6 +2996,10 @@ export type Database = {
         Returns: undefined
       }
       cancel_staff_invite: { Args: { p_invite_id: string }; Returns: undefined }
+      cancel_event_registration: {
+        Args: { p_event_id: string }
+        Returns: string
+      }
       cancel_court_booking: {
         Args: { p_booking_id: string }
         Returns: undefined
@@ -3220,6 +3224,10 @@ export type Database = {
           slug: string
         }[]
       }
+      facility_takes_app_payments: {
+        Args: { p_facility_id: string }
+        Returns: boolean
+      }
       facility_activity: {
         Args: { p_before?: number; p_facility_id: string; p_limit?: number }
         Returns: {
@@ -3434,6 +3442,17 @@ export type Database = {
         Args: { p_body: string; p_facility_id: string; p_user_ids: string[] }
         Returns: number
       }
+      my_coaches: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_url: string
+          coach_id: string
+          name: string
+          since: string
+          status: Database["public"]["Enums"]["membership_status"]
+          username: string
+        }[]
+      }
       my_memberships: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -3508,6 +3527,10 @@ export type Database = {
       reopen_facility: { Args: { p_facility_id: string }; Returns: undefined }
       request_live_payouts: { Args: { p_facility_id: string }; Returns: string }
       resolve_qr_code: { Args: { p_token: string }; Returns: Json }
+      register_for_event: {
+        Args: { p_category?: string; p_event_id: string }
+        Returns: string
+      }
       respond_coach_invite: {
         Args: { p_accept: boolean; p_coach_id: string }
         Returns: Database["public"]["Enums"]["membership_status"]
@@ -3623,6 +3646,24 @@ export type Database = {
       transfer_facility_ownership: {
         Args: { p_facility_id: string; p_new_owner: string }
         Returns: undefined
+      }
+      upcoming_events: {
+        Args: { p_facility_id?: string }
+        Returns: {
+          categories: string[]
+          description: string
+          ends_at: string
+          entry_fee_php: number
+          facility_id: string
+          host_name: string
+          id: string
+          my_category: string
+          my_status: string
+          places_left: number
+          sport: string
+          starts_at: string
+          title: string
+        }[]
       }
       verify_pass_code: {
         Args: { p_at?: string; p_code: string; p_pass_id: string }

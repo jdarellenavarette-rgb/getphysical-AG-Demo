@@ -18,8 +18,11 @@ export interface FacilityPassOption {
 export type VenuePlansState =
   | { status: "loading" }
   | { status: "error"; message: string }
-  /** The venue's own plans. An empty list means the venue sells nothing in the app right now. */
-  | { status: "ready"; options: FacilityPassOption[] };
+  /**
+   * The venue's own plans. An empty list means the venue sells nothing in the app right now.
+   * `payAtDesk` means the plans are shown for their prices only: the venue cannot take a payment in the app yet.
+   */
+  | { status: "ready"; options: FacilityPassOption[]; payAtDesk: boolean };
 
 function toOption(product: FacilityProduct): FacilityPassOption {
   const length = describeProductLength(product.duration_days);
@@ -54,7 +57,11 @@ export function useVenuePlans(facility: FacilityRow | null, enabled: boolean) {
       setLoaded({
         facilityId,
         plans: result.ok
-          ? { status: "ready", options: result.data.products.map(toOption) }
+          ? {
+              status: "ready",
+              options: result.data.products.map(toOption),
+              payAtDesk: !result.data.takesAppPayments,
+            }
           : { status: "error", message: result.message },
       });
     });
@@ -66,7 +73,7 @@ export function useVenuePlans(facility: FacilityRow | null, enabled: boolean) {
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
   const plans: VenuePlansState = !live
-    ? { status: "ready", options: [] }
+    ? { status: "ready", options: [], payAtDesk: false }
     : loaded && loaded.facilityId === facilityId
       ? loaded.plans
       : { status: "loading" };

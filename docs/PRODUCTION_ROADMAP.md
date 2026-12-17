@@ -202,6 +202,14 @@ The suite side of each exists. Until the app does these, the feature is half a f
   payouts step that cannot be completed. Before opening to the public, confirm the live platform is not in test
   mode: `select public.payments_mode();` must return `live`.
 - The member app also builds as an installable website for `app.getphysical.fitness` (see `docs/DOMAINS.md`).
+- E2 events in the app: Venues → the calendar button lists published events from venues and organizers; a member
+  signs up (choosing a category where the event has them) and can give the place back
+  (`upcoming_events`, `register_for_event`, `cancel_event_registration`). Entry fees are paid to the organizer.
+- E3 a coach's invitation in the app: Settings → My coaches shows it, flagged with a count, to accept or decline;
+  a member can also stop working with a coach (`my_coaches`, `respond_coach_invite`).
+- A venue that cannot take a payment in the app shows its plans as a price list with "pay at the front desk"
+  instead of a checkout that would be refused (`facility_takes_app_payments`).
+- The app's venue list leaves out closed businesses and sample workspaces.
 
 **Built on 2026-11-25:** booking a court from the app, database side (`court_availability`, `book_court`,
 `cancel_court_booking`), off until a club switches it on under Courts. With classes and events already bookable,

@@ -1,7 +1,7 @@
 /**
  * A stand-in for the Supabase client that records what the app asks for and
  * answers from canned rows, so the member ↔ venue flows can be exercised
- * without a network. It applies `eq` and `in` filters like PostgREST does.
+ * without a network. It applies `eq`, `in`, `is` and `not like` filters like PostgREST does.
  */
 type Row = Record<string, unknown>;
 type Reply = { data: unknown; error: { message: string; code?: string } | null };
@@ -30,10 +30,19 @@ export function createFakeBackend(initial: Partial<FakeBackend> = {}): FakeBacke
   return { tables: {}, rpc: {}, failing: {}, userId: "user-1", queries: [], rpcCalls: [], ...initial };
 }
 
+/** `demo\_%` → /^demo_.*$/: `%` is any run of characters, `\_` a literal underscore. */
+function likeToRegExp(pattern: string): RegExp {
+  const source = pattern.replace(/\\_|%|_|[.*+?^${}()|[\]\\]/g, (token) =>
+    token === "%" ? ".*" : token === "_" ? "." : token === "\\_" ? "_" : `\\${token}`,
+  );
+  return new RegExp(`^${source}$`);
+}
+
 class FakeQuery implements PromiseLike<Reply> {
   private readonly query: RecordedQuery;
   private single = false;
   private max: number | null = null;
+  private patch: Record<string, unknown> | null = null;
 
   constructor(
     private readonly backend: FakeBackend,
@@ -47,12 +56,21 @@ class FakeQuery implements PromiseLike<Reply> {
     this.query.columns = columns;
     return this;
   }
+  /** Changes the rows the filters match, like an UPDATE. */
+  update(values: Record<string, unknown>) {
+    this.patch = values;
+    return this;
+  }
   eq(column: string, value: unknown) {
     this.query.filters.push({ op: "eq", column, value });
     return this;
   }
   in(column: string, value: unknown[]) {
     this.query.filters.push({ op: "in", column, value });
+    return this;
+  }
+  is(column: string, value: unknown) {
+    this.query.filters.push({ op: "is", column, value });
     return this;
   }
   not(column: string, operator: string, value: unknown) {
@@ -80,9 +98,15 @@ class FakeQuery implements PromiseLike<Reply> {
         if (f.op === "eq") return row[f.column] === f.value;
         if (f.op === "in") return (f.value as unknown[]).includes(row[f.column]);
         if (f.op === "not.is") return row[f.column] !== f.value;
+        if (f.op === "is") return (row[f.column] ?? null) === f.value;
+        if (f.op === "not.like") return !likeToRegExp(String(f.value)).test(String(row[f.column] ?? ""));
         return true;
       }),
     );
+    if (this.patch) {
+      for (const row of rows) Object.assign(row, this.patch);
+      return { data: null, error: null };
+    }
     for (const column of [...this.query.orderBy].reverse()) {
       rows = [...rows].sort((a, b) => (Number(a[column]) || 0) - (Number(b[column]) || 0));
     }

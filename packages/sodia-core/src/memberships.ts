@@ -103,3 +103,34 @@ const LABELS: Record<MemberStanding, StandingLabel> = {
 export function describeStanding(standing: MemberStanding): StandingLabel {
   return LABELS[standing];
 }
+
+/** One row of `upcoming_events(p_facility_id)`: an event a person can sign up for. */
+export const upcomingEventRowSchema = z.object({
+  id: z.string().uuid(),
+  title: z.string(),
+  description: z.string().nullable(),
+  sport: z.string().nullable(),
+  starts_at: z.string(),
+  ends_at: z.string().nullable(),
+  facility_id: z.string().nullable(),
+  host_name: z.string(),
+  entry_fee_php: z.number().nullable(),
+  categories: z.array(z.string()),
+  /** Null when the event has no limit. */
+  places_left: z.number().int().nonnegative().nullable(),
+  /** The caller's own sign-up, if any. */
+  my_status: z.enum(["REGISTERED", "CANCELLED"]).nullable(),
+  my_category: z.string().nullable(),
+});
+export type UpcomingEventRow = z.infer<typeof upcomingEventRowSchema>;
+
+/** One row of `my_coaches()`: a coach the person works with, or one whose invitation is waiting. */
+export const myCoachRowSchema = z.object({
+  coach_id: z.string().uuid(),
+  name: z.string(),
+  username: z.string().nullable(),
+  avatar_url: z.string().nullable(),
+  status: z.enum(["ACTIVE", "PENDING"]),
+  since: z.string().nullable(),
+});
+export type MyCoachRow = z.infer<typeof myCoachRowSchema>;

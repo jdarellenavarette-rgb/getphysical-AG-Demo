@@ -56,6 +56,18 @@ One rule, decided in the database and labelled by `sodia-core`, so a member and 
 | `end_membership(p_facility_id, p_user_id)`                   | Web (owner, admin)  | Cancels the membership and revokes valid passes                                                     |
 | `send_crm_broadcast(…)`                                      | Web (staff)         | New audiences `ACTIVE` and `LAPSED`; every audience except a direct message skips members who muted |
 
+Added 2026-12-17 (migration `20261118000023`), all called by **Mobile (member)**:
+
+| Function                                     | What it does                                                                                 |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `upcoming_events(p_facility_id)`             | Published events that have not ended, with places left and the caller's own sign-up          |
+| `register_for_event(p_event_id, p_category)` | Signs up or changes category. Refuses with `EVENT_FULL`, `EVENT_CLOSED`, `CATEGORY_REQUIRED` |
+| `cancel_event_registration(p_event_id)`      | Gives the place back, until the person is marked as arrived                                  |
+| `my_coaches()`                               | The member's coaches and invitations waiting; answered with `respond_coach_invite`           |
+| `facility_takes_app_payments(p_facility_id)` | Whether checkout would be accepted, so the app can say "pay at the front desk" instead       |
+
+Row schemas: `upcomingEventRowSchema`, `myCoachRowSchema`.
+
 Shared helpers in `sodia-core` (`memberships.ts`): `memberStandingSchema`, `myMembershipRowSchema`, `memberDirectoryRowSchema`, `describeStanding()` (the same badge text and one-line explanation for both apps), `standingAllowsEntry()`.
 
 ## Venue catalogue and selling settings (added 2026-11-18)

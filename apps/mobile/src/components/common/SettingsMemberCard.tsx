@@ -1,20 +1,24 @@
 import React, { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Check, ChevronRight, Copy, MapPin, Share2 } from "lucide-react-native";
+import { Check, ChevronRight, Copy, MapPin, Share2, UserRound } from "lucide-react-native";
 import { useEcosystemStore } from "../../store/ecosystemStore";
+import { useMemberStore } from "../../store/memberStore";
 import { useThemeStore } from "../../theme/theme";
 import { canCopyDirectly, copyText } from "../../lib/clipboard";
 import { haptics } from "../../lib/haptics";
 
 interface SettingsMemberCardProps {
   onOpenMyVenues: () => void;
+  onOpenMyCoaches: () => void;
 }
 
 /**
  * The member's side of venue membership in Settings: the username the front
- * desk needs to add them, and the way in to "My venues".
+ * desk or a coach needs to add them, and the ways in to "My venues" and
+ * "My coaches" (flagged when an invitation is waiting for an answer).
  */
-export function SettingsMemberCard({ onOpenMyVenues }: SettingsMemberCardProps) {
+export function SettingsMemberCard({ onOpenMyVenues, onOpenMyCoaches }: SettingsMemberCardProps) {
+  const invitations = useMemberStore((state) => state.coaches.filter((c) => c.status === "PENDING").length);
   const { profile, isGuest } = useEcosystemStore();
   const { colors } = useThemeStore();
   const [copied, setCopied] = useState(false);
@@ -70,7 +74,7 @@ export function SettingsMemberCard({ onOpenMyVenues }: SettingsMemberCardProps) 
             ) : null}
           </View>
           <Text style={[styles.hint, { color: colors.textMuted }]}>
-            Give this to the front desk to be added as a member.
+            Give this to the front desk to be added as a member, or to a coach to be invited.
           </Text>
         </>
       )}
@@ -85,6 +89,32 @@ export function SettingsMemberCard({ onOpenMyVenues }: SettingsMemberCardProps) 
           <Text style={[styles.linkTitle, { color: colors.textPrimary }]}>My venues</Text>
         </View>
         <ChevronRight size={14} color="#71717A" />
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        onPress={onOpenMyCoaches}
+        style={[styles.linkRow, styles.linkRowNext, { borderTopColor: colors.borderLight }]}
+        accessibilityRole="button"
+        accessibilityLabel={
+          invitations > 0
+            ? `My coaches, ${invitations} invitation${invitations === 1 ? "" : "s"} waiting`
+            : "My coaches"
+        }
+      >
+        <View style={styles.linkLeft}>
+          <UserRound size={15} color={colors.accent} />
+          <Text style={[styles.linkTitle, { color: colors.textPrimary }]}>My coaches</Text>
+        </View>
+        <View style={styles.linkLeft}>
+          {invitations > 0 ? (
+            <View style={[styles.badge, { backgroundColor: colors.accent }]}>
+              <Text style={styles.badgeText}>
+                {invitations} invitation{invitations === 1 ? "" : "s"}
+              </Text>
+            </View>
+          ) : null}
+          <ChevronRight size={14} color="#71717A" />
+        </View>
       </TouchableOpacity>
     </View>
   );
@@ -116,6 +146,9 @@ const styles = StyleSheet.create({
     paddingTop: 4,
     borderTopWidth: 1,
   },
+  linkRowNext: { marginTop: 0 },
+  badge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
+  badgeText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
   linkLeft: { flexDirection: "row", alignItems: "center", gap: 10 },
   linkTitle: { fontSize: 14, fontWeight: "700" },
 });

@@ -210,10 +210,14 @@ The suite side of each exists. Until the app does these, the feature is half a f
 - A venue that cannot take a payment in the app shows its plans as a price list with "pay at the front desk"
   instead of a checkout that would be refused (`facility_takes_app_payments`).
 - The app's venue list leaves out closed businesses and sample workspaces.
+- Booking from the app, on the venue sheet: classes this week (book, join the waitlist, cancel) and, at a club
+  that switched on app booking under Courts, a court for a day, length and free start time at the club's rate
+  (peak rate in peak hours), with the member's upcoming bookings and a cancel. Both are paid at the desk. Free start
+  times run from 6 AM, with the last booking ending by 11 PM, until clubs have structured opening hours.
 
 **Built on 2026-11-25:** booking a court from the app, database side (`court_availability`, `book_court`,
 `cancel_court_booking`), off until a club switches it on under Courts. With classes and events already bookable,
-the remaining work for app booking is the mobile screens. See `docs/COORDINATION.md`.
+the mobile screens followed on 2026-12-17. See `docs/COORDINATION.md`.
 
 **Built on 2026-12-02: edit and remove.** An audit of every record a business can create found eight that could be
 added but not corrected or taken away. Fixed: courts (rename, change sport, delete when never booked), classes (edit

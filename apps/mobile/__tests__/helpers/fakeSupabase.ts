@@ -1,7 +1,7 @@
 /**
  * A stand-in for the Supabase client that records what the app asks for and
  * answers from canned rows, so the member ↔ venue flows can be exercised
- * without a network. It applies `eq`, `in`, `is` and `not like` filters like PostgREST does.
+ * without a network. It applies `eq`, `in`, `gt`, `is` and `not like` filters like PostgREST does.
  */
 type Row = Record<string, unknown>;
 type Reply = { data: unknown; error: { message: string; code?: string } | null };
@@ -69,6 +69,10 @@ class FakeQuery implements PromiseLike<Reply> {
     this.query.filters.push({ op: "in", column, value });
     return this;
   }
+  gt(column: string, value: unknown) {
+    this.query.filters.push({ op: "gt", column, value });
+    return this;
+  }
   is(column: string, value: unknown) {
     this.query.filters.push({ op: "is", column, value });
     return this;
@@ -98,6 +102,7 @@ class FakeQuery implements PromiseLike<Reply> {
         if (f.op === "eq") return row[f.column] === f.value;
         if (f.op === "in") return (f.value as unknown[]).includes(row[f.column]);
         if (f.op === "not.is") return row[f.column] !== f.value;
+        if (f.op === "gt") return String(row[f.column] ?? "") > String(f.value);
         if (f.op === "is") return (row[f.column] ?? null) === f.value;
         if (f.op === "not.like") return !likeToRegExp(String(f.value)).test(String(row[f.column] ?? ""));
         return true;

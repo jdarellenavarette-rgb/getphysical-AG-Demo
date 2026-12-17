@@ -7,6 +7,8 @@ import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
 import { useSwipeDownToClose } from "../../hooks/useDismissGestures";
 import { useVenuePlans, type FacilityPassOption } from "../../hooks/useVenuePlans";
 import { VenuePlansSection } from "./VenuePlansSection";
+import { VenueClassesSection } from "./VenueClassesSection";
+import { VenueCourtsSection } from "./VenueCourtsSection";
 import { formatPhp } from "../../lib/passDisplay";
 
 export type { FacilityPassOption };
@@ -144,6 +146,9 @@ export function FacilityDetailSheet({ facility, visible, onClose, onSelectPass }
                 ))}
               </View>
             </View>
+
+            <VenueClassesSection facilityId={facility.id} visible={visible} />
+            {facility.app_booking ? <VenueCourtsSection facilityId={facility.id} visible={visible} /> : null}
 
             <VenuePlansSection
               plans={plans}

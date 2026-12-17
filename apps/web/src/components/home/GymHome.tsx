@@ -76,6 +76,9 @@ export async function GymHome({ session, range }: { session: ActiveSuiteSession;
         {center.money ? (
           <Kpi label={`Earned, ${center.range.label.toLowerCase()}`} value={formatPeso(center.money.earned)}>
             <Delta current={center.money.earned} previous={center.money.previousEarned} label={previousLabel} />
+            {center.money.atDesk !== 0 && (
+              <p className="mt-2 text-sm text-muted-foreground">{formatPeso(center.money.atDesk)} taken at the desk</p>
+            )}
           </Kpi>
         ) : (
           <Kpi label={`Turned away, ${center.range.label.toLowerCase()}`} value={String(center.denied)} />

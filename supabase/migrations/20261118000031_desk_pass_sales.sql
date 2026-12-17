@@ -74,9 +74,10 @@ begin
     returning * into v_pass;
     v_renewed := true;
   else
-    insert into public.passes (owner_id, facility_id, sku_id, pass_type, valid_until, gifted_by_user_id)
+    -- Sold, not given: no gifted_by, and the product id as its code (free passes are COMP_PASS).
+    insert into public.passes (owner_id, facility_id, sku_id, pass_type, valid_until)
     values (p_user_id, p_facility_id, v_product.id::text, v_product.name,
-            now() + make_interval(days => v_product.duration_days), auth.uid())
+            now() + make_interval(days => v_product.duration_days))
     returning * into v_pass;
   end if;
 

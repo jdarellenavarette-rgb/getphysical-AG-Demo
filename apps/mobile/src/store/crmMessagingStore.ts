@@ -3,7 +3,7 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 import type { CrmChatMessage, MessageRow } from "sodia-core";
 import type { DMThread } from "../components/sodia/InboxView";
 import { getSessionUserId, getSupabase } from "../lib/supabase";
-import { loadInbox, toChatMessage } from "../services/messagingService";
+import { formatClock, loadInbox, openDirectConversation, toChatMessage } from "../services/messagingService";
 
 export interface CrmNotificationToast {
   id: string;
@@ -79,30 +79,14 @@ export const useCrmMessagingStore = create<CrmMessagingState>((set, get) => ({
   },
 
   openDirectThread: async ({ userId, name, avatar }) => {
-    const supabase = getSupabase();
-    if (!supabase || !(await getSessionUserId())) {
-      set({ lastError: "Sign in to send messages." });
-      return null;
-    }
-    const { data, error } = await supabase.rpc("open_direct_conversation", { p_other_user_id: userId });
-    if (error || !data) {
-      set({
-        lastError: /fetch|network/i.test(error?.message ?? "")
-          ? "You're offline. Reconnect and retry."
-          : "You can't message this person.",
-      });
+    const opened = await openDirectConversation(userId);
+    if (!opened.ok) {
+      set({ lastError: opened.message });
       return null;
     }
     set({ lastError: null });
-    return get().ensureThread({
-      id: data,
-      name,
-      avatar,
-      lastMessage: "",
-      timeAgo: "",
-      unreadCount: 0,
-      type: "direct",
-    });
+    const empty = { lastMessage: "", timeAgo: "", unreadCount: 0, type: "direct" as const };
+    return get().ensureThread({ id: opened.data, name, avatar, ...empty });
   },
 
   dismissToast: () => set({ activeToast: null }),
@@ -236,7 +220,12 @@ export const useCrmMessagingStore = create<CrmMessagingState>((set, get) => ({
           // Drop it if the Realtime echo already delivered the confirmed row.
           if ((state.threadMessages[threadId] ?? []).some((x) => x.id === data.id)) return [];
           return [
-            { ...m, id: data.id, time: formatClockNow(data.created_at), createdAt: data.created_at ?? m.createdAt },
+            {
+              ...m,
+              id: data.id,
+              time: formatClock(data.created_at ?? new Date().toISOString()),
+              createdAt: data.created_at ?? m.createdAt,
+            },
           ];
         }),
       },
@@ -258,7 +247,3 @@ export const useCrmMessagingStore = create<CrmMessagingState>((set, get) => ({
     return !error;
   },
 }));
-
-function formatClockNow(iso: string | null): string {
-  return new Date(iso ?? Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-}

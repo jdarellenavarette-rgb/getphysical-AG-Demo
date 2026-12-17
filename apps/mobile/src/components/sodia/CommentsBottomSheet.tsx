@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Animated,
   View,
@@ -12,7 +12,7 @@ import {
   Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { X, Heart } from "lucide-react-native";
+import { X, Trash2 } from "lucide-react-native";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useThemeStore } from "../../theme/theme";
 import { useFeedStore } from "../../store/feedStore";
@@ -35,20 +35,25 @@ export function CommentsBottomSheet({ visible, onClose, postId }: CommentsBottom
   const { profile } = useEcosystemStore();
   const { colors } = useThemeStore();
   const swipe = useSwipeDownToClose(() => onClose());
-  const { commentsByPost, addComment, toggleCommentLike } = useFeedStore();
+  const { commentsByPost, posts, addComment, deleteComment, loadComments } = useFeedStore();
   const requireAccount = useRequireAccount();
   const [commentText, setCommentText] = useState("");
   const comments = postId ? (commentsByPost[postId] ?? []) : [];
+  const postAuthorId = posts.find((p) => p.id === postId)?.user_id;
+
+  // The comments as the account holds them, each time the sheet opens.
+  useEffect(() => {
+    if (visible && postId && !postId.startsWith("local_")) void loadComments(postId);
+  }, [visible, postId, loadComments]);
 
   const handlePost = () => {
     const text = commentText.trim();
     if (!text || !postId || !requireAccount("comment")) return;
-    addComment(postId, {
-      author: `${profile.first_name ?? ""} ${profile.last_name ?? ""}`.trim(),
-      avatar: profile.avatar_url ?? "",
-      text,
-    });
     setCommentText("");
+    // Not posted: the words come back to the box.
+    void addComment(postId, text).then((posted) => {
+      if (!posted) setCommentText((current) => current || text);
+    });
   };
 
   return (
@@ -102,24 +107,17 @@ export function CommentsBottomSheet({ visible, onClose, postId }: CommentsBottom
                     <Text style={[styles.replyText, { color: colors.textMuted }]}>Reply</Text>
                   </TouchableOpacity>
                 </View>
-                <TouchableOpacity
-                  onPress={() => postId && toggleCommentLike(postId, c.id)}
-                  style={styles.likeBtn}
-                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                  accessibilityRole="button"
-                  accessibilityLabel={c.isLiked ? "Unlike comment" : "Like comment"}
-                >
-                  <Heart
-                    size={14}
-                    color={c.isLiked ? "#E11D48" : colors.textMuted}
-                    fill={c.isLiked ? "#E11D48" : "none"}
-                  />
-                  {c.likes > 0 && (
-                    <Text style={[styles.likeCount, { color: colors.textMuted }, c.isLiked && styles.likeCountActive]}>
-                      {c.likes}
-                    </Text>
-                  )}
-                </TouchableOpacity>
+                {(c.userId === profile.id || postAuthorId === profile.id) && !c.id.startsWith("local_") ? (
+                  <TouchableOpacity
+                    onPress={() => postId && void deleteComment(postId, c.id)}
+                    style={styles.likeBtn}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Delete comment"
+                  >
+                    <Trash2 size={14} color={colors.textMuted} />
+                  </TouchableOpacity>
+                ) : null}
               </View>
             ))}
           </ScrollView>
@@ -190,8 +188,6 @@ const styles = StyleSheet.create({
   replyTrigger: { marginTop: 4 },
   replyText: { fontSize: 11, fontWeight: "600" },
   likeBtn: { alignItems: "center", paddingHorizontal: 6, paddingTop: 6 },
-  likeCount: { fontSize: 10, marginTop: 2, fontWeight: "600" },
-  likeCountActive: { color: "#E11D48" },
   emojiRow: { flexDirection: "row", justifyContent: "space-around", paddingVertical: 8, borderTopWidth: 1 },
   emojiBtn: { padding: 6 },
   emojiChar: { fontSize: 18 },

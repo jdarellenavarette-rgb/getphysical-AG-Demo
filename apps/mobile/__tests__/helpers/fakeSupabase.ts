@@ -23,11 +23,13 @@ export interface FakeBackend {
   userId: string | null;
   /** Everything asked so far. */
   queries: RecordedQuery[];
+  /** Files uploaded to storage, by bucket and path. */
+  uploads: { bucket: string; path: string; contentType?: string }[];
   rpcCalls: { name: string; args: Record<string, unknown> }[];
 }
 
 export function createFakeBackend(initial: Partial<FakeBackend> = {}): FakeBackend {
-  return { tables: {}, rpc: {}, failing: {}, userId: "user-1", queries: [], rpcCalls: [], ...initial };
+  return { tables: {}, rpc: {}, failing: {}, userId: "user-1", queries: [], rpcCalls: [], uploads: [], ...initial };
 }
 
 /** `demo\_%` → /^demo_.*$/: `%` is any run of characters, `\_` a literal underscore. */
@@ -209,6 +211,19 @@ export function createFakeClient(backend: FakeBackend) {
       backend.rpcCalls.push({ name, args });
       const handler = backend.rpc[name];
       return Promise.resolve<Reply>(handler ? handler(args) : { data: null, error: { message: `no rpc ${name}` } });
+    },
+    storage: {
+      from: (bucket: string) => ({
+        upload: (path: string, _body: unknown, options?: { contentType?: string }) => {
+          const failure = backend.failing[`storage:${bucket}`];
+          if (failure) return Promise.resolve({ data: null, error: { message: failure } });
+          backend.uploads.push({ bucket, path, contentType: options?.contentType });
+          return Promise.resolve({ data: { path }, error: null });
+        },
+        getPublicUrl: (path: string) => ({
+          data: { publicUrl: `https://project.supabase.co/storage/v1/object/public/${bucket}/${path}` },
+        }),
+      }),
     },
     auth: {
       getSession: () =>

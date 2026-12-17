@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import * as Crypto from "expo-crypto";
 import * as tracking from "../services/trackingService";
+import type { TrackingHistory } from "../services/trackingHistory";
 import { useTrackingSync } from "./trackingSync";
 
 import type { LiftSession, LoggedMeal, MoveActivity, TrainingProgram, UserBiometrics } from "./trackingTypes";
@@ -26,7 +27,7 @@ export interface TrackingState {
   /** True once the person has entered their own body metrics. */
   hasSetBiometrics: boolean;
   /** Puts the member's history from their account on screen. */
-  loadHistory: (history: tracking.TrackingHistory) => void;
+  loadHistory: (history: TrackingHistory) => void;
   resetTracking: () => void;
 }
 

@@ -26,10 +26,10 @@ function metric(metrics: unknown, key: string): number {
 
 /** The signed-in person's own profile. Everything shown comes from their account. */
 export function ProfileHub({ onBack, onOpenMessages }: ProfileHubProps) {
-  const { profile, passes, posts } = useEcosystemStore();
+  const { profile, passes } = useEcosystemStore();
   const { colors } = useThemeStore();
   const { userBiometrics, hasSetBiometrics, liftSessions, moveActivities } = useTrackingStore();
-  const { followedUserIds } = useFeedStore();
+  const { followedUserIds, posts } = useFeedStore();
   const [activeTab, setActiveTab] = useState<"grid" | "trophy" | "locker">("grid");
   const [isMyQrOpen, setIsMyQrOpen] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);

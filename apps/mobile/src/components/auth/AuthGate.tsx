@@ -3,7 +3,7 @@ import { ActivityIndicator, AppState, View } from "react-native";
 import { useAuthGate } from "../../hooks/useAuthGate";
 import { getSessionUserId, getSupabase } from "../../lib/supabase";
 import { takeSignOutRequested } from "../../lib/signOutIntent";
-import { loadTrackingHistory } from "../../services/trackingService";
+import { loadTrackingHistory } from "../../services/trackingHistory";
 import { useTrackingSync } from "../../store/trackingSync";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useFeedStore } from "../../store/feedStore";

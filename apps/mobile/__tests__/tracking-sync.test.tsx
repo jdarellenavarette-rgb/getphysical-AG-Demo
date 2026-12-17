@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import type * as FakeSupabase from "./helpers/fakeSupabase";
 import { useTrackingStore } from "../src/store/trackingStore";
 import { useTrackingSync } from "../src/store/trackingSync";
-import { loadTrackingHistory } from "../src/services/trackingService";
+import { loadTrackingHistory } from "../src/services/trackingHistory";
 import { pendingAccountStep } from "../src/services/authService";
 import { UnsavedNotice } from "../src/components/track/UnsavedNotice";
 

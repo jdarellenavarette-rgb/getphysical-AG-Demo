@@ -1,79 +1,212 @@
 import { create } from "zustand";
+import type { SodiaPostRow } from "sodia-core";
+import * as feed from "../services/feedService";
+import { useEcosystemStore } from "./ecosystemStore";
+
 /** A comment on a feed post. */
-export interface FeedComment {
-  id: string;
-  author: string;
-  avatar: string;
-  text: string;
-  createdAt: string;
-  likes: number;
-  isLiked: boolean;
-}
+export type FeedComment = feed.PostComment;
+
+type Stamp = SodiaPostRow["stamp"];
 
 interface FeedState {
+  /** Members' posts, newest first, as the account holds them. */
+  posts: readonly SodiaPostRow[];
   likedPostIds: Readonly<Record<string, boolean>>;
   joinedChallengeIds: Readonly<Record<string, boolean>>;
   followedUserIds: Readonly<Record<string, boolean>>;
   commentsByPost: Readonly<Record<string, readonly FeedComment[]>>;
+  sync: "idle" | "loading" | "live" | "error";
+  /** Why the last post, like, follow or comment did not go through. */
+  lastError: string | null;
+  clearError: () => void;
+  refresh: () => Promise<void>;
+  /** Shares a post: shown at once, saved to the account, and taken back if that fails. */
+  addPost: (
+    content: string,
+    facilityId?: string,
+    stamp?: Stamp,
+    media?: { uri: string; kind: "photo" | "video" } | null,
+  ) => Promise<boolean>;
+  deletePost: (postId: string) => Promise<void>;
   toggleLike: (postId: string) => void;
   toggleChallenge: (challengeId: string) => void;
   toggleFollow: (userId: string) => void;
-  addComment: (postId: string, comment: Pick<FeedComment, "author" | "avatar" | "text">) => void;
-  toggleCommentLike: (postId: string, commentId: string) => void;
-  /** Drops everything attached to a deleted post. */
-  forgetPost: (postId: string) => void;
+  loadComments: (postId: string) => Promise<void>;
+  addComment: (postId: string, text: string) => Promise<boolean>;
+  deleteComment: (postId: string, commentId: string) => Promise<void>;
   /** Clears everything (sign-out, or switching account). */
   resetFeed: () => void;
 }
 
+const bump = (posts: readonly SodiaPostRow[], postId: string, field: "likes_count" | "comments_count", by: number) =>
+  posts.map((p) => (p.id === postId ? { ...p, [field]: Math.max(0, (p[field] ?? 0) + by) } : p));
+
 /**
- * Likes, follows, challenge sign-ups and comments. Kept outside the feed screen so they
- * survive switching tabs. Session-only until the feed is backed by the server.
+ * Members' posts and what people do with them: likes, follows and comments,
+ * saved to the account. Each change shows at once; one that fails is undone
+ * and the reason shown. Challenge sign-ups stay on the phone for now.
  */
-export const useFeedStore = create<FeedState>((set) => ({
+export const useFeedStore = create<FeedState>((set, get) => ({
+  posts: [],
   likedPostIds: {},
   joinedChallengeIds: {},
   followedUserIds: {},
   commentsByPost: {},
+  sync: "idle",
+  lastError: null,
 
-  toggleLike: (postId) =>
-    set((state) => ({ likedPostIds: { ...state.likedPostIds, [postId]: !state.likedPostIds[postId] } })),
+  clearError: () => set({ lastError: null }),
+
+  refresh: async () => {
+    set((state) => ({ sync: state.sync === "live" ? "live" : "loading" }));
+    const result = await feed.loadFeed();
+    if (!result.ok) {
+      set({ sync: result.reason === "signed_out" ? "idle" : "error" });
+      return;
+    }
+    // A post still on its way stays on top.
+    const sending = get().posts.filter((p) => p.id.startsWith("local_"));
+    set({ ...result.data, posts: [...sending, ...result.data.posts], sync: "live" });
+  },
+
+  addPost: async (content, facilityId, stamp, media) => {
+    const { profile, facilities, currentRole } = useEcosystemStore.getState();
+    const facility = facilities.find((f) => f.id === facilityId);
+    const facilityTag = facility
+      ? {
+          id: facility.id,
+          name: facility.name,
+          registry: facility.registry,
+          actionCTA: facility.registry === "A" ? "Drop In" : "Book Court",
+          price: facility.day_pass_price_php ?? facility.court_hourly_price_php ?? 0,
+        }
+      : null;
+    const local: SodiaPostRow = {
+      id: `local_${Date.now()}`,
+      user_id: profile.id,
+      author_name: `${profile.first_name ?? ""} ${profile.last_name ?? ""}`.trim(),
+      author_avatar: profile.avatar_url,
+      author_role: currentRole,
+      content,
+      media_url: media?.uri ?? null,
+      likes_count: 0,
+      comments_count: 0,
+      facility_tag: facilityTag,
+      stamp: stamp ?? null,
+      created_at: new Date().toISOString(),
+    };
+    set((state) => ({ posts: [local, ...state.posts], lastError: null }));
+    const stampObject = stamp && typeof stamp === "object" && !Array.isArray(stamp) ? stamp : null;
+    const result = await feed.createPost({ content, facilityTag, stamp: stampObject, media: media ?? null });
+    set((state) => ({
+      posts: result.ok
+        ? state.posts.map((p) => (p.id === local.id ? result.data : p))
+        : state.posts.filter((p) => p.id !== local.id),
+      lastError: result.ok ? state.lastError : `Your post wasn't shared. ${result.message}`,
+    }));
+    return result.ok;
+  },
+
+  deletePost: async (postId) => {
+    const before = get().posts;
+    set((state) => ({ posts: state.posts.filter((p) => p.id !== postId) }));
+    const result = await feed.deletePost(postId);
+    if (!result.ok) set({ posts: before, lastError: `The post wasn't deleted. ${result.message}` });
+  },
+
+  toggleLike: (postId) => {
+    const liked = !get().likedPostIds[postId];
+    const flip = (on: boolean) =>
+      set((state) => ({
+        likedPostIds: { ...state.likedPostIds, [postId]: on },
+        posts: bump(state.posts, postId, "likes_count", on ? 1 : -1),
+      }));
+    flip(liked);
+    void feed.setLike(postId, liked).then((result) => {
+      if (!result.ok) {
+        flip(!liked);
+        set({ lastError: result.message });
+      }
+    });
+  },
 
   toggleChallenge: (challengeId) =>
     set((state) => ({
       joinedChallengeIds: { ...state.joinedChallengeIds, [challengeId]: !state.joinedChallengeIds[challengeId] },
     })),
 
-  toggleFollow: (userId) =>
-    set((state) => ({ followedUserIds: { ...state.followedUserIds, [userId]: !state.followedUserIds[userId] } })),
+  toggleFollow: (userId) => {
+    const following = !get().followedUserIds[userId];
+    const flip = (on: boolean) => set((state) => ({ followedUserIds: { ...state.followedUserIds, [userId]: on } }));
+    flip(following);
+    void feed.setFollow(userId, following).then((result) => {
+      if (!result.ok) {
+        flip(!following);
+        set({ lastError: result.message });
+      }
+    });
+  },
 
-  addComment: (postId, comment) =>
+  loadComments: async (postId) => {
+    const result = await feed.loadComments(postId);
+    if (result.ok) set((state) => ({ commentsByPost: { ...state.commentsByPost, [postId]: result.data } }));
+    else set({ lastError: result.message });
+  },
+
+  addComment: async (postId, text) => {
+    const { profile } = useEcosystemStore.getState();
+    const local: FeedComment = {
+      id: `local_${Date.now()}`,
+      userId: profile.id,
+      author: `${profile.first_name ?? ""} ${profile.last_name ?? ""}`.trim() || profile.username || "You",
+      avatar: profile.avatar_url ?? "",
+      text,
+      createdAt: new Date().toISOString(),
+    };
+    const list = (state: FeedState) => state.commentsByPost[postId] ?? [];
+    set((state) => ({
+      commentsByPost: { ...state.commentsByPost, [postId]: [...list(state), local] },
+      posts: bump(state.posts, postId, "comments_count", 1),
+      lastError: null,
+    }));
+    const result = await feed.addComment(postId, text);
     set((state) => ({
       commentsByPost: {
         ...state.commentsByPost,
-        [postId]: [
-          ...(state.commentsByPost[postId] ?? []),
-          { ...comment, id: `c_${Date.now()}`, createdAt: new Date().toISOString(), likes: 0, isLiked: false },
-        ],
+        [postId]: result.ok
+          ? list(state).map((c) => (c.id === local.id ? { ...c, ...result.data } : c))
+          : list(state).filter((c) => c.id !== local.id),
       },
-    })),
+      posts: result.ok ? state.posts : bump(state.posts, postId, "comments_count", -1),
+      lastError: result.ok ? state.lastError : `Your comment wasn't posted. ${result.message}`,
+    }));
+    return result.ok;
+  },
 
-  toggleCommentLike: (postId, commentId) =>
+  deleteComment: async (postId, commentId) => {
+    const before = get().commentsByPost[postId] ?? [];
     set((state) => ({
-      commentsByPost: {
-        ...state.commentsByPost,
-        [postId]: (state.commentsByPost[postId] ?? []).map((c) =>
-          c.id === commentId ? { ...c, isLiked: !c.isLiked, likes: c.likes + (c.isLiked ? -1 : 1) } : c,
-        ),
-      },
-    })),
+      commentsByPost: { ...state.commentsByPost, [postId]: before.filter((c) => c.id !== commentId) },
+      posts: bump(state.posts, postId, "comments_count", -1),
+    }));
+    const result = await feed.deleteComment(commentId);
+    if (!result.ok) {
+      set((state) => ({
+        commentsByPost: { ...state.commentsByPost, [postId]: before },
+        posts: bump(state.posts, postId, "comments_count", 1),
+        lastError: result.message,
+      }));
+    }
+  },
 
-  resetFeed: () => set({ likedPostIds: {}, joinedChallengeIds: {}, followedUserIds: {}, commentsByPost: {} }),
-
-  forgetPost: (postId) =>
-    set((state) => {
-      const { [postId]: _removed, ...commentsByPost } = state.commentsByPost;
-      const { [postId]: _liked, ...likedPostIds } = state.likedPostIds;
-      return { commentsByPost, likedPostIds };
+  resetFeed: () =>
+    set({
+      posts: [],
+      likedPostIds: {},
+      joinedChallengeIds: {},
+      followedUserIds: {},
+      commentsByPost: {},
+      sync: "idle",
+      lastError: null,
     }),
 }));

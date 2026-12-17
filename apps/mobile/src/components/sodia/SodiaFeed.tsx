@@ -10,10 +10,11 @@ import { EmptyState } from "../common/EmptyState";
 import { useRequireAccount } from "../../hooks/useRequireAccount";
 import { haptics } from "../../lib/haptics";
 import { TenStateView } from "../common/TenStateView";
-import { createSuccessState } from "sodia-core";
+import { createLoadingState, createSuccessState } from "sodia-core";
 import { SodiaPostCard } from "./SodiaPostCard";
 import { BusinessPostCard } from "./BusinessPostCard";
 import { useBusinessFeed } from "../../hooks/useBusinessFeed";
+import { usePeopleFeed } from "../../hooks/usePeopleFeed";
 
 interface SodiaFeedProps {
   onPressFacilityCTA?: (facilityId: string) => void;
@@ -35,11 +36,12 @@ export function SodiaFeed({
   onPressAuthor,
   onOpenEvents,
 }: SodiaFeedProps) {
-  const { posts, profile, userStory, deletePost, isGuest, facilities } = useEcosystemStore();
+  const { profile, userStory, isGuest, facilities } = useEcosystemStore();
   const business = useBusinessFeed(!isGuest);
+  const people = usePeopleFeed(!isGuest);
   // People's posts and business posts, newest first.
   const items = [
-    ...posts.map((post) => ({ kind: "person" as const, at: post.created_at ?? "", post })),
+    ...people.posts.map((post) => ({ kind: "person" as const, at: post.created_at ?? "", post })),
     ...business.posts.map((row) => ({ kind: "business" as const, at: row.published_at, row })),
   ].sort((a, b) => b.at.localeCompare(a.at));
   // A business name opens its sheet only when it is a venue the app lists.
@@ -47,7 +49,8 @@ export function SodiaFeed({
     if (facilities.some((f) => f.id === facilityId)) onPressFacilityCTA?.(facilityId);
   };
   const { colors } = useThemeStore();
-  const { likedPostIds, joinedChallengeIds, commentsByPost, toggleLike, toggleChallenge, forgetPost } = useFeedStore();
+  const { likedPostIds, joinedChallengeIds, toggleLike, toggleChallenge, deletePost, lastError, clearError } =
+    useFeedStore();
 
   const requireAccount = useRequireAccount();
   const likePost = (id: string) => {
@@ -59,10 +62,7 @@ export function SodiaFeed({
     if (requireAccount("join a challenge")) toggleChallenge(id);
   };
 
-  const handleDelete = (id: string) => {
-    deletePost(id);
-    forgetPost(id);
-  };
+  const handleDelete = (id: string) => void deletePost(id);
 
   // Other people's stories will come from the server; for now the tray holds only your own.
   const stories = [
@@ -70,7 +70,7 @@ export function SodiaFeed({
   ];
 
   // The empty feed has its own message above; the state view covers loading and errors.
-  const feedState = createSuccessState(items);
+  const feedState = people.loading && items.length === 0 ? createLoadingState() : createSuccessState(items);
 
   return (
     <ScrollView
@@ -126,6 +126,16 @@ export function SodiaFeed({
       </ScrollView>
 
       {/* 2. FEED POSTS */}
+      {lastError ? (
+        <TouchableOpacity onPress={clearError} style={styles.notice} accessibilityRole="alert">
+          <Text style={[styles.noticeText, { color: "#F87171" }]}>{lastError} Tap to dismiss.</Text>
+        </TouchableOpacity>
+      ) : null}
+      {people.failed ? (
+        <TouchableOpacity onPress={() => void people.refresh()} style={styles.notice} accessibilityRole="button">
+          <Text style={[styles.noticeText, { color: colors.textMuted }]}>Couldn't load posts. Tap to retry.</Text>
+        </TouchableOpacity>
+      ) : null}
       {business.failed ? (
         <TouchableOpacity onPress={() => void business.refresh()} style={styles.notice} accessibilityRole="button">
           <Text style={[styles.noticeText, { color: colors.textMuted }]}>
@@ -133,7 +143,7 @@ export function SodiaFeed({
           </Text>
         </TouchableOpacity>
       ) : null}
-      {items.length === 0 && (
+      {items.length === 0 && !people.loading && (
         <EmptyState
           icon={Users}
           title="Your feed is empty"
@@ -165,7 +175,7 @@ export function SodiaFeed({
                       String((item.post.stamp as { challengeId?: string } | null)?.challengeId ?? item.post.id)
                     ] ?? false
                   }
-                  commentCount={commentsByPost[item.post.id]?.length ?? 0}
+                  commentCount={item.post.comments_count ?? 0}
                   onToggleLike={likePost}
                   onToggleChallenge={joinChallenge}
                   onDelete={handleDelete}

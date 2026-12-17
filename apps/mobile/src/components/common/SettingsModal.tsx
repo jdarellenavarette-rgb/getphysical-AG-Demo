@@ -1,15 +1,16 @@
-import React from "react";
+import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Modal, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowLeft, Moon, Sun, Smartphone, LogIn, LogOut, type LucideIcon } from "lucide-react-native";
+import { ArrowLeft, Moon, Sun, Smartphone, type LucideIcon } from "lucide-react-native";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useThemeStore, type ThemePreference } from "../../theme/theme";
 import { haptics } from "../../lib/haptics";
-import { signOut } from "../../services/authService";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { SettingsMemberCard } from "./SettingsMemberCard";
 import { SettingsHelpCard } from "./SettingsHelpCard";
 import { SettingsBusinessCard } from "./SettingsBusinessCard";
+import { SettingsAccountCard } from "./SettingsAccountCard";
+import { EditProfileModal } from "../profile/EditProfileModal";
 import type { Workplace } from "sodia-core";
 
 const THEME_OPTIONS: { value: ThemePreference; label: string; Icon: LucideIcon }[] = [
@@ -37,7 +38,8 @@ export function SettingsModal({
 }: SettingsModalProps) {
   const insets = useSafeAreaInsets();
   const edgeBack = useEdgeSwipeBack(() => onClose());
-  const { profile, isGuest, setIsGuest } = useEcosystemStore();
+  const { profile, isGuest } = useEcosystemStore();
+  const [isEditOpen, setIsEditOpen] = useState(false);
   const { colors, preference, setPreference } = useThemeStore();
 
   return (
@@ -127,32 +129,7 @@ export function SettingsModal({
           />
 
           {/* ACCOUNT & AUTH */}
-          <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-            <Text style={styles.cardHeader}>ACCOUNT</Text>
-            <View style={[styles.row, { borderBottomColor: colors.borderLight }]}>
-              <Text style={[styles.label, { color: colors.textSecondary }]}>Status</Text>
-              <Text style={[styles.value, { color: isGuest ? "#F59E0B" : "#10B981" }]}>
-                {isGuest ? "Guest preview" : "Signed in"}
-              </Text>
-            </View>
-            <TouchableOpacity
-              onPress={async () => {
-                onClose();
-                if (isGuest) {
-                  setIsGuest(false);
-                } else {
-                  await signOut();
-                  setIsGuest(false);
-                }
-              }}
-              style={[styles.authActionBtn, { backgroundColor: isGuest ? "#E11D48" : "#27272A" }]}
-            >
-              {isGuest ? <LogIn size={15} color="#FFFFFF" /> : <LogOut size={15} color="#F87171" />}
-              <Text style={[styles.authActionBtnText, { color: isGuest ? "#FFFFFF" : "#F87171" }]}>
-                {isGuest ? "Sign In or Create Account" : "Sign Out"}
-              </Text>
-            </TouchableOpacity>
-          </View>
+          <SettingsAccountCard onClose={onClose} onEditProfile={() => setIsEditOpen(true)} />
 
           <SettingsBusinessCard
             enabled={visible && !isGuest}
@@ -163,6 +140,7 @@ export function SettingsModal({
           />
         </ScrollView>
       </View>
+      <EditProfileModal visible={isEditOpen} onClose={() => setIsEditOpen(false)} />
     </Modal>
   );
 }
@@ -211,14 +189,4 @@ const styles = StyleSheet.create({
   },
   label: { fontSize: 13 },
   value: { fontSize: 13, fontWeight: "700" },
-  authActionBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 12,
-    borderRadius: 10,
-    marginTop: 12,
-  },
-  authActionBtnText: { fontSize: 13, fontWeight: "800" },
 });

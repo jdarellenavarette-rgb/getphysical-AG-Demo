@@ -58,7 +58,6 @@ export async function loadWallet(): Promise<ServiceResult<WalletData>> {
       baseAmountPhp: order.base_amount_php,
       billingKind: kind.data,
       facilityName: (pass.facility_id && venueNames[pass.facility_id]) || "Venue",
-      isPreview: false,
     };
   }
   return { ok: true, data: { passes, venueNames, purchases } };

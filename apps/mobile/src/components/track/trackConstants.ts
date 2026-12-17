@@ -13,14 +13,3 @@ export const SPORTS_LIST: { id: MoveSportType; label: string; icon: string; rate
   { id: "rowing", label: "Row", icon: "🚣", rateKcal: 62 },
   { id: "yoga", label: "Yoga", icon: "🧘", rateKcal: 30 },
 ];
-
-export const BGC_CIRCUIT: [number, number][] = [
-  [14.5492, 121.0487],
-  [14.5505, 121.0498],
-  [14.5518, 121.0512],
-  [14.5532, 121.0526],
-  [14.5546, 121.0512],
-  [14.5535, 121.0495],
-  [14.5512, 121.0482],
-  [14.5492, 121.0487],
-];

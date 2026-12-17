@@ -52,14 +52,7 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
       >
         {/* COVER PHOTO & TOP BAR */}
         <View style={styles.coverContainer}>
-          <Image
-            source={{
-              uri:
-                athlete.coverUrl ??
-                "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80",
-            }}
-            style={styles.coverPhoto}
-          />
+          {athlete.coverUrl ? <Image source={{ uri: athlete.coverUrl }} style={styles.coverPhoto} /> : null}
           <View style={styles.coverOverlay} />
           <TouchableOpacity onPress={onClose} style={styles.backBtn}>
             <ArrowLeft size={20} color="#FFFFFF" />
@@ -129,10 +122,6 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
               <Text style={[styles.metricVal, { color: colors.textPrimary }]}>{athlete.workoutsCount}</Text>
               <Text style={styles.metricLabel}>Workouts</Text>
             </View>
-            <View style={styles.metricItem}>
-              <Text style={[styles.metricVal, { color: colors.textPrimary }]}>12</Text>
-              <Text style={styles.metricLabel}>PR Stamps</Text>
-            </View>
           </View>
 
           {/* TABS */}
@@ -168,18 +157,20 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
           {/* TAB 2: VERIFIED PR STAMP */}
           {activeTab === "pr" && (
             <View style={styles.prContainer}>
-              <View style={[styles.prStampCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-                <View style={styles.prStampHeader}>
-                  <Text style={styles.prStampBadge}>LIFT STAMP • VERIFIED PR</Text>
-                  <Award size={14} color="#10B981" />
+              {athlete.prStamp ? (
+                <View style={[styles.prStampCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
+                  <View style={styles.prStampHeader}>
+                    <Text style={styles.prStampBadge}>LIFT STAMP • VERIFIED PR</Text>
+                    <Award size={14} color="#10B981" />
+                  </View>
+                  <Text style={[styles.prMetric, { color: colors.textPrimary }]}>{athlete.prStamp.metric}</Text>
+                  <Text style={[styles.prTitle, { color: colors.textSecondary }]}>
+                    {athlete.prStamp.title} • {athlete.prStamp.venue}
+                  </Text>
                 </View>
-                <Text style={[styles.prMetric, { color: colors.textPrimary }]}>
-                  {athlete.prStamp?.metric ?? "225 KG"}
-                </Text>
-                <Text style={[styles.prTitle, { color: colors.textSecondary }]}>
-                  {athlete.prStamp?.title ?? "Deadlift 1RM"} • {athlete.prStamp?.venue ?? "Metro Core Arena"}
-                </Text>
-              </View>
+              ) : (
+                <Text style={[styles.noPhotos, { color: colors.textMuted }]}>No verified personal bests yet.</Text>
+              )}
             </View>
           )}
         </View>

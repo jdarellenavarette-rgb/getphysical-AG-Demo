@@ -85,7 +85,7 @@ function confirmation(input: ContactInput): Pick<Message, "subject" | "text" | "
   const next = member
     ? undefined
     : {
-        line: "While you wait, you can open your business and look around with a demo venue.",
+        line: "While you wait, you can open your business and take the guided tour.",
         label: "Open the Business Suite",
         href: LINKS.signIn,
       };

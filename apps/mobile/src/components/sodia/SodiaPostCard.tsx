@@ -58,6 +58,14 @@ export function SodiaPostCard({
   const isStatus = postType === "status" || !post.media_url;
   const likes = (post.likes_count ?? 0) + (isLiked ? 1 : 0);
   const challengeId = String(stampObj?.challengeId ?? post.id);
+  // Only what the challenge itself states: no invented counts.
+  const challengeMeta = [
+    stampObj?.benchmark != null ? String(stampObj.benchmark) : null,
+    stampObj?.participantsCount != null ? `${String(stampObj.participantsCount)} Athletes` : null,
+    stampObj?.daysLeft != null ? `${String(stampObj.daysLeft)} Days Left` : null,
+  ]
+    .filter((part): part is string => part !== null)
+    .join(" • ");
 
   const sharePost = () => {
     void Share.share({ message: `${post.author_name ?? "Someone"} on GetPhysical: ${post.content ?? ""}`.trim() });
@@ -156,10 +164,10 @@ export function SodiaPostCard({
           )}
 
           {/* GYM AD PROMO PILL */}
-          {isAd && (
+          {isAd && stampObj?.promoCode != null && (
             <View style={styles.adFloatingPill}>
               <Tag size={12} color="#10B981" />
-              <Text style={styles.adPromoText}>Code: {String(stampObj?.promoCode ?? "SODIA2026")}</Text>
+              <Text style={styles.adPromoText}>Code: {String(stampObj.promoCode)}</Text>
             </View>
           )}
 
@@ -190,10 +198,7 @@ export function SodiaPostCard({
             <Text style={[styles.challengeBannerTitle, { color: colors.textPrimary }]}>
               🏆 {String(stampObj?.title ?? "PR Challenge")}
             </Text>
-            <Text style={[styles.challengeBannerMeta, { color: colors.textMuted }]}>
-              {String(stampObj?.benchmark ?? "Benchmark")} • {String(stampObj?.participantsCount ?? 40)} Athletes •{" "}
-              {String(stampObj?.daysLeft ?? 5)} Days Left
-            </Text>
+            <Text style={[styles.challengeBannerMeta, { color: colors.textMuted }]}>{challengeMeta}</Text>
           </View>
           <TouchableOpacity
             onPress={() => onToggleChallenge(challengeId)}
@@ -207,19 +212,16 @@ export function SodiaPostCard({
       )}
 
       {/* 4. AD ACTION BANNER (FOR GYM AD POSTS) */}
-      {isAd && (
+      {isAd && facTag?.id != null && (
         <View
           style={[styles.adCtaBanner, { backgroundColor: colors.bgCardSecondary, borderTopColor: colors.borderColor }]}
         >
           <View style={{ flex: 1 }}>
-            <Text style={[styles.adCtaTitle, { color: colors.textPrimary }]}>7-Day VIP Guest Pass</Text>
-            <Text style={[styles.adCtaSub, { color: colors.textMuted }]}>Olympic platforms, sauna, & cold plunge</Text>
+            <Text style={[styles.adCtaTitle, { color: colors.textPrimary }]}>{String(facTag.name ?? "Venue")}</Text>
+            <Text style={[styles.adCtaSub, { color: colors.textMuted }]}>Sponsored</Text>
           </View>
-          <TouchableOpacity
-            onPress={() => onPressFacilityCTA?.(String(facTag?.id ?? "fac_metro_core"))}
-            style={styles.adClaimBtn}
-          >
-            <Text style={styles.adClaimBtnText}>Claim Offer</Text>
+          <TouchableOpacity onPress={() => onPressFacilityCTA?.(String(facTag.id))} style={styles.adClaimBtn}>
+            <Text style={styles.adClaimBtnText}>See Venue</Text>
           </TouchableOpacity>
         </View>
       )}

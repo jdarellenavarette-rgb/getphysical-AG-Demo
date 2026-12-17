@@ -232,7 +232,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-3xl text-center">
           <h2 className={HEADLINE}>One Business Suite. A workspace for each kind of business.</h2>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
-            Free to start. Explore with a demo venue before you add your own.
+            Free to start. A short tour and a setup checklist walk you through your first day.
           </p>
           <ButtonLink href={LINKS.signIn} className="mt-8">
             Open your business

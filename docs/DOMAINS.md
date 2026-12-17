@@ -5,13 +5,13 @@ address changes, then the settings it lists.
 
 ## The map
 
-| Address                        | Serves                                                           | Code        | Hosted on                |
-| ------------------------------ | ---------------------------------------------------------------- | ----------- | ------------------------ |
-| `getphysical.fitness`          | Official GetPhysical website                                     | `apps/site` | Vercel (website project) |
-| `www.getphysical.fitness`      | Redirects to `getphysical.fitness`                               | —           | Vercel (website project) |
-| `business.getphysical.fitness` | Business Suite                                                   | `apps/web`  | Vercel (suite project)   |
-| `app.getphysical.fitness`      | GetPhysical app on the web, and the links that QR codes open     | not built   | to be decided            |
-| `contact.getphysical.fitness`  | Email sent by the product (sign-in codes, contact form, notices) | —           | Resend                   |
+| Address                        | Serves                                                           | Code                      | Hosted on                       |
+| ------------------------------ | ---------------------------------------------------------------- | ------------------------- | ------------------------------- |
+| `getphysical.fitness`          | Official GetPhysical website                                     | `apps/site`               | Vercel (website project)        |
+| `www.getphysical.fitness`      | Redirects to `getphysical.fitness`                               | —                         | Vercel (website project)        |
+| `business.getphysical.fitness` | Business Suite                                                   | `apps/web`                | Vercel (suite project)          |
+| `app.getphysical.fitness`      | GetPhysical app on the web, and the links that QR codes open     | `apps/mobile` (web build) | Vercel (app project, to create) |
+| `contact.getphysical.fitness`  | Email sent by the product (sign-in codes, contact form, notices) | —                         | Resend                          |
 
 Testing copies use the same names with `staging-` in front of the first label, for example
 `staging-business.getphysical.fitness`. Vercel's automatic preview addresses cover day-to-day review.
@@ -80,3 +80,32 @@ Sign-in on the new Business Suite address fails until the Supabase and Google en
 - `apps/mobile/src/lib/appLinks.ts` builds QR and venue links on `EXPO_PUBLIC_APP_URL`, defaulting to
   `https://app.getphysical.fitness`. Those links open nothing until that address is served, and universal
   links need the app registered for that domain.
+
+## The app on the web (`app.getphysical.fitness`)
+
+`apps/mobile` also builds as a website that people can add to their phone's home screen, so early testers
+need no App Store or Play Store. `pnpm --filter @getphysical/mobile build:web` writes it to `apps/mobile/dist`;
+`apps/mobile/vercel.json` tells Vercel how to build and serve it.
+
+To put it live:
+
+1. Vercel → **Add New → Project** → this repository → **Root Directory** `apps/mobile`. Leave the build
+   settings alone; they come from `vercel.json`.
+2. In that project's **Settings → Environment Variables**, add `EXPO_PUBLIC_SUPABASE_URL` and
+   `EXPO_PUBLIC_SUPABASE_ANON_KEY` (the same public values the phone build uses), and `EXPO_PUBLIC_MAPS_API_KEY`
+   if the map key is in use. Never the `service_role` key.
+3. **Settings → Domains** → add `app.getphysical.fitness`, then create the CNAME record Vercel shows, in
+   Squarespace.
+4. Supabase → **Authentication → URL Configuration → Redirect URLs** → add `https://app.getphysical.fitness`.
+   Google Cloud → OAuth client → **Authorised JavaScript origins** → add the same address. Until then, email
+   codes work on the web and "Continue with Google" does not.
+
+To install it: on iPhone, open the address in Safari → **Share → Add to Home Screen**. On Android, open it in
+Chrome → menu → **Add to Home screen** (or **Install app**).
+
+What differs from the store app:
+
+- The sign-in is kept in the browser's own storage for that address, not in the phone's keychain.
+- No Apple sign-in sheet, no vibration feedback, no health data, no push notifications.
+- It needs a connection to open; there is no offline copy of the app itself.
+- A QR link opened in the browser lands on the app's home screen; the code is redeemed from the in-app scanner.

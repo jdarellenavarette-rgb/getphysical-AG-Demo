@@ -1643,6 +1643,65 @@ export type Database = {
           },
         ]
       }
+      facility_staff_invites: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          cancelled_at: string | null
+          created_at: string
+          email: string
+          facility_id: string
+          id: string
+          invited_by: string | null
+          role: Database["public"]["Enums"]["facility_role"]
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          cancelled_at?: string | null
+          created_at?: string
+          email: string
+          facility_id: string
+          id?: string
+          invited_by?: string | null
+          role: Database["public"]["Enums"]["facility_role"]
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          cancelled_at?: string | null
+          created_at?: string
+          email?: string
+          facility_id?: string
+          id?: string
+          invited_by?: string | null
+          role?: Database["public"]["Enums"]["facility_role"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "facility_staff_invites_accepted_by_fkey"
+            columns: ["accepted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "facility_staff_invites_facility_id_fkey"
+            columns: ["facility_id"]
+            isOneToOne: false
+            referencedRelation: "facilities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "facility_staff_invites_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       follows: {
         Row: {
           created_at: string | null
@@ -2902,6 +2961,7 @@ export type Database = {
         Args: { p_booking_id: string }
         Returns: undefined
       }
+      cancel_staff_invite: { Args: { p_invite_id: string }; Returns: undefined }
       cancel_court_booking: {
         Args: { p_booking_id: string }
         Returns: undefined
@@ -3126,6 +3186,16 @@ export type Database = {
           slug: string
         }[]
       }
+      facility_scan_summary: {
+        Args: {
+          p_facility_id: string
+          p_previous_start: string
+          p_range_start: string
+          p_since: string
+          p_today_start: string
+        }
+        Returns: Json
+      }
       facility_classes: {
         Args: { p_facility_id: string; p_from: string; p_to: string }
         Returns: {
@@ -3272,6 +3342,14 @@ export type Database = {
       is_conversation_participant: {
         Args: { p_conversation_id: string }
         Returns: boolean
+      }
+      invite_facility_staff: {
+        Args: {
+          p_email: string
+          p_facility_id: string
+          p_role: Database["public"]["Enums"]["facility_role"]
+        }
+        Returns: Json
       }
       is_facility_admin: { Args: { p_facility_id: string }; Returns: boolean }
       is_facility_member: { Args: { p_facility_id: string }; Returns: boolean }

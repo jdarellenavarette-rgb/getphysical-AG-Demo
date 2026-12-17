@@ -1,9 +1,5 @@
 import { create } from "zustand";
 import {
-  SEED_FACILITIES,
-  SEED_PASSES,
-  SEED_CHALLENGES,
-  SEED_POSTS,
   type FacilityRow,
   type PassRow,
   type SodiaPostRow,
@@ -12,7 +8,6 @@ import {
   type UserRole,
 } from "sodia-core";
 import type { PassPurchase } from "../lib/passDisplay";
-import { getSupabase } from "../lib/supabase";
 
 export interface MobileEcosystemState {
   currentRole: UserRole;
@@ -22,7 +17,7 @@ export interface MobileEcosystemState {
   /** Clears everything belonging to the previous session (sign-out, or switching account). */
   resetSession: () => void;
   facilities: readonly FacilityRow[];
-  /** True once `facilities` holds venues read from the backend rather than the bundled samples. */
+  /** True once `facilities` holds venues read from the backend. */
   venuesLive: boolean;
   setLiveFacilities: (facilities: readonly FacilityRow[]) => void;
   passes: readonly PassRow[];
@@ -59,7 +54,6 @@ export interface MobileEcosystemState {
   addUserStory: (image: string, text?: string) => void;
   startWorkout: (title?: string) => void;
   finishWorkout: () => void;
-  loadDemoData: () => void;
   resetToEmpty: () => void;
 }
 
@@ -96,17 +90,6 @@ export const GUEST_PROFILE: ProfileRow = {
 
 const IDLE_WORKOUT = { title: "", durationSeconds: 0, isActive: false, restTimerSeconds: 0, isResting: false };
 
-/** Purchase details for the seeded demo passes. */
-const SEED_PURCHASES: Record<string, PassPurchase> = {
-  pass_vip_001: { baseAmountPhp: 250, billingKind: "one_time_pass", facilityName: "Metro Core Arena", isPreview: true },
-  pass_vip_002: {
-    baseAmountPhp: 200,
-    billingKind: "one_time_pass",
-    facilityName: "Nexus Racket & Court Club",
-    isPreview: true,
-  },
-};
-
 export const useEcosystemStore = create<MobileEcosystemState>((set) => ({
   currentRole: "individual",
   profile: GUEST_PROFILE,
@@ -123,8 +106,8 @@ export const useEcosystemStore = create<MobileEcosystemState>((set) => ({
       userStory: null,
       activeWorkout: IDLE_WORKOUT,
     }),
-  // Sample venues are for the offline preview only; a build with a backend starts empty and loads real ones.
-  facilities: getSupabase() ? [] : SEED_FACILITIES,
+  // Venues always come from the backend; the app starts with none.
+  facilities: [],
   venuesLive: false,
   setLiveFacilities: (facilities) => set({ facilities, venuesLive: true }),
   passes: [],
@@ -229,15 +212,6 @@ export const useEcosystemStore = create<MobileEcosystemState>((set) => ({
         text,
         createdAt: new Date().toISOString(),
       },
-    }),
-
-  loadDemoData: () =>
-    set({
-      passes: SEED_PASSES,
-      purchases: SEED_PURCHASES,
-      venueNames: {},
-      posts: [...SEED_POSTS],
-      challenges: SEED_CHALLENGES,
     }),
 
   resetToEmpty: () =>

@@ -23,3 +23,25 @@ export async function loadTeam(facilityId: string): Promise<TeamMember[]> {
     addedAt: row.added_at,
   }));
 }
+
+export interface TeamInvite {
+  id: string;
+  email: string;
+  role: FacilityRole;
+  invitedAt: string;
+}
+
+/** Invitations by email that are still waiting for the person to create an account. Owners and admins only. */
+export async function loadTeamInvites(facilityId: string): Promise<TeamInvite[]> {
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("facility_staff_invites")
+    .select("id, email, role, created_at")
+    .eq("facility_id", facilityId)
+    .is("accepted_at", null)
+    .is("cancelled_at", null)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  if (error) throw new Error("Could not load the invitations.", { cause: error });
+  return (data ?? []).map((row) => ({ id: row.id, email: row.email, role: row.role, invitedAt: row.created_at }));
+}

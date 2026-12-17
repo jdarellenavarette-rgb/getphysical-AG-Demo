@@ -3,7 +3,6 @@ import { Animated, View, Text, TouchableOpacity, StyleSheet, Modal, Image, Scrol
 import { X, MapPin, Star, Sparkles, ChevronRight } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import type { FacilityRow } from "sodia-core";
-import { PickleballBookingGrid } from "./PickleballBookingGrid";
 import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
 import { useSwipeDownToClose } from "../../hooks/useDismissGestures";
 import { useVenuePlans, type FacilityPassOption } from "../../hooks/useVenuePlans";
@@ -23,12 +22,12 @@ export function FacilityDetailSheet({ facility, visible, onClose, onSelectPass }
   const { colors } = useThemeStore();
   const swipe = useSwipeDownToClose(() => onClose());
   const [selectedPassId, setSelectedPassId] = useState<string>("");
-  const { plans, live, retry } = useVenuePlans(facility, visible);
+  const { plans, retry } = useVenuePlans(facility, visible);
 
   if (!visible || !facility) return null;
 
   const isGym = facility.registry === "A";
-  const options = plans.status === "ready" || plans.status === "preview" ? plans.options : [];
+  const options = plans.status === "ready" ? plans.options : [];
   const activePass = options.find((p) => p.id === selectedPassId) ?? options[0] ?? null;
 
   // The venue's own amenities and opening hours, not a generic list.
@@ -143,26 +142,6 @@ export function FacilityDetailSheet({ facility, visible, onClose, onSelectPass }
                 ))}
               </View>
             </View>
-
-            {/* Court slots are a preview-only sample: the backend has no court bookings to sell yet. */}
-            {!isGym && !live && (
-              <PickleballBookingGrid
-                hourlyRate={facility.court_hourly_price_php ?? 200}
-                onConfirmBooking={(slot) => {
-                  onSelectPass(
-                    {
-                      id: `court_${slot.courtId}_${Date.now()}`,
-                      title: `${slot.courtName} Reservation`,
-                      subtitle: `${slot.timeSlot} • Instant Gate Pass`,
-                      pricePhp: slot.pricePhp,
-                      billingKind: "one_time_pass",
-                      splitNote: "Includes court reservation buffer",
-                    },
-                    facility,
-                  );
-                }}
-              />
-            )}
 
             <VenuePlansSection
               plans={plans}

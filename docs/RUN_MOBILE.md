@@ -35,9 +35,9 @@ which hides Expo's QR code and interactive keys.
 `apps/mobile/.env` (copy from `apps/mobile/.env.example`):
 
 The app always opens with the splash screen, then the **sign-in screen** (Sign In / Sign Up, Google, Apple, email).
-**Explore as Guest** on that screen opens the demo without an account.
+**Explore as Guest** on that screen opens the app without an account. It is empty: no sample venues, people or passes.
 
-- **No Supabase values** → only the guest demo works (sign-in buttons can't reach a backend).
+- **No Supabase values** → only the empty guest view works (sign-in buttons can't reach a backend, and no venues load).
 - **With** `EXPO_PUBLIC_SUPABASE_URL` + `EXPO_PUBLIC_SUPABASE_ANON_KEY` → real sign-in works.
   Email codes need the Supabase email template to contain `{{ .Token }}` (see `docs/EMAIL_AND_AUTH_LIMITS.md`).
 

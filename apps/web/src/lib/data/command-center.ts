@@ -1,4 +1,5 @@
 import "server-only";
+import { z } from "zod";
 import type { MemberStanding } from "sodia-core";
 import { startOfSuiteDay } from "../format";
 import { createServerSupabase } from "../supabase/server";
@@ -62,6 +63,19 @@ export interface CommandCenter {
     topPlans: { name: string; earned: number; orders: number }[];
   };
 }
+
+/** What `facility_scan_summary` returns for a member of the venue's team. */
+const scanSummarySchema = z.object({
+  current: z.number(),
+  previous: z.number(),
+  denied: z.number(),
+  denied_today: z.number(),
+  inside: z.number(),
+  free_entries: z.number(),
+  free_members: z.number(),
+  /** Granted check-ins per hour, oldest first: [start of the hour, count]. */
+  hours: z.array(z.tuple([z.string(), z.number()])),
+});
 
 const DAY_MS = 86_400_000;
 const MANILA_OFFSET_MS = 8 * 3_600_000;
@@ -135,18 +149,20 @@ export async function loadCommandCenter(
   const now = Date.now();
   const rangeStart = startOfSuiteDay(range.days - 1).getTime();
   const previousStart = rangeStart - range.days * DAY_MS;
-  const scanStart = Math.min(previousStart, startOfSuiteDay(29).getTime());
+  // The heatmap always covers the last 30 days, so it stays meaningful whatever range is chosen.
+  const heatStart = startOfSuiteDay(29).getTime();
+  const todayStart = startOfSuiteDay(0).getTime();
 
-  const [members, scans, passes, cancelled, venue, threads, orders, payout, mode] = await Promise.all([
+  const [members, scans, cancelled, venue, threads, orders, payout, mode] = await Promise.all([
     loadMemberDirectory(facilityId),
-    supabase
-      .from("access_scans")
-      .select("created_at, status, pass_id, user_id")
-      .eq("facility_id", facilityId)
-      .gte("created_at", new Date(scanStart).toISOString())
-      .order("created_at", { ascending: false })
-      .limit(10000),
-    supabase.from("passes").select("id, sku_id").eq("facility_id", facilityId).limit(10000),
+    // Counted in the database: a busy venue has far more scans than one request returns.
+    supabase.rpc("facility_scan_summary", {
+      p_facility_id: facilityId,
+      p_range_start: new Date(rangeStart).toISOString(),
+      p_previous_start: new Date(previousStart).toISOString(),
+      p_since: new Date(heatStart).toISOString(),
+      p_today_start: new Date(todayStart).toISOString(),
+    }),
     supabase
       .from("facility_memberships")
       .select("user_id, updated_at")
@@ -179,14 +195,7 @@ export async function loadCommandCenter(
     canManage ? supabase.rpc("payments_mode") : null,
   ]);
   const failed =
-    scans.error ??
-    passes.error ??
-    cancelled.error ??
-    venue.error ??
-    threads.error ??
-    orders?.error ??
-    payout?.error ??
-    mode?.error;
+    scans.error ?? cancelled.error ?? venue.error ?? threads.error ?? orders?.error ?? payout?.error ?? mode?.error;
   if (failed) throw new Error("Could not load the overview.", { cause: failed });
 
   // Who wrote last in each recent thread: a member means the venue owes a reply.
@@ -208,22 +217,17 @@ export async function loadCommandCenter(
   const counts: Record<MemberStanding, number> = { ACTIVE: 0, LAPSED: 0, NO_PASS: 0, PENDING: 0, CANCELLED: 0 };
   for (const m of members) counts[m.standing] += 1;
 
-  const scanRows = (scans.data ?? []).map((s) => ({ ...s, at: new Date(s.created_at ?? 0).getTime() }));
-  const granted = scanRows.filter((s) => s.status === "GRANTED");
-  const inRange = (at: number) => at >= rangeStart;
-  const current = granted.filter((s) => inRange(s.at));
-  const previous = granted.filter((s) => s.at >= previousStart && s.at < rangeStart);
-  const denied = scanRows.filter((s) => s.status === "DENIED" && inRange(s.at)).length;
-  const todayStart = startOfSuiteDay(0).getTime();
-  const deniedToday = scanRows.filter((s) => s.status === "DENIED" && s.at >= todayStart).length;
+  const summary = scanSummarySchema.parse(scans.data);
+  const hours = summary.hours.map(([hourStart, count]) => ({ at: new Date(hourStart).getTime(), count }));
+  /** Granted check-ins whose hour starts in [from, to). Every boundary used here falls on the hour. */
+  const grantedBetween = (from: number, to: number) =>
+    hours.reduce((sum, h) => (h.at >= from && h.at < to ? sum + h.count : sum), 0);
+  const currentHours = hours.filter((h) => h.at >= rangeStart);
 
-  // Entries on passes granted free at the desk versus passes that were paid for.
-  const freePassIds = new Set((passes.data ?? []).filter((p) => p.sku_id === "COMP_PASS").map((p) => p.id));
-  const freeEntries = current.filter((s) => s.pass_id && freePassIds.has(s.pass_id));
   const gateVsTill = {
-    paidEntries: current.length - freeEntries.length,
-    freeEntries: freeEntries.length,
-    freeMembers: new Set(freeEntries.map((s) => s.user_id)).size,
+    paidEntries: summary.current - summary.free_entries,
+    freeEntries: summary.free_entries,
+    freeMembers: summary.free_members,
   };
 
   const joined = members.filter((m) => m.joinedAt && new Date(m.joinedAt).getTime() >= rangeStart).length;
@@ -238,7 +242,7 @@ export async function loadCommandCenter(
     const nowHour = manilaParts(now).hour;
     series = HEATMAP_HOURS.map((hour) => ({
       label: hourLabel(hour),
-      value: current.filter((s) => manilaParts(s.at).hour === hour).length,
+      value: currentHours.reduce((sum, h) => (manilaParts(h.at).hour === hour ? sum + h.count : sum), 0),
       isCurrent: hour === nowHour,
     }));
   } else if (range.days <= 30) {
@@ -247,7 +251,7 @@ export async function loadCommandCenter(
       const date = new Date(start + MANILA_OFFSET_MS);
       return {
         label: range.days === 7 ? WEEKDAYS[(date.getUTCDay() + 6) % 7]! : String(date.getUTCDate()),
-        value: current.filter((s) => s.at >= start && s.at < start + DAY_MS).length,
+        value: grantedBetween(start, start + DAY_MS),
         isCurrent: i === range.days - 1,
       };
     });
@@ -258,20 +262,18 @@ export async function loadCommandCenter(
       const date = new Date(start + MANILA_OFFSET_MS);
       return {
         label: `${date.getUTCMonth() + 1}/${date.getUTCDate()}`,
-        value: current.filter((s) => s.at >= start && s.at < start + 7 * DAY_MS).length,
+        value: grantedBetween(start, start + 7 * DAY_MS),
         isCurrent: i === weeks - 1,
       };
     });
   }
 
-  // Heatmap: always the last 30 days, so it stays meaningful whatever range is chosen.
-  const heatStart = startOfSuiteDay(29).getTime();
   const grid = WEEKDAYS.map(() => HEATMAP_HOURS.map(() => 0));
-  for (const s of granted) {
-    if (s.at < heatStart) continue;
-    const { weekday, hour } = manilaParts(s.at);
+  for (const h of hours) {
+    if (h.at < heatStart) continue;
+    const { weekday, hour } = manilaParts(h.at);
     const column = HEATMAP_HOURS.indexOf(hour);
-    if (column >= 0) grid[weekday]![column]! += 1;
+    if (column >= 0) grid[weekday]![column]! += h.count;
   }
   const flat = grid.flatMap((row, day) => row.map((value, column) => ({ value, day, hour: HEATMAP_HOURS[column]! })));
   const peak = Math.max(0, ...flat.map((c) => c.value));
@@ -305,11 +307,11 @@ export async function loadCommandCenter(
       action: "Open inbox",
     });
   }
-  if (deniedToday > 0) {
+  if (summary.denied_today > 0) {
     attention.push({
       id: "denied",
       tone: "warning",
-      title: `${plural(deniedToday, "person was", "people were")} turned away at the door today`,
+      title: `${plural(summary.denied_today, "person was", "people were")} turned away at the door today`,
       detail: "Usually an ended pass. A renewal reminder often brings them back.",
       href: "/check-in",
       action: "See scans",
@@ -342,7 +344,7 @@ export async function loadCommandCenter(
   if (canManage && orders) {
     const rows = (orders.data ?? []).map((o) => ({ ...o, at: new Date(o.paid_at ?? o.created_at ?? 0).getTime() }));
     const paid = rows.filter((o) => o.status === "PAID");
-    const paidNow = paid.filter((o) => inRange(o.at));
+    const paidNow = paid.filter((o) => o.at >= rangeStart);
     const byPlan = new Map<string, { earned: number; orders: number }>();
     for (const o of paidNow) {
       const name = o.product_name ?? (o.sku === "MONTHLY" ? "Monthly membership" : "Day pass");
@@ -367,10 +369,10 @@ export async function loadCommandCenter(
     range,
     counts,
     totalMembers: members.length,
-    checkIns: { current: current.length, previous: previous.length },
-    denied,
+    checkIns: { current: summary.current, previous: summary.previous },
+    denied: summary.denied,
     inside: {
-      estimate: granted.filter((s) => s.at >= now - 2 * 3_600_000).length,
+      estimate: summary.inside,
       capacity: venue.data?.max_capacity ?? null,
     },
     growth: { joined, lapsed, cancelled: cancelledCount, net: joined - lapsed - cancelledCount },

@@ -138,7 +138,12 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
               <EmptyState
                 icon={CalendarRange}
                 title="No classes this week"
-                description="Add a class with the form on this page. Repeat it weekly to fill the timetable in one go."
+                description="Your classes appear here day by day, with the places taken in each. Repeat a class weekly to fill the timetable in one go."
+                action={
+                  <a href="#add-class" className={buttonClasses("primary", "sm")}>
+                    Add a class
+                  </a>
+                }
               />
             ) : (
               <div className="grid gap-6">
@@ -166,7 +171,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
           </CardContent>
         </Card>
 
-        <Card className="self-start">
+        <Card id="add-class" className="scroll-mt-24 self-start">
           <CardHeader>
             <CardTitle>Add a class</CardTitle>
           </CardHeader>

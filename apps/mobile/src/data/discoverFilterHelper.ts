@@ -1,7 +1,5 @@
 import type { FacilityRow } from "sodia-core";
 import {
-  EXPANDED_COACHES,
-  EXPANDED_CLUBS,
   getFacilityPrimaryCategory,
   type DiscoverFilterState,
   type DiscoverCoach,
@@ -18,8 +16,9 @@ export function filterDiscoverItems(
   allFacilities: FacilityRow[],
   searchQuery: string,
   filters: DiscoverFilterState,
-  /** Sample coaches and clubs are part of the offline preview only. */
-  includeSamples = true,
+  /** Coaches and clubs to list beside the venues. None are published in the app yet. */
+  allCoaches: readonly DiscoverCoach[] = [],
+  allClubs: readonly DiscoverCommunityClub[] = [],
 ): FilterResult {
   const q = searchQuery.trim().toLowerCase();
   const { category, sport, priceRange, openNowOnly } = filters;
@@ -50,7 +49,7 @@ export function filterDiscoverItems(
   });
 
   // 2. Filter Coaches
-  const filteredCoaches = (includeSamples ? EXPANDED_COACHES : []).filter((c) => {
+  const filteredCoaches = allCoaches.filter((c) => {
     if (category !== "All" && category !== "Coaches") return false;
     if (priceRange === "under_300") return false;
 
@@ -64,7 +63,7 @@ export function filterDiscoverItems(
   });
 
   // 3. Filter Clubs
-  const filteredClubs = (includeSamples ? EXPANDED_CLUBS : []).filter((cl) => {
+  const filteredClubs = allClubs.filter((cl) => {
     if (category !== "All" && category !== "Community Clubs") return false;
     if (priceRange === "300_600" && cl.dropInFeePhp > 600) return false;
     if (priceRange === "above_600" && cl.dropInFeePhp < 600) return false;

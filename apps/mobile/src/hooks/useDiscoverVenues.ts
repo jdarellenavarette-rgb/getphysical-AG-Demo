@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo } from "react";
 import type { FacilityRow } from "sodia-core";
-import { EXPANDED_FACILITIES } from "../data/discoverData";
 import { getSupabase } from "../lib/supabase";
 import { useEcosystemStore } from "../store/ecosystemStore";
 import { useMemberStore } from "../store/memberStore";
@@ -8,9 +7,8 @@ import { useMemberStore } from "../store/memberStore";
 export type DiscoverVenuesStatus = "loading" | "error" | "empty" | "ready";
 
 /**
- * The venues Discover shows. With a backend these are the real venues from
- * `facilities` (signed in or not). Only a build without a backend, the offline
- * preview, shows the bundled sample venues.
+ * The venues Discover shows: the real venues from `facilities` (signed in or
+ * not). A build without a backend has none to show.
  */
 export function useDiscoverVenues() {
   const live = getSupabase() !== null;
@@ -26,15 +24,11 @@ export function useDiscoverVenues() {
   }, [live, refreshVenues]);
 
   const venues = useMemo<FacilityRow[]>(() => {
-    if (live) return venuesLive ? [...facilities] : [];
-    const byId = new Map<string, FacilityRow>();
-    EXPANDED_FACILITIES.forEach((f) => byId.set(f.id, f));
-    facilities.forEach((f) => byId.set(f.id, f));
-    return Array.from(byId.values());
+    return live && venuesLive ? [...facilities] : [];
   }, [live, venuesLive, facilities]);
 
   const status: DiscoverVenuesStatus = !live
-    ? "ready"
+    ? "empty"
     : venues.length > 0
       ? "ready"
       : venuesSync === "error"

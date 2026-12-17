@@ -37,7 +37,7 @@ await call("/auth/v1/admin/users", serviceKey, serviceKey, {
 // Demo businesses exist only in test mode, which an operator switches on. This stack is ours.
 await call("/rest/v1/rpc/admin_set_payments_mode", serviceKey, serviceKey, { p_mode: "sandbox" });
 const session = await call("/auth/v1/token?grant_type=password", anonKey, anonKey, { email, password });
-// The same demo data a new owner gets from "Try the demo": a gym, a club, a coach and an organizer.
+// Sample businesses to test against: a gym, a club, a coach and an organizer. The app has no way to create them.
 await call("/rest/v1/rpc/create_demo_venue", anonKey, session.access_token, {});
 
 // The mask goes to stderr so it is not written into the environment file with the settings.

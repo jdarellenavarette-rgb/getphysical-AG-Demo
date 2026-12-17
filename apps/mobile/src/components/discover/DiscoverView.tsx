@@ -12,19 +12,14 @@ import { DiscoverCarousel } from "./DiscoverCarousel";
 import { DiscoverLoadState } from "./DiscoverLoadState";
 import { FacilityDetailSheet, type FacilityPassOption } from "./FacilityDetailSheet";
 import { DiscoverEntitySheet, type DiscoverSelectedEntity } from "./DiscoverEntitySheet";
-import {
-  EXPANDED_COACHES,
-  EXPANDED_CLUBS,
-  type DiscoverFilterState,
-  INITIAL_DISCOVER_FILTERS,
-} from "../../data/discoverData";
+import { type DiscoverFilterState, INITIAL_DISCOVER_FILTERS } from "../../data/discoverData";
 import { filterDiscoverItems } from "../../data/discoverFilterHelper";
 import { useDiscoverVenues } from "../../hooks/useDiscoverVenues";
 import { requestAndFetchUserLocation, DEFAULT_BGC_COORDS, type UserCoordinates } from "../../services/locationService";
 
 export interface CheckoutRequest {
   id: string;
-  /** The venue plan being bought (`facility_products.id`). Absent for offline-preview samples. */
+  /** The venue plan being bought (`facility_products.id`). */
   productId?: string;
   title: string;
   subtitle: string;
@@ -57,14 +52,12 @@ interface DiscoverViewProps {
 
 export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
   const { colors } = useThemeStore();
-  const { live, venues, status, error, retry } = useDiscoverVenues();
+  const { venues, status, error, retry } = useDiscoverVenues();
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState<DiscoverFilterState>(INITIAL_DISCOVER_FILTERS);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [viewMode, setViewMode] = useState<"map" | "list">("map");
-  const [selectedFacilityId, setSelectedFacilityId] = useState<string | null>(() =>
-    live ? null : (venues[0]?.id ?? null),
-  );
+  const [selectedFacilityId, setSelectedFacilityId] = useState<string | null>(null);
   const [selectedDetailFacility, setSelectedDetailFacility] = useState<FacilityRow | null>(null);
   const [selectedEntityForSheet, setSelectedEntityForSheet] = useState<DiscoverSelectedEntity>(null);
   const [userCoords, setUserCoords] = useState<UserCoordinates>(DEFAULT_BGC_COORDS);
@@ -79,10 +72,10 @@ export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
     };
   }, []);
 
-  // Sample coaches and clubs belong to the offline preview only; with a backend only real venues are listed.
+  // Only venues are listed for now: coaches and clubs are not published in the app yet.
   const { filteredFacilities, filteredCoaches, filteredClubs } = useMemo(
-    () => filterDiscoverItems(venues, searchQuery, filters, !live),
-    [venues, searchQuery, filters, live],
+    () => filterDiscoverItems(venues, searchQuery, filters),
+    [venues, searchQuery, filters],
   );
   // Only venues with a map position get a pin.
   const mappedFacilities = useMemo(
@@ -165,11 +158,11 @@ export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
               if (fac) openVenue(fac);
             }}
             onSelectCoach={(id) => {
-              const coach = EXPANDED_COACHES.find((c) => c.id === id);
+              const coach = filteredCoaches.find((c) => c.id === id);
               if (coach) setSelectedEntityForSheet({ kind: "coach", data: coach });
             }}
             onSelectClub={(id) => {
-              const club = EXPANDED_CLUBS.find((cl) => cl.id === id);
+              const club = filteredClubs.find((cl) => cl.id === id);
               if (club) setSelectedEntityForSheet({ kind: "club", data: club });
             }}
             onRefreshLocation={() => requestAndFetchUserLocation().then(setUserCoords)}
@@ -212,19 +205,21 @@ export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
         }}
       />
 
-      {/* COACH & CLUB DETAIL SHEET (offline preview samples only) */}
+      {/* COACH & CLUB DETAIL SHEET */}
       <DiscoverEntitySheet
         entity={selectedEntityForSheet}
         visible={!!selectedEntityForSheet}
         onClose={() => setSelectedEntityForSheet(null)}
         onConfirmBooking={(itemTitle, pricePhp, facId, facName) => {
           setSelectedEntityForSheet(null);
+          // A booking is sold by a venue; without one there is nothing to check out.
+          if (!facId) return;
           onCheckoutItem?.({
             id: `entity_book_${Date.now()}`,
             title: itemTitle,
             subtitle: facName ?? "Session",
-            facilityId: facId ?? "fac_metro_core",
-            facilityName: facName ?? "Metro Athletic Network",
+            facilityId: facId,
+            facilityName: facName ?? "Venue",
             baseAmountPhp: pricePhp,
             billingKind: "one_time_pass",
           });

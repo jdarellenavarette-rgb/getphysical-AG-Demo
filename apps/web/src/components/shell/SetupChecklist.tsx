@@ -1,10 +1,15 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import type { SetupProgress } from "../../lib/data/setup";
+import { hideSetupGuide, skipSetupStep } from "../../app/actions/setup";
 import { cn } from "../../lib/utils";
+import { ActionButton } from "../ui/action-button";
 import { buttonClasses } from "../ui/button";
 
-/** First-run guide on the Overview. Disappears once every step is done. */
+/**
+ * First-run guide on the home screen. A step that can wait has "Skip for now", and the whole guide
+ * can be hidden; it disappears once every step is done or set aside. Settings brings it back.
+ */
 export function SetupChecklist({
   progress,
   venueName,
@@ -15,7 +20,7 @@ export function SetupChecklist({
   /** What this business calls the people it serves. */
   audience?: string;
 }) {
-  const next = progress.steps.find((step) => !step.done);
+  const next = progress.steps.find((step) => !step.done && !step.skipped);
   const percent = Math.round((progress.doneCount / progress.steps.length) * 100);
   return (
     <section
@@ -32,6 +37,7 @@ export function SetupChecklist({
         <div className="min-w-48">
           <p className="text-sm font-semibold">
             {progress.doneCount} of {progress.steps.length} done
+            {progress.skippedCount > 0 && ` · ${progress.skippedCount} skipped`}
           </p>
           <div
             className="mt-2 h-2 overflow-hidden rounded-full bg-background/25"
@@ -69,16 +75,40 @@ export function SetupChecklist({
                 {step.title}
                 <span className="sr-only">{step.done ? " (done)" : " (to do)"}</span>
               </p>
-              {!step.done && <p className="text-sm text-muted-foreground">{step.description}</p>}
+              {!step.done && (
+                <p className="text-sm text-muted-foreground">
+                  {step.skipped ? "Skipped for now. You can still do it whenever you like." : step.description}
+                </p>
+              )}
             </div>
             {!step.done && (
-              <Link href={step.href} className={buttonClasses(step === next ? "primary" : "secondary", "sm")}>
-                {step.action}
-              </Link>
+              <div className="flex flex-wrap items-center gap-2">
+                {step.optional && !step.skipped && (
+                  <ActionButton
+                    action={skipSetupStep.bind(null, step.id)}
+                    pendingLabel="Skipping…"
+                    variant="ghost"
+                    aria-label={`Skip for now: ${step.title}`}
+                  >
+                    Skip for now
+                  </ActionButton>
+                )}
+                <Link href={step.href} className={buttonClasses(step === next ? "primary" : "secondary", "sm")}>
+                  {step.action}
+                </Link>
+              </div>
             )}
           </li>
         ))}
       </ol>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-6 py-4 lg:px-8">
+        <p className="text-sm text-muted-foreground">
+          Nothing here is final. You can change or add to all of it later, and bring this guide back from Settings.
+        </p>
+        <ActionButton action={hideSetupGuide} pendingLabel="Hiding…" variant="ghost">
+          Hide this guide
+        </ActionButton>
+      </div>
     </section>
   );
 }

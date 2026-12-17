@@ -132,6 +132,13 @@ export default async function SchedulePage({
                     ? "Add your first court under Courts on this page. Bookings appear here as a day view."
                     : "Ask the owner or an admin to add the venue's courts. Bookings appear here as a day view."
                 }
+                action={
+                  canManage ? (
+                    <a href="#courts" className={buttonClasses("primary", "sm")}>
+                      Add your first court
+                    </a>
+                  ) : undefined
+                }
               />
             ) : (
               <DayGrid schedule={schedule} timeLabel={timeLabel} />
@@ -248,7 +255,7 @@ export default async function SchedulePage({
             </Card>
           )}
 
-          <Card>
+          <Card id="courts" className="scroll-mt-24">
             <CardHeader>
               <CardTitle>Courts</CardTitle>
             </CardHeader>

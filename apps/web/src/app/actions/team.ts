@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireSuiteSession } from "../../lib/active-facility";
 import { describeDbError, type ActionResult, type FormState } from "../../lib/form-state";
@@ -10,39 +11,100 @@ const KNOWN = {
   OWNER_ROLE_FIXED: "The owner's role can't be changed.",
   STAFF_NOT_FOUND: "That person is no longer on the team.",
   FORBIDDEN: "Only the owner or an admin can manage the team.",
+  INVALID_EMAIL: "That doesn't look like an email address.",
+  INVITE_NOT_FOUND: "That invitation is no longer waiting.",
 };
 
 const ROLE_WORDS = { ADMIN: "an admin", STAFF: "front-desk staff", COACH: "a coach" } as const;
 
+const roleSchema = z.enum(["ADMIN", "STAFF", "COACH"], { message: "Choose a role" });
+
 const staffSchema = z.object({
-  username: z
-    .string()
-    .trim()
-    .transform((value) => value.replace(/^@/, ""))
-    .pipe(z.string().min(3, "Enter their GetPhysical username").max(30, "That username is too long")),
-  role: z.enum(["ADMIN", "STAFF", "COACH"], { message: "Choose a role" }),
+  /** An email address, or a GetPhysical username with or without the @. */
+  who: z.string().trim().min(3, "Enter their email or GetPhysical username").max(254, "That is too long"),
+  role: roleSchema,
 });
 
-/** Give someone access to this venue in the suite, or change the role of someone already on the team. */
+/**
+ * Give someone access to this venue in the suite, by email or by username.
+ *
+ * By email, someone who has no account yet gets an invitation that waits for them: they join the
+ * team when they create an account with that address. By username the account must exist already.
+ */
 export async function addTeamMember(_prev: FormState, formData: FormData): Promise<FormState> {
-  const parsed = staffSchema.safeParse({ username: formData.get("username") ?? "", role: formData.get("role") });
+  const parsed = staffSchema.safeParse({ who: formData.get("who") ?? "", role: formData.get("role") });
   if (!parsed.success) return { status: "form_validation", message: parsed.error.issues[0]?.message };
   const { active } = await requireSuiteSession();
   const supabase = await createServerSupabase();
+  const roleWords = ROLE_WORDS[parsed.data.role];
+
+  const email = z.string().email().safeParse(parsed.data.who);
+  if (email.success) {
+    const { data, error } = await supabase.rpc("invite_facility_staff", {
+      p_facility_id: active.id,
+      p_email: email.data,
+      p_role: parsed.data.role,
+    });
+    if (error) {
+      return {
+        status: error.message.includes("INVALID_EMAIL") ? "form_validation" : "error",
+        message: describeDbError(error, KNOWN, "We couldn't invite that person. Please retry."),
+      };
+    }
+    const result = z
+      .discriminatedUnion("status", [
+        z.object({ status: z.literal("ADDED"), name: z.string() }),
+        z.object({ status: z.literal("INVITED"), email: z.string() }),
+      ])
+      .safeParse(data);
+    revalidatePath("/settings");
+    if (result.success && result.data.status === "INVITED") {
+      return {
+        status: "success",
+        message: `Invitation saved. Ask them to create a GetPhysical account with ${result.data.email}; they join as ${roleWords} as soon as they confirm that address.`,
+      };
+    }
+    const name = result.success && result.data.status === "ADDED" ? result.data.name : "They";
+    return { status: "success", message: `${name} can now sign in here as ${roleWords}.` };
+  }
+
+  const username = parsed.data.who.replace(/^@/, "");
+  if (username.length > 30) return { status: "form_validation", message: "That username is too long" };
   const { data, error } = await supabase.rpc("add_facility_staff", {
     p_facility_id: active.id,
-    p_username: parsed.data.username,
+    p_username: username,
     p_role: parsed.data.role,
   });
   if (error) {
     return {
       status: error.message.includes("USER_NOT_FOUND") ? "form_validation" : "error",
-      message: describeDbError(error, KNOWN, "We couldn't add that person. Please retry."),
+      message: describeDbError(
+        error,
+        {
+          ...KNOWN,
+          USER_NOT_FOUND: "No GetPhysical account has that username. Check it, or invite them by email instead.",
+        },
+        "We couldn't add that person. Please retry.",
+      ),
     };
   }
   const result = z.object({ name: z.string() }).safeParse(data);
   const name = result.success ? result.data.name : "They";
-  return { status: "success", message: `${name} can now sign in here as ${ROLE_WORDS[parsed.data.role]}.` };
+  revalidatePath("/settings");
+  return { status: "success", message: `${name} can now sign in here as ${roleWords}.` };
+}
+
+/** Withdraw an invitation by email that has not been taken up. */
+export async function cancelTeamInvite(inviteId: string): Promise<ActionResult> {
+  const parsed = z.string().uuid().safeParse(inviteId);
+  if (!parsed.success) return { ok: false, message: "That invitation could not be found." };
+  await requireSuiteSession();
+  const supabase = await createServerSupabase();
+  const { error } = await supabase.rpc("cancel_staff_invite", { p_invite_id: parsed.data });
+  if (error)
+    return { ok: false, message: describeDbError(error, KNOWN, "We couldn't withdraw that invitation. Please retry.") };
+  revalidatePath("/settings");
+  return { ok: true, message: "Invitation withdrawn." };
 }
 
 /** Take away someone's access to this venue. */

@@ -4,20 +4,23 @@ import { ActionForm } from "../../../components/ui/action-form";
 import { Badge } from "../../../components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "../../../components/ui/card";
 import { Input, Label, Select } from "../../../components/ui/input";
-import type { TeamMember } from "../../../lib/data/team";
+import type { TeamInvite, TeamMember } from "../../../lib/data/team";
 import { Disclosure } from "../../../components/ui/disclosure";
-import { addTeamMember, changeTeamRole, makeOwner, removeTeamMember } from "../../actions/team";
+import { addTeamMember, cancelTeamInvite, changeTeamRole, makeOwner, removeTeamMember } from "../../actions/team";
 
 const ROLE_LABELS = { OWNER: "Owner", ADMIN: "Admin", STAFF: "Front desk", COACH: "Coach" } as const;
 
 /** Who can sign in to the suite for this venue, and what each role can do. */
 export function TeamCard({
   team,
+  invites,
   canManage,
   isOwner,
   currentUserId,
 }: {
   team: TeamMember[];
+  /** Invitations by email still waiting for the person to create an account. */
+  invites: TeamInvite[];
   canManage: boolean;
   /** Only the owner can hand the business to someone else. */
   isOwner: boolean;
@@ -100,6 +103,37 @@ export function TeamCard({
           ))}
         </ul>
 
+        {canManage && invites.length > 0 && (
+          <div>
+            <h3 className="text-sm font-semibold">Invited, not joined yet</h3>
+            <ul className="mt-2 grid gap-2">
+              {invites.map((invite) => (
+                <li
+                  key={invite.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border px-4 py-3"
+                >
+                  <span className="min-w-0 truncate">{invite.email}</span>
+                  <span className="flex flex-wrap items-center justify-end gap-3">
+                    <Badge>{ROLE_LABELS[invite.role]}</Badge>
+                    <ActionButton
+                      action={cancelTeamInvite.bind(null, invite.id)}
+                      pendingLabel="Withdrawing…"
+                      variant="ghost"
+                      aria-label={`Withdraw the invitation for ${invite.email}`}
+                      confirm={{ question: `Withdraw the invitation for ${invite.email}?`, yes: "Yes, withdraw" }}
+                    >
+                      Withdraw
+                    </ActionButton>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-sm text-muted-foreground">
+              They join automatically when they create a GetPhysical account with that email and confirm it.
+            </p>
+          </div>
+        )}
+
         {canManage ? (
           <div className="border-t border-border pt-5">
             <ActionForm
@@ -109,8 +143,14 @@ export function TeamCard({
               icon={<UserPlus size={16} aria-hidden />}
             >
               <Label className="min-w-48 flex-1">
-                GetPhysical username
-                <Input name="username" placeholder="@username" autoComplete="off" autoCapitalize="none" required />
+                Email or GetPhysical username
+                <Input
+                  name="who"
+                  placeholder="name@example.com or @username"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  required
+                />
               </Label>
               <Label className="min-w-40">
                 Role
@@ -123,7 +163,8 @@ export function TeamCard({
             </ActionForm>
             <p className="text-sm text-muted-foreground">
               Front desk and coaches run check-in, members, schedule and the inbox. Admins also see prices, payouts and
-              sales, and can manage the team. The person needs a GetPhysical account first.
+              sales, and can manage the team. Someone invited by email who has no account yet joins when they create
+              one.
             </p>
           </div>
         ) : (

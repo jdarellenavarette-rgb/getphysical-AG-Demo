@@ -184,6 +184,16 @@ The suite side of each exists. Until the app does these, the feature is half a f
   signed-in ones included. No secrets and no shared data are involved. Tests that create and change records are the
   next step, now that each run has its own database.
 
+**Built on 2026-12-17, towards a public beta without online payments:**
+
+- A5 the gym Overview's check-in totals are counted in the database (`facility_scan_summary`), so they stay right
+  past 1,000 scans.
+- A7 invite a teammate by email from Settings → Team. Someone with no account yet joins automatically when they
+  create one with that address and confirm it. No email is sent by the suite; the owner tells the person.
+- Automations run hourly through `pg_cron` where the extension exists (it does on Supabase). Check after the
+  migration is applied that the job `run-automations-hourly` is listed in `cron.job`.
+- The Business Suite is marked "noindex" and serves `/robots.txt`.
+
 **Built on 2026-11-25:** booking a court from the app, database side (`court_availability`, `book_court`,
 `cancel_court_booking`), off until a club switches it on under Courts. With classes and events already bookable,
 the remaining work for app booking is the mobile screens. See `docs/COORDINATION.md`.

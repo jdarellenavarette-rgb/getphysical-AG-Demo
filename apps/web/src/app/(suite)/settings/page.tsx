@@ -4,7 +4,7 @@ import { LEGAL_DOCUMENTS } from "../../../lib/legal/documents";
 import { Card, CardContent, CardHeader, CardTitle } from "../../../components/ui/card";
 import { PageHeader } from "../../../components/ui/states";
 import { canManageFacility, requireSection } from "../../../lib/active-facility";
-import { loadTeam } from "../../../lib/data/team";
+import { loadTeam, loadTeamInvites } from "../../../lib/data/team";
 import { loadVenueProfile } from "../../../lib/data/venue";
 import { Disclosure } from "../../../components/ui/disclosure";
 import { ActionButton } from "../../../components/ui/action-button";
@@ -22,9 +22,10 @@ export const metadata = { title: "Settings" };
 export default async function SettingsPage() {
   const session = await requireSection("settings");
   const facility = session.active;
-  const [venue, team, guide] = await Promise.all([
+  const [venue, team, invites, guide] = await Promise.all([
     loadVenueProfile(facility.id),
     loadTeam(facility.id),
+    canManageFacility(facility.role) ? loadTeamInvites(facility.id) : [],
     readSetupPreferences(facility.id),
   ]);
   const guideTrimmed = guide.hidden || guide.skipped.size > 0;
@@ -172,6 +173,7 @@ export default async function SettingsPage() {
           </Card>
           <TeamCard
             team={team}
+            invites={invites}
             canManage={canManageFacility(facility.role)}
             isOwner={facility.role === "OWNER"}
             currentUserId={session.userId}

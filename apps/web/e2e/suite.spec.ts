@@ -297,6 +297,19 @@ test.describe("signed in", () => {
     await expect(tour).toHaveCount(0);
   });
 
+  test("a teammate can be invited by email, and the invitation withdrawn", async () => {
+    await open("/settings");
+    const address = `invited-${Date.now()}@example.test`;
+    await page.getByLabel("Email or GetPhysical username").fill(address);
+    await page.getByRole("button", { name: "Add to team" }).click();
+    await expect(page.getByText("Invitation saved.")).toBeVisible();
+    const waiting = page.getByRole("listitem").filter({ hasText: address });
+    await expect(waiting).toBeVisible();
+
+    await confirmAction(`Withdraw the invitation for ${address}`, "Yes, withdraw");
+    await expect(waiting).toHaveCount(0);
+  });
+
   test("a section outside the workspace is not found", async () => {
     await open("/");
     const hrefs = await menu()

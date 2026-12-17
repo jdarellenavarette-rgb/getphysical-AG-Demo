@@ -247,7 +247,7 @@ export function AppScreen({
   );
 }
 
-/** Real screens from the Business Suite (public/app), captured from a demo venue. */
+/** Real screens from the Business Suite (public/app), captured from a sample workspace with placeholder names. */
 export const SUITE_SCREENS = {
   overview: {
     src: "/app/suite-overview.webp",

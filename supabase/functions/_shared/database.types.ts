@@ -2840,6 +2840,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_legal_documents: {
+        Args: { p_source?: string; p_version: string }
+        Returns: string
+      }
       add_facility_staff: {
         Args: {
           p_facility_id: string
@@ -3455,6 +3459,14 @@ export type Database = {
           since: string
           status: Database["public"]["Enums"]["membership_status"]
           username: string
+        }[]
+      }
+      my_legal_acceptances: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          accepted_at: string
+          document: string
+          version: string
         }[]
       }
       my_memberships: {

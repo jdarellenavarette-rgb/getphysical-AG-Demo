@@ -168,6 +168,8 @@ export function createFakeClient(backend: FakeBackend) {
     auth: {
       getSession: () =>
         Promise.resolve({ data: { session: backend.userId ? { user: { id: backend.userId } } : null } }),
+      getUser: () => Promise.resolve({ data: { user: backend.userId ? { id: backend.userId } : null } }),
+      signOut: () => Promise.resolve({ error: null }),
     },
   };
 }

@@ -221,6 +221,11 @@ The suite side of each exists. Until the app does these, the feature is half a f
   in the feed without a link.
 - C5 "Report a problem" in the app (Settings → Help) and the Business Suite (top bar), read by the GetPhysical
   team on `/admin/reports` (`problem_reports`, `docs/PROBLEM_REPORTS.md`).
+- C1 (the recording half) consent at sign-up: profile setup in the app has a required "I agree to the Terms of
+  Service and Privacy Notice" box, and any account that has not accepted the current version is asked once before
+  using the app. Each acceptance is a permanent row in `legal_acceptances` with the version and the time; opening
+  a business records the Business Terms there too. The version is `LEGAL_VERSION` in `sodia-core`: when the
+  lawyer's text replaces the drafts, change it and everyone is asked again.
 
 **Built on 2026-11-25:** booking a court from the app, database side (`court_availability`, `book_court`,
 `cancel_court_booking`), off until a club switches it on under Courts. With classes and events already bookable,

@@ -1,4 +1,5 @@
-import type { ProfileSetupInput } from "sodia-core";
+import { z } from "zod";
+import { hasAcceptedCurrentTerms, LEGAL_VERSION, legalAcceptanceRowSchema, type ProfileSetupInput } from "sodia-core";
 import { getSupabase } from "../lib/supabase";
 
 export type AuthResult = { ok: true } | { ok: false; message: string; field?: "email" | "code" | "username" };
@@ -27,11 +28,34 @@ export async function verifyEmailCode(email: string, code: string): Promise<Auth
   };
 }
 
-/** True when the signed-in user still needs to finish profile setup. */
-export async function needsProfileSetup(): Promise<boolean> {
-  const { data, error } = await client().rpc("get_my_profile");
-  if (error || !data) return true;
-  return !data.username || !data.dob || !data.first_name;
+/** A database without the consent record yet (its migration not applied): the app keeps working without it. */
+function consentNotInstalled(error: { code?: string; message: string }): boolean {
+  return error.code === "PGRST202" || error.code === "42883" || /Could not find the function/.test(error.message);
+}
+
+/**
+ * What the signed-in user still has to do before using the app: finish their profile (name,
+ * username, date of birth), or accept the current Terms of Service and Privacy Notice.
+ */
+export async function pendingAccountStep(): Promise<"profile" | "terms" | null> {
+  const supabase = client();
+  const [profile, acceptances] = await Promise.all([
+    supabase.rpc("get_my_profile"),
+    supabase.rpc("my_legal_acceptances"),
+  ]);
+  if (profile.error || !profile.data) return "profile";
+  const data = profile.data;
+  if (!data.username || !data.dob || !data.first_name) return "profile";
+  if (acceptances.error) return consentNotInstalled(acceptances.error) ? null : "terms";
+  const rows = z.array(legalAcceptanceRowSchema).safeParse(acceptances.data ?? []);
+  return rows.success && hasAcceptedCurrentTerms(rows.data) ? null : "terms";
+}
+
+/** Records that the signed-in user accepts the current Terms of Service and Privacy Notice. */
+export async function acceptCurrentTerms(): Promise<AuthResult> {
+  const { error } = await client().rpc("accept_legal_documents", { p_version: LEGAL_VERSION, p_source: "APP" });
+  if (!error || consentNotInstalled(error)) return { ok: true };
+  return { ok: false, message: "We couldn't save that. Check your connection and retry." };
 }
 
 /** Names already known from the auth provider (Google) or the profile row. */
@@ -70,7 +94,8 @@ export async function completeProfile(input: ProfileSetupInput): Promise<AuthRes
       dob: input.dob,
     })
     .eq("id", auth.user.id);
-  if (!error) return { ok: true };
+  // The terms were accepted on the same screen; recording it is part of finishing setup.
+  if (!error) return acceptCurrentTerms();
   if (error.code === "23505") return { ok: false, field: "username", message: "That username was just taken." };
   if (error.message.includes("DOB_LOCKED"))
     return { ok: false, message: "Your date of birth is already set. Contact support to change it." };

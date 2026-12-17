@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { Controller, useForm, type FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import type { z } from "zod";
 import { acceptTermsSchema, profileSetupSchema } from "sodia-core";
 import { completeProfile, getProfileDraft, isUsernameAvailable, signOut } from "../../services/authService";
 import { authStyles as s } from "./auth.styles";

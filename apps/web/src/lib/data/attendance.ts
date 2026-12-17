@@ -25,7 +25,12 @@ export async function loadRecentScans(facilityId: string, limit = 50): Promise<S
     id: scan.id,
     memberName: scan.member_name,
     granted: scan.status === "GRANTED",
-    detail: scan.status === "GRANTED" ? null : describeDeniedScan(scan.reason),
+    detail:
+      scan.status === "GRANTED"
+        ? scan.reason === "MANUAL"
+          ? "Checked in by hand"
+          : null
+        : describeDeniedScan(scan.reason),
     at: scan.created_at,
   }));
 }

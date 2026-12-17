@@ -3534,6 +3534,10 @@ export type Database = {
       }
       leave_facility: { Args: { p_facility_id: string }; Returns: undefined }
       leave_team: { Args: { p_facility_id: string }; Returns: undefined }
+      manual_check_in: {
+        Args: { p_facility_id: string; p_user_id: string }
+        Returns: Json
+      }
       mark_conversation_read: {
         Args: { p_conversation_id: string }
         Returns: undefined

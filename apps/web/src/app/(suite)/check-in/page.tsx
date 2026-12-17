@@ -19,7 +19,7 @@ export default async function CheckInPage() {
     <>
       <PageHeader
         title="Check-in"
-        description={`Scan membership cards at ${active.name}. Each code works once and changes every minute.`}
+        description={`Scan membership cards at ${active.name}. Each code works once and changes every minute. Phone dead? Find the member in Members and press Check in.`}
       />
       <LiveScanFeed facilityId={active.id} />
 

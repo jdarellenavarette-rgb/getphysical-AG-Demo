@@ -24,6 +24,7 @@ import { ContactClaimsCard } from "./ContactClaimsCard";
 import { loadContactClaims } from "../../../lib/data/claims";
 import { MemberActions } from "./MemberActions";
 import { SellPassForm } from "./SellPassForm";
+import { CheckInButton } from "./CheckInButton";
 import { loadProducts } from "../../../lib/data/products";
 
 export const metadata = { title: "Members" };
@@ -271,6 +272,9 @@ export default async function MembersPage({
                     {showActions && (
                       <Td>
                         <div className="flex flex-col items-end gap-3">
+                          {usesPasses && member.passValidUntil && member.standing !== "CANCELLED" && (
+                            <CheckInButton userId={member.userId} memberName={member.name} />
+                          )}
                           {usesPasses && member.standing !== "CANCELLED" && (
                             <SellPassForm userId={member.userId} memberName={member.name} products={sellable} />
                           )}

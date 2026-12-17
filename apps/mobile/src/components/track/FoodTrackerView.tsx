@@ -5,12 +5,21 @@ import { useThemeStore } from "../../theme/theme";
 import { haptics } from "../../lib/haptics";
 import { useTrackingStore } from "../../store/trackingStore";
 import { askOracleAiFoodGuru, type OracleAnalysisResult } from "../../services/oracleNutritionService";
+import { manilaDate } from "../../lib/manilaTime";
+import { HydrationCard } from "./HydrationCard";
 import { styles } from "./FoodTrackerView.styles";
 
 export function FoodTrackerView() {
   const { colors } = useThemeStore();
-  const { foodMeals, hydrationLiters, dailyTargets, saveFoodMeal, deleteFoodMeal, clearFoodMeals, addHydration } =
-    useTrackingStore();
+  const { foodMeals: allMeals, dailyTargets, saveFoodMeal, deleteFoodMeal, clearFoodMeals } = useTrackingStore();
+  // The diary is today's, in Philippine time; older meals stay in Journey.
+  const today = manilaDate();
+  const foodMeals = allMeals.filter((meal) => manilaDate(meal.date) === today);
+  const confirmClear = () =>
+    Alert.alert("Clear today's meals?", "They are removed from your account.", [
+      { text: "Keep them", style: "cancel" },
+      { text: "Clear", style: "destructive", onPress: () => clearFoodMeals(foodMeals.map((meal) => meal.id)) },
+    ]);
 
   const [nlpInput, setNlpInput] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -192,46 +201,14 @@ export function FoodTrackerView() {
       </View>
 
       {/* 3. HYDRATION QUICK LOG */}
-      <View style={[styles.hydrationCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-        <View style={styles.hydrationHeader}>
-          <Text style={[styles.hydrationTitle, { color: colors.textPrimary }]}>Water</Text>
-          <Text style={styles.hydrationVal}>
-            {hydrationLiters}L / {dailyTargets.hydration}L
-          </Text>
-        </View>
-        <View style={[styles.waterTrack, { backgroundColor: colors.borderColor }]}>
-          <View
-            style={[styles.waterFill, { width: `${Math.min(100, (hydrationLiters / dailyTargets.hydration) * 100)}%` }]}
-          />
-        </View>
-        <View style={styles.hydrationActions}>
-          <TouchableOpacity
-            onPress={() => addHydration(0.25)}
-            style={[styles.hydroPill, { backgroundColor: colors.bgCardSecondary }]}
-          >
-            <Text style={styles.hydroPillText}>+250ml Cup</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => addHydration(0.5)}
-            style={[styles.hydroPill, { backgroundColor: colors.bgCardSecondary }]}
-          >
-            <Text style={styles.hydroPillText}>+500ml Bottle</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => addHydration(1.0)}
-            style={[styles.hydroPill, { backgroundColor: colors.bgCardSecondary }]}
-          >
-            <Text style={styles.hydroPillText}>+1.0L Shaker</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
+      <HydrationCard />
 
       {/* 4. TODAY'S MEAL DIARY */}
       <View style={[styles.foodHistoryList, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
         <View style={styles.historyHeader}>
           <Text style={[styles.historyTitle, { color: colors.textPrimary }]}>Meals ({foodMeals.length})</Text>
           {foodMeals.length > 0 && (
-            <TouchableOpacity onPress={clearFoodMeals} style={styles.clearLogsBtn}>
+            <TouchableOpacity onPress={confirmClear} style={styles.clearLogsBtn}>
               <Trash2 size={12} color="#EF4444" />
               <Text style={[styles.clearLogsText, { color: "#EF4444" }]}>Clear</Text>
             </TouchableOpacity>

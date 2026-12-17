@@ -8,6 +8,8 @@ import { JourneyView } from "./JourneyView";
 import { NasmBiometricsModal } from "../profile/NasmBiometricsModal";
 import { useThemeStore } from "../../theme/theme";
 import { useTrackingStore } from "../../store/trackingStore";
+import { manilaDate } from "../../lib/manilaTime";
+import { UnsavedNotice } from "./UnsavedNotice";
 
 type TrackSegment = "lift" | "move" | "food" | "journey";
 
@@ -15,7 +17,11 @@ export function TrackHub() {
   const [activeSegment, setActiveSegment] = useState<TrackSegment>("lift");
   const [isNasmOpen, setIsNasmOpen] = useState(false);
   const { colors } = useThemeStore();
-  const { liftSessions, moveActivities, dailyTargets } = useTrackingStore();
+  const { liftSessions: allLifts, moveActivities: allMoves, dailyTargets } = useTrackingStore();
+  // Today's figures, in Philippine time; the full history is in Journey.
+  const today = manilaDate();
+  const liftSessions = allLifts.filter((l) => manilaDate(l.date) === today);
+  const moveActivities = allMoves.filter((a) => manilaDate(a.date) === today);
 
   const totalWorkouts = liftSessions.length + moveActivities.length;
   const totalBurned =
@@ -47,6 +53,8 @@ export function TrackHub() {
           <Text style={[styles.summaryLabel, { color: "#E11D48", fontWeight: "700" }]}>Daily Goal</Text>
         </TouchableOpacity>
       </View>
+
+      <UnsavedNotice />
 
       {/* 4-SEGMENT DOCK (LIFT | MOVE | FOOD | JOURNEY) */}
       <View style={[styles.toggleBar, { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor }]}>

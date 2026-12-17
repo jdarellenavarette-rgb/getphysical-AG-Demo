@@ -1,7 +1,10 @@
 import React, { useEffect, useState, type ReactNode } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, AppState, View } from "react-native";
 import { useAuthGate } from "../../hooks/useAuthGate";
-import { getSupabase } from "../../lib/supabase";
+import { getSessionUserId, getSupabase } from "../../lib/supabase";
+import { takeSignOutRequested } from "../../lib/signOutIntent";
+import { loadTrackingHistory } from "../../services/trackingService";
+import { useTrackingSync } from "../../store/trackingSync";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useFeedStore } from "../../store/feedStore";
 import { useTrackingStore } from "../../store/trackingStore";
@@ -12,6 +15,9 @@ import { OpeningLoadingScreen } from "../common/OpeningLoadingScreen";
 import { TermsUpdateScreen } from "./TermsUpdateScreen";
 import { ProfileSetupScreen } from "./ProfileSetupScreen";
 import { SignInScreen } from "./SignInScreen";
+
+/** Who was signed in last, to tell a returning person from someone new. */
+let lastUserId: string | null = null;
 
 /**
  * Entry Gate:
@@ -36,15 +42,44 @@ export function AuthGate({ children }: { children: ReactNode }) {
     });
   }, [state, setProfile, setIsGuest]);
 
-  // Signed out: nothing from the previous account may stay on screen.
+  // Signed in: the member's training history, then anything saved while offline.
+  useEffect(() => {
+    if (state !== "ready") return;
+    let cancelled = false;
+    void (async () => {
+      const userId = await getSessionUserId();
+      // Someone else signed in after a session ended by itself: drop what the last person left.
+      if (lastUserId && userId !== lastUserId) {
+        resetTracking();
+        useLiftSessionStore.getState().end();
+      }
+      lastUserId = userId;
+      await useTrackingSync.getState().retry();
+      const history = await loadTrackingHistory();
+      if (!cancelled && history.ok) useTrackingStore.getState().loadHistory(history.data);
+    })();
+    const foreground = AppState.addEventListener("change", (next) => {
+      if (next === "active") void useTrackingSync.getState().retry();
+    });
+    return () => {
+      cancelled = true;
+      foreground.remove();
+    };
+  }, [state, resetTracking]);
+
+  // Signed out: nothing from the previous account may stay on screen. When the session ended
+  // by itself, the workout in progress and unsaved entries wait for the same person to return.
   useEffect(() => {
     if (state !== "signed_out") return;
     resetSession();
     resetFeed();
-    resetTracking();
     useMemberStore.getState().resetMember();
     useBusinessFeedStore.getState().reset();
-    useLiftSessionStore.getState().end();
+    if (takeSignOutRequested()) {
+      resetTracking();
+      useLiftSessionStore.getState().end();
+      lastUserId = null;
+    }
   }, [state, resetSession, resetFeed, resetTracking]);
 
   // 1. Landing / Splash screen always runs first on app mount
@@ -73,7 +108,16 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   // 4. Signed out, or a build without a backend: sign in or continue as guest
   if ((state === "signed_out" || state === "unconfigured") && !isGuest) {
-    return <SignInScreen onContinueAsGuest={() => setIsGuest(true)} />;
+    const continueAsGuest = () => {
+      // A guest never sees what the last signed-in person left on this phone.
+      if (lastUserId) {
+        resetTracking();
+        useLiftSessionStore.getState().end();
+        lastUserId = null;
+      }
+      setIsGuest(true);
+    };
+    return <SignInScreen onContinueAsGuest={continueAsGuest} />;
   }
 
   return <>{children}</>;

@@ -1,112 +1,11 @@
 import { create } from "zustand";
+import * as Crypto from "expo-crypto";
+import * as tracking from "../services/trackingService";
+import { useTrackingSync } from "./trackingSync";
 
-export interface LoggedSet {
-  setNumber: number;
-  weight: number;
-  reps: number;
-  isCompleted: boolean;
-}
+import type { LiftSession, LoggedMeal, MoveActivity, TrainingProgram, UserBiometrics } from "./trackingTypes";
 
-export interface LoggedExercise {
-  id: string;
-  name: string;
-  targetCategory?: string;
-  sets: LoggedSet[];
-}
-
-export interface LiftSession {
-  id: string;
-  title: string;
-  date: string;
-  durationSeconds: number;
-  exercises: LoggedExercise[];
-  totalVolumeKg: number;
-  totalSets: number;
-  isPR?: boolean;
-}
-
-export type MoveSportType =
-  | "run"
-  | "cycling"
-  | "walk"
-  | "hike"
-  | "pickleball"
-  | "tennis"
-  | "boxing"
-  | "basketball"
-  | "swimming"
-  | "hiit"
-  | "rowing"
-  | "yoga";
-
-export interface MoveActivity {
-  id: string;
-  sport: MoveSportType;
-  title: string;
-  date: string;
-  durationSeconds: number;
-  distanceKm: number;
-  paceMinKm: string;
-  avgSpeedKmH?: number;
-  caloriesBurned: number;
-  routeCoords: [number, number][];
-  /** Only set when a sensor actually reported it. */
-  elevationM?: number;
-  avgBpm?: number;
-}
-
-export interface FoodItemBreakdown {
-  name: string;
-  portion: string;
-  cal: number;
-  p: number;
-  c: number;
-  f: number;
-}
-
-export interface LoggedMeal {
-  id: string;
-  name: string;
-  date: string;
-  totalCal: number;
-  totalP: number;
-  totalC: number;
-  totalF: number;
-  items: FoodItemBreakdown[];
-  oracleNotes?: string;
-}
-
-export interface ProgramExercise {
-  name: string;
-  sets: number;
-  reps: number;
-  weightKg: number;
-}
-
-export interface ProgramDay {
-  id: string;
-  dayName: string;
-  exercises: ProgramExercise[];
-}
-
-export interface TrainingProgram {
-  id: string;
-  title: string;
-  description: string;
-  days: ProgramDay[];
-}
-
-export interface UserBiometrics {
-  age: number;
-  gender: "male" | "female";
-  heightCm: number;
-  weightKg: number;
-  activityLevel: "sedentary" | "light" | "moderate" | "heavy" | "athlete";
-  goal: "hypertrophy" | "fat_loss" | "strength" | "endurance" | "maintenance";
-  bmr: number;
-  tdee: number;
-  bmi: number;
-}
+export type * from "./trackingTypes";
 
 export interface TrackingState {
   liftSessions: LiftSession[];
@@ -122,10 +21,12 @@ export interface TrackingState {
   saveProgram: (prog: TrainingProgram) => void;
   updateBiometrics: (bio: Partial<UserBiometrics>, targets?: TrackingState["dailyTargets"]) => void;
   deleteFoodMeal: (id: string) => void;
-  clearFoodMeals: () => void;
+  clearFoodMeals: (ids: string[]) => void;
   addHydration: (liters: number) => void;
   /** True once the person has entered their own body metrics. */
   hasSetBiometrics: boolean;
+  /** Puts the member's history from their account on screen. */
+  loadHistory: (history: tracking.TrackingHistory) => void;
   resetTracking: () => void;
 }
 
@@ -147,7 +48,10 @@ const DEFAULT_BIOMETRICS: UserBiometrics = {
 
 const DEFAULT_TARGETS = { calories: 2000, protein: 120, carbs: 250, fat: 65, hydration: 2.5 };
 
-export const useTrackingStore = create<TrackingState>((set) => ({
+const save = useTrackingSync.getState().persist;
+const now = () => new Date().toISOString();
+
+export const useTrackingStore = create<TrackingState>((set, get) => ({
   liftSessions: [],
   moveActivities: [],
   foodMeals: [],
@@ -157,7 +61,8 @@ export const useTrackingStore = create<TrackingState>((set) => ({
   hydrationLiters: 0,
   dailyTargets: DEFAULT_TARGETS,
 
-  resetTracking: () =>
+  resetTracking: () => {
+    useTrackingSync.getState().clear();
     set({
       liftSessions: [],
       moveActivities: [],
@@ -167,38 +72,86 @@ export const useTrackingStore = create<TrackingState>((set) => ({
       hasSetBiometrics: false,
       hydrationLiters: 0,
       dailyTargets: DEFAULT_TARGETS,
+    });
+  },
+
+  loadHistory: (h) =>
+    set((state) => {
+      // Anything saved on this phone but not yet in the account stays on screen.
+      const keep = <T extends { id: string }>(local: T[], remote: T[]) => {
+        const known = new Set(remote.map((item) => item.id));
+        return [...local.filter((item) => !known.has(item.id)), ...remote];
+      };
+      const pendingKeys = new Set(useTrackingSync.getState().pending.map((p) => p.key));
+      const unsent = <T extends { id: string }>(items: T[]) => items.filter((item) => pendingKeys.has(item.id));
+      return {
+        liftSessions: keep(unsent(state.liftSessions), h.liftSessions),
+        moveActivities: keep(unsent(state.moveActivities), h.moveActivities),
+        foodMeals: keep(unsent(state.foodMeals), h.foodMeals),
+        savedPrograms: h.savedPrograms,
+        hydrationLiters: Math.max(state.hydrationLiters, +h.hydrationToday.toFixed(2)),
+        ...(h.metrics
+          ? {
+              userBiometrics: { ...DEFAULT_BIOMETRICS, ...h.metrics },
+              hasSetBiometrics: true,
+              dailyTargets: h.metrics.targets ?? state.dailyTargets,
+            }
+          : {}),
+      };
     }),
 
   saveLiftSession: (data) => {
-    const s: LiftSession = { ...data, id: `lift_${Date.now()}`, date: new Date().toISOString() };
+    const s: LiftSession = { ...data, id: Crypto.randomUUID(), date: now() };
     set((state) => ({ liftSessions: [s, ...state.liftSessions] }));
+    save(s.id, () => tracking.saveLift(s));
     return s;
   },
 
   saveMoveActivity: (data) => {
-    const a: MoveActivity = { ...data, id: `move_${Date.now()}`, date: new Date().toISOString() };
+    const a: MoveActivity = { ...data, id: Crypto.randomUUID(), date: now() };
     set((state) => ({ moveActivities: [a, ...state.moveActivities] }));
+    save(a.id, () => tracking.saveMove(a));
     return a;
   },
 
   saveFoodMeal: (data) => {
-    const m: LoggedMeal = { ...data, id: `meal_${Date.now()}`, date: new Date().toISOString() };
+    const m: LoggedMeal = { ...data, id: Crypto.randomUUID(), date: now() };
     set((state) => ({ foodMeals: [m, ...state.foodMeals] }));
+    save(m.id, () => tracking.saveMeal(m));
     return m;
   },
 
-  saveProgram: (prog) =>
-    set((state) => ({ savedPrograms: [prog, ...state.savedPrograms.filter((p) => p.id !== prog.id)] })),
+  saveProgram: (prog) => {
+    set((state) => ({ savedPrograms: [prog, ...state.savedPrograms.filter((p) => p.id !== prog.id)] }));
+    save(`program:${prog.id}`, () => tracking.saveProgram(prog));
+  },
 
-  updateBiometrics: (bio, targets) =>
+  updateBiometrics: (bio, targets) => {
     set((state) => ({
       userBiometrics: { ...state.userBiometrics, ...bio },
       hasSetBiometrics: true,
       dailyTargets: targets ? { ...state.dailyTargets, ...targets } : state.dailyTargets,
-    })),
+    }));
+    const { userBiometrics, dailyTargets } = get();
+    save("metrics", () => tracking.saveMetrics({ ...userBiometrics, targets: dailyTargets }));
+  },
 
-  deleteFoodMeal: (id) => set((state) => ({ foodMeals: state.foodMeals.filter((m) => m.id !== id) })),
-  clearFoodMeals: () => set({ foodMeals: [] }),
-  addHydration: (liters) =>
-    set((state) => ({ hydrationLiters: Math.min(6, Math.max(0, +(state.hydrationLiters + liters).toFixed(2))) })),
+  deleteFoodMeal: (id) => {
+    set((state) => ({ foodMeals: state.foodMeals.filter((m) => m.id !== id) }));
+    save(`delete:${id}`, () => tracking.deleteMeals([id]));
+  },
+  /** Clears the meals of the day passed in (today's diary). */
+  clearFoodMeals: (ids) => {
+    set((state) => ({ foodMeals: state.foodMeals.filter((m) => !ids.includes(m.id)) }));
+    if (ids.length > 0) save(`delete:${ids.join(",")}`, () => tracking.deleteMeals(ids));
+  },
+  addHydration: (liters) => {
+    const before = get().hydrationLiters;
+    const after = Math.min(6, Math.max(0, +(before + liters).toFixed(2)));
+    if (after <= before) return;
+    set({ hydrationLiters: after });
+    const id = Crypto.randomUUID();
+    const at = now();
+    save(id, () => tracking.addWater(id, +(after - before).toFixed(2), at));
+  },
 }));

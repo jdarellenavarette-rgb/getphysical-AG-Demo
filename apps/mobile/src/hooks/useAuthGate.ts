@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { AppState } from "react-native";
 import { getSupabase } from "../lib/supabase";
 import { pendingAccountStep } from "../services/authService";
 
@@ -21,6 +22,8 @@ export function useAuthGate() {
     const { data } = await supabase.auth.getSession();
     if (!data.session) return setState("signed_out");
     const step = await pendingAccountStep();
+    // Offline: a signed-in person keeps the screen they had (the app itself on a cold start).
+    if (step === "unknown") return setState((prev) => (prev === "loading" || prev === "signed_out" ? "ready" : prev));
     setState(step === "profile" ? "needs_profile" : step === "terms" ? "needs_terms" : "ready");
   }, []);
 
@@ -32,7 +35,14 @@ export function useAuthGate() {
       // Token refresh failures surface as SIGNED_OUT; drafts live in local stores and survive.
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") void evaluate();
     });
-    return () => data.subscription.unsubscribe();
+    // Back in the foreground: check again, in case the last check was made offline.
+    const foreground = AppState.addEventListener("change", (next) => {
+      if (next === "active") void evaluate();
+    });
+    return () => {
+      data.subscription.unsubscribe();
+      foreground.remove();
+    };
   }, [evaluate]);
 
   return { state, refresh: evaluate };

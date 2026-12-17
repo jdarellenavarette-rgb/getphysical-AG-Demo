@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { hasAcceptedCurrentTerms, LEGAL_VERSION, legalAcceptanceRowSchema, type ProfileSetupInput } from "sodia-core";
+import { markSignOutRequested } from "../lib/signOutIntent";
 import { getSupabase } from "../lib/supabase";
 
 export type AuthResult = { ok: true } | { ok: false; message: string; field?: "email" | "code" | "username" };
@@ -36,17 +37,19 @@ function consentNotInstalled(error: { code?: string; message: string }): boolean
 /**
  * What the signed-in user still has to do before using the app: finish their profile (name,
  * username, date of birth), or accept the current Terms of Service and Privacy Notice.
+ * "unknown" when the check could not be made (no connection): the caller keeps what it knew.
  */
-export async function pendingAccountStep(): Promise<"profile" | "terms" | null> {
+export async function pendingAccountStep(): Promise<"profile" | "terms" | "unknown" | null> {
   const supabase = client();
   const [profile, acceptances] = await Promise.all([
     supabase.rpc("get_my_profile"),
     supabase.rpc("my_legal_acceptances"),
   ]);
-  if (profile.error || !profile.data) return "profile";
+  if (profile.error) return "unknown";
+  if (!profile.data) return "profile";
   const data = profile.data;
   if (!data.username || !data.dob || !data.first_name) return "profile";
-  if (acceptances.error) return consentNotInstalled(acceptances.error) ? null : "terms";
+  if (acceptances.error) return consentNotInstalled(acceptances.error) ? null : "unknown";
   const rows = z.array(legalAcceptanceRowSchema).safeParse(acceptances.data ?? []);
   return rows.success && hasAcceptedCurrentTerms(rows.data) ? null : "terms";
 }
@@ -103,6 +106,7 @@ export async function completeProfile(input: ProfileSetupInput): Promise<AuthRes
 }
 
 export async function signOut(): Promise<void> {
+  markSignOutRequested();
   const supabase = getSupabase();
   if (supabase) {
     await supabase.auth.signOut();

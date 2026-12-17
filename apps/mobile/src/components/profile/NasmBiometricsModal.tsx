@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { X, Calculator, Check } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
+import { bodyMetricsSchema } from "sodia-core";
 import { useTrackingStore } from "../../store/trackingStore";
 import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
 import { useSwipeDownToClose } from "../../hooks/useDismissGestures";
@@ -67,6 +68,21 @@ export function NasmBiometricsModal({ visible, onClose }: NasmBiometricsModalPro
   const bmi = +(numWeight / Math.pow(numHeight / 100, 2)).toFixed(1);
 
   const handleSave = () => {
+    const checked = bodyMetricsSchema.safeParse({
+      age: numAge,
+      gender,
+      heightCm: numHeight,
+      weightKg: numWeight,
+      activityLevel: activity,
+      goal,
+      bmr: Math.max(0, bmr),
+      tdee: Math.max(0, tdee),
+      bmi,
+    });
+    if (!checked.success) {
+      Alert.alert("Check your details", "Age 13 to 120, height 50 to 272 cm, weight 20 to 400 kg.");
+      return;
+    }
     updateBiometrics(
       { age: numAge, gender, heightCm: numHeight, weightKg: numWeight, activityLevel: activity, goal, bmr, tdee, bmi },
       {

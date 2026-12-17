@@ -81,7 +81,8 @@ export function MoveTrackerView() {
             const nextPt: [number, number] = [lat, lng];
             setCurrentCoords(nextPt);
             setRoute((prev) => [...prev, nextPt]);
-            setDistanceKm((d) => +(d + movedKm).toFixed(2));
+            // Keep the full sum; rounding every few metres lost distance. Rounded only for display.
+            setDistanceKm((d) => d + movedKm);
           }
         },
       )
@@ -134,7 +135,7 @@ export function MoveTrackerView() {
       sport: selectedSport,
       title: `${activeSportObj.label} Session`,
       durationSeconds: seconds,
-      distanceKm,
+      distanceKm: +distanceKm.toFixed(3),
       paceMinKm: formatPace(),
       avgSpeedKmH: +(distanceKm / (seconds / 3600 || 1)).toFixed(1),
       caloriesBurned: calBurned,

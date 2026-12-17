@@ -1232,6 +1232,40 @@ export type Database = {
           },
         ]
       }
+      facility_audit_log: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          details: Json
+          facility_id: string
+          id: number
+          label: string | null
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          details?: Json
+          facility_id: string
+          id?: never
+          label?: string | null
+          subject: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          details?: Json
+          facility_id?: string
+          id?: never
+          label?: string | null
+          subject?: string
+        }
+        Relationships: []
+      }
       facility_automations: {
         Row: {
           body: string
@@ -3184,6 +3218,18 @@ export type Database = {
           rating: number
           registry_type: Database["public"]["Enums"]["registry_type"]
           slug: string
+        }[]
+      }
+      facility_activity: {
+        Args: { p_before?: number; p_facility_id: string; p_limit?: number }
+        Returns: {
+          action: string
+          actor_name: string
+          created_at: string
+          details: Json
+          id: number
+          label: string
+          subject: string
         }[]
       }
       facility_scan_summary: {

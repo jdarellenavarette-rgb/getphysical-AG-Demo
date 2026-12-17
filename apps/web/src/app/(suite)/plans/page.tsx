@@ -57,8 +57,8 @@ export default async function PlansPage({
       {payouts?.state === "NOT_SET_UP" && (
         <div className="mb-6">
           <Notice tone="warning" role="note">
-            Online payments are under construction. Your {planWord}s are saved and people can see them, but nobody can
-            pay in the app yet; take payment as you do today.{" "}
+            Paying in the app is coming soon. Your {planWord}s are saved and people can see them, but nobody can pay in
+            the app yet; take payment as you do today.{" "}
             <Link href="/payouts" className="font-semibold underline">
               How payments will work
             </Link>

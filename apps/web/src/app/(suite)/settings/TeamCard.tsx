@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { UserPlus } from "lucide-react";
 import { ActionButton } from "../../../components/ui/action-button";
 import { ActionForm } from "../../../components/ui/action-form";
@@ -165,6 +166,12 @@ export function TeamCard({
               Front desk and coaches run check-in, members, schedule and the inbox. Admins also see prices, payouts and
               sales, and can manage the team. Someone invited by email who has no account yet joins when they create
               one.
+            </p>
+            <p className="text-sm">
+              <Link href="/settings/activity" className="font-semibold underline underline-offset-4">
+                See what the team has changed
+              </Link>
+              <span className="text-muted-foreground"> — prices, passes, payments, members and the team itself.</span>
             </p>
           </div>
         ) : (

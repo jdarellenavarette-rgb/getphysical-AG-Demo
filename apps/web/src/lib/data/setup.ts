@@ -81,15 +81,20 @@ async function gymSetup(facilityId: string): Promise<StepDefinition[]> {
       action: "Create a plan",
       done: (plans.count ?? 0) > 0,
     },
-    {
-      id: "payouts",
-      optional: true,
-      title: "Set up payouts",
-      description: "Members can only buy once you can be paid.",
-      href: "/payouts",
-      action: "Set up payouts",
-      done: payoutsReady,
-    },
+    // Offered only while it can be done: paying in the app is not open to every business yet.
+    ...(payoutsReady || mode.data === "sandbox"
+      ? [
+          {
+            id: "payouts",
+            optional: true,
+            title: "Set up payouts",
+            description: "Members can only buy once you can be paid.",
+            href: "/payouts",
+            action: "Set up payouts",
+            done: payoutsReady,
+          },
+        ]
+      : []),
     {
       id: "member",
       title: "Add your first member",

@@ -1,4 +1,4 @@
-import { ArrowRight, Construction } from "lucide-react";
+import { ArrowRight, Clock } from "lucide-react";
 import { WORKSPACES } from "sodia-core";
 import { Badge } from "../../../components/ui/badge";
 import { MayaMark } from "../../../components/ui/brand";
@@ -13,9 +13,9 @@ export const metadata = { title: "Payouts" };
 
 const STATE_COPY: Record<PayoutState, { label: string; tone: "success" | "warning" | "neutral"; text: string }> = {
   NOT_SET_UP: {
-    label: "Under construction",
+    label: "Coming soon",
     tone: "warning",
-    text: "Online payments are being built. What you sell is saved and people can see it in the GetPhysical app, but nobody can pay in the app yet. Keep taking payment the way you do today.",
+    text: "Paying in the app is coming soon. What you sell is saved and people can see it in the GetPhysical app, but nobody can pay there yet. Keep taking payment the way you do today, and record it at the desk so your sales stay complete.",
   },
   TEST_MODE: {
     label: "Test mode",
@@ -74,7 +74,7 @@ export default async function PayoutsPage() {
             <CardHeader>
               <CardTitle>Status</CardTitle>
               <Badge tone={copy.tone}>
-                {status.state === "NOT_SET_UP" && <Construction size={14} aria-hidden className="mr-1" />}
+                {status.state === "NOT_SET_UP" && <Clock size={14} aria-hidden className="mr-1" />}
                 {copy.label}
               </Badge>
             </CardHeader>

@@ -3126,6 +3126,16 @@ export type Database = {
           slug: string
         }[]
       }
+      facility_scan_summary: {
+        Args: {
+          p_facility_id: string
+          p_previous_start: string
+          p_range_start: string
+          p_since: string
+          p_today_start: string
+        }
+        Returns: Json
+      }
       facility_classes: {
         Args: { p_facility_id: string; p_from: string; p_to: string }
         Returns: {

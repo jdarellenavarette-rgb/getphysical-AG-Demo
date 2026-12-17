@@ -1683,10 +1683,11 @@ export type Database = {
           accepted_by: string | null
           cancelled_at: string | null
           created_at: string
-          email: string
+          email: string | null
           facility_id: string
           id: string
           invited_by: string | null
+          invited_user: string | null
           role: Database["public"]["Enums"]["facility_role"]
         }
         ComputedFields: never
@@ -1695,10 +1696,11 @@ export type Database = {
           accepted_by?: string | null
           cancelled_at?: string | null
           created_at?: string
-          email: string
+          email?: string | null
           facility_id: string
           id?: string
           invited_by?: string | null
+          invited_user?: string | null
           role: Database["public"]["Enums"]["facility_role"]
         }
         Update: {
@@ -1706,10 +1708,11 @@ export type Database = {
           accepted_by?: string | null
           cancelled_at?: string | null
           created_at?: string
-          email?: string
+          email?: string | null
           facility_id?: string
           id?: string
           invited_by?: string | null
+          invited_user?: string | null
           role?: Database["public"]["Enums"]["facility_role"]
         }
         Relationships: [
@@ -2848,6 +2851,10 @@ export type Database = {
         Args: { p_contact_id: string; p_is_me: boolean }
         Returns: string
       }
+      add_member_by_username: {
+        Args: { p_facility_id: string; p_username: string }
+        Returns: Json
+      }
       add_facility_staff: {
         Args: {
           p_facility_id: string
@@ -3481,6 +3488,18 @@ export type Database = {
           username: string
         }[]
       }
+      my_staff_invitations: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          business_kind: Database["public"]["Enums"]["business_kind"]
+          facility_id: string
+          facility_name: string
+          invite_id: string
+          invited_at: string
+          invited_by_name: string
+          role: Database["public"]["Enums"]["facility_role"]
+        }[]
+      }
       my_contact_suggestions: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -3714,6 +3733,10 @@ export type Database = {
       transfer_facility_ownership: {
         Args: { p_facility_id: string; p_new_owner: string }
         Returns: undefined
+      }
+      respond_staff_invite: {
+        Args: { p_accept: boolean; p_invite_id: string }
+        Returns: string
       }
       set_problem_report_status: {
         Args: {

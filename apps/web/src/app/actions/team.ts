@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requireSuiteSession } from "../../lib/active-facility";
 import { describeDbError, type ActionResult, type FormState } from "../../lib/form-state";
 import { createServerSupabase } from "../../lib/supabase/server";
+import { selectFacility } from "./facility";
 
 const KNOWN = {
   USER_NOT_FOUND: "No GetPhysical account has that username. Ask them to check it in their app.",
@@ -41,7 +42,7 @@ export async function addTeamMember(_prev: FormState, formData: FormData): Promi
 
   const email = z.string().email().safeParse(parsed.data.who);
   if (email.success) {
-    const { data, error } = await supabase.rpc("invite_facility_staff", {
+    const { error } = await supabase.rpc("invite_facility_staff", {
       p_facility_id: active.id,
       p_email: email.data,
       p_role: parsed.data.role,
@@ -52,21 +53,12 @@ export async function addTeamMember(_prev: FormState, formData: FormData): Promi
         message: describeDbError(error, KNOWN, "We couldn't invite that person. Please retry."),
       };
     }
-    const result = z
-      .discriminatedUnion("status", [
-        z.object({ status: z.literal("ADDED"), name: z.string() }),
-        z.object({ status: z.literal("INVITED"), email: z.string() }),
-      ])
-      .safeParse(data);
     revalidatePath("/settings");
-    if (result.success && result.data.status === "INVITED") {
-      return {
-        status: "success",
-        message: `Invitation saved. Ask them to create a GetPhysical account with ${result.data.email}; they join as ${roleWords} as soon as they confirm that address.`,
-      };
-    }
-    const name = result.success && result.data.status === "ADDED" ? result.data.name : "They";
-    return { status: "success", message: `${name} can now sign in here as ${roleWords}.` };
+    // The answer is the same whether or not the address has an account, so it reveals nothing.
+    return {
+      status: "success",
+      message: `Invitation saved. ${email.data} joins as ${roleWords} once they accept it in the Business Suite, or, without an account yet, once they create one with that address and confirm it.`,
+    };
   }
 
   const username = parsed.data.who.replace(/^@/, "");
@@ -89,10 +81,16 @@ export async function addTeamMember(_prev: FormState, formData: FormData): Promi
       ),
     };
   }
-  const result = z.object({ name: z.string() }).safeParse(data);
+  const result = z.object({ status: z.enum(["INVITED", "UPDATED"]), name: z.string() }).safeParse(data);
   const name = result.success ? result.data.name : "They";
   revalidatePath("/settings");
-  return { status: "success", message: `${name} can now sign in here as ${roleWords}.` };
+  if (result.success && result.data.status === "UPDATED") {
+    return { status: "success", message: `${name} is now ${roleWords}.` };
+  }
+  return {
+    status: "success",
+    message: `Invitation sent to ${name}. They join as ${roleWords} once they accept it when they sign in to the Business Suite.`,
+  };
 }
 
 /** Withdraw an invitation by email that has not been taken up. */
@@ -161,4 +159,32 @@ export async function changeTeamRole(userId: string, _prev: FormState, formData:
   if (data.length === 0)
     return { status: "error", message: "Only the owner or an admin can change roles, and not the owner's." };
   return { status: "success", message: `Now ${ROLE_WORDS[role.data]}.` };
+}
+
+const inviteIdSchema = z.string().uuid();
+
+/** The invited person accepts (joins that business's team) or declines an invitation. */
+export async function respondToStaffInvite(inviteId: string, accept: boolean): Promise<ActionResult> {
+  const id = inviteIdSchema.safeParse(inviteId);
+  if (!id.success) return { ok: false, message: "That invitation is no longer open." };
+  const supabase = await createServerSupabase();
+  const { data: invites } = await supabase.rpc("my_staff_invitations");
+  const invite = (invites ?? []).find((row) => row.invite_id === id.data);
+  const { error } = await supabase.rpc("respond_staff_invite", { p_invite_id: id.data, p_accept: accept });
+  if (error) {
+    return {
+      ok: false,
+      message: describeDbError(
+        error,
+        { INVITE_NOT_FOUND: "That invitation is no longer open." },
+        "We couldn't answer that invitation. Please retry.",
+      ),
+    };
+  }
+  if (accept && invite) {
+    // Open the business they just joined.
+    await selectFacility(invite.facility_id);
+  }
+  revalidatePath("/", "layout");
+  return { ok: true, message: accept ? "You're on the team." : "Invitation declined." };
 }

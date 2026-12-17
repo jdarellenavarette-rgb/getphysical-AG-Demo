@@ -6,6 +6,8 @@ import { signOut } from "../actions/auth";
 import { reopenBusiness } from "../actions/facility";
 import { BusinessAction } from "../(suite)/settings/BusinessActions";
 import { CreateFacilityForm } from "./CreateFacilityForm";
+import { StaffInvitations } from "../../components/team/StaffInvitations";
+import { loadMyInvitations } from "../../lib/data/invitations";
 
 export const metadata = { title: "Open a business" };
 export const dynamic = "force-dynamic";
@@ -17,11 +19,15 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
   // Someone who already runs a business comes here on purpose to open another one.
   const adding = Boolean(session.active) && (await searchParams).new === "1";
   if (session.active && !adding) redirect("/");
+  const invitations = await loadMyInvitations();
 
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
       <div className="w-full max-w-xl">
         <BrandMark size="lg" tagline className="mb-8" />
+        <div className="mb-5">
+          <StaffInvitations invitations={invitations} />
+        </div>
         <section className="rounded-3xl border border-border bg-card p-7 shadow-sm sm:p-9">
           <p className="text-sm font-semibold tracking-wide text-primary uppercase">
             {adding ? "Another business" : "Step 1 of 2"}

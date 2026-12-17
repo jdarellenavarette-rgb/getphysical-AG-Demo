@@ -119,9 +119,11 @@ export function activityHeadline(entry: ActivityEntry): string {
     if (closed) return closed[1] ? "Closed the business" : "Reopened the business";
   }
   if (subject === "facility_staff_invites") {
-    if (action === "INSERT") return "Invited a teammate by email";
-    if ("cancelled_at" in details) return "Withdrew a team invitation";
+    if (action === "INSERT") return details.email ? "Invited a teammate by email" : "Invited a teammate";
+    if ("accepted_at" in details) return "Accepted a team invitation";
+    if ("cancelled_at" in details) return "Withdrew or declined a team invitation";
   }
+  if (subject === "facility_staff" && action === "INSERT") return "Joined the team";
   if (subject === "desk_payments" && action === "INSERT") {
     return details.reverses ? "Reversed a desk payment" : "Took a desk payment";
   }

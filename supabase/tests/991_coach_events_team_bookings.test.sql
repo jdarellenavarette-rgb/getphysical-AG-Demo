@@ -14,8 +14,13 @@ values ('fac_e2e', auth.uid(), 'Court House', 'COMMUNITY', 'Sports club');
 
 -- ------------------------------------------------------------------- team
 select tests.ok(
-  (public.add_facility_staff('fac_e2e', '@frontdesk', 'STAFF') ->> 'role') = 'STAFF',
-  'an owner adds a team member by username');
+  (public.add_facility_staff('fac_e2e', '@frontdesk', 'STAFF') ->> 'status') = 'INVITED',
+  'an owner invites a team member by username');
+select tests.ok(not exists (select 1 from public.facility_staff where facility_id = 'fac_e2e'
+                             and user_id = 'ee000000-0000-0000-0000-0000000000a2'),
+  'they are not on the team until they accept');
+select tests.ok(tests.join_team('ee000000-0000-0000-0000-0000000000a2') = 1, 'the invited person accepts');
+select tests.act_as('ee000000-0000-0000-0000-0000000000a1');
 select tests.throws($$select public.add_facility_staff('fac_e2e', 'nobody.here', 'STAFF')$$,
   'USER_NOT_FOUND', 'an unknown username is reported');
 select tests.throws($$select public.add_facility_staff('fac_e2e', 'frontdesk', 'OWNER')$$,

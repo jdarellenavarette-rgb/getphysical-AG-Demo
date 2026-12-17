@@ -14,6 +14,8 @@ insert into public.facilities (id, owner_id, name, registry_type, category, busi
 values ('fac_claim', auth.uid(), 'Claim Gym', 'COMMERCIAL', 'Gym', 'GYM', 14.55, 121.02),
        ('fac_other', auth.uid(), 'Other Gym', 'COMMERCIAL', 'Gym', 'GYM', 14.55, 121.02);
 select public.add_facility_staff('fac_claim', 'desk_dina', 'STAFF');
+select tests.join_team('6e000000-0000-0000-0000-0000000000a4');
+select tests.act_as('6e000000-0000-0000-0000-0000000000a1');
 select tests.reset_actor();
 insert into public.facility_imported_members (id, facility_id, full_name, email, phone, plan_name, notes)
 values ('6e000000-0000-0000-0000-00000000c001', 'fac_claim', 'Jo Rivera', null, '0917 000 0001', 'Monthly', 'pays cash'),

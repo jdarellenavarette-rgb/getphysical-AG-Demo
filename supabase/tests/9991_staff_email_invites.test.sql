@@ -12,15 +12,34 @@ values ('fac_invite', auth.uid(), 'Inviting Gym', 'COMMERCIAL', 'Gym', 'GYM', 14
 
 -- ------------------------------------------------- someone who already has an account
 select tests.ok(
-  public.invite_facility_staff('fac_invite', ' Dara@Example.test ', 'STAFF') ->> 'status' = 'ADDED',
-  'an address that already has an account is added at once, whatever its capitals');
+  public.invite_facility_staff('fac_invite', ' Dara@Example.test ', 'STAFF') ->> 'status' = 'INVITED',
+  'an address that has an account gets the same answer as one that has none');
+select tests.ok(
+  not exists (select 1 from public.facility_staff
+               where facility_id = 'fac_invite' and user_id = '1d000000-0000-0000-0000-0000000000a2'),
+  'they are not on the team until they accept');
+select tests.act_as('1d000000-0000-0000-0000-0000000000a3');
+select tests.ok((select count(*) = 0 from public.my_staff_invitations()), 'nobody else sees the invitation');
+select tests.throws(
+  $$select public.respond_staff_invite((select id from public.facility_staff_invites limit 1), true)$$,
+  '%', 'nobody else can accept it');
+select tests.act_as('1d000000-0000-0000-0000-0000000000a2');
+select tests.ok(
+  (select count(*) = 1 and bool_and(facility_name = 'Inviting Gym' and role = 'STAFF' and invited_by_name = 'Owner Opal')
+     from public.my_staff_invitations()),
+  'the invited person sees who invited them, to which business and as what, whatever the capitals');
+select tests.ok(
+  public.respond_staff_invite((select invite_id from public.my_staff_invitations()), true) = 'ACCEPTED',
+  'they accept');
 select tests.ok(
   exists (select 1 from public.facility_staff
            where facility_id = 'fac_invite' and user_id = '1d000000-0000-0000-0000-0000000000a2' and role = 'STAFF'),
   'they are on the team with the chosen role');
 select tests.ok(
-  not exists (select 1 from public.facility_staff_invites where facility_id = 'fac_invite'),
+  not exists (select 1 from public.facility_staff_invites where facility_id = 'fac_invite'
+               and accepted_at is null and cancelled_at is null),
   'nothing is left waiting for them');
+select tests.act_as('1d000000-0000-0000-0000-0000000000a1');
 
 -- ------------------------------------------------- someone who has no account yet
 select tests.ok(

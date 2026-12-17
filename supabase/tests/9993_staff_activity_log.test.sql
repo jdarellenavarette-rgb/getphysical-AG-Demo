@@ -13,11 +13,14 @@ values ('fac_log', auth.uid(), 'Logged Gym', 'COMMERCIAL', 'Gym', 'GYM', 14.55, 
 
 -- ------------------------------------------------- what gets written
 select public.add_facility_staff('fac_log', 'desk_dev', 'STAFF');
+select tests.join_team('1f000000-0000-0000-0000-0000000000a2');
+select tests.act_as('1f000000-0000-0000-0000-0000000000a1');
 select tests.ok(
   exists (select 1 from public.facility_audit_log
            where facility_id = 'fac_log' and subject = 'facility_staff' and action = 'INSERT'
-             and actor_id = auth.uid() and label = 'Desk Dev' and details ->> 'role' = 'STAFF'),
-  'adding a teammate is logged with who was added and their role');
+             and actor_id = '1f000000-0000-0000-0000-0000000000a2' and label = 'Desk Dev'
+             and details ->> 'role' = 'STAFF'),
+  'joining the team is logged with who joined and their role');
 
 insert into public.facility_products (id, facility_id, name, kind, price_php, duration_days)
 values ('1f000000-0000-0000-0000-00000000d001', 'fac_log', 'Day Pass', 'PASS', 100, 1);
@@ -79,8 +82,8 @@ select tests.throws(
 
 -- ------------------------------------------------- who can read it
 select tests.ok(
-  (select count(*) = 6 from public.facility_activity('fac_log')),
-  'the owner reads every entry, starting with opening the business');
+  (select count(*) = 8 from public.facility_activity('fac_log')),
+  'the owner reads every entry, starting with opening the business (inviting, joining and the invitation being accepted are three)');
 select tests.ok(
   (select actor_name = 'Owner Odette' and subject = 'facility_products' and action = 'DELETE'
      from public.facility_activity('fac_log', null, 1)),

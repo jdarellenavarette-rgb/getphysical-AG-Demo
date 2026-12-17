@@ -32,7 +32,7 @@ const TICK_MS = 100;
 export function StoryViewerModal({ visible, initialStoryId, onClose, onTapLocationTag }: StoryViewerModalProps) {
   const insets = useSafeAreaInsets();
   const { userStory, profile } = useEcosystemStore();
-  const { ensureThread, sendMessage } = useCrmMessagingStore();
+  const { openDirectThread, sendMessage } = useCrmMessagingStore();
   const [activeStoryIdx, setActiveStoryIdx] = useState(0);
   const [progress, setProgress] = useState(0);
   const [replyText, setReplyText] = useState("");
@@ -93,18 +93,12 @@ export function StoryViewerModal({ visible, initialStoryId, onClose, onTapLocati
 
   /** Replies and reactions are real direct messages to the story's author. */
   const sendToAuthor = (text: string) => {
-    if (!current) return;
-    const thread = ensureThread({
-      id: `thread_${current.id}`,
-      name: current.name,
-      avatar: current.avatar,
-      lastMessage: "",
-      timeAgo: "",
-      unreadCount: 0,
-      type: "direct",
+    if (!current?.authorId) return;
+    const name = current.name;
+    void openDirectThread({ userId: current.authorId, name, avatar: current.avatar }).then(async (thread) => {
+      const sent = thread ? await sendMessage(thread.id, text) : false;
+      setSentNote(sent ? `Sent to ${name}` : (useCrmMessagingStore.getState().lastError ?? "Not sent. Please retry."));
     });
-    void sendMessage(thread.id, text);
-    setSentNote(`Sent to ${current.name}`);
   };
 
   const handleReply = () => {

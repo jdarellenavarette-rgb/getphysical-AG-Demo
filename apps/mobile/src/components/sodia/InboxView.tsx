@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Search, ArrowLeft } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
@@ -30,7 +30,7 @@ export function InboxView({ onBack, onSelectThread }: InboxViewProps) {
   const { colors } = useThemeStore();
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { threads, markThreadAsRead } = useCrmMessagingStore();
+  const { threads, markThreadAsRead, syncState, refreshInbox } = useCrmMessagingStore();
 
   const filteredThreads = threads.filter((t) =>
     searchQuery.trim() === ""
@@ -82,11 +82,26 @@ export function InboxView({ onBack, onSelectThread }: InboxViewProps) {
 
       {/* THREADS LIST */}
       <ScrollView style={styles.threadList} showsVerticalScrollIndicator={false}>
-        {filteredThreads.length === 0 && (
+        {syncState === "error" && (
+          <View style={styles.syncNote}>
+            <Text style={[styles.emptyText, { color: colors.textMuted, paddingVertical: 0 }]}>
+              Couldn't load your messages. Check your connection.
+            </Text>
+            <TouchableOpacity onPress={() => void refreshInbox()} accessibilityRole="button" style={styles.retryBtn}>
+              <Text style={styles.retryText}>Retry</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+        {syncState === "loading" && threads.length === 0 && (
+          <ActivityIndicator style={{ marginTop: 32 }} color="#E11D48" />
+        )}
+        {syncState !== "loading" && syncState !== "error" && filteredThreads.length === 0 && (
           <Text style={[styles.emptyText, { color: colors.textMuted }]}>
             {searchQuery.trim()
               ? `No conversations match "${searchQuery.trim()}".`
-              : "No messages yet. Message someone from their profile to start a conversation."}
+              : syncState === "signed_out"
+                ? "Sign in to send and receive messages."
+                : "No messages yet. Message someone from their profile to start a conversation."}
           </Text>
         )}
         {filteredThreads.map((t) => (
@@ -135,6 +150,9 @@ export function InboxView({ onBack, onSelectThread }: InboxViewProps) {
 }
 
 const styles = StyleSheet.create({
+  syncNote: { alignItems: "center", gap: 10, paddingVertical: 24 },
+  retryBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, backgroundColor: "#E11D48" },
+  retryText: { color: "#FFFFFF", fontWeight: "800", fontSize: 13 },
   emptyText: { textAlign: "center", fontSize: 13, lineHeight: 19, paddingVertical: 40, paddingHorizontal: 32 },
   container: { flex: 1 },
   header: {

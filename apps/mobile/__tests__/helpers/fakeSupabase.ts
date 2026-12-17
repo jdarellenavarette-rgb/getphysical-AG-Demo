@@ -1,7 +1,7 @@
 /**
  * A stand-in for the Supabase client that records what the app asks for and
  * answers from canned rows, so the member ↔ venue flows can be exercised
- * without a network. It applies `eq`, `in`, `gt`, `gte`, `lt`, `lte`, `is` and `not like` filters (times compared as times), and inserts, updates and deletes rows, like PostgREST does.
+ * without a network. It applies `eq`, `in`, `gt`, `gte`, `lt`, `lte`, `is` and `not like` filters (times compared as times), and inserts, upserts, updates and deletes rows, like PostgREST does.
  */
 type Row = Record<string, unknown>;
 type Reply = { data: unknown; error: { message: string; code?: string } | null };
@@ -38,6 +38,29 @@ function likeToRegExp(pattern: string): RegExp {
   return new RegExp(`^${source}$`);
 }
 
+/** What an insert answers; `.select().single()` returns the new row, as PostgREST does. */
+class Inserted implements PromiseLike<Reply> {
+  private returning = false;
+  constructor(
+    private readonly reply: Reply,
+    private readonly row: Row | null = null,
+  ) {}
+  select() {
+    this.returning = true;
+    return this;
+  }
+  single() {
+    return this;
+  }
+  then<A = Reply, B = never>(
+    onfulfilled?: ((value: Reply) => A | PromiseLike<A>) | null,
+    onrejected?: ((reason: unknown) => B | PromiseLike<B>) | null,
+  ): PromiseLike<A | B> {
+    const reply = this.returning && !this.reply.error ? { data: this.row, error: null } : this.reply;
+    return Promise.resolve(reply).then(onfulfilled, onrejected);
+  }
+}
+
 class FakeQuery implements PromiseLike<Reply> {
   private readonly query: RecordedQuery;
   private single = false;
@@ -60,13 +83,25 @@ class FakeQuery implements PromiseLike<Reply> {
   /** Adds a row, like an INSERT. Fails with a unique-violation code when an identical row exists. */
   insert(values: Record<string, unknown>) {
     const failure = this.backend.failing[this.query.table];
-    if (failure) return Promise.resolve<Reply>({ data: null, error: { message: failure } });
+    if (failure) return new Inserted({ data: null, error: { message: failure } });
     const rows = (this.backend.tables[this.query.table] ??= []);
     const duplicate = rows.some((row) => Object.entries(values).every(([key, value]) => row[key] === value));
-    if (!duplicate) rows.push({ user_id: this.backend.userId, ...values });
-    return Promise.resolve<Reply>(
-      duplicate ? { data: null, error: { message: "duplicate key", code: "23505" } } : { data: null, error: null },
+    if (duplicate) return new Inserted({ data: null, error: { message: "duplicate key", code: "23505" } });
+    const row: Row = { user_id: this.backend.userId, ...values };
+    rows.push(row);
+    // The database fills in the id and time; only the returned copy shows them here.
+    return new Inserted(
+      { data: null, error: null },
+      { id: `row-${rows.length}`, created_at: new Date().toISOString(), ...row },
     );
+  }
+  /** Adds or replaces the row with the same id, like an UPSERT. */
+  upsert(values: Record<string, unknown>) {
+    const failure = this.backend.failing[this.query.table];
+    if (failure) return Promise.resolve<Reply>({ data: null, error: { message: failure } });
+    const rows = (this.backend.tables[this.query.table] ?? []).filter((row) => row.id !== values.id);
+    this.backend.tables[this.query.table] = [...rows, { user_id: this.backend.userId, ...values }];
+    return Promise.resolve<Reply>({ data: null, error: null });
   }
   /** Removes the rows the filters match, like a DELETE. */
   delete() {

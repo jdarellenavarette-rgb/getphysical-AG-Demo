@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View, StyleSheet, StatusBar, Modal } from "react-native";
+import { View, StyleSheet, StatusBar, Modal, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HeaderBar } from "./components/common/HeaderBar";
 import { BottomBar, type MobileTab } from "./components/common/BottomBar";
@@ -59,7 +59,7 @@ export default function App() {
   const { facilities, isGuest } = useEcosystemStore();
   const { colors } = useThemeStore();
   const requireAccount = useRequireAccount();
-  const { initRealtimeSubscription, threads, ensureThread } = useCrmMessagingStore();
+  const { initRealtimeSubscription, threads, openDirectThread } = useCrmMessagingStore();
 
   // Subscribes to the user's inbox; the returned teardown removes the Realtime channel.
   useEffect(() => initRealtimeSubscription(), [initRealtimeSubscription]);
@@ -223,18 +223,14 @@ export default function App() {
         onClose={() => setSelectedAthlete(null)}
         onMessageAthlete={(ath) => {
           if (!requireAccount("send a message")) return;
-          setActiveChatThread(
-            ensureThread({
-              id: `thread_${ath.userId}`,
-              name: ath.name,
-              avatar: ath.avatar,
-              lastMessage: "",
-              timeAgo: "",
-              unreadCount: 0,
-              type: "direct",
-            }),
-          );
-          setIsInboxOpen(true);
+          void openDirectThread({ userId: ath.userId, name: ath.name, avatar: ath.avatar }).then((thread) => {
+            if (thread) {
+              setActiveChatThread(thread);
+              setIsInboxOpen(true);
+            } else {
+              Alert.alert("Couldn't open the chat", useCrmMessagingStore.getState().lastError ?? "Please retry.");
+            }
+          });
         }}
       />
 

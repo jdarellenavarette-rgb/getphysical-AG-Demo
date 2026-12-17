@@ -1,6 +1,7 @@
 import "server-only";
 import type { MemberStanding } from "sodia-core";
 import { createServerSupabase } from "../supabase/server";
+import { readAllPages } from "./all-pages";
 
 /** Someone a business knows who is not one of its members: a record without an account, or an app user who only signed up or booked. */
 export interface OtherPerson {
@@ -48,7 +49,9 @@ const MEMBER_STANDINGS = new Set<string>([
 /** Everyone the business knows, one entry per person: members, contacts, event sign-ups and people with bookings. */
 export async function loadPeople(facilityId: string): Promise<People> {
   const supabase = await createServerSupabase();
-  const { data, error } = await supabase.rpc("facility_people", { p_facility_id: facilityId });
+  const { data, error } = await readAllPages((from, to) =>
+    supabase.rpc("facility_people", { p_facility_id: facilityId }).order("person_key").range(from, to),
+  );
   if (error) throw new Error("Could not load your list.", { cause: error });
 
   const memberExtras = new Map<string, MemberExtras>();
@@ -91,7 +94,9 @@ export async function findPerson(
   key: string,
 ): Promise<{ name: string; userId: string | null; contactId: string | null } | null> {
   const supabase = await createServerSupabase();
-  const { data, error } = await supabase.rpc("facility_people", { p_facility_id: facilityId });
+  const { data, error } = await readAllPages((from, to) =>
+    supabase.rpc("facility_people", { p_facility_id: facilityId }).order("person_key").range(from, to),
+  );
   if (error) return null;
   const row = (data ?? []).find((person) => person.person_key === key);
   if (!row) return null;

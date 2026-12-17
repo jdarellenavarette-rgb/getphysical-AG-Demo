@@ -1,5 +1,6 @@
 import "server-only";
 import { createServerSupabase } from "../supabase/server";
+import { readAllPages } from "./all-pages";
 
 export type DeskKind = "BOOKING" | "CLASS" | "PACK" | "EVENT" | "PASS" | "OTHER";
 export type DeskMethod = "CASH" | "EWALLET" | "CARD" | "BANK" | "OTHER";
@@ -25,21 +26,19 @@ export function paidKey(refId: string, userId?: string | null): string {
   return `${refId}:${userId ?? ""}`;
 }
 
-/** Rows the database hands back per request; larger answers are read page by page. */
-const PAGE = 1000;
-
 /** What has been paid at the desk for each thing of one kind, net of reversals. */
 export async function loadDeskPaid(facilityId: string, kind: DeskKind): Promise<Map<string, number>> {
   const supabase = await createServerSupabase();
-  const paid = new Map<string, number>();
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await supabase
+  // Every entry, however many: read page by page in a fixed order.
+  const { data, error } = await readAllPages((from, to) =>
+    supabase
       .rpc("desk_paid", { p_facility_id: facilityId, p_kind: kind })
-      .range(from, from + PAGE - 1);
-    if (error) throw new Error("Could not load payments.", { cause: error });
-    for (const row of data ?? []) paid.set(paidKey(row.ref_id, row.user_id), Number(row.paid_php));
-    if ((data ?? []).length < PAGE) return paid;
-  }
+      .order("ref_id")
+      .order("user_id")
+      .range(from, to),
+  );
+  if (error) throw new Error("Could not load payments.", { cause: error });
+  return new Map(data.map((row) => [paidKey(row.ref_id, row.user_id), Number(row.paid_php)]));
 }
 
 export interface DeskPayment {

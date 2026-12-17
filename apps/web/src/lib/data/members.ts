@@ -2,6 +2,7 @@ import "server-only";
 import { memberDirectoryRowSchema, type MemberStanding } from "sodia-core";
 import { z } from "zod";
 import { createServerSupabase } from "../supabase/server";
+import { readAllPages } from "./all-pages";
 
 export interface MemberRow {
   userId: string;
@@ -33,7 +34,14 @@ export interface MemberList {
  */
 export async function loadMemberDirectory(facilityId: string): Promise<MemberRow[]> {
   const supabase = await createServerSupabase();
-  const { data, error } = await supabase.rpc("facility_member_directory", { p_facility_id: facilityId });
+  // Every member, however many: read page by page, newest first, ties broken by account.
+  const { data, error } = await readAllPages((from, to) =>
+    supabase
+      .rpc("facility_member_directory", { p_facility_id: facilityId })
+      .order("joined_at", { ascending: false, nullsFirst: false })
+      .order("user_id")
+      .range(from, to),
+  );
   if (error) throw new Error("Could not load members.", { cause: error });
   return z
     .array(memberDirectoryRowSchema)

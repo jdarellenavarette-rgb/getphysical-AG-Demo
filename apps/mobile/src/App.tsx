@@ -22,6 +22,7 @@ import { SettingsModal } from "./components/common/SettingsModal";
 import { MyVenuesModal } from "./components/profile/MyVenuesModal";
 import { MyCoachesModal } from "./components/profile/MyCoachesModal";
 import { EventsModal } from "./components/discover/EventsModal";
+import { ReportProblemModal } from "./components/common/ReportProblemModal";
 import { StaffQuickdashModal } from "./components/business/StaffQuickdashModal";
 import { CoachQuickdashModal } from "./components/business/CoachQuickdashModal";
 import { OrganizerMeetModal } from "./components/profile/OrganizerMeetModal";
@@ -57,6 +58,7 @@ export default function App() {
   const [isMyVenuesOpen, setIsMyVenuesOpen] = useState(false);
   const [isMyCoachesOpen, setIsMyCoachesOpen] = useState(false);
   const [isEventsOpen, setIsEventsOpen] = useState(false);
+  const [isReportOpen, setIsReportOpen] = useState(false);
 
   const { facilities, isGuest } = useEcosystemStore();
   const { colors } = useThemeStore();
@@ -205,9 +207,11 @@ export default function App() {
         onOpenOrganizer={() => setIsOrganizerOpen(true)}
         onOpenMyVenues={() => setIsMyVenuesOpen(true)}
         onOpenMyCoaches={() => setIsMyCoachesOpen(true)}
+        onReportProblem={() => setIsReportOpen(true)}
       />
       <MyCoachesModal visible={isMyCoachesOpen} onClose={() => setIsMyCoachesOpen(false)} />
       <EventsModal visible={isEventsOpen} onClose={() => setIsEventsOpen(false)} />
+      <ReportProblemModal visible={isReportOpen} onClose={() => setIsReportOpen(false)} />
       <MyVenuesModal
         visible={isMyVenuesOpen}
         onClose={() => setIsMyVenuesOpen(false)}

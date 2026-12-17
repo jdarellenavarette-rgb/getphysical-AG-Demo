@@ -317,6 +317,24 @@ test.describe("signed in", () => {
     await expect(entries.filter({ hasText: "Invited a teammate by email" })).toBeVisible();
   });
 
+  test("a problem can be reported, and the team's report inbox stays hidden", async () => {
+    await open("/");
+    await page.getByRole("link", { name: "Report a problem" }).click();
+    await expect(page.getByRole("heading", { name: "Report a problem" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Send to GetPhysical" }).click();
+    await expect(page.getByText("Choose what it's about")).toBeVisible();
+
+    await page.getByLabel("What is it about?").selectOption("BUG");
+    await page.getByLabel("What happened?").fill("The schedule page scrolls back to the top after saving.");
+    await page.getByRole("button", { name: "Send to GetPhysical" }).click();
+    await expect(page.getByText("Sent. Thank you.")).toBeVisible();
+
+    // The inbox is for the GetPhysical team only; anyone else is told it does not exist.
+    const response = await page.goto("/admin/reports");
+    expect(response?.status()).toBe(404);
+  });
+
   test("a section outside the workspace is not found", async () => {
     await open("/");
     const hrefs = await menu()

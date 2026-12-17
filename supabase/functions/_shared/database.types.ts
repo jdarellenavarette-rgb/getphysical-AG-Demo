@@ -3432,6 +3432,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      is_platform_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       leave_facility: { Args: { p_facility_id: string }; Returns: undefined }
       leave_team: { Args: { p_facility_id: string }; Returns: undefined }
       mark_conversation_read: {
@@ -3527,6 +3531,28 @@ export type Database = {
       reopen_facility: { Args: { p_facility_id: string }; Returns: undefined }
       request_live_payouts: { Args: { p_facility_id: string }; Returns: string }
       resolve_qr_code: { Args: { p_token: string }; Returns: Json }
+      problem_report_inbox: {
+        Args: {
+          p_before?: number
+          p_limit?: number
+          p_status?: Database["public"]["Enums"]["problem_report_status"]
+        }
+        Returns: {
+          context: Json
+          created_at: string
+          facility_id: string
+          facility_name: string
+          handled_at: string
+          id: number
+          message: string
+          reporter_email: string
+          reporter_name: string
+          reporter_username: string
+          source: string
+          status: Database["public"]["Enums"]["problem_report_status"]
+          topic: string
+        }[]
+      }
       register_for_event: {
         Args: { p_category?: string; p_event_id: string }
         Returns: string
@@ -3647,6 +3673,24 @@ export type Database = {
         Args: { p_facility_id: string; p_new_owner: string }
         Returns: undefined
       }
+      set_problem_report_status: {
+        Args: {
+          p_id: number
+          p_status: Database["public"]["Enums"]["problem_report_status"]
+        }
+        Returns: undefined
+      }
+      submit_problem_report: {
+        Args: {
+          p_context?: Json
+          p_facility_id?: string
+          p_may_contact?: boolean
+          p_message: string
+          p_source: string
+          p_topic: string
+        }
+        Returns: number
+      }
       upcoming_events: {
         Args: { p_facility_id?: string }
         Returns: {
@@ -3685,6 +3729,7 @@ export type Database = {
         | "EXPIRED"
         | "FAILED"
         | "REFUNDED"
+      problem_report_status: "NEW" | "SEEN" | "RESOLVED"
       payment_provider: "XENDIT" | "STRIPE" | "MAYA"
       qr_kind: "USER" | "COACH" | "ORGANIZER" | "FACILITY" | "EVENT"
       registry_type: "COMMERCIAL" | "COMMUNITY"
@@ -3833,6 +3878,7 @@ export const Constants = {
         "FAILED",
         "REFUNDED",
       ],
+      problem_report_status: ["NEW", "SEEN", "RESOLVED"],
       payment_provider: ["XENDIT", "STRIPE", "MAYA"],
       qr_kind: ["USER", "COACH", "ORGANIZER", "FACILITY", "EVENT"],
       registry_type: ["COMMERCIAL", "COMMUNITY"],

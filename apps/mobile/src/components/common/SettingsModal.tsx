@@ -20,6 +20,7 @@ import { haptics } from "../../lib/haptics";
 import { signOut } from "../../services/authService";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { SettingsMemberCard } from "./SettingsMemberCard";
+import { SettingsHelpCard } from "./SettingsHelpCard";
 
 const THEME_OPTIONS: { value: ThemePreference; label: string; Icon: LucideIcon }[] = [
   { value: "system", label: "System", Icon: Smartphone },
@@ -35,6 +36,7 @@ interface SettingsModalProps {
   onOpenOrganizer?: () => void;
   onOpenMyVenues?: () => void;
   onOpenMyCoaches?: () => void;
+  onReportProblem?: () => void;
 }
 
 export function SettingsModal({
@@ -45,6 +47,7 @@ export function SettingsModal({
   onOpenOrganizer,
   onOpenMyVenues,
   onOpenMyCoaches,
+  onReportProblem,
 }: SettingsModalProps) {
   const insets = useSafeAreaInsets();
   const edgeBack = useEdgeSwipeBack(() => onClose());
@@ -132,6 +135,13 @@ export function SettingsModal({
             onOpenMyCoaches={() => {
               onClose();
               onOpenMyCoaches?.();
+            }}
+          />
+
+          <SettingsHelpCard
+            onReportProblem={() => {
+              onClose();
+              onReportProblem?.();
             }}
           />
 

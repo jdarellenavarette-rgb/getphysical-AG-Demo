@@ -219,6 +219,8 @@ The suite side of each exists. Until the app does these, the feature is half a f
   feed next to people's posts, newest first; a post about an event opens the events list (`business_feed`,
   `business_profile`, `business_follows`). Coaches and organizers have no page in the app yet, so their posts show
   in the feed without a link.
+- C5 "Report a problem" in the app (Settings → Help) and the Business Suite (top bar), read by the GetPhysical
+  team on `/admin/reports` (`problem_reports`, `docs/PROBLEM_REPORTS.md`).
 
 **Built on 2026-11-25:** booking a court from the app, database side (`court_availability`, `book_court`,
 `cancel_court_booking`), off until a club switches it on under Courts. With classes and events already bookable,

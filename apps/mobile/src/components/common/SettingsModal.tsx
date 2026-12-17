@@ -34,6 +34,7 @@ interface SettingsModalProps {
   onOpenCoachDash?: () => void;
   onOpenOrganizer?: () => void;
   onOpenMyVenues?: () => void;
+  onOpenMyCoaches?: () => void;
 }
 
 export function SettingsModal({
@@ -43,6 +44,7 @@ export function SettingsModal({
   onOpenCoachDash,
   onOpenOrganizer,
   onOpenMyVenues,
+  onOpenMyCoaches,
 }: SettingsModalProps) {
   const insets = useSafeAreaInsets();
   const edgeBack = useEdgeSwipeBack(() => onClose());
@@ -126,6 +128,10 @@ export function SettingsModal({
             onOpenMyVenues={() => {
               onClose();
               onOpenMyVenues?.();
+            }}
+            onOpenMyCoaches={() => {
+              onClose();
+              onOpenMyCoaches?.();
             }}
           />
 

@@ -1,5 +1,6 @@
 import { create } from "zustand";
-import type { MyMembershipRow } from "sodia-core";
+import type { MyCoachRow, MyMembershipRow } from "sodia-core";
+import { endCoaching, loadMyCoaches, respondToCoachInvite } from "../services/coachService";
 import { leaveVenue, loadMyMemberships, loadWallet, setVenueBroadcastsMuted } from "../services/memberService";
 import { loadVenues } from "../services/venueService";
 import { useEcosystemStore } from "./ecosystemStore";
@@ -33,6 +34,15 @@ export interface MemberState {
   /** Both resolve to null on success, or a message to show next to the venue. */
   setMuted: (facilityId: string, muted: boolean) => Promise<string | null>;
   leave: (facilityId: string) => Promise<string | null>;
+
+  /** The member's coaches, with invitations waiting for an answer first. */
+  coaches: readonly MyCoachRow[];
+  coachesSync: SyncState;
+  coachesError: string | null;
+  refreshCoaches: () => Promise<void>;
+  /** Both resolve to null on success, or a message to show next to the coach. */
+  answerCoachInvite: (coachId: string, accept: boolean) => Promise<string | null>;
+  endCoaching: (coachId: string) => Promise<string | null>;
 
   /** Forget everything that belonged to the previous account. */
   resetMember: () => void;
@@ -119,9 +129,46 @@ export const useMemberStore = create<MemberState>((set, get) => ({
     return null;
   },
 
+  coaches: [],
+  coachesSync: "idle",
+  coachesError: null,
+  refreshCoaches: async () => {
+    const startedIn = session;
+    set({ coachesSync: "loading", coachesError: null });
+    const result = await loadMyCoaches();
+    if (startedIn !== session) return;
+    if (result.ok) return set({ coaches: result.data, coachesSync: "ready" });
+    set(
+      result.reason === "signed_out"
+        ? { coaches: [], coachesSync: "signed_out" }
+        : { coachesSync: "error", coachesError: result.message },
+    );
+  },
+
+  answerCoachInvite: async (coachId, accept) => {
+    const result = await respondToCoachInvite(coachId, accept);
+    if (!result.ok) return result.message;
+    set((state) => ({
+      coaches: accept
+        ? state.coaches.map((c) => (c.coach_id === coachId ? { ...c, status: "ACTIVE" as const } : c))
+        : state.coaches.filter((c) => c.coach_id !== coachId),
+    }));
+    return null;
+  },
+
+  endCoaching: async (coachId) => {
+    const result = await endCoaching(coachId);
+    if (!result.ok) return result.message;
+    set((state) => ({ coaches: state.coaches.filter((c) => c.coach_id !== coachId) }));
+    return null;
+  },
+
   resetMember: () => {
     session += 1;
     set({
+      coaches: [],
+      coachesSync: "idle",
+      coachesError: null,
       walletSync: "idle",
       walletError: null,
       awaitingPass: false,

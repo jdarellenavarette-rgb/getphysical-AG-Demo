@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { View, TextInput, TouchableOpacity } from "react-native";
-import { Search, X, Map as MapIcon, List, SlidersHorizontal } from "lucide-react-native";
+import { Search, X, Map as MapIcon, List, SlidersHorizontal, CalendarDays } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import type { FacilityRow } from "sodia-core";
 import { styles } from "./DiscoverView.styles";
@@ -11,6 +11,7 @@ import { DiscoverListSection } from "./DiscoverListSection";
 import { DiscoverCarousel } from "./DiscoverCarousel";
 import { DiscoverLoadState } from "./DiscoverLoadState";
 import { FacilityDetailSheet, type FacilityPassOption } from "./FacilityDetailSheet";
+import { EventsModal } from "./EventsModal";
 import { DiscoverEntitySheet, type DiscoverSelectedEntity } from "./DiscoverEntitySheet";
 import { type DiscoverFilterState, INITIAL_DISCOVER_FILTERS } from "../../data/discoverData";
 import { filterDiscoverItems } from "../../data/discoverFilterHelper";
@@ -57,6 +58,7 @@ export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
   const [filters, setFilters] = useState<DiscoverFilterState>(INITIAL_DISCOVER_FILTERS);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [viewMode, setViewMode] = useState<"map" | "list">("map");
+  const [isEventsOpen, setIsEventsOpen] = useState(false);
   const [selectedFacilityId, setSelectedFacilityId] = useState<string | null>(null);
   const [selectedDetailFacility, setSelectedDetailFacility] = useState<FacilityRow | null>(null);
   const [selectedEntityForSheet, setSelectedEntityForSheet] = useState<DiscoverSelectedEntity>(null);
@@ -120,6 +122,15 @@ export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
         >
           <SlidersHorizontal size={18} color={hasActiveFilters ? "#E11D48" : colors.textPrimary} />
           {hasActiveFilters && <View style={styles.filterBadgeDot} />}
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => setIsEventsOpen(true)}
+          style={[styles.viewToggleBtn, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
+          accessibilityRole="button"
+          accessibilityLabel="Events"
+        >
+          <CalendarDays size={18} color={colors.textPrimary} />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -204,6 +215,8 @@ export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
           onCheckoutItem?.(toCheckoutRequest(passOpt, fac));
         }}
       />
+
+      <EventsModal visible={isEventsOpen} onClose={() => setIsEventsOpen(false)} />
 
       {/* COACH & CLUB DETAIL SHEET */}
       <DiscoverEntitySheet

@@ -20,6 +20,7 @@ import { InstagramStoryCameraModal } from "./components/sodia/InstagramStoryCame
 import { MenuDrawerModal } from "./components/common/MenuDrawerModal";
 import { SettingsModal } from "./components/common/SettingsModal";
 import { MyVenuesModal } from "./components/profile/MyVenuesModal";
+import { MyCoachesModal } from "./components/profile/MyCoachesModal";
 import { StaffQuickdashModal } from "./components/business/StaffQuickdashModal";
 import { CoachQuickdashModal } from "./components/business/CoachQuickdashModal";
 import { OrganizerMeetModal } from "./components/profile/OrganizerMeetModal";
@@ -53,6 +54,7 @@ export default function App() {
   const [isCoachDashOpen, setIsCoachDashOpen] = useState(false);
   const [isOrganizerOpen, setIsOrganizerOpen] = useState(false);
   const [isMyVenuesOpen, setIsMyVenuesOpen] = useState(false);
+  const [isMyCoachesOpen, setIsMyCoachesOpen] = useState(false);
 
   const { facilities, isGuest } = useEcosystemStore();
   const { colors } = useThemeStore();
@@ -199,7 +201,9 @@ export default function App() {
         onOpenCoachDash={() => setIsCoachDashOpen(true)}
         onOpenOrganizer={() => setIsOrganizerOpen(true)}
         onOpenMyVenues={() => setIsMyVenuesOpen(true)}
+        onOpenMyCoaches={() => setIsMyCoachesOpen(true)}
       />
+      <MyCoachesModal visible={isMyCoachesOpen} onClose={() => setIsMyCoachesOpen(false)} />
       <MyVenuesModal
         visible={isMyVenuesOpen}
         onClose={() => setIsMyVenuesOpen(false)}

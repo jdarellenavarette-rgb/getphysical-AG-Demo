@@ -14,7 +14,7 @@ const NOT_CONFIGURED = { ok: false, reason: "error", message: "Venues are unavai
 /** Kinds of business that are places to visit. Coaches and organizers are not listed as venues. */
 const VENUE_KINDS = ["GYM", "STUDIO", "CLUB"] as const;
 
-/** Every venue on GetPhysical, best rated first. Readable signed in or out. */
+/** Every open venue on GetPhysical, best rated first. Readable signed in or out. */
 export async function loadVenues(): Promise<ServiceResult<FacilityRow[]>> {
   const supabase = getSupabase();
   if (!supabase) return NOT_CONFIGURED;
@@ -22,6 +22,9 @@ export async function loadVenues(): Promise<ServiceResult<FacilityRow[]>> {
     .from("facilities")
     .select(VENUE_COLUMNS)
     .in("business_kind", VENUE_KINDS)
+    // A closed business is not found, and nobody's sample workspace is a real place to visit.
+    .is("closed_at", null)
+    .not("id", "like", "demo\\_%")
     .order("rating", { ascending: false, nullsFirst: false })
     .order("name", { ascending: true })
     .limit(200);
@@ -56,6 +59,8 @@ export interface VenueCatalogue {
   products: FacilityProduct[];
   sellsPasses: boolean;
   sellsMemberships: boolean;
+  /** False while the venue cannot take a payment in the app; its plans are then paid for at the front desk. */
+  takesAppPayments: boolean;
 }
 
 /**
@@ -65,7 +70,7 @@ export interface VenueCatalogue {
 export async function loadVenueCatalogue(facilityId: string): Promise<ServiceResult<VenueCatalogue>> {
   const supabase = getSupabase();
   if (!supabase) return NOT_CONFIGURED;
-  const [venue, products] = await Promise.all([
+  const [venue, products, payments] = await Promise.all([
     supabase.from("facilities").select("id, sells_passes, sells_memberships").eq("id", facilityId).maybeSingle(),
     supabase
       .from("facility_products")
@@ -73,6 +78,7 @@ export async function loadVenueCatalogue(facilityId: string): Promise<ServiceRes
       .eq("facility_id", facilityId)
       .eq("is_active", true)
       .order("sort_order", { ascending: true }),
+    supabase.rpc("facility_takes_app_payments", { p_facility_id: facilityId }),
   ]);
   if (venue.error) return failure(venue.error);
   if (products.error) return failure(products.error);
@@ -86,5 +92,7 @@ export async function loadVenueCatalogue(facilityId: string): Promise<ServiceRes
     if (!parsed.success) continue;
     if (parsed.data.kind === "PASS" ? sellsPasses : sellsMemberships) valid.push(parsed.data);
   }
-  return { ok: true, data: { products: valid, sellsPasses, sellsMemberships } };
+  // If the answer can't be read, checkout stays on offer: the server still refuses a payment it can't take.
+  const takesAppPayments = payments.error ? true : payments.data === true;
+  return { ok: true, data: { products: valid, sellsPasses, sellsMemberships, takesAppPayments } };
 }

@@ -1,8 +1,9 @@
 /**
  * Member ↔ venue flows against a stand-in backend (docs/COORDINATION.md):
  * the wallet reads real passes, the venue sheet sells the venue's own plans,
- * "My venues" lists standing with mute and leave, Discover lists real venues,
- * and Settings shows the username the front desk needs.
+ * "My venues" lists standing with mute and leave, events can be signed up for,
+ * a coach's invitation can be answered, Discover lists real venues, and
+ * Settings shows the username the front desk needs.
  */
 import React from "react";
 import { Linking } from "react-native";
@@ -15,7 +16,9 @@ import type * as LocationService from "../src/services/locationService";
 import { CardsHub } from "../src/components/cards/CardsHub";
 import { SettingsMemberCard } from "../src/components/common/SettingsMemberCard";
 import { DiscoverView, toCheckoutRequest } from "../src/components/discover/DiscoverView";
+import { EventsModal } from "../src/components/discover/EventsModal";
 import { FacilityDetailSheet, type FacilityPassOption } from "../src/components/discover/FacilityDetailSheet";
+import { MyCoachesModal } from "../src/components/profile/MyCoachesModal";
 import { MyVenuesModal } from "../src/components/profile/MyVenuesModal";
 import { useCheckout } from "../src/hooks/useCheckout";
 import { useMemberSync } from "../src/hooks/useMemberSync";
@@ -355,6 +358,15 @@ describe("venue sheet and checkout", () => {
     expect(result.current.error).toBe(message);
   });
 
+  it("shows prices without a checkout when the venue can't take a payment in the app", async () => {
+    backend.rpc.facility_takes_app_payments = () => ({ data: false, error: null });
+    await openSheet();
+    expect(await screen.findByText("Monthly Unlimited")).toBeTruthy();
+    expect(screen.getByText(/pay at the front desk/)).toBeTruthy();
+    expect(screen.queryByText("Proceed to Checkout")).toBeNull();
+    expect(screen.queryByText(/service fee/)).toBeNull();
+  });
+
   it("says so when the venue has nothing on sale", async () => {
     backend.tables.facility_products = [];
     await openSheet();
@@ -447,6 +459,124 @@ describe("my venues", () => {
   });
 });
 
+describe("events", () => {
+  const event = (overrides: Record<string, unknown> = {}) => ({
+    id: "66666666-6666-4666-8666-666666666666",
+    title: "Doubles Cup",
+    description: null,
+    sport: "Badminton",
+    starts_at: TOMORROW,
+    ends_at: null,
+    facility_id: VENUE,
+    host_name: "Iron Temple",
+    entry_fee_php: 250,
+    categories: ["Beginner", "Open"],
+    places_left: 3,
+    my_status: null,
+    my_category: null,
+    ...overrides,
+  });
+
+  it("signs a member up once a category is chosen, and lets them give the place back", async () => {
+    signIn();
+    let row = event();
+    backend.rpc.upcoming_events = () => ({ data: [row], error: null });
+    backend.rpc.register_for_event = (args) => {
+      row = event({ my_status: "REGISTERED", my_category: args.p_category, places_left: 2 });
+      return { data: "REGISTERED", error: null };
+    };
+    backend.rpc.cancel_event_registration = () => {
+      row = event({ my_status: "CANCELLED" });
+      return { data: "CANCELLED", error: null };
+    };
+    render(wrap(<EventsModal visible onClose={jest.fn()} />));
+    expect(await screen.findByText("Doubles Cup")).toBeTruthy();
+    expect(screen.getByText("Entry ₱250.00, paid to the organizer · 3 places left")).toBeTruthy();
+
+    fireEvent.press(screen.getByText("Sign up"));
+    expect(await screen.findByText("Choose a category first.")).toBeTruthy();
+    expect(backend.rpcCalls.some((call) => call.name === "register_for_event")).toBe(false);
+
+    fireEvent.press(screen.getByText("Open"));
+    fireEvent.press(screen.getByText("Sign up"));
+    expect(await screen.findByText("You're signed up · Open")).toBeTruthy();
+    expect(backend.rpcCalls.find((call) => call.name === "register_for_event")?.args).toEqual({
+      p_event_id: row.id,
+      p_category: "Open",
+    });
+
+    fireEvent.press(screen.getByText("Cancel sign-up"));
+    fireEvent.press(screen.getByText("Give it up"));
+    expect(await screen.findByText("Sign up")).toBeTruthy();
+  });
+
+  it("says why a sign-up was refused", async () => {
+    signIn();
+    backend.rpc.upcoming_events = () => ({ data: [event({ categories: [] })], error: null });
+    backend.rpc.register_for_event = () => ({ data: null, error: { message: "EVENT_FULL" } });
+    render(wrap(<EventsModal visible onClose={jest.fn()} />));
+    fireEvent.press(await screen.findByText("Sign up"));
+    expect(await screen.findByText("This event is full.")).toBeTruthy();
+  });
+
+  it("has one way forward when there are no events", async () => {
+    backend.rpc.upcoming_events = () => ({ data: [], error: null });
+    render(wrap(<EventsModal visible onClose={jest.fn()} />));
+    expect(await screen.findByText("No events coming up")).toBeTruthy();
+    expect(screen.getByText("Check again")).toBeTruthy();
+  });
+
+  it("offers a retry when events can't be loaded", async () => {
+    backend.rpc.upcoming_events = () => ({ data: null, error: { message: "Failed to fetch" } });
+    render(wrap(<EventsModal visible onClose={jest.fn()} />));
+    expect(await screen.findByText("You're offline")).toBeTruthy();
+    backend.rpc.upcoming_events = () => ({ data: [event()], error: null });
+    fireEvent.press(screen.getByText("Retry"));
+    expect(await screen.findByText("Doubles Cup")).toBeTruthy();
+  });
+});
+
+describe("my coaches", () => {
+  const coach = (overrides: Record<string, unknown> = {}) => ({
+    coach_id: "77777777-7777-4777-8777-777777777777",
+    name: "Coach Cai",
+    username: "coach_cai",
+    avatar_url: null,
+    status: "PENDING",
+    since: TOMORROW,
+    ...overrides,
+  });
+
+  it("shows an invitation to accept, then the coach, who can be dropped", async () => {
+    signIn();
+    backend.tables.coach_clients = [{ coach_id: coach().coach_id, client_id: USER, status: "ACTIVE" }];
+    backend.rpc.my_coaches = () => ({ data: [coach()], error: null });
+    backend.rpc.respond_coach_invite = () => ({ data: "ACTIVE", error: null });
+    render(wrap(<MyCoachesModal visible onClose={jest.fn()} />));
+    expect(await screen.findByText(/Wants to coach you/)).toBeTruthy();
+
+    fireEvent.press(screen.getByText("Accept"));
+    expect(await screen.findByText(/Your coach\./)).toBeTruthy();
+    expect(backend.rpcCalls.find((call) => call.name === "respond_coach_invite")?.args).toEqual({
+      p_coach_id: coach().coach_id,
+      p_accept: true,
+    });
+
+    fireEvent.press(screen.getByText("Stop working together"));
+    fireEvent.press(screen.getByText("Stop"));
+    expect(await screen.findByText("No coach yet")).toBeTruthy();
+    expect(backend.tables.coach_clients?.[0]?.status).toBe("CANCELLED");
+  });
+
+  it("flags a waiting invitation in Settings", async () => {
+    signIn();
+    backend.rpc.my_coaches = () => ({ data: [coach()], error: null });
+    await act(() => useMemberStore.getState().refreshCoaches());
+    render(wrap(<SettingsMemberCard onOpenMyVenues={jest.fn()} onOpenMyCoaches={jest.fn()} />));
+    expect(screen.getByText("1 invitation")).toBeTruthy();
+  });
+});
+
 describe("discover and settings", () => {
   it("lists real venues, not the bundled samples", async () => {
     backend.tables.facilities = [venueRow(), venueRow({ id: "fac_b", name: "Court Club", lat: null, lng: null })];
@@ -470,9 +600,20 @@ describe("discover and settings", () => {
 
   it("shows the username to read out at the front desk", () => {
     signIn();
-    render(wrap(<SettingsMemberCard onOpenMyVenues={jest.fn()} />));
+    render(wrap(<SettingsMemberCard onOpenMyVenues={jest.fn()} onOpenMyCoaches={jest.fn()} />));
     expect(screen.getByText("@jdoe")).toBeTruthy();
-    expect(screen.getByText("Give this to the front desk to be added as a member.")).toBeTruthy();
+    expect(screen.getByText(/Give this to the front desk to be added as a member/)).toBeTruthy();
     expect(screen.getByText("My venues")).toBeTruthy();
+    expect(screen.getByText("My coaches")).toBeTruthy();
+  });
+
+  it("leaves closed businesses and sample workspaces out of the venue list", async () => {
+    backend.tables.facilities = [
+      venueRow(),
+      venueRow({ id: "fac_shut", name: "Shut Gym", closed_at: TOMORROW }),
+      venueRow({ id: "demo_abc123", name: "Sample Gym" }),
+    ];
+    const venues = await loadVenues();
+    expect(venues.ok && venues.data.map((venue) => venue.name)).toEqual(["Iron Temple"]);
   });
 });

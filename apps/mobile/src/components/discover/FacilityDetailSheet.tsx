@@ -28,7 +28,9 @@ export function FacilityDetailSheet({ facility, visible, onClose, onSelectPass }
 
   const isGym = facility.registry === "A";
   const options = plans.status === "ready" ? plans.options : [];
-  const activePass = options.find((p) => p.id === selectedPassId) ?? options[0] ?? null;
+  // No checkout bar while the venue can't take a payment in the app; the plans section says to pay at the desk.
+  const canCheckOut = plans.status === "ready" && !plans.payAtDesk;
+  const activePass = canCheckOut ? (options.find((p) => p.id === selectedPassId) ?? options[0] ?? null) : null;
 
   // The venue's own amenities and opening hours, not a generic list.
   const amenities: readonly string[] = Array.isArray(facility.amenities)

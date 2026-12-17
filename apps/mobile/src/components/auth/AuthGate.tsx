@@ -3,6 +3,7 @@ import { ActivityIndicator, AppState, View } from "react-native";
 import { useAuthGate } from "../../hooks/useAuthGate";
 import { getSessionUserId, getSupabase } from "../../lib/supabase";
 import { takeSignOutRequested } from "../../lib/signOutIntent";
+import { clearWalletCache } from "../../lib/walletCache";
 import { loadTrackingHistory } from "../../services/trackingHistory";
 import { useTrackingSync } from "../../store/trackingSync";
 import { useEcosystemStore } from "../../store/ecosystemStore";
@@ -76,6 +77,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     useMemberStore.getState().resetMember();
     useBusinessFeedStore.getState().reset();
     if (takeSignOutRequested()) {
+      void clearWalletCache();
       resetTracking();
       useLiftSessionStore.getState().end();
       lastUserId = null;
@@ -111,6 +113,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     const continueAsGuest = () => {
       // A guest never sees what the last signed-in person left on this phone.
       if (lastUserId) {
+        void clearWalletCache();
         resetTracking();
         useLiftSessionStore.getState().end();
         lastUserId = null;

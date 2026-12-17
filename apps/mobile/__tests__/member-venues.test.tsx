@@ -25,6 +25,7 @@ import { useMemberSync } from "../src/hooks/useMemberSync";
 import { loadVenueCatalogue, loadVenues } from "../src/services/venueService";
 import { GUEST_PROFILE, useEcosystemStore } from "../src/store/ecosystemStore";
 import { useMemberStore } from "../src/store/memberStore";
+import { clearWalletCache } from "../src/lib/walletCache";
 
 jest.mock("../src/lib/supabase", () => {
   const fake = require("./helpers/fakeSupabase") as typeof FakeSupabase;
@@ -162,7 +163,9 @@ const wrap = (ui: React.ReactElement) => <SafeAreaProvider initialMetrics={METRI
 
 jest.setTimeout(30000);
 
-beforeEach(() => {
+beforeEach(async () => {
+  // Each test starts on a phone with no passes saved from an earlier one.
+  await clearWalletCache();
   backend.tables = {
     facilities: [venueRow()],
     facility_products: [

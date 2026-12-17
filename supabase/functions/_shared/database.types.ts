@@ -2904,6 +2904,32 @@ export type Database = {
         Args: { p_source?: string; p_version: string }
         Returns: string
       }
+      admin_list_businesses: {
+        Args: { p_query?: string }
+        Returns: {
+          active_members: number
+          business_kind: string
+          facility_id: string
+          name: string
+          owner_name: string
+          plan: Database["public"]["Enums"]["subscription_plan"]
+          registry_type: Database["public"]["Enums"]["registry_type"]
+        }[]
+      }
+      admin_set_business_plan: {
+        Args: {
+          p_facility_id: string
+          p_plan: Database["public"]["Enums"]["subscription_plan"]
+        }
+        Returns: undefined
+      }
+      admin_set_coach_plan: {
+        Args: {
+          p_plan: Database["public"]["Enums"]["subscription_plan"]
+          p_username: string
+        }
+        Returns: string
+      }
       answer_contact_suggestion: {
         Args: { p_contact_id: string; p_is_me: boolean }
         Returns: string

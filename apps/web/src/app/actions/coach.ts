@@ -16,7 +16,8 @@ const KNOWN = {
   USER_NOT_FOUND: "No GetPhysical account has that username. Ask your client to check it in their app.",
   CANNOT_COACH_SELF: "That is your own account.",
   RATE_LIMITED: "You have sent 30 invitations in the last hour. Try again in a little while.",
-  COACH_FREE_CLIENT_CAP_REACHED: "The free plan covers 3 clients. Upgrade to Pro to take on more.",
+  COACH_FREE_CLIENT_CAP_REACHED:
+    'The free plan covers 3 active clients. During the beta, ask us to lift it: use Report a problem and choose "My account or sign-in".',
   COACH_LINK_NEEDS_CONSENT: "Your client has to accept before they join your list.",
 };
 

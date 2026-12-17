@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Inbox, LifeBuoy, LogOut } from "lucide-react";
+import { Inbox, BadgeCheck, LifeBuoy, LogOut } from "lucide-react";
 import { WORKSPACES } from "sodia-core";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -59,6 +59,15 @@ export default async function SuiteLayout({ children }: { children: ReactNode })
               >
                 <Inbox size={16} aria-hidden />
                 Reports
+              </Link>
+            )}
+            {platformAdmin && (
+              <Link
+                href="/admin/plans"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
+              >
+                <BadgeCheck size={16} aria-hidden />
+                Plans
               </Link>
             )}
             <Link

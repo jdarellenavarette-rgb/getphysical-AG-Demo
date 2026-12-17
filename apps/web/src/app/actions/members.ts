@@ -24,39 +24,33 @@ export async function addMember(_prev: MemberFormState, formData: FormData): Pro
 
   const { active } = await requireSuiteSession();
   const supabase = await createServerSupabase();
-  const { data: profile, error: lookupError } = await supabase
-    .from("profiles")
-    .select("id, name, username")
-    .eq("username", parsed.data)
-    .maybeSingle();
-  if (lookupError) return { status: "error", message: "We couldn't look that username up. Please retry." };
-  if (!profile) {
-    return {
-      status: "form_validation",
-      message: `No GetPhysical account has the username @${parsed.data}. Ask the member to check it in their app.`,
-    };
-  }
-
-  const displayName = profile.name || `@${profile.username}`;
-  const { error } = await supabase
-    .from("facility_memberships")
-    .insert({ facility_id: active.id, user_id: profile.id, source: "STAFF_ADDED", status: "ACTIVE" });
-  if (error?.code === "23505") {
-    // Already on the roster: reactivate instead of failing.
-    const { error: updateError } = await supabase
-      .from("facility_memberships")
-      .update({ status: "ACTIVE" })
-      .eq("facility_id", active.id)
-      .eq("user_id", profile.id);
-    if (updateError) return { status: "error", message: "We couldn't update that member. Please retry." };
-    return { status: "success", message: `${displayName} was already on your list and is back on it.` };
-  }
+  const { data, error } = await supabase.rpc("add_member_by_username", {
+    p_facility_id: active.id,
+    p_username: parsed.data,
+  });
   if (error) {
+    if (error.message.includes("USER_NOT_FOUND")) {
+      return {
+        status: "form_validation",
+        message: `No GetPhysical account has the username @${parsed.data}. Ask the member to check it in their app.`,
+      };
+    }
     if (error.message.includes("COMMUNITY_FREE_MEMBER_CAP_REACHED")) {
       return { status: "error", message: "The free plan allows 19 members. Upgrade the club to add more." };
     }
+    if (error.message.includes("RATE_LIMITED")) {
+      return { status: "error", message: "You have added many members in the last hour. Try again in a little while." };
+    }
     if (error.code === "42501") return { status: "error", message: "You don't have permission to add members here." };
     return { status: "error", message: "We couldn't add that member. Please retry." };
+  }
+  const added = z.object({ result: z.enum(["ADDED", "REACTIVATED", "ALREADY"]), name: z.string() }).safeParse(data);
+  const displayName = added.success ? added.data.name : `@${parsed.data}`;
+  if (added.success && added.data.result === "ALREADY") {
+    return { status: "success", message: `${displayName} is already on your list.` };
+  }
+  if (added.success && added.data.result === "REACTIVATED") {
+    return { status: "success", message: `${displayName} was already on your list and is back on it.` };
   }
   return {
     status: "success",

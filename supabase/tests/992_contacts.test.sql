@@ -17,8 +17,9 @@ insert into public.facilities (id, owner_id, name, registry_type, category, busi
 values ('fac_contacts', auth.uid(), 'Contact Club', 'COMMUNITY', 'Sports club', 'CLUB'),
        ('fac_other', auth.uid(), 'Other Club', 'COMMUNITY', 'Sports club', 'CLUB');
 select public.add_facility_staff('fac_contacts', 'second.coach', 'COACH');
-insert into public.facility_staff (facility_id, user_id, role)
-values ('fac_contacts', 'cc000000-0000-0000-0000-0000000000a2', 'STAFF');
+select tests.join_team('cc000000-0000-0000-0000-0000000000a6');
+select tests.seat('fac_contacts', 'cc000000-0000-0000-0000-0000000000a2', 'STAFF');
+select tests.act_as('cc000000-0000-0000-0000-0000000000a1');
 select public.import_facility_members('fac_contacts',
   '[{"full_name":"Maria S.","email":"Maria@Example.test","plan_name":"Annual","expires_on":"2027-06-30"},
     {"full_name":"Nobody Yet","email":"nobody@example.test"},

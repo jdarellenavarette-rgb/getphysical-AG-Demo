@@ -94,3 +94,31 @@ end;
 $$;
 
 grant execute on all functions in schema tests to anon, authenticated, service_role;
+
+-- Puts someone on a business's team directly, as the database owner (test set-up only).
+create function tests.seat(p_facility text, p_user uuid, p_role public.facility_role)
+returns void
+language sql
+as $$
+  insert into public.facility_staff (facility_id, user_id, role) values (p_facility, p_user, p_role)
+  on conflict (facility_id, user_id) do update set role = excluded.role;
+$$;
+
+-- The person accepts every team invitation waiting for them. Leaves the session acting as nobody.
+create function tests.join_team(p_user uuid)
+returns integer
+language plpgsql
+as $$
+declare
+  r record;
+  n integer := 0;
+begin
+  perform tests.act_as(p_user);
+  for r in select invite_id from public.my_staff_invitations() loop
+    perform public.respond_staff_invite(r.invite_id, true);
+    n := n + 1;
+  end loop;
+  perform tests.reset_actor();
+  return n;
+end;
+$$;

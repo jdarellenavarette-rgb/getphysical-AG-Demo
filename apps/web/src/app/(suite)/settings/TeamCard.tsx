@@ -113,15 +113,15 @@ export function TeamCard({
                   key={invite.id}
                   className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border px-4 py-3"
                 >
-                  <span className="min-w-0 truncate">{invite.email}</span>
+                  <span className="min-w-0 truncate">{invite.who}</span>
                   <span className="flex flex-wrap items-center justify-end gap-3">
                     <Badge>{ROLE_LABELS[invite.role]}</Badge>
                     <ActionButton
                       action={cancelTeamInvite.bind(null, invite.id)}
                       pendingLabel="Withdrawing…"
                       variant="ghost"
-                      aria-label={`Withdraw the invitation for ${invite.email}`}
-                      confirm={{ question: `Withdraw the invitation for ${invite.email}?`, yes: "Yes, withdraw" }}
+                      aria-label={`Withdraw the invitation for ${invite.who}`}
+                      confirm={{ question: `Withdraw the invitation for ${invite.who}?`, yes: "Yes, withdraw" }}
                     >
                       Withdraw
                     </ActionButton>
@@ -164,8 +164,8 @@ export function TeamCard({
             </ActionForm>
             <p className="text-sm text-muted-foreground">
               Front desk and coaches run check-in, members, schedule and the inbox. Admins also see prices, payouts and
-              sales, and can manage the team. Someone invited by email who has no account yet joins when they create
-              one.
+              sales, and can manage the team. Everyone you add is sent an invitation and joins once they accept it when
+              they sign in here. Someone invited by email who has no account yet joins when they create one.
             </p>
             <p className="text-sm">
               <Link href="/settings/activity" className="font-semibold underline underline-offset-4">

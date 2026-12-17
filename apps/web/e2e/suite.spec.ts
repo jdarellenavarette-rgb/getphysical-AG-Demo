@@ -313,7 +313,7 @@ test.describe("signed in", () => {
     await page.getByRole("link", { name: "See what the team has changed" }).click();
     await expect(page.getByRole("heading", { name: "Team activity" })).toBeVisible();
     const entries = page.getByRole("listitem").filter({ hasText: address });
-    await expect(entries.filter({ hasText: "Withdrew a team invitation" })).toBeVisible();
+    await expect(entries.filter({ hasText: "Withdrew or declined a team invitation" })).toBeVisible();
     await expect(entries.filter({ hasText: "Invited a teammate by email" })).toBeVisible();
   });
 

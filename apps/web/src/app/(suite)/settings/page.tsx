@@ -14,6 +14,8 @@ import { restoreSetupGuide } from "../../actions/setup";
 import { closeBusiness, leaveBusiness, removeDemoWorkspaces, reopenBusiness } from "../../actions/facility";
 import { BusinessAction } from "./BusinessActions";
 import { BusinessList, type BusinessRow } from "./BusinessList";
+import { StaffInvitations } from "../../../components/team/StaffInvitations";
+import { loadMyInvitations } from "../../../lib/data/invitations";
 import { TeamCard } from "./TeamCard";
 import { VenueProfileForm } from "./VenueProfileForm";
 
@@ -22,11 +24,12 @@ export const metadata = { title: "Settings" };
 export default async function SettingsPage() {
   const session = await requireSection("settings");
   const facility = session.active;
-  const [venue, team, invites, guide] = await Promise.all([
+  const [venue, team, invites, guide, myInvitations] = await Promise.all([
     loadVenueProfile(facility.id),
     loadTeam(facility.id),
     canManageFacility(facility.role) ? loadTeamInvites(facility.id) : [],
     readSetupPreferences(facility.id),
+    loadMyInvitations(),
   ]);
   const guideTrimmed = guide.hidden || guide.skipped.size > 0;
   const isDemo = facility.id.startsWith("demo_");
@@ -53,6 +56,7 @@ export default async function SettingsPage() {
       <PageHeader title="Settings" description="Your business details, your team, and your account here." />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="grid gap-6 lg:col-span-2">
+          <StaffInvitations invitations={myInvitations} />
           <Card id="businesses" className="scroll-mt-28">
             <CardHeader>
               <CardTitle>Your businesses</CardTitle>

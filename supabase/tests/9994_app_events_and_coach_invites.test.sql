@@ -9,8 +9,12 @@ update public.profiles set username = 'member_mika' where id = '2a000000-0000-00
 
 select tests.act_as('2a000000-0000-0000-0000-0000000000a1');
 insert into public.facilities (id, owner_id, name, registry_type, category, business_kind, lat, lng)
-values ('fac_ev', auth.uid(), 'Event Club', 'COMMUNITY', 'Courts', 'CLUB', 14.55, 121.02),
-       ('demo_fac_ev', auth.uid(), 'Sample Club', 'COMMUNITY', 'Courts', 'CLUB', 14.55, 121.02);
+values ('fac_ev', auth.uid(), 'Event Club', 'COMMUNITY', 'Courts', 'CLUB', 14.55, 121.02);
+-- Sample workspace ids are reserved for the suite's own sample, so it is made as the database owner.
+select tests.reset_actor();
+insert into public.facilities (id, owner_id, name, registry_type, category, business_kind, lat, lng)
+values ('demo_fac_ev', '2a000000-0000-0000-0000-0000000000a1', 'Sample Club', 'COMMUNITY', 'Courts', 'CLUB', 14.55, 121.02);
+select tests.act_as('2a000000-0000-0000-0000-0000000000a1');
 select tests.reset_actor();
 insert into public.events (id, organizer_id, facility_id, title, starts_at, capacity, status, categories, entry_fee_php)
 select v.id, '2a000000-0000-0000-0000-0000000000a1', v.facility_id, v.title, v.starts_at, v.capacity,

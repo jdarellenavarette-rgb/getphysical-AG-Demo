@@ -31,13 +31,12 @@ select tests.ok(not public.is_facility_staff('fac_a'), 'tenant B is not staff of
 select tests.reset_actor();
 
 -- ---------------------------------------------------------------- staff roster
+select tests.seat('fac_a', '50000000-0000-0000-0000-000000000005', 'STAFF');
 select tests.act_as('a0000000-0000-0000-0000-00000000000a');
-insert into public.facility_staff (facility_id, user_id, role)
-values ('fac_a', '50000000-0000-0000-0000-000000000005', 'STAFF');
 select tests.throws(
   $$insert into public.facility_staff (facility_id, user_id, role)
     values ('fac_a', '11111111-1111-1111-1111-111111111111', 'OWNER')$$,
-  'row-level security', 'admins cannot mint additional OWNERs');
+  'permission denied', 'nobody puts people on a team directly, so no extra OWNERs either');
 select tests.reset_actor();
 
 select tests.act_as('50000000-0000-0000-0000-000000000005');
@@ -46,7 +45,7 @@ select tests.ok(not public.is_facility_admin('fac_a'), 'STAFF is not an admin');
 select tests.throws(
   $$insert into public.facility_staff (facility_id, user_id, role)
     values ('fac_a', '11111111-1111-1111-1111-111111111111', 'STAFF')$$,
-  'row-level security', 'plain staff cannot add staff');
+  'permission denied', 'plain staff cannot add staff');
 select tests.reset_actor();
 
 select tests.act_as('b0000000-0000-0000-0000-00000000000b');

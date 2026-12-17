@@ -193,6 +193,15 @@ The suite side of each exists. Until the app does these, the feature is half a f
 - Automations run hourly through `pg_cron` where the extension exists (it does on Supabase). Check after the
   migration is applied that the job `run-automations-hourly` is listed in `cron.job`.
 - The Business Suite is marked "noindex" and serves `/robots.txt`.
+- A6 limits on inviting: 20 team invitations and 30 client invitations per account per hour
+  (`private.enforce_rate_limit`). Sign-in attempts are limited by Supabase Auth; set the values in
+  `docs/EMAIL_AND_AUTH_LIMITS.md` on the project.
+- A6 a team activity log (`facility_audit_log`), written by database triggers on every change a team member
+  makes, append-only, read by owners and admins under Settings → Team → "See what the team has changed".
+- Paying in the app reads "Coming soon" across the suite, and the getting-started guide no longer offers a
+  payouts step that cannot be completed. Before opening to the public, confirm the live platform is not in test
+  mode: `select public.payments_mode();` must return `live`.
+- The member app also builds as an installable website for `app.getphysical.fitness` (see `docs/DOMAINS.md`).
 
 **Built on 2026-11-25:** booking a court from the app, database side (`court_availability`, `book_court`,
 `cancel_court_booking`), off until a club switches it on under Courts. With classes and events already bookable,

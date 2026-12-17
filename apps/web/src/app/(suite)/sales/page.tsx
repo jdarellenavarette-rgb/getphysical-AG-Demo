@@ -56,7 +56,7 @@ export default async function SalesPage() {
       {payouts.state === "NOT_SET_UP" && (
         <div className="mb-6">
           <Notice tone="warning" role="note">
-            Online payments are under construction, so there are no app sales to show yet.{" "}
+            Paying in the app is coming soon, so there are no app sales to show yet.{" "}
             <Link href="/payouts" className="font-semibold underline">
               How payments will work
             </Link>
@@ -95,13 +95,13 @@ export default async function SalesPage() {
             title="No sales yet"
             description={
               payouts.state === "NOT_SET_UP"
-                ? "Members can't buy yet because payouts aren't set up."
+                ? "Paying in the app is coming soon. Payments you take at the desk are listed above."
                 : "Orders appear here as soon as a member buys one of your plans."
             }
             action={
               payouts.state === "NOT_SET_UP" ? (
-                <Link href="/payouts" className={buttonClasses("primary", "md")}>
-                  Set up payouts
+                <Link href="/payouts" className={buttonClasses("secondary", "md")}>
+                  About online payments
                 </Link>
               ) : (
                 <Link href="/plans" className={buttonClasses("secondary", "md")}>

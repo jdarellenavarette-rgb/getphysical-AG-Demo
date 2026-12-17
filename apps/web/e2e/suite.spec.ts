@@ -308,6 +308,13 @@ test.describe("signed in", () => {
 
     await confirmAction(`Withdraw the invitation for ${address}`, "Yes, withdraw");
     await expect(waiting).toHaveCount(0);
+
+    // Both steps are in the team activity log, newest first, with what was done and to whom.
+    await page.getByRole("link", { name: "See what the team has changed" }).click();
+    await expect(page.getByRole("heading", { name: "Team activity" })).toBeVisible();
+    const entries = page.getByRole("listitem").filter({ hasText: address });
+    await expect(entries.filter({ hasText: "Withdrew a team invitation" })).toBeVisible();
+    await expect(entries.filter({ hasText: "Invited a teammate by email" })).toBeVisible();
   });
 
   test("a section outside the workspace is not found", async () => {

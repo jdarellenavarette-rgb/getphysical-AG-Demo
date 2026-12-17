@@ -13,6 +13,7 @@ const KNOWN = {
   FORBIDDEN: "Only the owner or an admin can manage the team.",
   INVALID_EMAIL: "That doesn't look like an email address.",
   INVITE_NOT_FOUND: "That invitation is no longer waiting.",
+  RATE_LIMITED: "You have added or invited 20 people in the last hour. Try again in a little while.",
 };
 
 const ROLE_WORDS = { ADMIN: "an admin", STAFF: "front-desk staff", COACH: "a coach" } as const;

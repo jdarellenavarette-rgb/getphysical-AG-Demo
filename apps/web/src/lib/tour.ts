@@ -25,7 +25,7 @@ const SECTION_NOTES: Record<WorkspaceSection, string> = {
   inbox: "Conversations with your people, one to one or as a broadcast to a group.",
   posts: "News and offers for the people who follow your business.",
   plans: "What you sell and what it costs. You choose the names, prices and lengths.",
-  payouts: "How you get paid for what you sell.",
+  payouts: "How you will be paid for what you sell in the app. Coming soon.",
   sales: "Every sale in one list, with an export for your books.",
   settings: "Your business details and team. You can replay this tour from here at any time.",
 };

@@ -134,3 +134,26 @@ export const myCoachRowSchema = z.object({
   since: z.string().nullable(),
 });
 export type MyCoachRow = z.infer<typeof myCoachRowSchema>;
+
+/** One row of `my_contact_suggestions()`: a business's record that may be the signed-in person. */
+export const contactSuggestionRowSchema = z.object({
+  contact_id: z.string().uuid(),
+  facility_id: z.string(),
+  facility_name: z.string(),
+  record_name: z.string(),
+  /** True when the record is under the account's own email, so saying yes links it at once. */
+  links_at_once: z.boolean(),
+});
+export type ContactSuggestionRow = z.infer<typeof contactSuggestionRowSchema>;
+
+/** One row of `facility_contact_claims(p_facility_id)`: someone says a record is them. */
+export const contactClaimRowSchema = z.object({
+  claim_id: z.string().uuid(),
+  created_at: z.string(),
+  record_name: z.string(),
+  record_email: z.string().nullable(),
+  record_phone: z.string().nullable(),
+  account_name: z.string(),
+  account_username: z.string().nullable(),
+});
+export type ContactClaimRow = z.infer<typeof contactClaimRowSchema>;

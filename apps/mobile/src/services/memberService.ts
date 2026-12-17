@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { myMembershipRowSchema, type MyMembershipRow, type PassRow } from "sodia-core";
+import {
+  contactSuggestionRowSchema,
+  myMembershipRowSchema,
+  type ContactSuggestionRow,
+  type MyMembershipRow,
+  type PassRow,
+} from "sodia-core";
 import type { PassPurchase } from "../lib/passDisplay";
 import { getSessionUserId, getSupabase } from "../lib/supabase";
 import { failure, type ServiceResult } from "./serviceResult";
@@ -89,4 +95,36 @@ export async function leaveVenue(facilityId: string): Promise<ServiceResult<null
   if (!supabase || !(await getSessionUserId())) return SIGNED_OUT;
   const { error } = await supabase.rpc("leave_facility", { p_facility_id: facilityId });
   return error ? failure(error) : { ok: true, data: null };
+}
+
+/** Records a business holds that may be the member ("Is this you?"). */
+export async function loadContactSuggestions(): Promise<ServiceResult<ContactSuggestionRow[]>> {
+  const supabase = getSupabase();
+  if (!supabase || !(await getSessionUserId())) return SIGNED_OUT;
+  const { data, error } = await supabase.rpc("my_contact_suggestions");
+  if (error) return failure(error);
+  const parsed = z.array(contactSuggestionRowSchema).safeParse(data ?? []);
+  return parsed.success
+    ? { ok: true, data: parsed.data }
+    : { ok: false, reason: "error", message: "We couldn't read these. Please retry." };
+}
+
+/** Answers "Is this you?": LINKED, PENDING (the business confirms) or DISMISSED. */
+export async function answerContactSuggestion(
+  contactId: string,
+  isMe: boolean,
+): Promise<ServiceResult<"LINKED" | "PENDING" | "DISMISSED">> {
+  const supabase = getSupabase();
+  if (!supabase || !(await getSessionUserId())) return SIGNED_OUT;
+  const { data, error } = await supabase.rpc("answer_contact_suggestion", { p_contact_id: contactId, p_is_me: isMe });
+  if (error) {
+    if (/ALREADY_LINKED|SUGGESTION_NOT_FOUND/.test(error.message)) {
+      return { ok: false, reason: "error", message: "This record has already been matched. Nothing was changed." };
+    }
+    if (/RATE_LIMITED/.test(error.message)) {
+      return { ok: false, reason: "error", message: "Too many answers in a short time. Try again later." };
+    }
+    return failure(error);
+  }
+  return { ok: true, data: data === "LINKED" ? "LINKED" : data === "PENDING" ? "PENDING" : "DISMISSED" };
 }

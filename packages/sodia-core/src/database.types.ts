@@ -2844,6 +2844,10 @@ export type Database = {
         Args: { p_source?: string; p_version: string }
         Returns: string
       }
+      answer_contact_suggestion: {
+        Args: { p_contact_id: string; p_is_me: boolean }
+        Returns: string
+      }
       add_facility_staff: {
         Args: {
           p_facility_id: string
@@ -3232,6 +3236,22 @@ export type Database = {
         Args: { p_facility_id: string }
         Returns: boolean
       }
+      decide_contact_claim: {
+        Args: { p_claim_id: string; p_confirm: boolean }
+        Returns: undefined
+      }
+      facility_contact_claims: {
+        Args: { p_facility_id: string }
+        Returns: {
+          account_name: string
+          account_username: string
+          claim_id: string
+          created_at: string
+          record_email: string
+          record_name: string
+          record_phone: string
+        }[]
+      }
       facility_activity: {
         Args: { p_before?: number; p_facility_id: string; p_limit?: number }
         Returns: {
@@ -3459,6 +3479,16 @@ export type Database = {
           since: string
           status: Database["public"]["Enums"]["membership_status"]
           username: string
+        }[]
+      }
+      my_contact_suggestions: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          contact_id: string
+          facility_id: string
+          facility_name: string
+          links_at_once: boolean
+          record_name: string
         }[]
       }
       my_legal_acceptances: {

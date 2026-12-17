@@ -10,6 +10,7 @@ import { useThemeStore } from "../../theme/theme";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { EmptyState } from "../common/EmptyState";
 import { MyVenueRow } from "./MyVenueRow";
+import { ContactSuggestions } from "./ContactSuggestions";
 
 interface MyVenuesModalProps {
   visible: boolean;
@@ -24,12 +25,15 @@ export function MyVenuesModal({ visible, onClose, onFindVenue }: MyVenuesModalPr
   const edgeBack = useEdgeSwipeBack(() => onClose());
   const { colors } = useThemeStore();
   const { isGuest, setIsGuest } = useEcosystemStore();
-  const { memberships, membershipsSync, membershipsError, refreshMemberships } = useMemberStore();
+  const { memberships, membershipsSync, membershipsError, refreshMemberships, refreshSuggestions } = useMemberStore();
 
   // Standing changes on the venue's side too (a pass granted or ended at the desk), so reload on every open.
   useEffect(() => {
-    if (visible && !isGuest) void refreshMemberships();
-  }, [visible, isGuest, refreshMemberships]);
+    if (visible && !isGuest) {
+      void refreshMemberships();
+      void refreshSuggestions();
+    }
+  }, [visible, isGuest, refreshMemberships, refreshSuggestions]);
 
   const signedOut = isGuest || membershipsSync === "signed_out";
   const hasRows = memberships.length > 0;
@@ -74,6 +78,7 @@ export function MyVenuesModal({ visible, onClose, onFindVenue }: MyVenuesModalPr
               data={memberships}
               keyExtractor={(row) => row.facility_id}
               renderItem={({ item }) => <MyVenueRow membership={item} />}
+              ListHeaderComponent={ContactSuggestions}
               contentContainerStyle={styles.listContent}
               onRefresh={() => void refreshMemberships()}
               refreshing={membershipsSync === "loading"}
@@ -88,13 +93,17 @@ export function MyVenuesModal({ visible, onClose, onFindVenue }: MyVenuesModalPr
             onAction={() => void refreshMemberships()}
           />
         ) : membershipsSync === "ready" ? (
-          <EmptyState
-            icon={MapPin}
-            title="No venues yet"
-            body="Join a venue or buy a pass and it shows up here."
-            actionLabel="Find a venue"
-            onAction={onFindVenue}
-          />
+          // Someone who only books here, without a membership, can still be asked "Is this you?".
+          <View style={styles.listContent}>
+            <ContactSuggestions />
+            <EmptyState
+              icon={MapPin}
+              title="No venues yet"
+              body="Join a venue or buy a pass and it shows up here."
+              actionLabel="Find a venue"
+              onAction={onFindVenue}
+            />
+          </View>
         ) : (
           // Same outline as the loaded list, so nothing jumps when the venues arrive.
           <View accessibilityLabel="Loading your venues" style={styles.listContent}>

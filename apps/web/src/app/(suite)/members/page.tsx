@@ -20,6 +20,8 @@ import { ActionButton } from "../../../components/ui/action-button";
 import { AddContactForm } from "./AddContactForm";
 import { AddMemberForm } from "./AddMemberForm";
 import { JoinCodeCard } from "./JoinCodeCard";
+import { ContactClaimsCard } from "./ContactClaimsCard";
+import { loadContactClaims } from "../../../lib/data/claims";
 import { MemberActions } from "./MemberActions";
 
 export const metadata = { title: "Members" };
@@ -70,10 +72,11 @@ export default async function MembersPage({
   const params = await searchParams;
   const otherFilter: OtherFilter | null = OTHER_FILTERS.find((f) => f === params.standing) ?? null;
   const standing = MEMBER_STANDINGS.find((s) => s === params.standing) ?? "ALL";
-  const [{ members: matchedMembers, total: memberTotal, counts }, joinCode, people] = await Promise.all([
+  const [{ members: matchedMembers, total: memberTotal, counts }, joinCode, people, claims] = await Promise.all([
     loadMembers(active.id, { query: params.q, standing }),
     loadJoinCode(active.id),
     loadPeople(active.id),
+    loadContactClaims(active.id),
   ]);
   // One list: members, then everyone else the business knows (records without an account, and
   // app users who signed up to an event or hold a booking without being members).
@@ -119,6 +122,8 @@ export default async function MembersPage({
           </Link>
         }
       />
+
+      <ContactClaimsCard claims={claims} />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard

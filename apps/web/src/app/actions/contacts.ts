@@ -1,8 +1,9 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireSuiteSession } from "../../lib/active-facility";
-import { describeDbError, type FormState } from "../../lib/form-state";
+import { describeDbError, type ActionResult, type FormState } from "../../lib/form-state";
 import { createServerSupabase } from "../../lib/supabase/server";
 
 const optional = (max: number, message: string) =>
@@ -89,4 +90,23 @@ export async function updateContact(contactId: string, _prev: FormState, formDat
   }
   if (data.length === 0) return { status: "error", message: "That record is no longer on your list." };
   return { status: "success", message: "Details saved." };
+}
+
+const CLAIM_ERRORS = {
+  ALREADY_LINKED: "That person or that record is already linked to someone. Nothing was changed.",
+  CLAIM_ALREADY_DECIDED: "Someone on your team has already answered this.",
+  FORBIDDEN: "You can't answer this for this business.",
+};
+
+/** Confirms or turns down a person's "this record is me". Confirming joins the record to their account. */
+export async function decideContactClaim(claimId: string, confirm: boolean): Promise<ActionResult> {
+  const id = z.string().uuid().safeParse(claimId);
+  if (!id.success) return { ok: false, message: "That request is no longer open." };
+  await requireSuiteSession();
+  const supabase = await createServerSupabase();
+  const { error } = await supabase.rpc("decide_contact_claim", { p_claim_id: id.data, p_confirm: confirm });
+  if (error)
+    return { ok: false, message: describeDbError(error, CLAIM_ERRORS, "We couldn't save that. Please retry.") };
+  revalidatePath("/members");
+  return { ok: true, message: confirm ? "Linked." : "Turned down." };
 }

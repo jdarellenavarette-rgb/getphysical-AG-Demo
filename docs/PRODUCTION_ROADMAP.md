@@ -226,6 +226,10 @@ The suite side of each exists. Until the app does these, the feature is half a f
   using the app. Each acceptance is a permanent row in `legal_acceptances` with the version and the time; opening
   a business records the Business Terms there too. The version is `LEGAL_VERSION` in `sodia-core`: when the
   lawyer's text replaces the drafts, change it and everyone is asked again.
+- E5 "Is this you?": the app offers a member a business's record (added at the desk or imported) that is under
+  their email or exactly their name, only at businesses they already came to, showing only the business and the
+  name on the record. An email match links at once; a name match waits for the business, which confirms or turns
+  it down on its members page (`contact_claims`).
 
 **Built on 2026-11-25:** booking a court from the app, database side (`court_availability`, `book_court`,
 `cancel_court_booking`), off until a club switches it on under Courts. With classes and events already bookable,

@@ -35,6 +35,7 @@ import { useCheckout } from "./hooks/useCheckout";
 import { useRequireAccount } from "./hooks/useRequireAccount";
 import { useMemberSync } from "./hooks/useMemberSync";
 import { showAlert } from "./lib/alerts";
+import { useMessageNotificationTaps } from "./services/pushService";
 
 export default function App() {
   const insets = useSafeAreaInsets();
@@ -64,6 +65,7 @@ export default function App() {
 
   // Subscribes to the user's inbox; the returned teardown removes the Realtime channel.
   useEffect(() => initRealtimeSubscription(), [initRealtimeSubscription]);
+  useMessageNotificationTaps(() => setIsInboxOpen(true));
 
   // A signed-in member's passes and venues come from the backend; a guest's wallet stays local.
   const { expectNewPass } = useMemberSync(!isGuest);

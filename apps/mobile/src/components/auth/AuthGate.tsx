@@ -5,6 +5,7 @@ import { getSessionUserId, getSupabase } from "../../lib/supabase";
 import { takeSignOutRequested } from "../../lib/signOutIntent";
 import { clearWalletCache } from "../../lib/walletCache";
 import { loadTrackingHistory } from "../../services/trackingHistory";
+import { registerForPush } from "../../services/pushService";
 import { useTrackingSync } from "../../store/trackingSync";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useFeedStore } from "../../store/feedStore";
@@ -56,6 +57,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         useLiftSessionStore.getState().end();
       }
       lastUserId = userId;
+      void registerForPush();
       await useTrackingSync.getState().retry();
       const history = await loadTrackingHistory();
       if (!cancelled && history.ok) useTrackingStore.getState().loadHistory(history.data);

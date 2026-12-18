@@ -39,8 +39,6 @@ const eventSchema = z
     const startsAt = new Date(`${value.date}T${value.start}:00+08:00`);
     const endsAt = value.end ? new Date(`${value.date}T${value.end}:00+08:00`) : null;
     if (Number.isNaN(startsAt.getTime())) ctx.addIssue({ code: "custom", message: "Choose a valid date and time" });
-    else if (startsAt.getTime() < Date.now())
-      ctx.addIssue({ code: "custom", message: "The event must start in the future" });
     if (endsAt && endsAt <= startsAt) ctx.addIssue({ code: "custom", message: "The end time must be after the start" });
     return {
       ...value,
@@ -69,6 +67,9 @@ function readEventForm(formData: FormData) {
 export async function createEvent(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = readEventForm(formData);
   if (!parsed.success) return { status: "form_validation", message: parsed.error.issues[0]?.message };
+  // A new event starts in the future; an event already under way can still be edited (more places, a later end).
+  if (parsed.data.startsAt.getTime() < Date.now())
+    return { status: "form_validation", message: "The event must start in the future" };
 
   const session = await requireSuiteSession();
   const supabase = await createServerSupabase();
@@ -170,6 +171,7 @@ const WALK_IN_ERRORS = {
   EVENT_FULL: "The event is full.",
   EVENT_CLOSED: "Sign-ups for this event are closed.",
   CATEGORY_REQUIRED: "Choose a category.",
+  ALREADY_REGISTERED: "This person has already signed up in the app; they're on the list.",
   CATEGORY_NOT_FOUND: "Choose one of the event's categories.",
   CONTACT_NOT_FOUND: "That contact record is not on your list.",
   FORBIDDEN: "Only the organizer's team can change the sign-up list.",

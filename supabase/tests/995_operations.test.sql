@@ -77,7 +77,7 @@ insert into public.events (id, organizer_id, facility_id, title, starts_at)
 values ('0e0e0000-0000-0000-0000-000000000001', '0e000000-0000-0000-0000-0000000000a1', 'fac_ops', 'Friday Open Play',
         now() + interval '5 hours');
 select tests.act_as('0e000000-0000-0000-0000-0000000000a4');
-insert into public.event_registrations (event_id) values ('0e0e0000-0000-0000-0000-000000000001');
+select public.register_for_event('0e0e0000-0000-0000-0000-000000000001');
 select tests.reset_actor();
 
 select tests.act_as('0e000000-0000-0000-0000-0000000000a2');

@@ -64,7 +64,7 @@ values ('e0e00000-0000-0000-0000-000000000001', 'ee000000-0000-0000-0000-0000000
         now() + interval '2 days', 1);
 
 select tests.act_as('ee000000-0000-0000-0000-0000000000a3');
-insert into public.event_registrations (event_id) values ('e0e00000-0000-0000-0000-000000000001');
+select public.register_for_event('e0e00000-0000-0000-0000-000000000001');
 select tests.throws(
   $$select public.set_event_attendance('e0e00000-0000-0000-0000-000000000001', auth.uid(), true)$$,
   'FORBIDDEN', 'an attendee cannot mark themselves present');

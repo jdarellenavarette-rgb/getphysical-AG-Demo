@@ -62,6 +62,7 @@ export async function reverseDeskPayment(paymentId: string): Promise<ActionResul
         error,
         {
           ALREADY_REVERSED: "That payment was already reversed.",
+          OPEN_SHIFT_REQUIRED: "Open a till shift first: the cash handed back has to come out of a drawer.",
           FORBIDDEN: "Only the owner or an admin can reverse a payment.",
         },
         "We couldn't reverse the payment. Please retry.",

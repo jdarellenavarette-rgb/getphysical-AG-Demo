@@ -66,7 +66,7 @@ values ('ce000000-0000-0000-0000-000000000001', 'cc000000-0000-0000-0000-0000000
         'Open Play', now() + interval '3 days');
 update auth.users set email = 'guest@example.test' where id = 'cc000000-0000-0000-0000-0000000000a4';
 select tests.act_as('cc000000-0000-0000-0000-0000000000a4');
-insert into public.event_registrations (event_id) values ('ce000000-0000-0000-0000-000000000001');
+select public.register_for_event('ce000000-0000-0000-0000-000000000001');
 select tests.reset_actor();
 select tests.act_as('cc000000-0000-0000-0000-0000000000a2');
 insert into public.facility_imported_members (facility_id, full_name, email, source)

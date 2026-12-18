@@ -4,6 +4,7 @@ import { act, render, screen } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import type * as FakeSupabase from "./helpers/fakeSupabase";
 import { isStoryUp, useStoriesStore } from "../src/store/storiesStore";
+import { cleanUpExpiredStories } from "../src/services/storyService";
 import { GUEST_PROFILE, useEcosystemStore } from "../src/store/ecosystemStore";
 import { StoryViewerModal } from "../src/components/sodia/StoryViewerModal";
 
@@ -75,6 +76,20 @@ describe("stories", () => {
     const mine = useStoriesStore.getState().stories.at(-1)!;
     await act(() => useStoriesStore.getState().deleteStory(mine.id));
     expect(backend.uploads).toEqual([]);
+  });
+
+  it("leave no photo behind once they expire", async () => {
+    backend.uploads.push({ bucket: "post-media", path: "user-1/old.jpg" });
+    backend.rpc.my_expired_stories = () => ({
+      data: [
+        { id: "old", media_url: "https://project.supabase.co/storage/v1/object/public/post-media/user-1/old.jpg" },
+      ],
+      error: null,
+    });
+    backend.rpc.forget_expired_stories = () => ({ data: 1, error: null });
+    await cleanUpExpiredStories();
+    expect(backend.uploads).toEqual([]);
+    expect(backend.rpcCalls).toContainEqual({ name: "forget_expired_stories", args: { p_ids: ["old"] } });
   });
 
   it("are hidden once they expire, even if loaded earlier", async () => {

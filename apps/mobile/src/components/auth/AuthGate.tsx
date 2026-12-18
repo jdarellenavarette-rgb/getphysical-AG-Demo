@@ -6,6 +6,7 @@ import { takeSignOutRequested } from "../../lib/signOutIntent";
 import { clearWalletCache } from "../../lib/walletCache";
 import { loadTrackingHistory } from "../../services/trackingHistory";
 import { registerForPush, unregisterPush } from "../../services/pushService";
+import { cleanUpExpiredStories } from "../../services/storyService";
 import { useTrackingSync } from "../../store/trackingSync";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useFeedStore } from "../../store/feedStore";
@@ -14,6 +15,7 @@ import { useLiftSessionStore } from "../../store/liftSessionStore";
 import { useBusinessFeedStore } from "../../store/businessFeedStore";
 import { useMemberStore } from "../../store/memberStore";
 import { useStoriesStore } from "../../store/storiesStore";
+import { useActivityStore } from "../../store/activityStore";
 import { OpeningLoadingScreen } from "../common/OpeningLoadingScreen";
 import { TermsUpdateScreen } from "./TermsUpdateScreen";
 import { ProfileSetupScreen } from "./ProfileSetupScreen";
@@ -58,6 +60,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
       }
       lastUserId = userId;
       void registerForPush();
+      void cleanUpExpiredStories();
       await useTrackingSync.getState().retry();
       const history = await loadTrackingHistory();
       if (!cancelled && history.ok) useTrackingStore.getState().loadHistory(history.data);
@@ -80,6 +83,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     useMemberStore.getState().resetMember();
     useBusinessFeedStore.getState().reset();
     useStoriesStore.getState().reset();
+    useActivityStore.getState().reset();
     // Signed out, however it happened: this phone stops getting the last account's messages.
     void unregisterPush();
     if (takeSignOutRequested()) {

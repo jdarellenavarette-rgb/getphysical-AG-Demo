@@ -64,6 +64,9 @@ export async function removeImportedMember(id: string): Promise<ActionResult> {
     .eq("id", parsed.data)
     .eq("facility_id", active.id)
     .select("id");
+  if (error?.code === "23503") {
+    return { ok: false, message: "This person has session packs, so their record is kept with them." };
+  }
   if (error) return { ok: false, message: describeDbError(error, {}, "We couldn't remove that record. Please retry.") };
   if (changed.length === 0)
     return { ok: false, message: "That record could not be found. It may have been removed; refresh the page." };

@@ -180,7 +180,7 @@ export function SessionsCard({ upcoming, packs, nameOf }: SessionsCardProps) {
               <Select name="packId" required defaultValue={open[0]?.id}>
                 {open.map((pack) => (
                   <option key={pack.id} value={pack.id}>
-                    {nameOf.get(pack.clientId) ?? "Client"}: {pack.name} ({pack.left} left)
+                    {nameOf.get(pack.clientKey) ?? "Client"}: {pack.name} ({pack.left} left)
                   </option>
                 ))}
               </Select>
@@ -208,7 +208,7 @@ export function SessionsCard({ upcoming, packs, nameOf }: SessionsCardProps) {
               >
                 <div className="min-w-0">
                   <p className="font-semibold">
-                    {formatDateTime(session.at)} · {nameOf.get(session.clientId) ?? "Client"}
+                    {formatDateTime(session.at)} · {nameOf.get(session.clientKey) ?? "Client"}
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {session.packName}

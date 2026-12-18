@@ -503,7 +503,8 @@ export type Database = {
       }
       coach_packs: {
         Row: {
-          client_id: string
+          client_id: string | null
+          contact_id: string | null
           coach_id: string
           created_at: string
           facility_id: string | null
@@ -514,7 +515,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          client_id: string
+          client_id?: string | null
+          contact_id?: string | null
           coach_id?: string
           created_at?: string
           facility_id?: string | null
@@ -524,7 +526,8 @@ export type Database = {
           sessions_total: number
         }
         Update: {
-          client_id?: string
+          client_id?: string | null
+          contact_id?: string | null
           coach_id?: string
           created_at?: string
           facility_id?: string | null

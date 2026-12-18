@@ -21,7 +21,7 @@ export async function CoachHome({ session }: { session: ActiveSuiteSession }) {
     loadSetupProgress(session.active.id, "COACH", session.userId),
     loadUpcomingSessions(session.userId),
   ]);
-  const nameOf = new Map(desk.clients.map((client) => [client.id, client.name]));
+  const nameOf = new Map(desk.clients.map((client) => [`u:${client.id}`, client.name]));
   const nudges = desk.clients.filter((c) => c.needsNudge);
   const requests = desk.clients.filter((c) => c.isMine && c.awaiting === "COACH");
   const invited = desk.clients.filter((c) => c.isMine && c.awaiting === "CLIENT");
@@ -156,7 +156,7 @@ export async function CoachHome({ session }: { session: ActiveSuiteSession }) {
                 <li key={item.id} className="rounded-xl border border-border p-4">
                   <p className="font-semibold">{formatDateTime(item.at)}</p>
                   <p className="text-sm text-muted-foreground">
-                    {nameOf.get(item.clientId) ?? "Client"} · {item.packName}
+                    {nameOf.get(item.clientKey) ?? "Client"} · {item.packName}
                   </p>
                 </li>
               ))}

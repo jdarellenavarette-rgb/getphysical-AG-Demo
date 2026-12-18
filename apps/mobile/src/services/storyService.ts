@@ -1,0 +1,86 @@
+import { getSessionUserId, getSupabase } from "../lib/supabase";
+import { failure, type ServiceResult } from "./serviceResult";
+import { upload } from "./feedService";
+
+/** Stories: a photo with a short caption, shown for 24 hours to the people who may see the author's posts. */
+export interface Story {
+  id: string;
+  userId: string;
+  name: string;
+  avatar: string;
+  mediaUrl: string;
+  caption: string;
+  createdAt: string;
+}
+
+const COLUMNS = "id, user_id, author_name, author_avatar, media_url, caption, created_at";
+const signedOut = { ok: false, reason: "signed_out", message: "Sign in to share and see stories." } as const;
+
+type StoryRow = {
+  id: string;
+  user_id: string | null;
+  author_name: string;
+  author_avatar: string | null;
+  media_url: string;
+  caption: string | null;
+  created_at: string | null;
+};
+
+const toStory = (row: StoryRow): Story => ({
+  id: row.id,
+  userId: row.user_id ?? "",
+  name: row.author_name || "Athlete",
+  avatar: row.author_avatar ?? "",
+  mediaUrl: row.media_url,
+  caption: row.caption ?? "",
+  createdAt: row.created_at ?? new Date().toISOString(),
+});
+
+/** Stories still up (24 hours), oldest first; who may see each is decided by the database. */
+export async function loadStories(): Promise<ServiceResult<Story[]>> {
+  const supabase = getSupabase();
+  if (!supabase || !(await getSessionUserId())) return signedOut;
+  const { data, error } = await supabase
+    .from("sodia_stories")
+    .select(COLUMNS)
+    .gt("expires_at", new Date().toISOString())
+    .order("created_at", { ascending: true })
+    .limit(300);
+  if (error) return failure(error);
+  return { ok: true, data: (data ?? []).map(toStory) };
+}
+
+/** Uploads the photo to the member's own folder, then shares the story. */
+export async function createStory(mediaUri: string, caption: string): Promise<ServiceResult<Story>> {
+  const supabase = getSupabase();
+  const userId = await getSessionUserId();
+  if (!supabase || !userId) return signedOut;
+  let mediaUrl: string;
+  try {
+    mediaUrl = await upload(userId, { uri: mediaUri, kind: "photo" });
+  } catch {
+    return {
+      ok: false,
+      reason: "offline",
+      message: "The photo couldn't be uploaded. Check your connection and retry.",
+    };
+  }
+  const { data, error } = await supabase
+    .from("sodia_stories")
+    .insert({ media_url: mediaUrl, caption: caption.slice(0, 150) || null })
+    .select(COLUMNS)
+    .single();
+  if (error) {
+    return /RATE_LIMITED/.test(error.message)
+      ? { ok: false, reason: "error", message: "You've shared a lot of stories today. Try again tomorrow." }
+      : failure(error);
+  }
+  return { ok: true, data: toStory(data) };
+}
+
+export async function deleteStory(storyId: string): Promise<ServiceResult<null>> {
+  const supabase = getSupabase();
+  if (!supabase || !(await getSessionUserId())) return signedOut;
+  const { error } = await supabase.from("sodia_stories").delete().eq("id", storyId);
+  return error ? failure(error) : { ok: true, data: null };
+}

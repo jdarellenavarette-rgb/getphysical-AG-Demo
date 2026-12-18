@@ -25,7 +25,6 @@ export interface MobileEcosystemState {
     venueNames: Readonly<Record<string, string>>;
   }) => void;
   challenges: readonly PRChallengeRow[];
-  userStory: { image: string; text?: string; createdAt: string } | null;
   isOffline: boolean;
   isGuest: boolean;
   setIsGuest: (isGuest: boolean) => void;
@@ -41,7 +40,6 @@ export interface MobileEcosystemState {
   startRestTimer: (seconds?: number) => void;
   adjustRestTimer: (deltaSeconds: number) => void;
   stopRestTimer: () => void;
-  addUserStory: (image: string, text?: string) => void;
   startWorkout: (title?: string) => void;
   finishWorkout: () => void;
   resetToEmpty: () => void;
@@ -92,7 +90,6 @@ export const useEcosystemStore = create<MobileEcosystemState>((set) => ({
       purchases: {},
       venueNames: {},
       challenges: [],
-      userStory: null,
       activeWorkout: IDLE_WORKOUT,
     }),
   // Venues always come from the backend; the app starts with none.
@@ -104,7 +101,6 @@ export const useEcosystemStore = create<MobileEcosystemState>((set) => ({
   venueNames: {},
   setWallet: ({ passes, purchases, venueNames }) => set({ passes, purchases, venueNames }),
   challenges: [],
-  userStory: null,
   isOffline: false,
   isGuest: false,
   setIsGuest: (isGuest) => set({ isGuest }),
@@ -160,15 +156,6 @@ export const useEcosystemStore = create<MobileEcosystemState>((set) => ({
         isActive: false,
         restTimerSeconds: 0,
         isResting: false,
-      },
-    }),
-
-  addUserStory: (image, text) =>
-    set({
-      userStory: {
-        image,
-        text,
-        createdAt: new Date().toISOString(),
       },
     }),
 

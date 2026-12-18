@@ -12,6 +12,7 @@ import { useTrackingStore } from "../../store/trackingStore";
 import { useLiftSessionStore } from "../../store/liftSessionStore";
 import { useBusinessFeedStore } from "../../store/businessFeedStore";
 import { useMemberStore } from "../../store/memberStore";
+import { useStoriesStore } from "../../store/storiesStore";
 import { OpeningLoadingScreen } from "../common/OpeningLoadingScreen";
 import { TermsUpdateScreen } from "./TermsUpdateScreen";
 import { ProfileSetupScreen } from "./ProfileSetupScreen";
@@ -76,6 +77,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     resetFeed();
     useMemberStore.getState().resetMember();
     useBusinessFeedStore.getState().reset();
+    useStoriesStore.getState().reset();
     if (takeSignOutRequested()) {
       void clearWalletCache();
       resetTracking();

@@ -4,6 +4,7 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
 import { X, Zap, ZapOff, RefreshCw, ChevronLeft, Send, Camera, Image as ImageIcon } from "lucide-react-native";
 import { useEcosystemStore } from "../../store/ecosystemStore";
+import { useStoriesStore } from "../../store/storiesStore";
 import { Avatar } from "../common/Avatar";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { showAlert } from "../../lib/alerts";
@@ -14,7 +15,8 @@ interface InstagramStoryCameraModalProps {
 }
 
 export function InstagramStoryCameraModal({ visible, onClose }: InstagramStoryCameraModalProps) {
-  const { profile, addUserStory } = useEcosystemStore();
+  const { profile } = useEcosystemStore();
+  const addStory = useStoriesStore((state) => state.addStory);
   const edgeBack = useEdgeSwipeBack(() => handleClose());
   const [permission, requestPermission] = useCameraPermissions();
   const [facing, setFacing] = useState<"back" | "front">("back");
@@ -71,8 +73,13 @@ export function InstagramStoryCameraModal({ visible, onClose }: InstagramStoryCa
 
   const handlePublishStory = () => {
     if (!selectedMediaUri) return;
-    addUserStory(selectedMediaUri, storyText.trim() || undefined);
+    const uri = selectedMediaUri;
+    const caption = storyText.trim();
     handleClose();
+    // Shown at once; if it can't be shared, it is taken back and the reason shown.
+    void addStory(uri, caption).then((shared) => {
+      if (!shared) showAlert("Story not shared", useStoriesStore.getState().lastError ?? "Please retry.");
+    });
   };
 
   return (

@@ -1,11 +1,17 @@
 import React from "react";
-import { View, Text, TouchableOpacity, Image, ScrollView, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, Image, StyleSheet } from "react-native";
+import { FlashList } from "@shopify/flash-list";
 import { Star } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import type { FacilityRow } from "sodia-core";
 import type { DiscoverCoach, DiscoverCommunityClub } from "../../data/discoverData";
 import type { UserCoordinates } from "../../services/locationService";
 import { venueDistanceLabel, venueOccupancyLabel, venuePriceLabel } from "../../lib/venueDisplay";
+
+type DiscoverItem =
+  | { kind: "venue"; data: FacilityRow }
+  | { kind: "coach"; data: DiscoverCoach }
+  | { kind: "club"; data: DiscoverCommunityClub };
 
 interface DiscoverListSectionProps {
   facilities: readonly FacilityRow[];
@@ -45,117 +51,128 @@ export function DiscoverListSection({
     );
   }
 
+  const items: DiscoverItem[] = [
+    ...facilities.map((data) => ({ kind: "venue" as const, data })),
+    ...coaches.map((data) => ({ kind: "coach" as const, data })),
+    ...clubs.map((data) => ({ kind: "club" as const, data })),
+  ];
+
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-      {/* 1. FACILITIES (GYMS, PILATES, MULTI-SPORT) */}
-      {facilities.map((fac) => {
-        const occupancy = venueOccupancyLabel(fac);
-        const cover = fac.cover_image ?? fac.cover_url;
+    <FlashList
+      data={items}
+      keyExtractor={(item) => `${item.kind}:${item.data.id}`}
+      getItemType={(item) => item.kind}
+      contentContainerStyle={styles.content}
+      ItemSeparatorComponent={Gap}
+      renderItem={({ item }) => {
+        if (item.kind === "venue") {
+          const fac = item.data;
+          const occupancy = venueOccupancyLabel(fac);
+          const cover = fac.cover_image ?? fac.cover_url;
+          return (
+            <TouchableOpacity
+              onPress={() => onSelectFacility(fac)}
+              style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
+            >
+              {cover ? (
+                <Image source={{ uri: cover }} style={styles.image} />
+              ) : (
+                <View style={[styles.image, { backgroundColor: colors.bgCardSecondary }]} />
+              )}
+              <View style={styles.body}>
+                <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
+                  {fac.name}
+                </Text>
+                <Text style={[styles.category, { color: colors.textMuted }]} numberOfLines={1}>
+                  {fac.category}
+                </Text>
+                <Text style={[styles.meta, { color: colors.textSecondary }]} numberOfLines={1}>
+                  {venueDistanceLabel(fac, userCoords) ?? fac.address}
+                </Text>
+                <View style={styles.bottomRow}>
+                  <Text style={styles.price}>{venuePriceLabel(fac)}</Text>
+                  {occupancy ? (
+                    <View style={styles.badge}>
+                      <Text style={styles.badgeText}>{occupancy} Inside</Text>
+                    </View>
+                  ) : null}
+                </View>
+              </View>
+            </TouchableOpacity>
+          );
+        }
+        if (item.kind === "coach") {
+          const c = item.data;
+          return (
+            <TouchableOpacity
+              onPress={() => onSelectCoach(c)}
+              style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
+            >
+              <Image source={{ uri: c.avatar }} style={styles.avatarImage} />
+              <View style={styles.body}>
+                <View style={styles.topRow}>
+                  <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
+                    {c.name}
+                  </Text>
+                  <View style={styles.coachTag}>
+                    <Text style={styles.coachTagText}>COACH</Text>
+                  </View>
+                </View>
+                <Text style={[styles.category, { color: colors.textMuted }]} numberOfLines={1}>
+                  {c.title}
+                </Text>
+                <View style={styles.ratingRow}>
+                  <Star size={11} color="#F59E0B" fill="#F59E0B" />
+                  <Text style={[styles.meta, { color: colors.textSecondary }]}>
+                    {c.rating} ({c.reviewCount} reviews)
+                  </Text>
+                </View>
+                <View style={styles.bottomRow}>
+                  <Text style={styles.price}>₱{c.hourlyRatePhp}/hr</Text>
+                  <Text style={[styles.meta, { color: colors.textMuted }]}>{c.homeFacilityName}</Text>
+                </View>
+              </View>
+            </TouchableOpacity>
+          );
+        }
+        const cl = item.data;
         return (
           <TouchableOpacity
-            key={fac.id}
-            onPress={() => onSelectFacility(fac)}
+            onPress={() => onSelectClub(cl)}
             style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
           >
-            {cover ? (
-              <Image source={{ uri: cover }} style={styles.image} />
-            ) : (
-              <View style={[styles.image, { backgroundColor: colors.bgCardSecondary }]} />
-            )}
+            <Image source={{ uri: cl.coverImage }} style={styles.image} />
             <View style={styles.body}>
-              <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
-                {fac.name}
-              </Text>
+              <View style={styles.topRow}>
+                <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
+                  {cl.name}
+                </Text>
+                <View style={styles.clubTag}>
+                  <Text style={styles.clubTagText}>{cl.category.toUpperCase()}</Text>
+                </View>
+              </View>
               <Text style={[styles.category, { color: colors.textMuted }]} numberOfLines={1}>
-                {fac.category}
+                {cl.meetingPoint}
               </Text>
-              <Text style={[styles.meta, { color: colors.textSecondary }]} numberOfLines={1}>
-                {venueDistanceLabel(fac, userCoords) ?? fac.address}
-              </Text>
+              <Text style={[styles.meta, { color: colors.textSecondary }]}>{cl.schedule}</Text>
               <View style={styles.bottomRow}>
-                <Text style={styles.price}>{venuePriceLabel(fac)}</Text>
-                {occupancy ? (
-                  <View style={styles.badge}>
-                    <Text style={styles.badgeText}>{occupancy} Inside</Text>
-                  </View>
-                ) : null}
+                <Text style={[styles.price, cl.dropInFeePhp === 0 && { color: "#10B981" }]}>
+                  {cl.dropInFeePhp === 0 ? "Free Drop-In" : `₱${cl.dropInFeePhp} Entry`}
+                </Text>
+                <Text style={[styles.meta, { color: colors.textMuted }]}>{cl.memberCount} members</Text>
               </View>
             </View>
           </TouchableOpacity>
         );
-      })}
-
-      {/* 2. COACHES */}
-      {coaches.map((c) => (
-        <TouchableOpacity
-          key={c.id}
-          onPress={() => onSelectCoach(c)}
-          style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
-        >
-          <Image source={{ uri: c.avatar }} style={styles.avatarImage} />
-          <View style={styles.body}>
-            <View style={styles.topRow}>
-              <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
-                {c.name}
-              </Text>
-              <View style={styles.coachTag}>
-                <Text style={styles.coachTagText}>COACH</Text>
-              </View>
-            </View>
-            <Text style={[styles.category, { color: colors.textMuted }]} numberOfLines={1}>
-              {c.title}
-            </Text>
-            <View style={styles.ratingRow}>
-              <Star size={11} color="#F59E0B" fill="#F59E0B" />
-              <Text style={[styles.meta, { color: colors.textSecondary }]}>
-                {c.rating} ({c.reviewCount} reviews)
-              </Text>
-            </View>
-            <View style={styles.bottomRow}>
-              <Text style={styles.price}>₱{c.hourlyRatePhp}/hr</Text>
-              <Text style={[styles.meta, { color: colors.textMuted }]}>{c.homeFacilityName}</Text>
-            </View>
-          </View>
-        </TouchableOpacity>
-      ))}
-
-      {/* 3. COMMUNITY CLUBS & MEETS */}
-      {clubs.map((cl) => (
-        <TouchableOpacity
-          key={cl.id}
-          onPress={() => onSelectClub(cl)}
-          style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
-        >
-          <Image source={{ uri: cl.coverImage }} style={styles.image} />
-          <View style={styles.body}>
-            <View style={styles.topRow}>
-              <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
-                {cl.name}
-              </Text>
-              <View style={styles.clubTag}>
-                <Text style={styles.clubTagText}>{cl.category.toUpperCase()}</Text>
-              </View>
-            </View>
-            <Text style={[styles.category, { color: colors.textMuted }]} numberOfLines={1}>
-              {cl.meetingPoint}
-            </Text>
-            <Text style={[styles.meta, { color: colors.textSecondary }]}>{cl.schedule}</Text>
-            <View style={styles.bottomRow}>
-              <Text style={[styles.price, cl.dropInFeePhp === 0 && { color: "#10B981" }]}>
-                {cl.dropInFeePhp === 0 ? "Free Drop-In" : `₱${cl.dropInFeePhp} Entry`}
-              </Text>
-              <Text style={[styles.meta, { color: colors.textMuted }]}>{cl.memberCount} members</Text>
-            </View>
-          </View>
-        </TouchableOpacity>
-      ))}
-    </ScrollView>
+      }}
+    />
   );
 }
 
+const Gap = () => <View style={{ height: 12 }} />;
+
 const styles = StyleSheet.create({
-  scroll: { flex: 1 },
-  content: { padding: 16, paddingBottom: 110, gap: 12 },
+  content: { padding: 16, paddingBottom: 110 },
   card: { flexDirection: "row", borderRadius: 14, padding: 12, borderWidth: 1, minHeight: 92 },
   image: { width: 76, height: 76, borderRadius: 10 },
   avatarImage: { width: 76, height: 76, borderRadius: 38 },

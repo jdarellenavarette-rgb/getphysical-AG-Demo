@@ -27,6 +27,10 @@ export function useGpsRoute(recording: boolean) {
   const [background, setBackground] = useState<BackgroundRecording>("unknown");
   const currentRef = useRef<Point>(placeholder);
   const hasRealFixRef = useRef(false);
+  /** The next reading starts a stretch of recording (Start or Resume): distance counts from there. */
+  const freshStretchRef = useRef(true);
+  /** Whether this activity has recorded any position yet; until then the route is only where you stand. */
+  const startedRef = useRef(false);
 
   const moveTo = useCallback((point: Point) => {
     currentRef.current = point;
@@ -58,8 +62,22 @@ export function useGpsRoute(recording: boolean) {
         // The first real reading is where the route starts, not a jump from the placeholder.
         if (!hasRealFixRef.current) {
           hasRealFixRef.current = true;
+          freshStretchRef.current = false;
+          startedRef.current = true;
           currentRef.current = point;
           setRoute([point]);
+          continue;
+        }
+        // After Start or Resume, ground covered while not recording is not part of the activity.
+        if (freshStretchRef.current) {
+          freshStretchRef.current = false;
+          currentRef.current = point;
+          if (startedRef.current) added.push(point);
+          else {
+            // The activity begins here, not where the app was opened.
+            startedRef.current = true;
+            setRoute([point]);
+          }
           continue;
         }
         const last = currentRef.current;
@@ -80,6 +98,7 @@ export function useGpsRoute(recording: boolean) {
 
   useEffect(() => {
     if (!recording) return;
+    freshStretchRef.current = true;
     let updates: RouteUpdates | null = null;
     let cancelled = false;
     startRouteUpdates(applyReadings)
@@ -102,6 +121,8 @@ export function useGpsRoute(recording: boolean) {
   const resetRoute = useCallback(() => {
     setDistanceKm(0);
     setRoute([currentRef.current]);
+    freshStretchRef.current = true;
+    startedRef.current = false;
   }, []);
 
   return { distanceKm, currentCoords, route, resetRoute, background };

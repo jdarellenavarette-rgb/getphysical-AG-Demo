@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { useThemeStore } from "../../theme/theme";
-import { useTrackingStore } from "../../store/trackingStore";
+import { todaysWater, useTrackingStore } from "../../store/trackingStore";
 import { styles } from "./FoodTrackerView.styles";
 
 const AMOUNTS = [
@@ -13,7 +13,8 @@ const AMOUNTS = [
 /** Today's water, against the daily target. */
 export function HydrationCard() {
   const { colors } = useThemeStore();
-  const { hydrationLiters, dailyTargets, addHydration } = useTrackingStore();
+  const { dailyTargets, addHydration } = useTrackingStore();
+  const hydrationLiters = useTrackingStore(todaysWater);
   return (
     <View style={[styles.hydrationCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
       <View style={styles.hydrationHeader}>

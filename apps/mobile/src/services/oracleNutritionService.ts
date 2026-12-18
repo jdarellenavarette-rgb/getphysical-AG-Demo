@@ -35,6 +35,11 @@ export function parsePortionCount(clause: string, defaultPortion: string): numbe
   if (grams && portionGrams && Number(portionGrams[1]) > 0) {
     return Math.round((Number(grams[1]) / Number(portionGrams[1])) * 10) / 10;
   }
+  const ml = c.match(/(\d+(?:\.\d+)?)\s*ml\b/);
+  const portionMl = defaultPortion.match(/(\d+(?:\.\d+)?)\s*ml\b/i);
+  if (ml && portionMl && Number(portionMl[1]) > 0) {
+    return Math.round((Number(ml[1]) / Number(portionMl[1])) * 10) / 10;
+  }
   const count = c.match(/(\d+(?:\.\d+)?)/);
   if (count) {
     const value = Number(count[1]);
@@ -45,6 +50,22 @@ export function parsePortionCount(clause: string, defaultPortion: string): numbe
   if (c.includes("three") || c.includes("triple")) return 3;
   if (c.includes("four")) return 4;
   return 1;
+}
+
+/**
+ * The food a clause names: the longest name on the list that appears as whole words, so "egg whites"
+ * is egg whites, not whole eggs, "almond milk" is not almonds, and "pineapple" is not an apple.
+ */
+function bestFoodFor(clause: string) {
+  const text = ` ${clause.toLowerCase().replace(/[^a-z0-9ñ]+/g, " ")} `;
+  let best: { food: (typeof FOOD_DATABASE)[number]; length: number } | null = null;
+  for (const food of FOOD_DATABASE) {
+    for (const keyword of food.keywords) {
+      if (text.includes(` ${keyword} `) && (!best || keyword.length > best.length))
+        best = { food, length: keyword.length };
+    }
+  }
+  return best?.food ?? null;
 }
 
 /**
@@ -85,22 +106,19 @@ export async function askOracleAiFoodGuru(userPrompt: string): Promise<OracleAna
 
   for (const clause of clauses) {
     let clauseMatched = false;
-    for (const food of FOOD_DATABASE) {
-      const matchWord = food.keywords.find((kw) => clause.toLowerCase().includes(kw));
-      if (matchWord && !processedRules.has(food.baseName)) {
-        processedRules.add(food.baseName);
-        const count = parsePortionCount(clause, food.defaultPortion);
-        matchedItems.push({
-          name: food.baseName,
-          portion: count === 1 ? food.defaultPortion : `${+count.toFixed(2)} × ${food.defaultPortion}`,
-          cal: Math.round(food.cal * count),
-          p: Math.round(food.p * count * 10) / 10,
-          c: Math.round(food.c * count * 10) / 10,
-          f: Math.round(food.f * count * 10) / 10,
-        });
-        clauseMatched = true;
-        break;
-      }
+    const food = bestFoodFor(clause);
+    if (food && !processedRules.has(food.baseName)) {
+      processedRules.add(food.baseName);
+      const count = parsePortionCount(clause, food.defaultPortion);
+      matchedItems.push({
+        name: food.baseName,
+        portion: count === 1 ? food.defaultPortion : `${+count.toFixed(2)} × ${food.defaultPortion}`,
+        cal: Math.round(food.cal * count),
+        p: Math.round(food.p * count * 10) / 10,
+        c: Math.round(food.c * count * 10) / 10,
+        f: Math.round(food.f * count * 10) / 10,
+      });
+      clauseMatched = true;
     }
 
     // Not on the phone's food list: said so, never guessed.

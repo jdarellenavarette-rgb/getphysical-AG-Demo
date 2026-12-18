@@ -3,6 +3,7 @@ import * as Crypto from "expo-crypto";
 import * as tracking from "../services/trackingService";
 import type { TrackingHistory } from "../services/trackingHistory";
 import { useTrackingSync } from "./trackingSync";
+import { manilaDate } from "../lib/manilaTime";
 
 import type { LiftSession, LoggedMeal, MoveActivity, TrainingProgram, UserBiometrics } from "./trackingTypes";
 
@@ -15,6 +16,8 @@ export interface TrackingState {
   savedPrograms: TrainingProgram[];
   userBiometrics: UserBiometrics;
   hydrationLiters: number;
+  /** The Manila day hydrationLiters is for; water drunk yesterday is not today's. */
+  hydrationDate: string;
   dailyTargets: { calories: number; protein: number; carbs: number; fat: number; hydration: number };
   saveLiftSession: (session: Omit<LiftSession, "id" | "date">) => LiftSession;
   saveMoveActivity: (act: Omit<MoveActivity, "id" | "date">) => MoveActivity;
@@ -52,6 +55,10 @@ const DEFAULT_TARGETS = { calories: 2000, protein: 120, carbs: 250, fat: 65, hyd
 const save = useTrackingSync.getState().persist;
 const now = () => new Date().toISOString();
 
+/** Water logged today (Manila time): zero once the day has changed. */
+export const todaysWater = (state: Pick<TrackingState, "hydrationLiters" | "hydrationDate">): number =>
+  state.hydrationDate === manilaDate() ? state.hydrationLiters : 0;
+
 export const useTrackingStore = create<TrackingState>((set, get) => ({
   liftSessions: [],
   moveActivities: [],
@@ -60,6 +67,7 @@ export const useTrackingStore = create<TrackingState>((set, get) => ({
   userBiometrics: DEFAULT_BIOMETRICS,
   hasSetBiometrics: false,
   hydrationLiters: 0,
+  hydrationDate: manilaDate(),
   dailyTargets: DEFAULT_TARGETS,
 
   resetTracking: () => {
@@ -72,6 +80,7 @@ export const useTrackingStore = create<TrackingState>((set, get) => ({
       userBiometrics: DEFAULT_BIOMETRICS,
       hasSetBiometrics: false,
       hydrationLiters: 0,
+      hydrationDate: manilaDate(),
       dailyTargets: DEFAULT_TARGETS,
     });
   },
@@ -90,7 +99,9 @@ export const useTrackingStore = create<TrackingState>((set, get) => ({
         moveActivities: keep(unsent(state.moveActivities), h.moveActivities),
         foodMeals: keep(unsent(state.foodMeals), h.foodMeals),
         savedPrograms: h.savedPrograms,
-        hydrationLiters: Math.max(state.hydrationLiters, +h.hydrationToday.toFixed(2)),
+        // Today's water from the account, plus anything added on this phone today and not yet sent.
+        hydrationLiters: Math.max(todaysWater(state), +h.hydrationToday.toFixed(2)),
+        hydrationDate: manilaDate(),
         ...(h.metrics
           ? {
               userBiometrics: { ...DEFAULT_BIOMETRICS, ...h.metrics },
@@ -147,10 +158,10 @@ export const useTrackingStore = create<TrackingState>((set, get) => ({
     if (ids.length > 0) save(`delete:${ids.join(",")}`, () => tracking.deleteMeals(ids));
   },
   addHydration: (liters) => {
-    const before = get().hydrationLiters;
+    const before = todaysWater(get());
     const after = Math.min(6, Math.max(0, +(before + liters).toFixed(2)));
     if (after <= before) return;
-    set({ hydrationLiters: after });
+    set({ hydrationLiters: after, hydrationDate: manilaDate() });
     const id = Crypto.randomUUID();
     const at = now();
     save(id, () => tracking.addWater(id, +(after - before).toFixed(2), at));

@@ -107,14 +107,25 @@ describe("saving to the account", () => {
 });
 
 describe("loading from the account", () => {
-  it("brings back runs, meals, water and body metrics", async () => {
+  it("brings back runs, meals, water and body metrics: the member's own, not a coached client's", async () => {
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date());
     backend.tables = {
-      workouts_lift: [],
+      workouts_lift: [
+        // A client's workout, which a coach may read: never shown as the coach's own.
+        {
+          id: "client-lift",
+          user_id: "client-9",
+          title: "Client bench",
+          duration_seconds: 600,
+          exercises: {},
+          created_at: new Date().toISOString(),
+        },
+      ],
       training_programs: [],
       workouts_move: [
         {
           id: "m1",
+          user_id: "user-1",
           type: "RUN",
           sport: "run",
           title: "Morning run",
@@ -136,6 +147,7 @@ describe("loading from the account", () => {
       food_logs: [
         {
           id: "f1",
+          user_id: "user-1",
           name: "Lunch",
           calories: 650,
           protein: 40,
@@ -147,8 +159,9 @@ describe("loading from the account", () => {
         },
       ],
       hydration_logs: [
-        { liters: 0.5, logged_date: today },
-        { liters: 1, logged_date: today },
+        { user_id: "user-1", liters: 0.5, logged_date: today },
+        { user_id: "user-1", liters: 1, logged_date: today },
+        { user_id: "client-9", liters: 3, logged_date: today },
       ],
       profiles: [
         {
@@ -181,6 +194,7 @@ describe("loading from the account", () => {
       }),
     );
     expect(history.data.hydrationToday).toBe(1.5);
+    expect(history.data.liftSessions).toEqual([]);
 
     act(() => useTrackingStore.getState().loadHistory(history.data));
     const state = useTrackingStore.getState();

@@ -42,7 +42,14 @@ describe("estimating on the phone", () => {
     // Not on the list: said so, rather than logged as something else.
     expect(await named("pineapple juice")).toEqual([]);
     expect(await named("tortang talong eggplant")).toEqual([]);
-    expect(await named("boiled saba")).toEqual([]);
+    // "boiled" is not oil.
+    expect(await named("boiled saba")).toEqual(["Boiled Saba Banana"]);
+  });
+
+  it("knows common Filipino meals", async () => {
+    const result = await askOracleAiFoodGuru("tapsilog, 2 pandesal and halo-halo");
+    expect(result.items.map((i) => i.name)).toEqual(["Tapsilog (tapa, garlic rice, egg)", "Pandesal", "Halo-Halo"]);
+    expect(result.totalCalories).toBe(590 + 180 + 380);
   });
 
   it("reads millilitres against the portion size", async () => {

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, Alert } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator } from "react-native";
 import { Sparkles, Check, Trash2 } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { haptics } from "../../lib/haptics";
@@ -8,6 +8,7 @@ import { askOracleAiFoodGuru, type OracleAnalysisResult } from "../../services/o
 import { manilaDate } from "../../lib/manilaTime";
 import { HydrationCard } from "./HydrationCard";
 import { styles } from "./FoodTrackerView.styles";
+import { showAlert } from "../../lib/alerts";
 
 export function FoodTrackerView() {
   const { colors } = useThemeStore();
@@ -16,7 +17,7 @@ export function FoodTrackerView() {
   const today = manilaDate();
   const foodMeals = allMeals.filter((meal) => manilaDate(meal.date) === today);
   const confirmClear = () =>
-    Alert.alert("Clear today's meals?", "They are removed from your account.", [
+    showAlert("Clear today's meals?", "They are removed from your account.", [
       { text: "Keep them", style: "cancel" },
       { text: "Clear", style: "destructive", onPress: () => clearFoodMeals(foodMeals.map((meal) => meal.id)) },
     ]);
@@ -37,7 +38,7 @@ export function FoodTrackerView() {
       const res = await askOracleAiFoodGuru(nlpInput.trim());
       setOracleDraft(res);
     } catch {
-      Alert.alert("Couldn't estimate that meal", "Check your connection and try again.");
+      showAlert("Couldn't estimate that meal", "Check your connection and try again.");
     } finally {
       setIsAnalyzing(false);
     }

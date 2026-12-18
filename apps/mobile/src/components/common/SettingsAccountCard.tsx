@@ -1,10 +1,11 @@
 import React, { useState } from "react";
-import { ActivityIndicator, Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { LogIn, LogOut, Pencil, Trash2 } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { signOut } from "../../services/authService";
 import { deleteMyAccount } from "../../services/accountService";
+import { showAlert } from "../../lib/alerts";
 
 /** Settings → Account: status, edit profile, sign out, and deleting the account. */
 export function SettingsAccountCard({ onClose, onEditProfile }: { onClose: () => void; onEditProfile: () => void }) {
@@ -13,7 +14,7 @@ export function SettingsAccountCard({ onClose, onEditProfile }: { onClose: () =>
   const [deleting, setDeleting] = useState(false);
 
   const confirmDelete = () =>
-    Alert.alert(
+    showAlert(
       "Delete your account?",
       "Your profile, training, meals, posts and follows are removed and you can't sign in again. " +
         "Payments and check-ins stay with the businesses, without your name. This can't be undone.",
@@ -29,9 +30,9 @@ export function SettingsAccountCard({ onClose, onEditProfile }: { onClose: () =>
             if (result.ok) {
               onClose();
               setIsGuest(false);
-              Alert.alert("Account deleted", "Your account is closed. Thank you for training with GetPhysical.");
+              showAlert("Account deleted", "Your account is closed. Thank you for training with GetPhysical.");
             } else {
-              Alert.alert("Couldn't delete your account", result.message);
+              showAlert("Couldn't delete your account", result.message);
             }
           },
         },

@@ -1,6 +1,6 @@
 import { useCallback } from "react";
-import { Alert } from "react-native";
 import { useEcosystemStore } from "../store/ecosystemStore";
+import { showAlert } from "../lib/alerts";
 
 /**
  * Guests can look around, but anything that belongs to an account (posting,
@@ -15,7 +15,7 @@ export function useRequireAccount(): (action: string) => boolean {
   return useCallback(
     (action: string) => {
       if (!isGuest) return true;
-      Alert.alert("Sign in to continue", `Create a free account or sign in to ${action}.`, [
+      showAlert("Sign in to continue", `Create a free account or sign in to ${action}.`, [
         { text: "Not now", style: "cancel" },
         // Leaving guest mode returns to the sign-in screen.
         { text: "Sign in", onPress: () => setIsGuest(false) },

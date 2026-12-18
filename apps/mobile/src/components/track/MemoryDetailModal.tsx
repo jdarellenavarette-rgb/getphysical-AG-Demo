@@ -1,10 +1,11 @@
 import React from "react";
-import { Animated, View, Text, TouchableOpacity, StyleSheet, Modal, ScrollView, Alert } from "react-native";
+import { Animated, View, Text, TouchableOpacity, StyleSheet, Modal, ScrollView } from "react-native";
 import { X, Send } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { useFeedStore } from "../../store/feedStore";
 import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
 import { useSwipeDownToClose } from "../../hooks/useDismissGestures";
+import { showAlert } from "../../lib/alerts";
 
 export interface JourneyMemoryItem {
   id: string;
@@ -44,10 +45,10 @@ export function MemoryDetailModal({ visible, item, onClose }: MemoryDetailModalP
       isVerified: false,
     });
     if (shared) {
-      Alert.alert("Shared to feed", "Your session has been posted.");
+      showAlert("Shared to feed", "Your session has been posted.");
       onClose();
     } else {
-      Alert.alert("Not shared", useFeedStore.getState().lastError ?? "Please retry.");
+      showAlert("Not shared", useFeedStore.getState().lastError ?? "Please retry.");
     }
   };
 

@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
-import { Alert, Linking } from "react-native";
+import { Linking } from "react-native";
 import * as ImagePicker from "expo-image-picker";
+import { showAlert } from "../lib/alerts";
 
 export interface PostMedia {
   uri: string;
@@ -11,7 +12,7 @@ export interface PostMedia {
 
 /** Tells the user why nothing was attached; never substitutes placeholder media. */
 function explainFailure(title: string, message: string, offerSettings: boolean) {
-  Alert.alert(
+  showAlert(
     title,
     message,
     offerSettings

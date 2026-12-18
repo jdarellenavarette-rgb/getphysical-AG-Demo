@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Modal, Image, TextInput, Alert, Linking } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, Modal, Image, TextInput, Linking } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
 import { X, Zap, ZapOff, RefreshCw, ChevronLeft, Send, Camera, Image as ImageIcon } from "lucide-react-native";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { Avatar } from "../common/Avatar";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
+import { showAlert } from "../../lib/alerts";
 
 interface InstagramStoryCameraModalProps {
   visible: boolean;
@@ -43,7 +44,7 @@ export function InstagramStoryCameraModal({ visible, onClose }: InstagramStoryCa
       const photo = await cameraRef.current.takePictureAsync({ quality: 0.85, skipProcessing: false });
       if (photo?.uri) setSelectedMediaUri(photo.uri);
     } catch {
-      Alert.alert("Couldn't take the photo", "Please try again, or choose one from your gallery.");
+      showAlert("Couldn't take the photo", "Please try again, or choose one from your gallery.");
     }
   };
 
@@ -52,7 +53,7 @@ export function InstagramStoryCameraModal({ visible, onClose }: InstagramStoryCa
       const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 0.8 });
       if (!res.canceled && res.assets[0]?.uri) setSelectedMediaUri(res.assets[0].uri);
     } catch {
-      Alert.alert("Gallery unavailable", "Your photo library could not be opened. Check photo access in Settings.");
+      showAlert("Gallery unavailable", "Your photo library could not be opened. Check photo access in Settings.");
     }
   };
 

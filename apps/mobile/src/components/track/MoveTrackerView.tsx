@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { View, Text, TouchableOpacity, ScrollView, Alert } from "react-native";
+import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { Play, Pause, Square, CheckCircle2, RotateCcw, Send } from "lucide-react-native";
 import * as Location from "expo-location";
 import { useFeedStore } from "../../store/feedStore";
@@ -10,6 +10,7 @@ import { StravaRouteMap } from "./StravaRouteMap";
 import { SPORTS_LIST } from "./trackConstants";
 import { haptics } from "../../lib/haptics";
 import { styles } from "./MoveTrackerView.styles";
+import { showAlert } from "../../lib/alerts";
 
 /** Activities shorter than this are not saved. */
 const MIN_SAVE_SECONDS = 10;
@@ -122,7 +123,7 @@ export function MoveTrackerView() {
   const handleFinish = () => {
     // Nothing worth keeping yet: offer to discard instead of saving an empty activity.
     if (seconds < MIN_SAVE_SECONDS) {
-      Alert.alert("Too short to save", "Keep going, or discard this activity.", [
+      showAlert("Too short to save", "Keep going, or discard this activity.", [
         { text: "Keep going", style: "cancel" },
         { text: "Discard", style: "destructive", onPress: handleReset },
       ]);
@@ -144,7 +145,7 @@ export function MoveTrackerView() {
   };
 
   const confirmDiscard = () => {
-    Alert.alert("Discard this activity?", "Nothing from it will be saved.", [
+    showAlert("Discard this activity?", "Nothing from it will be saved.", [
       { text: "Keep it", style: "cancel" },
       { text: "Discard", style: "destructive", onPress: handleReset },
     ]);

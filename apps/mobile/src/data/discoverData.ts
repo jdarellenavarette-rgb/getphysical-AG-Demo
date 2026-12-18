@@ -2,50 +2,6 @@ import type { FacilityRow } from "sodia-core";
 
 export type DiscoverCategory = "All" | "Gyms" | "Pilates Studios" | "Sports Facilities" | "Coaches" | "Community Clubs";
 
-export interface DiscoverCoach {
-  id: string;
-  name: string;
-  roleType: "coach";
-  title: string;
-  specialty:
-    "Strength & Conditioning" | "Pilates & Mobility" | "Racket Sports" | "Hyrox & Endurance" | "Boxing & Combat";
-  sports: string[];
-  avatar: string;
-  rating: number;
-  reviewCount: number;
-  hourlyRatePhp: number;
-  homeFacilityId: string;
-  homeFacilityName: string;
-  address: string;
-  lat: number;
-  lng: number;
-  bio: string;
-  schedule: string;
-  experienceYears: number;
-  credentials: string[];
-}
-
-export interface DiscoverCommunityClub {
-  id: string;
-  name: string;
-  roleType: "community_club";
-  category: "Running Crew" | "Cycling Peloton" | "Basketball Guild" | "Volleyball Collective" | "Racket Club";
-  sport: string;
-  sports: string[];
-  coverImage: string;
-  avatar: string;
-  memberCount: number;
-  meetingPoint: string;
-  address: string;
-  lat: number;
-  lng: number;
-  schedule: string;
-  dropInFeePhp: number;
-  paceOrLevel: string;
-  description: string;
-  organizer: string;
-}
-
 export interface DiscoverFilterState {
   category: DiscoverCategory;
   sport: string; // 'All' or specific sport

@@ -30,12 +30,16 @@ describe("court booking helpers", () => {
     expect(freeCourtStarts(day, [], 60, now, 6, 12)).toEqual([`${day}T10:30:00+08:00`, `${day}T11:00:00+08:00`]);
   });
 
-  it("prices like the database: hours times the rate, at the peak rate inside peak hours", () => {
+  it("prices like the database: each minute at the peak rate inside peak hours, the rest at the normal rate", () => {
     const court = { rate_php: 400, peak_rate_php: 600 };
     const peak = { start: 17, end: 21 };
     expect(courtPrice(court, `${day}T09:00:00+08:00`, 90, peak)).toBe(600);
     expect(courtPrice(court, `${day}T18:00:00+08:00`, 60, peak)).toBe(600);
     expect(courtPrice({ rate_php: null, peak_rate_php: null }, `${day}T09:00:00+08:00`, 60, peak)).toBeNull();
+    // 4–6 PM with peak from 5 PM: an hour at each rate, as the database charges it.
+    expect(courtPrice(court, `${day}T16:00:00+08:00`, 120, peak)).toBe(1000);
+    // 8:30–9:30 PM with peak until 9 PM: half an hour of each.
+    expect(courtPrice(court, `${day}T20:30:00+08:00`, 60, peak)).toBe(500);
   });
 
   it("counts days in Philippine time", () => {

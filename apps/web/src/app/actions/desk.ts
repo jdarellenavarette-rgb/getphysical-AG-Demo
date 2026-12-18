@@ -35,7 +35,16 @@ export async function recordDeskPayment(input: DeskPaymentInput): Promise<Action
     user_id: parsed.data.userId,
     payer_name: parsed.data.payerName || null,
   });
-  if (error) return { ok: false, message: describeDbError(error, {}, "We couldn't record the payment. Please retry.") };
+  if (error) {
+    return {
+      ok: false,
+      message: describeDbError(
+        error,
+        { DUPLICATE_PAYMENT: "That payment was recorded a moment ago, so it wasn't recorded again." },
+        "We couldn't record the payment. Please retry.",
+      ),
+    };
+  }
   return { ok: true, message: `${formatPeso(parsed.data.amount)} recorded.` };
 }
 
@@ -98,6 +107,7 @@ export async function sellPassAtDesk(input: z.infer<typeof saleSchema>): Promise
           PRODUCT_NOT_FOUND: "That plan is switched off or no longer exists.",
           USER_NOT_FOUND: "That member's account is closed.",
           FORBIDDEN: "Only your team can sell at the desk.",
+          DUPLICATE_PAYMENT: "That sale was recorded a moment ago, so it wasn't recorded again.",
         },
         "We couldn't record the sale. Please retry.",
       ),

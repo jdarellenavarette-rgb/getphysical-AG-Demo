@@ -7,7 +7,7 @@ export function RecordingLockHint() {
   const { colors } = useThemeStore();
   const message =
     Platform.OS === "web"
-      ? "Keep this page open: a browser stops recording when the screen locks or you switch apps."
+      ? "The screen stays on while you record. Don't lock it or switch apps: a browser stops recording then. The GetPhysical phone app keeps recording with the screen locked."
       : "Recording pauses when the screen locks. To keep recording, set location access to \u201cAlways\u201d in your phone\u2019s settings.";
   return (
     <Text

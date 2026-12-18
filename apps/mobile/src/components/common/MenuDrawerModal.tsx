@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Modal, ScrollView } from "react-native";
+import { View, Text, TouchableOpacity, Modal, ScrollView } from "react-native";
 import {
   X,
   Home,
@@ -14,6 +14,7 @@ import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useThemeStore } from "../../theme/theme";
 import { Avatar } from "./Avatar";
 import { SheetBackdrop } from "./SheetParts";
+import { styles } from "./MenuDrawerModal.styles";
 
 interface MenuDrawerModalProps {
   visible: boolean;
@@ -201,64 +202,3 @@ export function MenuDrawerModal({
     </Modal>
   );
 }
-
-const styles = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.65)", flexDirection: "row" },
-  drawerContainer: { width: "82%", height: "100%", paddingHorizontal: 16, paddingTop: 48, borderRightWidth: 1 },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    borderBottomWidth: 1,
-    paddingBottom: 14,
-    marginBottom: 12,
-  },
-  headerTitle: { fontSize: 11, fontWeight: "800", letterSpacing: 0.8 },
-  closeBtn: { minWidth: 40, minHeight: 40, alignItems: "center", justifyContent: "center" },
-  scrollContent: { paddingBottom: 40 },
-  userCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 12,
-    borderRadius: 16,
-    marginBottom: 20,
-    borderWidth: 1,
-  },
-  avatar: { width: 44, height: 44, borderRadius: 22 },
-  userInfo: { flex: 1, marginLeft: 12 },
-  userName: { fontSize: 15, fontWeight: "800" },
-  userHandle: { fontSize: 11, marginTop: 1 },
-  activeRoleBadge: {
-    backgroundColor: "rgba(225, 29, 72, 0.15)",
-    alignSelf: "flex-start",
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-    marginTop: 4,
-  },
-  activeRoleText: { color: "#E11D48", fontSize: 9, fontWeight: "800" },
-  sectionHeader: { fontSize: 10, fontWeight: "800", letterSpacing: 0.8, marginBottom: 8, marginTop: 10 },
-  navItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 8,
-    borderWidth: 1,
-  },
-  navIconWrap: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
-  navTextWrap: { flex: 1, marginLeft: 10 },
-  navTitle: { fontSize: 13, fontWeight: "700" },
-  navSubtitle: { fontSize: 10, marginTop: 1 },
-  toolBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 8,
-    borderWidth: 1,
-  },
-  toolTextWrap: { flex: 1, marginLeft: 10 },
-  toolTitle: { fontSize: 12, fontWeight: "700" },
-  toolDesc: { fontSize: 10, marginTop: 1 },
-});

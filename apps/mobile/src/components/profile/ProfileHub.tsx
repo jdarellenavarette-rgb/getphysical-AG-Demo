@@ -5,13 +5,13 @@ import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useThemeStore } from "../../theme/theme";
 import { useTrackingStore } from "../../store/trackingStore";
 import { useFeedStore } from "../../store/feedStore";
-import { passStatusLabel } from "../../lib/passDisplay";
 import { Avatar } from "../common/Avatar";
 import { SheetBackdrop } from "../common/SheetParts";
 import { useSwipeDownAnywhere } from "../../hooks/useDismissGestures";
 import { NasmBiometricsModal } from "./NasmBiometricsModal";
 import { MyQrModal } from "./MyQrModal";
 import { styles } from "./ProfileHub.styles";
+import { PassesTab, PersonalBestsTab } from "./ProfileTabs";
 
 interface ProfileHubProps {
   onBack?: () => void;
@@ -185,59 +185,8 @@ export function ProfileHub({ onBack, onOpenMessages }: ProfileHubProps) {
             </View>
           ))}
 
-        {activeTab === "trophy" && (
-          <View style={styles.trophyGrid}>
-            {personalBests.length === 0 ? (
-              <View style={styles.emptyLocker}>
-                <Text style={[styles.emptyLockerText, { color: colors.textMuted }]}>
-                  No personal bests yet. Beat a previous lift and it will be recorded here.
-                </Text>
-              </View>
-            ) : (
-              personalBests.map((session) => {
-                const top = session.exercises
-                  .flatMap((exercise) => exercise.sets.map((set) => ({ ...set, name: exercise.name })))
-                  .reduce((best, set) => (set.weight > best.weight ? set : best));
-                return (
-                  <View
-                    key={session.id}
-                    style={[styles.stampCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
-                  >
-                    <Text style={styles.stampType}>{top.name.toUpperCase()}</Text>
-                    <Text style={[styles.stampMetric, { color: colors.textPrimary }]}>
-                      {top.weight} KG × {top.reps}
-                    </Text>
-                    <Text style={[styles.stampSub, { color: colors.textSecondary }]}>
-                      {new Date(session.date).toLocaleDateString()}
-                    </Text>
-                  </View>
-                );
-              })
-            )}
-          </View>
-        )}
-
-        {activeTab === "locker" && (
-          <View style={styles.lockerList}>
-            {passes.length === 0 ? (
-              <View style={styles.emptyLocker}>
-                <Text style={[styles.emptyLockerText, { color: colors.textMuted }]}>
-                  No passes yet. Passes you buy appear here and in your wallet.
-                </Text>
-              </View>
-            ) : (
-              passes.map((p) => (
-                <View
-                  key={p.id}
-                  style={[styles.lockerRow, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
-                >
-                  <Text style={[styles.lockerPassType, { color: colors.textPrimary }]}>{p.pass_type}</Text>
-                  <Text style={styles.lockerStatus}>{passStatusLabel(p)}</Text>
-                </View>
-              ))
-            )}
-          </View>
-        )}
+        {activeTab === "trophy" && <PersonalBestsTab sessions={personalBests} />}
+        {activeTab === "locker" && <PassesTab passes={passes} />}
       </View>
 
       <Modal visible={!!selectedPhoto} transparent animationType="fade" onRequestClose={() => setSelectedPhoto(null)}>

@@ -5,7 +5,7 @@ import { getSessionUserId, getSupabase } from "../../lib/supabase";
 import { takeSignOutRequested } from "../../lib/signOutIntent";
 import { clearWalletCache } from "../../lib/walletCache";
 import { loadTrackingHistory } from "../../services/trackingHistory";
-import { registerForPush } from "../../services/pushService";
+import { registerForPush, unregisterPush } from "../../services/pushService";
 import { useTrackingSync } from "../../store/trackingSync";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useFeedStore } from "../../store/feedStore";
@@ -80,6 +80,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
     useMemberStore.getState().resetMember();
     useBusinessFeedStore.getState().reset();
     useStoriesStore.getState().reset();
+    // Signed out, however it happened: this phone stops getting the last account's messages.
+    void unregisterPush();
     if (takeSignOutRequested()) {
       void clearWalletCache();
       resetTracking();

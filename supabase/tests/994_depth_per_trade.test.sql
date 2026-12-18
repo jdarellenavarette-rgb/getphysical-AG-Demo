@@ -91,11 +91,11 @@ insert into public.events (id, organizer_id, facility_id, title, starts_at, entr
 values ('de000000-0000-0000-0000-000000000001', 'dd100000-0000-0000-0000-0000000000a1', 'fac_depth', 'Club Open',
         now() + interval '5 days', 350, array['Beginner', 'Open']);
 select tests.act_as('dd100000-0000-0000-0000-0000000000a3');
-insert into public.event_registrations (event_id, category) values ('de000000-0000-0000-0000-000000000001', 'Open');
+select public.register_for_event('de000000-0000-0000-0000-000000000001', 'Open');
 select tests.reset_actor();
 select tests.act_as('dd100000-0000-0000-0000-0000000000a4');
 select tests.throws(
-  $$insert into public.event_registrations (event_id, category) values ('de000000-0000-0000-0000-000000000001', 'Masters')$$,
+  $$select public.register_for_event('de000000-0000-0000-0000-000000000001', 'Masters')$$,
   'INVALID_CATEGORY', 'an entrant can only choose a category the event offers');
 select tests.reset_actor();
 select tests.act_as('dd100000-0000-0000-0000-0000000000a1');

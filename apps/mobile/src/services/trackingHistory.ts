@@ -42,7 +42,10 @@ export interface TrackingHistory {
 
 const toNumber = (value: number | null) => Number(value ?? 0);
 
-/** The member's recent history, from their account. */
+/**
+ * The member's recent history, from their account. Every query names the member: a coach may also
+ * read their clients' records, which must not show up as the coach's own.
+ */
 export async function loadTrackingHistory(): Promise<ServiceResult<TrackingHistory>> {
   const supabase = getSupabase();
   const userId = await getSessionUserId();
@@ -52,6 +55,7 @@ export async function loadTrackingHistory(): Promise<ServiceResult<TrackingHisto
     supabase
       .from("workouts_lift")
       .select("id, title, duration_seconds, exercises, created_at")
+      .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .limit(HISTORY_LIMIT),
     supabase
@@ -59,20 +63,23 @@ export async function loadTrackingHistory(): Promise<ServiceResult<TrackingHisto
       .select(
         "id, type, sport, title, duration_seconds, distance_km, current_pace, calories, details, route_geojson, created_at",
       )
+      .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .limit(HISTORY_LIMIT),
     supabase
       .from("food_logs")
       .select("id, name, calories, protein, carbs, fat, items, notes, created_at")
+      .eq("user_id", userId)
       .gte("created_at", mealsSince)
       .order("created_at", { ascending: false })
       .limit(500),
     supabase
       .from("training_programs")
       .select("id, title, description, days, updated_at")
+      .eq("user_id", userId)
       .order("updated_at", { ascending: false })
       .limit(50),
-    supabase.from("hydration_logs").select("liters").eq("logged_date", manilaDate()).limit(200),
+    supabase.from("hydration_logs").select("liters").eq("user_id", userId).eq("logged_date", manilaDate()).limit(200),
     supabase.from("profiles").select("metrics").eq("id", userId).maybeSingle(),
   ]);
   const error = lifts.error ?? moves.error ?? meals.error ?? programs.error ?? water.error ?? profile.error;

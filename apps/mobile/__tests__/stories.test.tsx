@@ -3,7 +3,7 @@ import React from "react";
 import { act, render, screen } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import type * as FakeSupabase from "./helpers/fakeSupabase";
-import { useStoriesStore } from "../src/store/storiesStore";
+import { isStoryUp, useStoriesStore } from "../src/store/storiesStore";
 import { GUEST_PROFILE, useEcosystemStore } from "../src/store/ecosystemStore";
 import { StoryViewerModal } from "../src/components/sodia/StoryViewerModal";
 
@@ -62,6 +62,26 @@ describe("stories", () => {
     expect(shared).toBe(false);
     expect(useStoriesStore.getState().stories).toEqual([]);
     expect(useStoriesStore.getState().lastError).toMatch(/wasn't shared/);
+  });
+
+  it("leave no photo behind when saving fails or the story is deleted", async () => {
+    backend.failing.sodia_stories = "RATE_LIMITED";
+    expect(await act(() => useStoriesStore.getState().addStory("file:///me.jpg", ""))).toBe(false);
+    expect(backend.uploads).toEqual([]);
+
+    backend.failing = {};
+    await act(() => useStoriesStore.getState().addStory("file:///me.jpg", "Gone soon"));
+    expect(backend.uploads).toHaveLength(1);
+    const mine = useStoriesStore.getState().stories.at(-1)!;
+    await act(() => useStoriesStore.getState().deleteStory(mine.id));
+    expect(backend.uploads).toEqual([]);
+  });
+
+  it("are hidden once they expire, even if loaded earlier", async () => {
+    await act(() => useStoriesStore.getState().refresh());
+    const [first] = useStoriesStore.getState().stories;
+    expect(isStoryUp(first!)).toBe(true);
+    expect(isStoryUp(first!, Date.now() + 25 * 3600_000)).toBe(false);
   });
 
   it("play one person's stories, with a reply bar for someone else's", async () => {

@@ -3,6 +3,7 @@ import * as stories from "../services/storyService";
 import { useEcosystemStore } from "./ecosystemStore";
 
 export type Story = stories.Story;
+export const isStoryUp = stories.isStoryUp;
 
 interface StoriesState {
   /** Stories still up, oldest first. */
@@ -42,6 +43,7 @@ export const useStoriesStore = create<StoriesState>((set, get) => ({
       mediaUrl: mediaUri,
       caption,
       createdAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + 24 * 3600_000).toISOString(),
     };
     set((state) => ({ stories: [...state.stories, local], lastError: null }));
     const result = await stories.createStory(mediaUri, caption);
@@ -56,8 +58,9 @@ export const useStoriesStore = create<StoriesState>((set, get) => ({
 
   deleteStory: async (storyId) => {
     const before = get().stories;
+    const mediaUrl = before.find((story) => story.id === storyId)?.mediaUrl;
     set({ stories: before.filter((story) => story.id !== storyId) });
-    const result = await stories.deleteStory(storyId);
+    const result = await stories.deleteStory(storyId, mediaUrl);
     if (!result.ok) set({ stories: before, lastError: `The story wasn't deleted. ${result.message}` });
   },
 

@@ -12,6 +12,7 @@ const REFUSALS: [RegExp, string][] = [
   [/EVENT_CLOSED/, "Sign-ups for this event have closed."],
   [/EVENT_NOT_FOUND/, "This event is no longer listed."],
   [/CATEGORY_REQUIRED|INVALID_CATEGORY/, "Choose one of the event's categories."],
+  [/ALREADY_ENTERED/, "The organizer has already entered you for this event."],
   [/NOT_REGISTERED/, "Your sign-up can't be cancelled any more. Ask the organizer."],
 ];
 

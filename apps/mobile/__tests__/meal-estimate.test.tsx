@@ -33,6 +33,23 @@ describe("estimating on the phone", () => {
     expect(result.guruCommentary).toMatch(/Estimated on your phone/);
   });
 
+  it("takes the food actually named, not the first word that looks like one", async () => {
+    const named = async (meal: string) => (await askOracleAiFoodGuru(meal)).items.map((i) => i.name);
+    expect(await named("egg whites")).toEqual(["Liquid Egg Whites"]);
+    expect(await named("1 cup brown rice")).toEqual(["Steamed Brown Rice"]);
+    expect(await named("garlic rice")).toEqual(["Filipino Garlic Fried Rice"]);
+    expect(await named("almond milk")).toEqual(["Unsweetened Almond Milk"]);
+    // Not on the list: said so, rather than logged as something else.
+    expect(await named("pineapple juice")).toEqual([]);
+    expect(await named("tortang talong eggplant")).toEqual([]);
+    expect(await named("boiled saba")).toEqual([]);
+  });
+
+  it("reads millilitres against the portion size", async () => {
+    const result = await askOracleAiFoodGuru("480ml milk");
+    expect(result.items[0]?.cal).toBe(298);
+  });
+
   it("recognising nothing gives nothing to log, and asks for the meal by hand", async () => {
     const result = await askOracleAiFoodGuru("grandma's special stew");
     expect(result.items).toEqual([]);

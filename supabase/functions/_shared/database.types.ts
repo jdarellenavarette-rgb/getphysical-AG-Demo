@@ -3531,6 +3531,10 @@ export type Database = {
           username: string
         }[]
       }
+      forget_push_token: {
+        Args: { p_token: string }
+        Returns: undefined
+      }
       get_my_profile: {
         Args: Record<PropertyKey, never>
         Returns: {

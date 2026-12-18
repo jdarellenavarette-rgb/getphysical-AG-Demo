@@ -1,19 +1,20 @@
 /**
  * The platform's legal documents, as shown in the Business Suite and linked from the GetPhysical app.
  *
- * THESE ARE DRAFTS. They describe how the platform actually works today and follow the structure
- * such documents normally have in the Philippines, but they have not been reviewed by a lawyer and
- * are not in force. Text in [square brackets] is a placeholder to be filled in before launch.
+ * The beta versions, in force for the beta test. They describe how the platform actually works and
+ * follow the structure such documents normally have in the Philippines (Data Privacy Act of 2012,
+ * Consumer Act). Have them reviewed by a lawyer before the full public launch, and replace the
+ * operator's name with the registered business name once it is registered.
  * Change LEGAL_VERSION (in sodia-core) whenever the meaning of a document changes: businesses record the
  * version they accepted (facilities.terms_version) and members are asked again in the app.
  */
 // The version lives in sodia-core so the app asks people to accept the same version published here.
 export { LEGAL_UPDATED, LEGAL_VERSION } from "sodia-core";
 
-/** Used throughout; replace before launch. */
-const COMPANY = "[Registered company name]";
-const CONTACT = "[legal contact email]";
-const PRIVACY_CONTACT = "[data protection officer email]";
+/** Used throughout. The operator's registered name replaces "GetPhysical" once the business is registered. */
+const COMPANY = "GetPhysical";
+const CONTACT = "support@getphysical.fitness";
+const PRIVACY_CONTACT = "support@getphysical.fitness (subject: Privacy)";
 
 export interface LegalSection {
   heading: string;
@@ -46,6 +47,17 @@ const terms: LegalDocument = {
       ],
     },
     {
+      heading: "Beta test",
+      body: [
+        "The Service is in a public beta. That means:",
+        "• Features may change, be added or be removed as we learn from people using it, and some may not work as intended. We fix problems as quickly as we reasonably can.",
+        "• The Service is free to use during the beta. Paying a Business in the app is not yet available; you pay the Business directly.",
+        "• We keep your account and records through the beta and into the full launch. We will not wipe them without telling you first.",
+        "• Your feedback helps. If you send us ideas or reports, we may use them to improve the Service without owing you anything for them.",
+        "• We may end the beta, or move to new versions of these terms for the full launch, with notice in the app.",
+      ],
+    },
+    {
       heading: "2. Your account",
       body: [
         "• You must be at least 13 years old to have an account. If you are under 18 you need a parent's or guardian's permission, and you cannot make purchases in the Service.",
@@ -68,7 +80,7 @@ const terms: LegalDocument = {
       body: [
         "Payments are processed by licensed third-party payment providers. We do not store your card or e-wallet details.",
         "The price you see at checkout is the Business's price plus a service fee, shown separately before you pay. The payment is split at the moment it is made: the Business's share goes to the Business and the service fee to GetPhysical. GetPhysical does not hold the Business's money.",
-        "Online payments are being introduced in stages. Where a Business cannot yet take payment in the app, you pay the Business directly and these payment terms do not apply to that payment.",
+        "Online payments are not yet available during the beta. You pay the Business directly, at its front desk or as it tells you, and these payment terms do not apply to that payment. A Business may record that payment in the Service so that your pass or booking shows in the app.",
       ],
     },
     {
@@ -114,7 +126,7 @@ const terms: LegalDocument = {
     {
       heading: "10. Law and contact",
       body: [
-        "These terms are governed by the laws of the Republic of the Philippines. Disputes go to the courts of [city], after we have both tried in good faith to settle them directly.",
+        "These terms are governed by the laws of the Republic of the Philippines. Disputes go to the courts of San Jose del Monte City, Bulacan, after we have both tried in good faith to settle them directly.",
         `Questions about these terms: ${CONTACT}.`,
       ],
     },
@@ -146,6 +158,9 @@ const privacy: LegalDocument = {
         "• Memberships and visits: the Businesses you have joined, your passes, and the time of each check-in.",
         "• Purchases: what you bought, when, from which Business and for how much. We do not receive or store your card or e-wallet details; the payment provider does.",
         "• Messages and posts: what you send to a Business or post in the app, and who you follow.",
+        "• Meal descriptions you ask us to estimate: the words you type are sent to an AI service to estimate calories and nutrients. Do not include anything you would not want processed this way.",
+        "• Your device's notification address, if you allow notifications, so we can tell you about new messages, comments, followers and invitations.",
+        "• Problem reports you send us, and what you write in them.",
         "• Technical information: device type, app version and error reports, to keep the Service working and secure.",
       ],
     },
@@ -166,7 +181,7 @@ const privacy: LegalDocument = {
         "• A coach sees your lift and movement records only after you accept that coach. A coach never sees your food records. You can end the connection at any time and access stops immediately.",
         "• A Business you follow can see that you follow it.",
         "• Other users see your public profile and what you choose to post. A private profile is visible only to followers you approve.",
-        "• Service providers who process information for us under contract: database and hosting, email delivery, sign-in, maps, food-database lookup and payment processing. They may use it only to provide that service.",
+        "• Service providers who process information for us under contract, and may use it only to provide their service to us: Supabase (database, storage and sign-in, servers in Singapore), Vercel (website hosting), Google (Google sign-in, and the Gemini AI service for meal estimates), Expo, Apple and Google (delivering notifications to your phone), Geoapify and OpenStreetMap (map tiles), and Resend (email from our contact form). Payment providers will be added when payments in the app start.",
         "• Authorities, when the law requires it.",
       ],
     },
@@ -174,8 +189,9 @@ const privacy: LegalDocument = {
       heading: "5. Where it is stored and for how long",
       body: [
         "Your information is stored on servers in Singapore and may be processed in other countries by our service providers. We require them to protect it to the standard Philippine law requires.",
-        "We keep your information for as long as you have an account. When you delete your account we delete or anonymise your personal information within [30] days, except records we must keep by law, such as records of payments, which we keep for the period the law requires.",
+        "We keep your information for as long as you have an account. When you delete your account we delete or anonymise your personal information within 30 days, except records we must keep by law, such as records of payments, which we keep for the period the law requires.",
         "Records of sales and door entries are kept in a form that cannot be edited, so that Businesses' accounts stay accurate. When you delete your account these are disconnected from your identity where the law allows.",
+        "Stories disappear after 24 hours and their photos are deleted. Activity notifications are shown for 90 days.",
       ],
     },
     {
@@ -189,7 +205,7 @@ const privacy: LegalDocument = {
         "• have your information erased or blocked where there is no lawful reason for us to keep it;",
         "• claim damages if you are harmed by inaccurate, unlawfully obtained or unauthorised use of your information;",
         "• complain to the National Privacy Commission.",
-        `To use any of these rights, write to ${PRIVACY_CONTACT}. We will answer within [15] working days. In the app you can already mute a Business's broadcasts, leave a Business, end a coach connection, and delete your account.`,
+        `To use any of these rights, write to ${PRIVACY_CONTACT}. We will answer within 15 working days. In the app you can already mute a Business's broadcasts, leave a Business, end a coach connection, and delete your account.`,
       ],
     },
     {
@@ -208,7 +224,7 @@ const privacy: LegalDocument = {
     {
       heading: "9. Changes to this notice",
       body: [
-        "If we change how we use your information we will update this notice and tell you in the app before the change takes effect.",
+        "If we change how we use your information we will update this notice and tell you in the app before the change takes effect. When the change needs your consent, the app asks for it again.",
       ],
     },
   ],
@@ -248,7 +264,7 @@ const businessTerms: LegalDocument = {
     {
       heading: "4. Fees",
       body: [
-        "Opening a business profile is free. The free plan includes up to 19 members for a sports club and up to 3 clients for a coach. Limits and paid plans are shown in the Business Suite and may change with notice.",
+        "Opening a business profile is free, and the Business Suite is free to use during the beta. The free plan includes up to 19 members for a sports club and up to 3 clients for a coach. Limits and paid plans are shown in the Business Suite and may change with notice.",
         "For each sale made through the app, a service fee is added on top of your price and paid by the customer: a fixed ₱15 on a one-time pass, and 5% on a membership. You receive your price in full, less any charge your payment provider makes to you directly.",
         "We may change fees with at least 30 days' notice. A change does not apply to sales already made.",
       ],
@@ -259,7 +275,7 @@ const businessTerms: LegalDocument = {
         "Payments are processed by a licensed third-party payment provider. To take payments you open and verify your own account with that provider and accept its terms.",
         "Each payment is split when it is made: your share is paid to your account with the provider, and the service fee to GetPhysical. GetPhysical does not receive, hold or forward your money, and is not the merchant of record for your sales.",
         "Payout timing, chargebacks and holds are governed by the provider's terms. You are responsible for refunds and chargebacks on your sales.",
-        "Online payments are being introduced in stages. Until they are switched on for your business, the Service records what you sell but does not collect money for you, and section 4's service fees do not apply.",
+        "Online payments are not yet available during the beta. Until they are switched on for your business, the Service records what you sell at your desk but does not collect money for you, and section 4's service fees do not apply. We will give you at least 30 days' notice, and ask you to accept the payment terms, before payments in the app start for your business.",
       ],
     },
     {
@@ -288,6 +304,7 @@ const businessTerms: LegalDocument = {
       heading: "9. Suspension and ending the agreement",
       body: [
         "You can stop using the Service at any time. Before you close a business profile, honour or refund what your customers have bought.",
+        "During the beta, features may change, and we may end the beta or move to new terms for the full launch with notice. We keep your workspace and records through the beta and will not wipe them without telling you first.",
         "We may suspend or close a business profile that breaks these terms, puts customers at risk, or is used unlawfully. Where we can, we will warn you and give you a chance to put it right.",
         "When the agreement ends you can export your sales records. We keep records the law requires us to keep.",
         "An owner may hand the business profile to another member of its team. From then on that person is responsible for it under these terms.",
@@ -298,7 +315,7 @@ const businessTerms: LegalDocument = {
       body: [
         "Each side is responsible for its own acts and omissions. You will cover GetPhysical's losses from claims by your customers about what you sold or did.",
         "To the extent the law allows, GetPhysical's total liability to you is limited to the service fees GetPhysical received from your sales in the twelve months before the claim.",
-        "These terms are governed by the laws of the Republic of the Philippines.",
+        "These terms are governed by the laws of the Republic of the Philippines. Disputes go to the courts of San Jose del Monte City, Bulacan, after we have both tried in good faith to settle them directly.",
         `Questions: ${CONTACT}.`,
       ],
     },
@@ -316,6 +333,7 @@ const refunds: LegalDocument = {
       heading: "1. Who you bought from",
       body: [
         "You buy from the Business, and the Business decides refunds within the rules below. GetPhysical provides the tools and makes sure the minimum rules are followed.",
+        "During the beta you pay Businesses directly, not in the app. Sections 2 to 6 apply in full once payments in the app start; until then, the Business's own policy and your rights under the Consumer Act apply to what you pay it.",
       ],
     },
     {
@@ -346,8 +364,8 @@ const refunds: LegalDocument = {
     {
       heading: "5. How a refund is made",
       body: [
-        "A refund goes back to the payment method you used. How long it takes to appear depends on your bank or e-wallet, usually [5 to 10] working days.",
-        "A refund ends the pass or membership it relates to, and door access with it.",
+        "A refund goes back to the payment method you used. How long it takes to appear depends on your bank or e-wallet, usually 5 to 10 working days.",
+        "A refund of a purchase made in the app ends the pass or membership it relates to, and door access with it. For a sale recorded at a Business's front desk, the Business decides whether a refund also ends the pass.",
         "The original sale is never erased from the record. A refund is recorded as a separate reversing entry, so both you and the Business can see what happened.",
       ],
     },
@@ -396,7 +414,7 @@ const community: LegalDocument = {
     {
       heading: "4. Reporting and what happens next",
       body: [
-        "Report a post, message or account from its menu in the app. We review reports and may remove content, limit an account, or close it. Serious matters may be passed to the authorities.",
+        'Report a post, message or account with "Report a problem" in the app\'s menu, or write to us. We review reports and may remove content, limit an account, or close it. Serious matters may be passed to the authorities.',
         `If you think we got a decision wrong, write to ${CONTACT} and a person will look at it again.`,
       ],
     },

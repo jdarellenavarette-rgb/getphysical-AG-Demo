@@ -5,8 +5,8 @@ import { z } from "zod";
  * Suite. The suite publishes the documents under this version; the app asks everyone who has not
  * accepted it to accept it. Change it whenever the meaning of a document changes.
  */
-export const LEGAL_VERSION = "draft-0.1";
-export const LEGAL_UPDATED = "23 November 2026";
+export const LEGAL_VERSION = "beta-1";
+export const LEGAL_UPDATED = "18 December 2026";
 
 /** One row of `my_legal_acceptances()`: the latest version of a document the person accepted. */
 export const legalAcceptanceRowSchema = z.object({

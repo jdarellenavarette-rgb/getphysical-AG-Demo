@@ -32,7 +32,8 @@ test.describe("signed out", () => {
     }
     await page.goto("/legal/privacy");
     await expect(page.getByRole("heading", { level: 1, name: "Privacy Notice" })).toBeVisible();
-    await expect(page.getByText("Draft for review").first()).toBeVisible();
+    await expect(page.getByText(/Beta version \(beta-1, in force/).first()).toBeVisible();
+    await expect(page.getByText(/support@getphysical.fitness/).first()).toBeVisible();
   });
 
   test("an unknown policy is a 404, not a sign-in page", async ({ page }) => {

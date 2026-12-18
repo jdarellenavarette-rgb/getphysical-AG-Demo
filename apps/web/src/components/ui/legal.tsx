@@ -2,12 +2,12 @@ import Link from "next/link";
 import { LEGAL_UPDATED, LEGAL_VERSION } from "../../lib/legal/documents";
 import { Notice } from "./states";
 
-/** Shown on every legal page until the documents have been reviewed and adopted. */
-export function DraftNotice() {
+/** Shown on every legal page during the beta: these versions are in force for the beta test. */
+export function BetaNotice() {
   return (
-    <Notice tone="warning" role="note">
-      Draft for review ({LEGAL_VERSION}, {LEGAL_UPDATED}). This text describes how the platform works today but has not
-      yet been reviewed by a lawyer and is not in force. Text in [square brackets] is still to be filled in.
+    <Notice tone="success" role="note">
+      Beta version ({LEGAL_VERSION}, in force from {LEGAL_UPDATED}). GetPhysical is in a public beta: these documents
+      apply now and will be updated for the full launch, with notice in the app before any change takes effect.
     </Notice>
   );
 }

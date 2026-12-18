@@ -58,6 +58,8 @@ export interface CommandCenter {
   money: null | {
     earned: number;
     previousEarned: number;
+    /** The part of `earned` taken at the desk. */
+    atDesk: number;
     orders: number;
     awaitingPayment: number;
     topPlans: { name: string; earned: number; orders: number }[];
@@ -153,7 +155,7 @@ export async function loadCommandCenter(
   const heatStart = startOfSuiteDay(29).getTime();
   const todayStart = startOfSuiteDay(0).getTime();
 
-  const [members, scans, cancelled, venue, threads, orders, payout, mode] = await Promise.all([
+  const [members, scans, cancelled, venue, threads, orders, deskNow, deskSincePrevious] = await Promise.all([
     loadMemberDirectory(facilityId),
     // Counted in the database: a busy venue has far more scans than one request returns.
     supabase.rpc("facility_scan_summary", {
@@ -185,17 +187,22 @@ export async function loadCommandCenter(
           .gte("created_at", new Date(previousStart).toISOString())
           .limit(10000)
       : null,
+    // Money taken at the desk, counted in the database: this period, and since the previous one began.
     canManage
-      ? supabase
-          .from("facility_payout_accounts")
-          .select("charges_enabled, is_sandbox")
-          .eq("facility_id", facilityId)
-          .maybeSingle()
+      ? supabase.rpc("desk_totals", { p_facility_id: facilityId, p_since: new Date(rangeStart).toISOString() })
       : null,
-    canManage ? supabase.rpc("payments_mode") : null,
+    canManage
+      ? supabase.rpc("desk_totals", { p_facility_id: facilityId, p_since: new Date(previousStart).toISOString() })
+      : null,
   ]);
   const failed =
-    scans.error ?? cancelled.error ?? venue.error ?? threads.error ?? orders?.error ?? payout?.error ?? mode?.error;
+    scans.error ??
+    cancelled.error ??
+    venue.error ??
+    threads.error ??
+    orders?.error ??
+    deskNow?.error ??
+    deskSincePrevious?.error;
   if (failed) throw new Error("Could not load the overview.", { cause: failed });
 
   // Who wrote last in each recent thread: a member means the venue owes a reply.
@@ -287,16 +294,6 @@ export async function loadCommandCenter(
   const quietWindow = [...windows].sort((a, b) => a.total - b.total)[0];
 
   const attention: AttentionItem[] = [];
-  if (canManage && !(payout?.data?.charges_enabled && (!payout.data.is_sandbox || mode?.data === "sandbox"))) {
-    attention.push({
-      id: "payouts",
-      tone: "danger",
-      title: "Members can't buy yet",
-      detail: "Payouts aren't set up, so your plans can't be bought.",
-      href: "/payouts",
-      action: "Set up payouts",
-    });
-  }
   if (waitingThreads > 0) {
     attention.push({
       id: "inbox",
@@ -351,11 +348,17 @@ export async function loadCommandCenter(
       const entry = byPlan.get(name) ?? { earned: 0, orders: 0 };
       byPlan.set(name, { earned: entry.earned + o.base_amount_php, orders: entry.orders + 1 });
     }
+    const deskTotal = (rows: { total_php: number }[] | null | undefined) =>
+      (rows ?? []).reduce((sum, row) => sum + Number(row.total_php), 0);
+    const atDesk = deskTotal(deskNow?.data);
+    const atDeskBefore = deskTotal(deskSincePrevious?.data) - atDesk;
     money = {
-      earned: paidNow.reduce((sum, o) => sum + o.base_amount_php, 0),
-      previousEarned: paid
-        .filter((o) => o.at >= previousStart && o.at < rangeStart)
-        .reduce((sum, o) => sum + o.base_amount_php, 0),
+      // Your price for app sales, plus what you recorded at the desk.
+      earned: paidNow.reduce((sum, o) => sum + o.base_amount_php, 0) + atDesk,
+      previousEarned:
+        paid.filter((o) => o.at >= previousStart && o.at < rangeStart).reduce((sum, o) => sum + o.base_amount_php, 0) +
+        atDeskBefore,
+      atDesk,
       orders: paidNow.length,
       awaitingPayment: rows.filter((o) => o.status === "PENDING").length,
       topPlans: [...byPlan.entries()]

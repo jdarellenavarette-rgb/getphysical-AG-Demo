@@ -11,7 +11,7 @@ import { canManageFacility, requireSection } from "../../../lib/active-facility"
 import { loadJoinCode } from "../../../lib/data/join-code";
 import { loadMembers, type MemberRow } from "../../../lib/data/members";
 import { loadPeople, type MemberExtras, type OtherPerson } from "../../../lib/data/people";
-import { formatDate, formatDateTime } from "../../../lib/format";
+import { formatDate, formatDateTime, formatPeso } from "../../../lib/format";
 import { ActionForm } from "../../../components/ui/action-form";
 import { Disclosure } from "../../../components/ui/disclosure";
 import { updateContact } from "../../actions/contacts";
@@ -23,6 +23,9 @@ import { JoinCodeCard } from "./JoinCodeCard";
 import { ContactClaimsCard } from "./ContactClaimsCard";
 import { loadContactClaims } from "../../../lib/data/claims";
 import { MemberActions } from "./MemberActions";
+import { SellPassForm } from "./SellPassForm";
+import { CheckInButton } from "./CheckInButton";
+import { loadProducts } from "../../../lib/data/products";
 
 export const metadata = { title: "Members" };
 
@@ -72,12 +75,19 @@ export default async function MembersPage({
   const params = await searchParams;
   const otherFilter: OtherFilter | null = OTHER_FILTERS.find((f) => f === params.standing) ?? null;
   const standing = MEMBER_STANDINGS.find((s) => s === params.standing) ?? "ALL";
-  const [{ members: matchedMembers, total: memberTotal, counts }, joinCode, people, claims] = await Promise.all([
-    loadMembers(active.id, { query: params.q, standing }),
-    loadJoinCode(active.id),
-    loadPeople(active.id),
-    loadContactClaims(active.id),
-  ]);
+  const sellsAtDesk = active.registryType === "COMMERCIAL";
+  const [{ members: matchedMembers, total: memberTotal, counts }, joinCode, people, claims, products] =
+    await Promise.all([
+      loadMembers(active.id, { query: params.q, standing }),
+      loadJoinCode(active.id),
+      loadPeople(active.id),
+      loadContactClaims(active.id),
+      sellsAtDesk ? loadProducts(active.id) : Promise.resolve([]),
+    ]);
+  // What the desk can sell: the business's own plans that are switched on.
+  const sellable = products
+    .filter((product) => product.is_active)
+    .map((product) => ({ id: product.id, label: `${product.name} · ${formatPeso(product.price_php)}` }));
   // One list: members, then everyone else the business knows (records without an account, and
   // app users who signed up to an event or hold a booking without being members).
   const needle = params.q?.trim().toLowerCase().replace(/^@/, "") ?? "";
@@ -96,6 +106,8 @@ export default async function MembersPage({
   const guests = people.others.length - notOnApp;
   const usesPasses = active.registryType === "COMMERCIAL";
   const canManage = canManageFacility(active.role);
+  // Anyone on the team can sell at the desk; ending a membership or giving a free pass is for admins.
+  const showActions = canManage || usesPasses;
   const workspace = WORKSPACES[active.kind];
   const noun = workspace.people.many;
   const filtered = Boolean(params.q) || standing !== "ALL" || otherFilter !== null;
@@ -216,7 +228,7 @@ export default async function MembersPage({
                 <Th>Standing</Th>
                 <Th>Access</Th>
                 <Th>Activity</Th>
-                {canManage && (
+                {showActions && (
                   <Th>
                     <span className="sr-only">Actions</span>
                   </Th>
@@ -257,14 +269,24 @@ export default async function MembersPage({
                       {extras && recordLine(extras) && <p className="text-muted-foreground">{recordLine(extras)}</p>}
                       {!usesPasses && !(extras && (activityLine(extras) || recordLine(extras))) && "—"}
                     </Td>
-                    {canManage && (
+                    {showActions && (
                       <Td>
-                        <MemberActions
-                          userId={member.userId}
-                          memberName={member.name}
-                          standing={member.standing}
-                          usesPasses={usesPasses}
-                        />
+                        <div className="flex flex-col items-end gap-3">
+                          {usesPasses && member.passValidUntil && member.standing !== "CANCELLED" && (
+                            <CheckInButton userId={member.userId} memberName={member.name} />
+                          )}
+                          {usesPasses && member.standing !== "CANCELLED" && (
+                            <SellPassForm userId={member.userId} memberName={member.name} products={sellable} />
+                          )}
+                          {canManage && (
+                            <MemberActions
+                              userId={member.userId}
+                              memberName={member.name}
+                              standing={member.standing}
+                              usesPasses={usesPasses}
+                            />
+                          )}
+                        </div>
                       </Td>
                     )}
                   </tr>
@@ -328,6 +350,8 @@ export default async function MembersPage({
                       )}
                     </Td>
                   )}
+                  {/* Keeps the table's columns lined up for team members who only sell. */}
+                  {showActions && !canManage && <Td />}
                 </tr>
               ))}
             </tbody>

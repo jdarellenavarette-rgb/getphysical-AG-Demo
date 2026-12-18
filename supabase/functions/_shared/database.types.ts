@@ -2904,6 +2904,32 @@ export type Database = {
         Args: { p_source?: string; p_version: string }
         Returns: string
       }
+      admin_list_businesses: {
+        Args: { p_query?: string }
+        Returns: {
+          active_members: number
+          business_kind: string
+          facility_id: string
+          name: string
+          owner_name: string
+          plan: Database["public"]["Enums"]["subscription_plan"]
+          registry_type: Database["public"]["Enums"]["registry_type"]
+        }[]
+      }
+      admin_set_business_plan: {
+        Args: {
+          p_facility_id: string
+          p_plan: Database["public"]["Enums"]["subscription_plan"]
+        }
+        Returns: undefined
+      }
+      admin_set_coach_plan: {
+        Args: {
+          p_plan: Database["public"]["Enums"]["subscription_plan"]
+          p_username: string
+        }
+        Returns: string
+      }
       answer_contact_suggestion: {
         Args: { p_contact_id: string; p_is_me: boolean }
         Returns: string
@@ -3249,6 +3275,13 @@ export type Database = {
           user_id: string
         }[]
       }
+      desk_totals: {
+        Args: { p_facility_id: string; p_since: string }
+        Returns: {
+          kind: string
+          total_php: number
+        }[]
+      }
       disconnect_sandbox_payouts: {
         Args: { p_facility_id: string }
         Returns: undefined
@@ -3527,6 +3560,10 @@ export type Database = {
       }
       leave_facility: { Args: { p_facility_id: string }; Returns: undefined }
       leave_team: { Args: { p_facility_id: string }; Returns: undefined }
+      manual_check_in: {
+        Args: { p_facility_id: string; p_user_id: string }
+        Returns: Json
+      }
       mark_conversation_read: {
         Args: { p_conversation_id: string }
         Returns: undefined
@@ -3690,6 +3727,16 @@ export type Database = {
       }
       run_all_automations: { Args: Record<PropertyKey, never>; Returns: number }
       run_automations: { Args: { p_facility_id: string }; Returns: number }
+      sell_pass_at_desk: {
+        Args: {
+          p_facility_id: string
+          p_method: string
+          p_payer_name?: string
+          p_product_id: string
+          p_user_id: string
+        }
+        Returns: Json
+      }
       send_crm_broadcast: {
         Args: {
           p_audience: string

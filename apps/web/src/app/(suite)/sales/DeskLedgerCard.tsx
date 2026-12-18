@@ -1,4 +1,6 @@
-import { Banknote } from "lucide-react";
+import { Banknote, Download } from "lucide-react";
+import { Button } from "../../../components/ui/button";
+import { Input, Label } from "../../../components/ui/input";
 import { ActionButton } from "../../../components/ui/action-button";
 import { Badge } from "../../../components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "../../../components/ui/card";
@@ -10,6 +12,9 @@ import { reverseDeskPayment } from "../../actions/desk";
 
 /** Money the business took itself, as it recorded it. Entries are never edited; a mistake is reversed. */
 export function DeskLedgerCard({ ledger }: { ledger: DeskLedger }) {
+  // The export defaults to this month so far, in Philippine time.
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date());
+  const monthStart = `${today.slice(0, 8)}01`;
   return (
     <Card className="mb-6">
       <CardHeader>
@@ -84,6 +89,24 @@ export function DeskLedgerCard({ ledger }: { ledger: DeskLedger }) {
           </div>
         </>
       )}
+      <CardContent className="border-t border-border pt-4">
+        <form action="/sales/desk-export" method="get" className="flex flex-wrap items-end gap-3">
+          <Label className="min-w-36">
+            From
+            <Input type="date" name="from" defaultValue={monthStart} max={today} required />
+          </Label>
+          <Label className="min-w-36">
+            To
+            <Input type="date" name="to" defaultValue={today} max={today} required />
+          </Label>
+          <Button type="submit" variant="secondary">
+            <Download size={16} aria-hidden /> Export for your accountant (CSV)
+          </Button>
+        </form>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Every entry in the dates you choose, up to a year, reversals included, with a total.
+        </p>
+      </CardContent>
     </Card>
   );
 }

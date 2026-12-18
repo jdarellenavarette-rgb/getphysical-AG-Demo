@@ -36,7 +36,11 @@ export async function addMember(_prev: MemberFormState, formData: FormData): Pro
       };
     }
     if (error.message.includes("COMMUNITY_FREE_MEMBER_CAP_REACHED")) {
-      return { status: "error", message: "The free plan allows 19 members. Upgrade the club to add more." };
+      return {
+        status: "error",
+        message:
+          'The free plan allows 19 active members. During the beta, ask us to lift it: use Report a problem and choose "A business or a booking".',
+      };
     }
     if (error.message.includes("RATE_LIMITED")) {
       return { status: "error", message: "You have added many members in the last hour. Try again in a little while." };
@@ -68,7 +72,11 @@ export type MemberActionResult = { ok: true; message: string } | { ok: false; me
 function describeFailure(error: { code?: string; message: string }, fallback: string): MemberActionResult {
   if (error.code === "42501") return { ok: false, message: "Only the owner or an admin can do this." };
   if (error.message.includes("COMMUNITY_FREE_MEMBER_CAP_REACHED")) {
-    return { ok: false, message: "The free plan allows 19 members. Upgrade the club to add more." };
+    return {
+      ok: false,
+      message:
+        'The free plan allows 19 active members. During the beta, ask us to lift it: use Report a problem and choose "A business or a booking".',
+    };
   }
   return { ok: false, message: fallback };
 }

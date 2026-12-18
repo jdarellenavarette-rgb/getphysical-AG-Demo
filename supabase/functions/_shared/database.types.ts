@@ -3531,6 +3531,10 @@ export type Database = {
           username: string
         }[]
       }
+      forget_expired_stories: {
+        Args: { p_ids: string[] }
+        Returns: number
+      }
       forget_push_token: {
         Args: { p_token: string }
         Returns: undefined
@@ -3645,6 +3649,10 @@ export type Database = {
         Args: { p_facility_id: string; p_user_id: string }
         Returns: Json
       }
+      mark_notifications_read: {
+        Args: never
+        Returns: undefined
+      }
       mark_conversation_read: {
         Args: { p_conversation_id: string }
         Returns: undefined
@@ -3652,6 +3660,29 @@ export type Database = {
       message_people: {
         Args: { p_body: string; p_facility_id: string; p_user_ids: string[] }
         Returns: number
+      }
+      my_expired_stories: {
+        Args: never
+        Returns: {
+          id: string
+          media_url: string
+        }[]
+      }
+      my_notifications: {
+        Args: never
+        Returns: {
+          actor_avatar: string | null
+          actor_id: string
+          actor_name: string
+          created_at: string
+          excerpt: string | null
+          id: string
+          kind: string
+          post_id: string | null
+          post_media: string | null
+          read_at: string | null
+          request_open: boolean
+        }[]
       }
       my_coaches: {
         Args: Record<PropertyKey, never>

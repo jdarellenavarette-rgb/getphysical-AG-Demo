@@ -75,7 +75,7 @@ import * as ExpoLocation from "expo-location";
 import { ROUTE_TASK } from "../src/services/routeUpdates";
 import { useGpsRoute } from "../src/hooks/useGpsRoute";
 import { useStopwatch } from "../src/hooks/useStopwatch";
-import { registerForPush, unregisterPush, useMessageNotificationTaps } from "../src/services/pushService";
+import { registerForPush, unregisterPush, useNotificationTaps } from "../src/services/pushService";
 import { signOut } from "../src/services/authService";
 
 const backend = (jest.requireMock("../src/lib/supabase") as { __backend: FakeSupabase.FakeBackend }).__backend;
@@ -212,7 +212,7 @@ describe("message notifications", () => {
     mockNotifications.lastResponse = {
       notification: { request: { content: { data: { type: "message", conversationId: "c1" } } } },
     };
-    const { rerender } = renderHook(() => useMessageNotificationTaps(open));
+    const { rerender } = renderHook(() => useNotificationTaps({ onOpenMessages: open, onOpenActivity: jest.fn() }));
     rerender({});
     expect(open).toHaveBeenCalledTimes(1);
   });

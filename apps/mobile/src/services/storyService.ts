@@ -96,3 +96,19 @@ export async function deleteStory(storyId: string, mediaUrl?: string): Promise<S
   await removeUpload(mediaUrl);
   return { ok: true, data: null };
 }
+
+/**
+ * Removes the photos of the member's own stories that have expired, then the stories themselves.
+ * Run once after sign-in; a photo that can't be removed now (offline) is tried again next time.
+ */
+export async function cleanUpExpiredStories(): Promise<void> {
+  const supabase = getSupabase();
+  if (!supabase || !(await getSessionUserId())) return;
+  const { data, error } = await supabase.rpc("my_expired_stories");
+  if (error || !data || data.length === 0) return;
+  const removed: string[] = [];
+  for (const story of data) {
+    if (await removeUpload(story.media_url)) removed.push(story.id);
+  }
+  if (removed.length > 0) await supabase.rpc("forget_expired_stories", { p_ids: removed });
+}

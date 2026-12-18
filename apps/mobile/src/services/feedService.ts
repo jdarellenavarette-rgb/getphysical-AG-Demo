@@ -92,20 +92,20 @@ export async function upload(userId: string, media: NonNullable<NewPost["media"]
  * save, or one they deleted. The bucket is public, so a file left behind stays viewable by anyone who
  * has its address. Best effort: a file that can't be removed now is not retried.
  */
-export async function removeUpload(publicUrl: string | null | undefined): Promise<void> {
+export async function removeUpload(publicUrl: string | null | undefined): Promise<boolean> {
   const supabase = getSupabase();
   const marker = `/object/public/${BUCKET}/`;
   const at = publicUrl?.indexOf(marker) ?? -1;
-  if (!supabase || !publicUrl || at < 0) return;
+  if (!supabase || !publicUrl || at < 0) return false;
   const path = decodeURIComponent(publicUrl.slice(at + marker.length).split("?")[0] ?? "");
-  if (path)
-    await supabase.storage
-      .from(BUCKET)
-      .remove([path])
-      .then(
-        () => undefined,
-        () => undefined,
-      );
+  if (!path) return false;
+  return supabase.storage
+    .from(BUCKET)
+    .remove([path])
+    .then(
+      ({ error }) => !error,
+      () => false,
+    );
 }
 
 export async function createPost(post: NewPost): Promise<ServiceResult<SodiaPostRow>> {

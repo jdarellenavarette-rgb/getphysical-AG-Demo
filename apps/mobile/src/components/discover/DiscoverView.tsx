@@ -12,7 +12,6 @@ import { DiscoverCarousel } from "./DiscoverCarousel";
 import { DiscoverLoadState } from "./DiscoverLoadState";
 import { FacilityDetailSheet, type FacilityPassOption } from "./FacilityDetailSheet";
 import { EventsModal } from "./EventsModal";
-import { DiscoverEntitySheet, type DiscoverSelectedEntity } from "./DiscoverEntitySheet";
 import { type DiscoverFilterState, INITIAL_DISCOVER_FILTERS } from "../../data/discoverData";
 import { filterDiscoverItems } from "../../data/discoverFilterHelper";
 import { useDiscoverVenues } from "../../hooks/useDiscoverVenues";
@@ -61,7 +60,6 @@ export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
   const [isEventsOpen, setIsEventsOpen] = useState(false);
   const [selectedFacilityId, setSelectedFacilityId] = useState<string | null>(null);
   const [selectedDetailFacility, setSelectedDetailFacility] = useState<FacilityRow | null>(null);
-  const [selectedEntityForSheet, setSelectedEntityForSheet] = useState<DiscoverSelectedEntity>(null);
   const [userCoords, setUserCoords] = useState<UserCoordinates>(DEFAULT_BGC_COORDS);
 
   useEffect(() => {
@@ -74,8 +72,8 @@ export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
     };
   }, []);
 
-  // Only venues are listed for now: coaches and clubs are not published in the app yet.
-  const { filteredFacilities, filteredCoaches, filteredClubs } = useMemo(
+  // Gyms, studios, clubs and coaches are all businesses on GetPhysical, listed the same way.
+  const { filteredFacilities } = useMemo(
     () => filterDiscoverItems(venues, searchQuery, filters),
     [venues, searchQuery, filters],
   );
@@ -87,7 +85,7 @@ export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
 
   const hasActiveFilters =
     filters.category !== "All" || filters.sport !== "All" || filters.priceRange !== "all" || filters.openNowOnly;
-  const totalCount = filteredFacilities.length + filteredCoaches.length + filteredClubs.length;
+  const totalCount = filteredFacilities.length;
   const openVenue = (fac: FacilityRow) => {
     setSelectedFacilityId(fac.id);
     setSelectedDetailFacility(fac);
@@ -160,21 +158,11 @@ export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
         <View style={styles.mapViewport}>
           <DiscoverMapCanvas
             facilities={mappedFacilities}
-            coaches={filteredCoaches}
-            clubs={filteredClubs}
             selectedId={selectedFacilityId}
             userCoords={userCoords}
             onSelectPin={(id) => {
               const fac = venues.find((f) => f.id === id);
               if (fac) openVenue(fac);
-            }}
-            onSelectCoach={(id) => {
-              const coach = filteredCoaches.find((c) => c.id === id);
-              if (coach) setSelectedEntityForSheet({ kind: "coach", data: coach });
-            }}
-            onSelectClub={(id) => {
-              const club = filteredClubs.find((cl) => cl.id === id);
-              if (club) setSelectedEntityForSheet({ kind: "club", data: club });
             }}
             onRefreshLocation={() => requestAndFetchUserLocation().then(setUserCoords)}
           />
@@ -188,12 +176,8 @@ export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
       ) : (
         <DiscoverListSection
           facilities={filteredFacilities}
-          coaches={filteredCoaches}
-          clubs={filteredClubs}
           userCoords={userCoords}
           onSelectFacility={setSelectedDetailFacility}
-          onSelectCoach={(c) => setSelectedEntityForSheet({ kind: "coach", data: c })}
-          onSelectClub={(cl) => setSelectedEntityForSheet({ kind: "club", data: cl })}
           onResetFilters={() => setFilters(INITIAL_DISCOVER_FILTERS)}
         />
       )}
@@ -217,27 +201,6 @@ export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
       />
 
       <EventsModal visible={isEventsOpen} onClose={() => setIsEventsOpen(false)} />
-
-      {/* COACH & CLUB DETAIL SHEET */}
-      <DiscoverEntitySheet
-        entity={selectedEntityForSheet}
-        visible={!!selectedEntityForSheet}
-        onClose={() => setSelectedEntityForSheet(null)}
-        onConfirmBooking={(itemTitle, pricePhp, facId, facName) => {
-          setSelectedEntityForSheet(null);
-          // A booking is sold by a venue; without one there is nothing to check out.
-          if (!facId) return;
-          onCheckoutItem?.({
-            id: `entity_book_${Date.now()}`,
-            title: itemTitle,
-            subtitle: facName ?? "Session",
-            facilityId: facId,
-            facilityName: facName ?? "Venue",
-            baseAmountPhp: pricePhp,
-            billingKind: "one_time_pass",
-          });
-        }}
-      />
     </View>
   );
 }

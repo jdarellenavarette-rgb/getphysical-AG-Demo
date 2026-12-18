@@ -1,11 +1,8 @@
 import type { FacilityRow } from "sodia-core";
 import type { UserCoordinates } from "../../services/locationService";
-import type { DiscoverCoach, DiscoverCommunityClub } from "../../data/discoverData";
 
 interface BuildMapHtmlOptions {
   facilities: readonly FacilityRow[];
-  coaches?: readonly DiscoverCoach[];
-  clubs?: readonly DiscoverCommunityClub[];
   selectedId: string | null;
   userCoords: UserCoordinates;
   isLight: boolean;
@@ -14,8 +11,6 @@ interface BuildMapHtmlOptions {
 
 export function buildLeafletMapHtml({
   facilities,
-  coaches = [],
-  clubs = [],
   selectedId,
   userCoords,
   isLight,
@@ -30,36 +25,20 @@ export function buildLeafletMapHtml({
   const fallbackTileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
   const venuesJson = JSON.stringify(
-    facilities.map((f) => ({
-      id: f.id,
-      name: f.name,
-      lat: f.lat ?? 14.549,
-      lng: f.lng ?? 121.05,
-      price: f.day_pass_price_php ?? f.court_hourly_price_php ?? 250,
-      isSelected: f.id === selectedId,
-    })),
-  );
-
-  const coachesJson = JSON.stringify(
-    coaches.map((c) => ({
-      id: c.id,
-      name: c.name,
-      lat: c.lat,
-      lng: c.lng,
-      label: `★ ${c.name.split(" ")[1] ?? c.name} ₱${(c.hourlyRatePhp / 1000).toFixed(1)}k`,
-      isSelected: c.id === selectedId,
-    })),
-  );
-
-  const clubsJson = JSON.stringify(
-    clubs.map((cl) => ({
-      id: cl.id,
-      name: cl.name,
-      lat: cl.lat,
-      lng: cl.lng,
-      label: `${cl.dropInFeePhp > 0 ? "🏆" : "👥"} ${cl.name.split(" ")[0]} ${cl.dropInFeePhp > 0 ? "₱" + cl.dropInFeePhp : "Free"}`,
-      isSelected: cl.id === selectedId,
-    })),
+    facilities
+      .filter((f) => f.lat != null && f.lng != null)
+      .map((f) => ({
+        id: f.id,
+        name: f.name,
+        lat: f.lat,
+        lng: f.lng,
+        // The venue's own price, or its name when it has not set one: never a made-up figure.
+        label: (() => {
+          const price = f.day_pass_price_php ?? f.court_hourly_price_php;
+          return price != null ? `₱${price}` : f.name.length > 14 ? `${f.name.slice(0, 13)}…` : f.name;
+        })(),
+        isSelected: f.id === selectedId,
+      })),
   );
 
   return `
@@ -81,18 +60,6 @@ export function buildLeafletMapHtml({
     }
     .price-pin.active { background:#E11D48; color:#FFFFFF; border-color:#FFFFFF; transform:scale(1.12); z-index:999 !important; }
     .dot { width:6px; height:6px; border-radius:3px; background:#10B981; }
-    .coach-pin {
-      display:flex; align-items:center; gap:4px; padding:5px 8px; border-radius:999px;
-      background:#2563EB; color:#FFF; font-size:11px; font-weight:800; border:1.5px solid #60A5FA;
-      box-shadow:0 3px 8px rgba(37,99,235,0.4); cursor:pointer; white-space:nowrap;
-    }
-    .coach-pin.active { background:#1D4ED8; border-color:#FFF; transform:scale(1.12); z-index:999 !important; }
-    .meet-pin {
-      display:flex; align-items:center; gap:4px; padding:5px 8px; border-radius:999px;
-      background:#D97706; color:#FFF; font-size:11px; font-weight:800; border:1.5px solid #FBBF24;
-      box-shadow:0 3px 8px rgba(217,119,6,0.4); cursor:pointer; white-space:nowrap;
-    }
-    .meet-pin.active { background:#B45309; border-color:#FFF; transform:scale(1.12); z-index:999 !important; }
     .gps-halo { width:24px; height:24px; border-radius:12px; background:rgba(59,130,246,0.3); display:flex; align-items:center; justify-content:center; animation:pulse 2s infinite; }
     .gps-dot { width:12px; height:12px; border-radius:6px; background:#3B82F6; border:2px solid #FFF; }
     @keyframes pulse { 0%{ transform:scale(0.9); opacity:0.9; } 70%{ transform:scale(1.5); opacity:0; } 100%{ transform:scale(0.9); opacity:0; } }
@@ -122,29 +89,12 @@ export function buildLeafletMapHtml({
 
     // Venue Markers
     const venues = ${venuesJson};
+    const escapeHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
     venues.forEach(v => {
       const pinClass = v.isSelected ? 'price-pin active' : 'price-pin';
-      const icon = L.divIcon({ className:'', html:'<div class="' + pinClass + '"><span class="dot"></span>₱' + v.price + '</div>', iconAnchor:[35, 16] });
+      const icon = L.divIcon({ className:'', html:'<div class="' + pinClass + '"><span class="dot"></span>' + escapeHtml(v.label) + '</div>', iconAnchor:[35, 16] });
       const marker = L.marker([v.lat, v.lng], { icon:icon }).addTo(map);
       marker.on('click', () => { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type:'SELECT_VENUE', id:v.id })); });
-    });
-
-    // Coach Markers
-    const coaches = ${coachesJson};
-    coaches.forEach(c => {
-      const pinClass = c.isSelected ? 'coach-pin active' : 'coach-pin';
-      const icon = L.divIcon({ className:'', html:'<div class="' + pinClass + '">' + c.label + '</div>', iconAnchor:[45, 14] });
-      const marker = L.marker([c.lat, c.lng], { icon:icon }).addTo(map);
-      marker.on('click', () => { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type:'SELECT_COACH', id:c.id })); });
-    });
-
-    // Community Club Markers
-    const clubs = ${clubsJson};
-    clubs.forEach(cl => {
-      const pinClass = cl.isSelected ? 'meet-pin active' : 'meet-pin';
-      const icon = L.divIcon({ className:'', html:'<div class="' + pinClass + '">' + cl.label + '</div>', iconAnchor:[50, 14] });
-      const marker = L.marker([cl.lat, cl.lng], { icon:icon }).addTo(map);
-      marker.on('click', () => { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type:'SELECT_CLUB', id:cl.id })); });
     });
 
     window.addEventListener('message', (event) => {

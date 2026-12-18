@@ -69,6 +69,7 @@ class FakeQuery implements PromiseLike<Reply> {
   private max: number | null = null;
   private patch: Record<string, unknown> | null = null;
   private removing = false;
+  private returningRows = false;
 
   constructor(
     private readonly backend: FakeBackend,
@@ -80,6 +81,8 @@ class FakeQuery implements PromiseLike<Reply> {
 
   select(columns: string) {
     this.query.columns = columns;
+    // After an update or delete, select() asks for the changed rows back, as PostgREST does.
+    if (this.patch || this.removing) this.returningRows = true;
     return this;
   }
   /** Adds a row, like an INSERT. Fails with a unique-violation code when an identical row exists. */
@@ -182,11 +185,11 @@ class FakeQuery implements PromiseLike<Reply> {
       this.backend.tables[this.query.table] = (this.backend.tables[this.query.table] ?? []).filter(
         (row) => !doomed.has(row),
       );
-      return { data: null, error: null };
+      return { data: this.returningRows ? rows : null, error: null };
     }
     if (this.patch) {
       for (const row of rows) Object.assign(row, this.patch);
-      return { data: null, error: null };
+      return { data: this.returningRows ? rows : null, error: null };
     }
     for (const column of [...this.query.orderBy].reverse()) {
       rows = [...rows].sort((a, b) => (Number(a[column]) || 0) - (Number(b[column]) || 0));

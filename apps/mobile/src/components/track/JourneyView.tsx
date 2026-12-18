@@ -1,10 +1,11 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
+import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { TrendingUp } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { useTrackingStore } from "../../store/trackingStore";
 import { MemoryDetailModal, type JourneyMemoryItem } from "./MemoryDetailModal";
 import { EmptyState } from "../common/EmptyState";
+import { styles } from "./JourneyView.styles";
 
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -177,76 +178,3 @@ export function JourneyView() {
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  heroEyebrow: { fontSize: 11, fontWeight: "800", letterSpacing: 0.8 },
-  container: { flex: 1 },
-  content: { padding: 16, paddingBottom: 110 },
-  heroCard: {
-    borderRadius: 24,
-    padding: 20,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 4,
-    marginBottom: 20,
-  },
-  heroTopRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
-  heroTitle: { fontSize: 20, fontWeight: "900" },
-  progressSubtitleRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 },
-  progressSubtitle: { color: "#E11D48", fontSize: 12, fontWeight: "700" },
-  streakBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: "rgba(245,158,11,0.12)",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
-  },
-  streakBadgeText: { color: "#D97706", fontSize: 11, fontWeight: "800" },
-  calHeroBlock: { flexDirection: "row", alignItems: "baseline", marginTop: 6 },
-  calUnit: { fontSize: 15, fontWeight: "600" },
-  calValue: { fontSize: 40, fontWeight: "900", letterSpacing: -1 },
-  calSublabel: { fontSize: 13, marginTop: 2 },
-  chartWrapper: { marginTop: 22, marginBottom: 18 },
-  barsContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-end",
-    height: 120,
-    paddingHorizontal: 6,
-  },
-  barColumn: { alignItems: "center", width: 34 },
-  barTrack: { width: 28, height: 96, borderRadius: 14, overflow: "hidden", justifyContent: "flex-end" },
-  barFill: { width: "100%", borderRadius: 14 },
-  barFillPeak: { backgroundColor: "#E11D48" },
-  barDayText: { fontSize: 11, fontWeight: "700", marginTop: 6 },
-  barDayTextPeak: { color: "#E11D48", fontWeight: "900" },
-  pillsRow: { flexDirection: "row", borderRadius: 999, padding: 3 },
-  modePill: { flex: 1, paddingVertical: 8, alignItems: "center", borderRadius: 999 },
-  modePillActive: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4 },
-  modePillText: { fontSize: 12, fontWeight: "700" },
-  modePillTextActive: { fontWeight: "800" },
-  sectionHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  sectionTitle: { fontSize: 12, fontWeight: "800", letterSpacing: 0.6 },
-  viewAllText: { color: "#E11D48", fontSize: 12, fontWeight: "700" },
-  activitiesList: { gap: 10 },
-  activityCard: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    padding: 14,
-    borderRadius: 16,
-    borderWidth: 1,
-  },
-  actLeft: { flex: 1 },
-  actBadge: { alignSelf: "flex-start", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, marginBottom: 6 },
-  actBadgeText: { fontSize: 10, fontWeight: "700" },
-  actTitle: { fontSize: 14, fontWeight: "800" },
-  actVenue: { fontSize: 11, marginTop: 2 },
-  actRight: { alignItems: "flex-end", justifyContent: "center" },
-  actDuration: { color: "#10B981", fontSize: 12, fontWeight: "800" },
-  actTime: { fontSize: 10, marginTop: 2 },
-  actCals: { color: "#E11D48", fontSize: 11, fontWeight: "700", marginTop: 2 },
-});

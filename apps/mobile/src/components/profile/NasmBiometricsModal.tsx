@@ -4,10 +4,8 @@ import {
   View,
   Text,
   TouchableOpacity,
-  StyleSheet,
   Modal,
   ScrollView,
-  TextInput,
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
@@ -18,6 +16,8 @@ import { useTrackingStore } from "../../store/trackingStore";
 import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
 import { useSwipeDownToClose } from "../../hooks/useDismissGestures";
 import { showAlert } from "../../lib/alerts";
+import { styles } from "./NasmBiometricsModal.styles";
+import { NumberField, OptionPills, TargetSummary } from "./BiometricsParts";
 
 interface NasmBiometricsModalProps {
   visible: boolean;
@@ -127,84 +127,22 @@ export function NasmBiometricsModal({ visible, onClose }: NasmBiometricsModalPro
             contentContainerStyle={styles.content}
             keyboardShouldPersistTaps="handled"
           >
-            {/* COMPUTED MACRO TARGET HUD */}
-            <View
-              style={[styles.targetHud, { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor }]}
-            >
-              <Text style={[styles.hudTitle, { color: colors.textMuted }]}>RECOMMENDED ATHLETIC TARGET</Text>
-              <Text style={styles.hudCalories}>
-                {targetCalories} <Text style={styles.hudKcal}>KCAL/DAY</Text>
-              </Text>
-              <View style={styles.macrosSplitRow}>
-                <View style={styles.macroPill}>
-                  <Text style={[styles.macroPillVal, { color: "#3B82F6" }]}>{targetProtein}g</Text>
-                  <Text style={styles.macroPillLabel}>Protein</Text>
-                </View>
-                <View style={styles.macroPill}>
-                  <Text style={[styles.macroPillVal, { color: "#10B981" }]}>{targetCarbs}g</Text>
-                  <Text style={styles.macroPillLabel}>Carbs</Text>
-                </View>
-                <View style={styles.macroPill}>
-                  <Text style={[styles.macroPillVal, { color: "#F59E0B" }]}>{targetFat}g</Text>
-                  <Text style={styles.macroPillLabel}>Fats</Text>
-                </View>
-              </View>
-              <Text style={[styles.hudMeta, { color: colors.textMuted }]}>
-                BMR: {bmr} kcal • TDEE: {tdee} kcal • BMI: {bmi}
-              </Text>
-            </View>
+            <TargetSummary
+              calories={targetCalories}
+              protein={targetProtein}
+              carbs={targetCarbs}
+              fat={targetFat}
+              bmr={bmr}
+              tdee={tdee}
+              bmi={bmi}
+            />
 
             {/* BIOMETRIC INPUTS */}
             <Text style={[styles.labelTitle, { color: colors.textPrimary }]}>Physical Biometrics</Text>
             <View style={styles.inputsGrid}>
-              <View style={styles.inputCol}>
-                <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>Age (yrs)</Text>
-                <TextInput
-                  style={[
-                    styles.inputBox,
-                    {
-                      backgroundColor: colors.bgCardSecondary,
-                      color: colors.textPrimary,
-                      borderColor: colors.borderColor,
-                    },
-                  ]}
-                  value={age}
-                  onChangeText={setAge}
-                  keyboardType="numeric"
-                />
-              </View>
-              <View style={styles.inputCol}>
-                <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>Height (cm)</Text>
-                <TextInput
-                  style={[
-                    styles.inputBox,
-                    {
-                      backgroundColor: colors.bgCardSecondary,
-                      color: colors.textPrimary,
-                      borderColor: colors.borderColor,
-                    },
-                  ]}
-                  value={heightCm}
-                  onChangeText={setHeightCm}
-                  keyboardType="numeric"
-                />
-              </View>
-              <View style={styles.inputCol}>
-                <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>Weight (kg)</Text>
-                <TextInput
-                  style={[
-                    styles.inputBox,
-                    {
-                      backgroundColor: colors.bgCardSecondary,
-                      color: colors.textPrimary,
-                      borderColor: colors.borderColor,
-                    },
-                  ]}
-                  value={weightKg}
-                  onChangeText={setWeightKg}
-                  keyboardType="numeric"
-                />
-              </View>
+              <NumberField label="Age (yrs)" value={age} onChangeText={setAge} />
+              <NumberField label="Height (cm)" value={heightCm} onChangeText={setHeightCm} />
+              <NumberField label="Weight (kg)" value={weightKg} onChangeText={setWeightKg} />
             </View>
 
             {/* GENDER ROW */}
@@ -234,45 +172,13 @@ export function NasmBiometricsModal({ visible, onClose }: NasmBiometricsModalPro
 
             {/* ATHLETIC GOAL */}
             <Text style={[styles.labelTitle, { color: colors.textPrimary, marginTop: 14 }]}>Your goal</Text>
-            <View style={styles.optionsWrap}>
-              {(Object.keys(GOAL_ADJUSTMENTS) as (keyof typeof GOAL_ADJUSTMENTS)[]).map((k) => (
-                <TouchableOpacity
-                  key={k}
-                  onPress={() => setGoal(k)}
-                  style={[
-                    styles.optionPill,
-                    { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor },
-                    goal === k && styles.optionPillActive,
-                  ]}
-                >
-                  <Text style={[styles.optionText, { color: colors.textPrimary }, goal === k && { color: "#FFF" }]}>
-                    {GOAL_ADJUSTMENTS[k].label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+            <OptionPills options={GOAL_ADJUSTMENTS} selected={goal} onSelect={setGoal} />
 
             {/* ACTIVITY LEVEL */}
             <Text style={[styles.labelTitle, { color: colors.textPrimary, marginTop: 14 }]}>
               Activity & Training Frequency
             </Text>
-            <View style={styles.optionsWrap}>
-              {(Object.keys(ACTIVITY_MULTIPLIERS) as (keyof typeof ACTIVITY_MULTIPLIERS)[]).map((k) => (
-                <TouchableOpacity
-                  key={k}
-                  onPress={() => setActivity(k)}
-                  style={[
-                    styles.optionPill,
-                    { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor },
-                    activity === k && styles.optionPillActive,
-                  ]}
-                >
-                  <Text style={[styles.optionText, { color: colors.textPrimary }, activity === k && { color: "#FFF" }]}>
-                    {ACTIVITY_MULTIPLIERS[k].label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+            <OptionPills options={ACTIVITY_MULTIPLIERS} selected={activity} onSelect={setActivity} />
 
             <TouchableOpacity onPress={handleSave} style={styles.saveCtaBtn}>
               <Check size={18} color="#FFF" style={{ marginRight: 6 }} />
@@ -284,46 +190,3 @@ export function NasmBiometricsModal({ visible, onClose }: NasmBiometricsModalPro
     </Modal>
   );
 }
-
-const styles = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.65)", justifyContent: "flex-end" },
-  sheetCard: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, maxHeight: "90%", borderWidth: 1 },
-  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 14 },
-  badgeRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  badgeText: { color: "#E11D48", fontSize: 11, fontWeight: "900", letterSpacing: 0.8 },
-  closeBtn: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
-  content: { paddingBottom: 24 },
-  targetHud: { borderRadius: 16, padding: 16, alignItems: "center", borderWidth: 1, marginBottom: 16 },
-  hudTitle: { fontSize: 10, fontWeight: "800", letterSpacing: 0.6 },
-  hudCalories: { fontSize: 36, fontWeight: "900", color: "#E11D48", marginVertical: 4 },
-  hudKcal: { fontSize: 12, fontWeight: "800", color: "#E11D48" },
-  macrosSplitRow: { flexDirection: "row", gap: 18, marginTop: 6 },
-  macroPill: { alignItems: "center" },
-  macroPillVal: { fontSize: 16, fontWeight: "900" },
-  macroPillLabel: { fontSize: 10, color: "#8E8E93", fontWeight: "700" },
-  hudMeta: { fontSize: 11, marginTop: 10, fontWeight: "600" },
-  labelTitle: { fontSize: 13, fontWeight: "800", marginBottom: 8 },
-  inputsGrid: { flexDirection: "row", gap: 10, marginBottom: 10 },
-  inputCol: { flex: 1 },
-  fieldLabel: { fontSize: 10, fontWeight: "700", marginBottom: 4 },
-  inputBox: { height: 42, borderRadius: 10, borderWidth: 1, textAlign: "center", fontSize: 14, fontWeight: "800" },
-  genderRow: { flexDirection: "row", gap: 10, marginBottom: 10 },
-  genderBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, borderWidth: 1, alignItems: "center" },
-  genderBtnActive: { backgroundColor: "#E11D48", borderColor: "#E11D48" },
-  genderBtnText: { fontSize: 12, fontWeight: "800" },
-  genderBtnTextActive: { color: "#FFF" },
-  optionsWrap: { gap: 6, marginBottom: 6 },
-  optionPill: { paddingVertical: 9, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1 },
-  optionPillActive: { backgroundColor: "#E11D48", borderColor: "#E11D48" },
-  optionText: { fontSize: 12, fontWeight: "700" },
-  saveCtaBtn: {
-    backgroundColor: "#10B981",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 14,
-    borderRadius: 14,
-    marginTop: 18,
-  },
-  saveCtaText: { color: "#FFF", fontSize: 14, fontWeight: "800" },
-});

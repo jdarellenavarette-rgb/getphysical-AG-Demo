@@ -5,7 +5,7 @@ import { HeaderBar } from "./components/common/HeaderBar";
 import { BottomBar, type MobileTab } from "./components/common/BottomBar";
 import { SodiaFeed } from "./components/sodia/SodiaFeed";
 import { CardsHub } from "./components/cards/CardsHub";
-import { DiscoverView, toCheckoutRequest, type CheckoutRequest } from "./components/discover/DiscoverView";
+import { DiscoverView, toCheckoutRequest } from "./components/discover/DiscoverView";
 import { FacilityDetailSheet } from "./components/discover/FacilityDetailSheet";
 import { UniversalCheckoutModal } from "./components/common/UniversalCheckoutModal";
 import { TrackHub } from "./components/track/TrackHub";
@@ -31,16 +31,14 @@ import { useCrmMessagingStore } from "./store/crmMessagingStore";
 import { CrmToastBanner } from "./components/common/CrmToastBanner";
 import { useThemeStore } from "./theme/theme";
 import type { FacilityRow, Workplace } from "sodia-core";
-import { useCheckout } from "./hooks/useCheckout";
+import { useCheckoutFlow } from "./hooks/useCheckoutFlow";
 import { useRequireAccount } from "./hooks/useRequireAccount";
-import { useMemberSync } from "./hooks/useMemberSync";
 import { showAlert } from "./lib/alerts";
 import { useMessageNotificationTaps } from "./services/pushService";
 
 export default function App() {
   const insets = useSafeAreaInsets();
   const [currentTab, setCurrentTab] = useState<MobileTab>("sodia");
-  const [activeCheckoutItem, setActiveCheckoutItem] = useState<CheckoutRequest | null>(null);
   const [selectedFacilityForModal, setSelectedFacilityForModal] = useState<FacilityRow | null>(null);
   const [selectedAthlete, setSelectedAthlete] = useState<AthleteProfileData | null>(null);
   const [storyOpenId, setStoryOpenId] = useState<string | null>(null);
@@ -67,19 +65,8 @@ export default function App() {
   useEffect(() => initRealtimeSubscription(), [initRealtimeSubscription]);
   useMessageNotificationTaps(() => setIsInboxOpen(true));
 
-  // A signed-in member's passes and venues come from the backend; a guest's wallet stays local.
-  const { expectNewPass } = useMemberSync(!isGuest);
-  const {
-    confirm: confirmCheckout,
-    error: checkoutError,
-    clearError: clearCheckoutError,
-  } = useCheckout(() => {
-    requireAccount("buy a pass");
-  });
-  const openCheckout = (item: CheckoutRequest | null) => {
-    clearCheckoutError();
-    setActiveCheckoutItem(item);
-  };
+  const checkout = useCheckoutFlow(isGuest, () => setCurrentTab("cards"));
+  const openCheckout = checkout.open;
   const openComposer = () => {
     if (requireAccount("share a post")) setIsCreatePostOpen(true);
   };
@@ -88,15 +75,6 @@ export default function App() {
   };
   const openInbox = () => {
     if (requireAccount("send and read messages")) setIsInboxOpen(true);
-  };
-
-  const handleCheckoutConfirm = async (item: CheckoutRequest) => {
-    if (await confirmCheckout(item)) {
-      // The payment page is open. The pass is issued once the payment is confirmed, so keep checking for it.
-      expectNewPass();
-      setActiveCheckoutItem(null);
-      setCurrentTab("cards");
-    }
   };
 
   return (
@@ -238,11 +216,11 @@ export default function App() {
       />
 
       <UniversalCheckoutModal
-        item={activeCheckoutItem}
-        visible={!!activeCheckoutItem}
+        item={checkout.item}
+        visible={!!checkout.item}
         onClose={() => openCheckout(null)}
-        onConfirm={handleCheckoutConfirm}
-        error={checkoutError}
+        onConfirm={checkout.handleConfirm}
+        error={checkout.error}
       />
     </View>
   );

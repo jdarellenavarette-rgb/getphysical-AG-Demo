@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, Image, StyleSheet, Modal, ScrollView } from "react-native";
+import { View, Text, TouchableOpacity, Image, Modal, ScrollView } from "react-native";
 import { CheckCircle2, UserPlus, MessageSquare, Award, Grid, ArrowLeft } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { useEcosystemStore } from "../../store/ecosystemStore";
@@ -7,6 +7,7 @@ import { useFeedStore } from "../../store/feedStore";
 import { Avatar } from "../common/Avatar";
 import { useRequireAccount } from "../../hooks/useRequireAccount";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
+import { styles } from "./AthleteProfileModal.styles";
 
 export interface AthleteProfileData {
   userId: string;
@@ -178,89 +179,3 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
     </Modal>
   );
 }
-
-const styles = StyleSheet.create({
-  noPhotos: { width: "100%", textAlign: "center", fontSize: 13, paddingVertical: 28 },
-  container: { flex: 1 },
-  content: { paddingBottom: 60 },
-  coverContainer: { position: "relative", width: "100%", height: 140 },
-  coverPhoto: { width: "100%", height: "100%" },
-  coverOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.35)" },
-  backBtn: {
-    position: "absolute",
-    top: 48,
-    left: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: "rgba(0,0,0,0.6)",
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
-  },
-  backBtnText: { color: "#FFF", fontSize: 12, fontWeight: "700" },
-  profileHeader: { paddingHorizontal: 16, marginTop: -40 },
-  avatarRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end" },
-  avatar: { width: 80, height: 80, borderRadius: 40, borderWidth: 3 },
-  onlinePill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    backgroundColor: "rgba(16,185,129,0.15)",
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-  },
-  greenDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#10B981" },
-  onlineText: { color: "#10B981", fontSize: 10, fontWeight: "800" },
-  nameRow: { marginTop: 12 },
-  fullNameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  fullName: { fontSize: 20, fontWeight: "900" },
-  username: { fontSize: 12, marginTop: 2 },
-  bioText: { fontSize: 13, marginTop: 6, lineHeight: 18 },
-  actionBtnRow: { flexDirection: "row", gap: 10, marginTop: 14 },
-  followBtn: {
-    flex: 1,
-    backgroundColor: "#E11D48",
-    borderRadius: 12,
-    paddingVertical: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  followingBtn: { backgroundColor: "#71717A" },
-  followBtnText: { color: "#FFF", fontSize: 13, fontWeight: "800" },
-  msgBtn: {
-    flex: 1,
-    borderRadius: 12,
-    paddingVertical: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-  },
-  msgBtnText: { fontSize: 13, fontWeight: "800" },
-  metricsRow: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    borderRadius: 14,
-    paddingVertical: 14,
-    marginTop: 16,
-    borderWidth: 1,
-  },
-  metricItem: { alignItems: "center" },
-  metricVal: { fontSize: 18, fontWeight: "900" },
-  metricLabel: { color: "#71717A", fontSize: 10, fontWeight: "700", marginTop: 2 },
-  tabsHeader: { flexDirection: "row", borderBottomWidth: 1, marginTop: 16 },
-  tabItem: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 12 },
-  tabItemActive: { borderBottomWidth: 2, borderBottomColor: "#E11D48" },
-  photoGrid: { flexDirection: "row", flexWrap: "wrap", gap: 2, marginTop: 10 },
-  photoWrap: { width: "32.7%", aspectRatio: 1 },
-  gridImg: { width: "100%", height: "100%" },
-  prContainer: { marginTop: 14 },
-  prStampCard: { borderRadius: 14, padding: 16, borderWidth: 1 },
-  prStampHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  prStampBadge: { color: "#10B981", fontSize: 10, fontWeight: "800" },
-  prMetric: { fontSize: 26, fontWeight: "900", marginTop: 6 },
-  prTitle: { fontSize: 12, marginTop: 2 },
-});

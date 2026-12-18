@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Modal, TextInput } from "react-native";
-import { Plus, Minus, Award, Flame, Timer } from "lucide-react-native";
+import { View, Text, TouchableOpacity, ScrollView, TextInput } from "react-native";
+import { Plus, Minus, Timer } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { useFeedStore } from "../../store/feedStore";
 import { useTrackingStore, type LoggedSet, type ProgramExercise } from "../../store/trackingStore";
@@ -8,8 +8,9 @@ import { BLANK_SETS, useLiftSessionStore } from "../../store/liftSessionStore";
 import { LiftLaunchpadView } from "./LiftLaunchpadView";
 import { SetRow, SetTableHeader } from "./SetRow";
 import { haptics } from "../../lib/haptics";
-import { SheetBackdrop } from "../common/SheetParts";
 import { showAlert } from "../../lib/alerts";
+import { styles } from "./LiftTracker.styles";
+import { FinishWorkoutModal, RestTimerCard } from "./LiftTrackerParts";
 
 const REST_SECONDS = 90;
 
@@ -193,32 +194,7 @@ export function LiftTracker() {
         </TouchableOpacity>
       </View>
 
-      {restSeconds > 0 && (
-        <View style={[styles.circularTimerCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-          <Text style={[styles.restTitle, { color: colors.textMuted }]}>REST</Text>
-          <View style={styles.timerRingRow}>
-            <TouchableOpacity
-              onPress={() => setRestSeconds(Math.max(0, restSeconds - 15))}
-              style={[styles.timerAdjustBtn, { backgroundColor: colors.bgInput }]}
-            >
-              <Text style={[styles.timerAdjustText, { color: colors.textPrimary }]}>-15s</Text>
-            </TouchableOpacity>
-            <View style={styles.circularClock}>
-              <Text style={[styles.secondsBig, { color: colors.textPrimary }]}>{restSeconds}</Text>
-              <Text style={styles.secondsLabel}>SEC</Text>
-            </View>
-            <TouchableOpacity
-              onPress={() => setRestSeconds(restSeconds + 15)}
-              style={[styles.timerAdjustBtn, { backgroundColor: colors.bgInput }]}
-            >
-              <Text style={[styles.timerAdjustText, { color: colors.textPrimary }]}>+15s</Text>
-            </TouchableOpacity>
-          </View>
-          <TouchableOpacity onPress={() => setRestSeconds(0)} style={styles.skipBtn}>
-            <Text style={[styles.skipText, { color: colors.textMuted }]}>Skip rest</Text>
-          </TouchableOpacity>
-        </View>
-      )}
+      {restSeconds > 0 && <RestTimerCard seconds={restSeconds} onChange={setRestSeconds} />}
 
       <View style={[styles.exerciseCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
         <TextInput
@@ -256,119 +232,14 @@ export function LiftTracker() {
         </View>
       </View>
 
-      <Modal
+      <FinishWorkoutModal
         visible={isFinishModalOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setIsFinishModalOpen(false)}
-      >
-        <View style={styles.modalOverlay}>
-          {/* Tapping outside is the same as "Keep Training": nothing is lost. */}
-          <SheetBackdrop onPress={() => setIsFinishModalOpen(false)} />
-          <View style={[styles.finishSummaryCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-            <Award size={44} color="#10B981" />
-            <Text style={[styles.finishModalTitle, { color: colors.textPrimary }]}>Finish Workout</Text>
-            <Text style={[styles.finishModalSubtitle, { color: colors.textMuted }]}>
-              {completedSets.length === 0
-                ? "Tick at least one set to save this workout."
-                : `${completedSets.length} sets completed • ${totalVolumeKg.toLocaleString()} kg total volume`}
-            </Text>
-            {completedSets.length > 0 && (
-              <>
-                <TouchableOpacity
-                  onPress={() => handleFinishSession(true)}
-                  style={styles.shareFeedBtn}
-                  accessibilityRole="button"
-                >
-                  <Flame size={18} color="#FFFFFF" style={{ marginRight: 8 }} />
-                  <Text style={styles.shareFeedText}>Save & Share to Feed</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => handleFinishSession(false)}
-                  style={styles.saveQuietlyBtn}
-                  accessibilityRole="button"
-                >
-                  <Text style={[styles.saveQuietlyText, { color: colors.textPrimary }]}>Save Privately</Text>
-                </TouchableOpacity>
-              </>
-            )}
-            <TouchableOpacity
-              onPress={() => setIsFinishModalOpen(false)}
-              style={styles.saveQuietlyBtn}
-              accessibilityRole="button"
-            >
-              <Text style={[styles.saveQuietlyText, { color: colors.textMuted }]}>Keep Training</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={confirmDiscard} style={styles.saveQuietlyBtn} accessibilityRole="button">
-              <Text style={[styles.saveQuietlyText, { color: "#E11D48" }]}>Discard Workout</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+        completedSets={completedSets.length}
+        totalVolumeKg={totalVolumeKg}
+        onSave={handleFinishSession}
+        onKeepTraining={() => setIsFinishModalOpen(false)}
+        onDiscard={confirmDiscard}
+      />
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16 },
-  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 14 },
-  titleInput: { fontSize: 22, fontWeight: "800", paddingVertical: 0 },
-  timerRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 4 },
-  timerText: { fontSize: 15, fontWeight: "700", fontVariant: ["tabular-nums"] },
-  finishButton: {
-    minHeight: 44,
-    paddingHorizontal: 22,
-    borderRadius: 22,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  finishText: { color: "#FFFFFF", fontWeight: "800", fontSize: 15 },
-  circularTimerCard: { borderRadius: 18, padding: 14, alignItems: "center", borderWidth: 1, marginBottom: 14 },
-  restTitle: { fontSize: 11, fontWeight: "700" },
-  timerRingRow: { flexDirection: "row", alignItems: "center", gap: 16, marginVertical: 8 },
-  timerAdjustBtn: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
-  timerAdjustText: { fontSize: 12, fontWeight: "800" },
-  circularClock: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-    borderWidth: 3,
-    borderColor: "#10B981",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(16,185,129,0.08)",
-  },
-  secondsBig: { fontSize: 28, fontWeight: "900" },
-  secondsLabel: { color: "#10B981", fontSize: 9, fontWeight: "800", marginTop: -2 },
-  skipBtn: { padding: 4 },
-  skipText: { fontSize: 11, fontWeight: "700" },
-  exerciseCard: { borderRadius: 18, borderWidth: 1, padding: 14 },
-  exerciseNameInput: { fontSize: 18, fontWeight: "800", marginBottom: 12, paddingVertical: 0 },
-  setGrid: { gap: 6 },
-  setActions: { flexDirection: "row", justifyContent: "space-between", marginTop: 8 },
-  addSetBtn: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 6 },
-  addSetText: { fontSize: 14, fontWeight: "700" },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.65)",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 24,
-  },
-  finishSummaryCard: { borderRadius: 20, padding: 22, alignItems: "center", width: "100%", borderWidth: 1 },
-  finishModalTitle: { fontSize: 18, fontWeight: "900", marginTop: 10 },
-  finishModalSubtitle: { fontSize: 13, textAlign: "center", marginTop: 6, marginBottom: 18 },
-  shareFeedBtn: {
-    backgroundColor: "#E11D48",
-    borderRadius: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 18,
-    flexDirection: "row",
-    alignItems: "center",
-    width: "100%",
-    justifyContent: "center",
-  },
-  shareFeedText: { color: "#FFFFFF", fontSize: 13, fontWeight: "800" },
-  saveQuietlyBtn: { marginTop: 12, paddingVertical: 8 },
-  saveQuietlyText: { fontSize: 12, fontWeight: "700" },
-});

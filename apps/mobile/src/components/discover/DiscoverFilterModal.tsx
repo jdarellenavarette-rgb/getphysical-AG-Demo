@@ -1,10 +1,11 @@
 import React from "react";
-import { Animated, View, Text, TouchableOpacity, StyleSheet, Modal, ScrollView } from "react-native";
+import { Animated, View, Text, TouchableOpacity, Modal, ScrollView } from "react-native";
 import { X, Check, SlidersHorizontal, RotateCcw } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import type { DiscoverCategory, DiscoverFilterState } from "../../data/discoverData";
 import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
 import { useSwipeDownToClose } from "../../hooks/useDismissGestures";
+import { styles } from "./DiscoverFilterModal.styles";
 
 interface DiscoverFilterModalProps {
   visible: boolean;
@@ -188,69 +189,3 @@ export function DiscoverFilterModal({
     </Modal>
   );
 }
-
-const styles = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" },
-  sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, maxHeight: "85%" },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: 16,
-    borderBottomWidth: 1,
-  },
-  headerLeft: { flexDirection: "row", alignItems: "center", gap: 8 },
-  title: { fontSize: 17, fontWeight: "800" },
-  content: { padding: 16, paddingBottom: 24 },
-  sectionTitle: { fontSize: 11, fontWeight: "800", letterSpacing: 0.8, marginBottom: 8 },
-  chipGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 18,
-    borderWidth: 1,
-    minHeight: 38,
-    justifyContent: "center",
-  },
-  chipText: { fontSize: 12, fontWeight: "600" },
-  toggleRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: 14,
-    borderRadius: 14,
-    borderWidth: 1,
-    marginTop: 16,
-  },
-  toggleText: { fontSize: 14, fontWeight: "700" },
-  checkbox: {
-    width: 22,
-    height: 22,
-    borderRadius: 6,
-    borderWidth: 2,
-    borderColor: "#94A3B8",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  footer: { flexDirection: "row", padding: 16, gap: 12, borderTopWidth: 1 },
-  resetBtn: {
-    flex: 1,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 6,
-    minHeight: 48,
-    borderRadius: 14,
-    borderWidth: 1,
-  },
-  resetText: { fontSize: 14, fontWeight: "700" },
-  applyBtn: {
-    flex: 2,
-    justifyContent: "center",
-    alignItems: "center",
-    minHeight: 48,
-    borderRadius: 14,
-    backgroundColor: "#E11D48",
-  },
-  applyText: { fontSize: 14, fontWeight: "800", color: "#FFF" },
-});

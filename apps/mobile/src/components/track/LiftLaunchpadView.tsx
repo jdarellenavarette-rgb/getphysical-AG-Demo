@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, TextInput } from "react-native";
+import { View, Text, TouchableOpacity, ScrollView, TextInput } from "react-native";
 import { Dumbbell, Flame, Plus, ChevronRight, BookOpen } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { useTrackingStore, type LiftSession, type ProgramDay, type ProgramExercise } from "../../store/trackingStore";
 import { CreateProgramModal } from "./CreateProgramModal";
+import { styles } from "./LiftLaunchpadView.styles";
 
 interface LiftLaunchpadViewProps {
   workoutTitle: string;
@@ -204,106 +205,3 @@ export function LiftLaunchpadView({
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  emptyNote: { fontSize: 13, lineHeight: 19, paddingVertical: 12 },
-  container: { flex: 1, padding: 16 },
-  emptyContent: { paddingBottom: 110 },
-  prHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 14 },
-  sectionTitle: { fontSize: 16, fontWeight: "800" },
-  verifiedTrophyPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    backgroundColor: "rgba(16,185,129,0.12)",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
-  },
-  verifiedTrophyText: { color: "#10B981", fontSize: 11, fontWeight: "800" },
-  prRingsRow: { flexDirection: "row", justifyContent: "space-around", marginBottom: 20 },
-  prRingItem: { alignItems: "center" },
-  prRingCircle: {
-    width: 78,
-    height: 78,
-    borderRadius: 39,
-    borderWidth: 3,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  prRingWeight: { fontSize: 20, fontWeight: "900" },
-  prRingUnit: { color: "#8E8E93", fontSize: 10, fontWeight: "800", marginTop: -2 },
-  prRingLabel: { fontSize: 12, fontWeight: "700", marginTop: 6 },
-  launchpadCard: { borderWidth: 1, borderRadius: 18, padding: 16, alignItems: "center", marginBottom: 16 },
-  launchpadTitle: { fontSize: 16, fontWeight: "800", marginBottom: 8 },
-  customRoutineInput: {
-    width: "100%",
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: 10,
-    fontSize: 13,
-    fontWeight: "600",
-    marginBottom: 10,
-    textAlign: "center",
-  },
-  startWorkoutButton: {
-    backgroundColor: "#E11D48",
-    borderRadius: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    width: "100%",
-    justifyContent: "center",
-  },
-  startWorkoutText: { color: "#FFFFFF", fontWeight: "800", fontSize: 13 },
-  programsSectionHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 10,
-    marginTop: 4,
-  },
-  headerLeft: { flexDirection: "row", alignItems: "center", gap: 6 },
-  createProgBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-    backgroundColor: "rgba(225,29,72,0.1)",
-  },
-  createProgText: { color: "#E11D48", fontSize: 11, fontWeight: "800" },
-  progTabsRow: { marginBottom: 12 },
-  progTabPill: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 7 },
-  progTabTitle: { fontSize: 12, fontWeight: "800" },
-  activeProgCard: { borderWidth: 1, borderRadius: 14, padding: 14, marginBottom: 16 },
-  activeProgDesc: { fontSize: 12, fontWeight: "600", marginBottom: 10 },
-  daysList: { gap: 8 },
-  dayItemRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    borderRadius: 10,
-    padding: 10,
-    borderWidth: 1,
-  },
-  dayItemName: { fontSize: 13, fontWeight: "800", marginBottom: 2 },
-  dayItemMeta: { fontSize: 11 },
-  launchDayBtn: { flexDirection: "row", alignItems: "center", gap: 2, paddingLeft: 8 },
-  launchDayText: { color: "#E11D48", fontSize: 11, fontWeight: "800" },
-  historyBox: { borderWidth: 1, borderRadius: 16, padding: 14, marginBottom: 16 },
-  historyHeaderTitle: { fontSize: 14, fontWeight: "800", marginBottom: 10 },
-  historyRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-  },
-  historySessionTitle: { fontSize: 13, fontWeight: "700" },
-  historySessionSub: { fontSize: 11, marginTop: 2 },
-  prBadge: { backgroundColor: "#10B981", borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
-  prBadgeText: { color: "#000000", fontSize: 10, fontWeight: "900" },
-});

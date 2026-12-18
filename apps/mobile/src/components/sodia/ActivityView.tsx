@@ -1,22 +1,40 @@
-import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import React, { useEffect } from "react";
+import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, Bell } from "lucide-react-native";
+import { FlashList } from "@shopify/flash-list";
+import type { ActivityRow } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
+import { useActivityStore } from "../../store/activityStore";
+import { ActivityItem } from "./ActivityItem";
 
 interface ActivityViewProps {
   onBack: () => void;
+  /** An entry about a post opens its comments. */
+  onOpenPost: (postId: string) => void;
+  onOpenPerson: (userId: string, name: string, avatar: string | null) => void;
+  /** A coach's invitation opens My Coaches, where it is answered. */
+  onOpenCoaches: () => void;
 }
 
-/**
- * Notifications. Nothing is delivered yet, so this is the empty state; the
- * list is added when likes, follows and challenge updates come from the server.
- */
-export function ActivityView({ onBack }: ActivityViewProps) {
+/** Likes, comments, followers, follow requests and coach invitations, newest first. */
+export function ActivityView({ onBack, onOpenPost, onOpenPerson, onOpenCoaches }: ActivityViewProps) {
   const insets = useSafeAreaInsets();
   const edgeBack = useEdgeSwipeBack(() => onBack());
   const { colors } = useThemeStore();
+  const { items, sync, error, refresh, answerRequest } = useActivityStore();
+
+  // Opening the list loads it and counts everything in it as seen.
+  useEffect(() => {
+    void refresh().then(() => useActivityStore.getState().markSeen());
+  }, [refresh]);
+
+  const open = (row: ActivityRow) => {
+    if (row.kind === "COACH_INVITE") onOpenCoaches();
+    else if (row.post_id) onOpenPost(row.post_id);
+    else onOpenPerson(row.actor_id, row.actor_name, row.actor_avatar);
+  };
 
   return (
     <View {...edgeBack} style={[styles.container, { backgroundColor: colors.bgScreen }]}>
@@ -44,13 +62,46 @@ export function ActivityView({ onBack }: ActivityViewProps) {
         <View style={styles.backBtn} />
       </View>
 
-      <View style={styles.emptyState}>
-        <Bell size={36} color={colors.textMuted} />
-        <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No activity yet</Text>
-        <Text style={[styles.emptyBody, { color: colors.textMuted }]}>
-          Likes, follows and challenge updates will show up here.
-        </Text>
-      </View>
+      {items.length > 0 ? (
+        <FlashList
+          data={items}
+          keyExtractor={(row) => row.id}
+          onRefresh={() => void refresh()}
+          refreshing={false}
+          renderItem={({ item }) => (
+            <ActivityItem
+              row={item}
+              onOpen={open}
+              onOpenPerson={(row) => onOpenPerson(row.actor_id, row.actor_name, row.actor_avatar)}
+              onAnswer={answerRequest}
+            />
+          )}
+        />
+      ) : sync === "loading" || sync === "idle" ? (
+        <View style={styles.emptyState}>
+          <ActivityIndicator color={colors.textMuted} />
+        </View>
+      ) : sync === "error" ? (
+        <View style={styles.emptyState}>
+          <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>Activity didn&apos;t load</Text>
+          <Text style={[styles.emptyBody, { color: colors.textMuted }]}>{error}</Text>
+          <TouchableOpacity
+            onPress={() => void refresh()}
+            style={[styles.retry, { backgroundColor: colors.accent }]}
+            accessibilityRole="button"
+          >
+            <Text style={styles.retryText}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <View style={styles.emptyState}>
+          <Bell size={36} color={colors.textMuted} />
+          <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No activity yet</Text>
+          <Text style={[styles.emptyBody, { color: colors.textMuted }]}>
+            Likes, comments, new followers and coach invitations show up here.
+          </Text>
+        </View>
+      )}
     </View>
   );
 }
@@ -69,4 +120,6 @@ const styles = StyleSheet.create({
   emptyState: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 40, gap: 10 },
   emptyTitle: { fontSize: 16, fontWeight: "800" },
   emptyBody: { fontSize: 13, textAlign: "center", lineHeight: 19 },
+  retry: { marginTop: 6, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10 },
+  retryText: { color: "#FFFFFF", fontSize: 13, fontWeight: "800" },
 });

@@ -92,17 +92,18 @@ export async function unregisterPush(): Promise<void> {
   if (!error) registeredToken = null;
 }
 
-/** Runs `onOpenMessages` when someone opens the app by tapping a message notification. */
-export function useMessageNotificationTaps(onOpenMessages: () => void): void {
+/** Opens Messages or Activity when someone opens the app by tapping one of its notifications. */
+export function useNotificationTaps(handlers: { onOpenMessages: () => void; onOpenActivity: () => void }): void {
   const last = Notifications.useLastNotificationResponse();
-  const callback = useRef(onOpenMessages);
-  callback.current = onOpenMessages;
+  const callback = useRef(handlers);
+  callback.current = handlers;
   // Once per tapped notification, not on every render.
   useEffect(() => {
     const data = last?.notification.request.content.data as { type?: unknown } | undefined;
-    if (data?.type !== "message") return;
-    callback.current();
-    // Handled: a later sign-in or restart must not open messages again for the same tap.
+    if (data?.type === "message") callback.current.onOpenMessages();
+    else if (data?.type === "activity") callback.current.onOpenActivity();
+    else return;
+    // Handled: a later sign-in or restart must not open it again for the same tap.
     Notifications.clearLastNotificationResponse();
   }, [last]);
 }

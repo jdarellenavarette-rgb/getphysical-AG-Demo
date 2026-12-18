@@ -34,7 +34,8 @@ import type { FacilityRow, Workplace } from "sodia-core";
 import { useCheckoutFlow } from "./hooks/useCheckoutFlow";
 import { useRequireAccount } from "./hooks/useRequireAccount";
 import { showAlert } from "./lib/alerts";
-import { useMessageNotificationTaps } from "./services/pushService";
+import { useNotificationTaps } from "./services/pushService";
+import { useActivityFeed } from "./hooks/useActivityFeed";
 
 export default function App() {
   const insets = useSafeAreaInsets();
@@ -63,7 +64,8 @@ export default function App() {
 
   // Subscribes to the user's inbox; the returned teardown removes the Realtime channel.
   useEffect(() => initRealtimeSubscription(), [initRealtimeSubscription]);
-  useMessageNotificationTaps(() => setIsInboxOpen(true));
+  useNotificationTaps({ onOpenMessages: () => setIsInboxOpen(true), onOpenActivity: () => setIsActivityOpen(true) });
+  const hasUnseenActivity = useActivityFeed(!isGuest);
 
   const checkout = useCheckoutFlow(isGuest, () => setCurrentTab("cards"));
   const openCheckout = checkout.open;
@@ -95,6 +97,7 @@ export default function App() {
         onOpenMenu={() => setIsMenuOpen(true)}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onOpenActivity={() => setIsActivityOpen(true)}
+        hasUnseenActivity={hasUnseenActivity}
         onOpenInbox={openInbox}
         onPressLogo={() => setCurrentTab("sodia")}
       />
@@ -153,7 +156,21 @@ export default function App() {
       />
 
       <Modal visible={isActivityOpen} animationType="slide" onRequestClose={() => setIsActivityOpen(false)}>
-        <ActivityView onBack={() => setIsActivityOpen(false)} />
+        <ActivityView
+          onBack={() => setIsActivityOpen(false)}
+          onOpenPost={(postId) => {
+            setIsActivityOpen(false);
+            setCommentsPostId(postId);
+          }}
+          onOpenPerson={(userId, name, avatar) => {
+            setIsActivityOpen(false);
+            setSelectedAthlete(athleteProfileFromPost(userId, name, avatar));
+          }}
+          onOpenCoaches={() => {
+            setIsActivityOpen(false);
+            setIsMyCoachesOpen(true);
+          }}
+        />
       </Modal>
 
       <MenuDrawerModal

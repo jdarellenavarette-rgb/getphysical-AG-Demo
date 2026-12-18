@@ -130,11 +130,14 @@ export async function reactivateMembership(userId: string): Promise<MemberAction
   if (!parsedUser.success) return { ok: false, message: "That member could not be found." };
   const { active } = await requireSuiteSession();
   const supabase = await createServerSupabase();
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from("facility_memberships")
     .update({ status: "ACTIVE" })
     .eq("facility_id", active.id)
-    .eq("user_id", parsedUser.data);
+    .eq("user_id", parsedUser.data)
+    .select("user_id");
   if (error) return describeFailure(error, "We couldn't reactivate the membership. Please retry.");
+  if (changed.length === 0)
+    return { ok: false, message: "That membership could not be found. It may have been removed; refresh the page." };
   return { ok: true, message: "Membership reactivated." };
 }

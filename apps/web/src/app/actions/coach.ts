@@ -50,13 +50,16 @@ async function setLinkStatus(clientId: string, status: "ACTIVE" | "CANCELLED", d
   if (!parsed.success) return { ok: false, message: "That client could not be found." };
   const session = await requireSuiteSession();
   const supabase = await createServerSupabase();
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from("coach_clients")
     .update({ status })
     .eq("coach_id", session.userId)
-    .eq("client_id", parsed.data);
+    .eq("client_id", parsed.data)
+    .select("client_id");
   if (error)
     return { ok: false, message: describeDbError(error, KNOWN, "We couldn't update that client. Please retry.") };
+  if (changed.length === 0)
+    return { ok: false, message: "That client could not be found. It may have been removed; refresh the page." };
   return { ok: true, message: done };
 }
 
@@ -268,12 +271,15 @@ export async function endPlan(planId: string): Promise<ActionResult> {
   if (!parsed.success) return { ok: false, message: "That plan could not be found." };
   const { userId } = await requireSuiteSession();
   const supabase = await createServerSupabase();
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from("coach_plans")
     .update({ ended_at: new Date().toISOString() })
     .eq("id", parsed.data)
-    .eq("coach_id", userId);
+    .eq("coach_id", userId)
+    .select("id");
   if (error) return { ok: false, message: describeDbError(error, {}, "We couldn't end the plan. Please retry.") };
+  if (changed.length === 0)
+    return { ok: false, message: "That plan could not be found. It may have been removed; refresh the page." };
   return { ok: true, message: "Plan ended." };
 }
 

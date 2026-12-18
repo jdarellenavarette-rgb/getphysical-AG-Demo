@@ -101,12 +101,15 @@ export async function cancelEvent(eventId: string): Promise<ActionResult> {
   if (!parsed.success) return { ok: false, message: "That event could not be found." };
   const { active } = await requireSuiteSession();
   const supabase = await createServerSupabase();
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from("events")
     .update({ status: "CANCELLED" })
     .eq("id", parsed.data)
-    .eq("facility_id", active.id);
+    .eq("facility_id", active.id)
+    .select("id");
   if (error) return { ok: false, message: describeDbError(error, {}, "We couldn't cancel the event. Please retry.") };
+  if (changed.length === 0)
+    return { ok: false, message: "That event could not be found. It may have been removed; refresh the page." };
   return { ok: true, message: "Event cancelled." };
 }
 

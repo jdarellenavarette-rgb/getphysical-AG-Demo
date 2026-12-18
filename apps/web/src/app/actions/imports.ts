@@ -58,11 +58,14 @@ export async function removeImportedMember(id: string): Promise<ActionResult> {
   if (!parsed.success) return { ok: false, message: "That record could not be found." };
   const { active } = await requireSuiteSession();
   const supabase = await createServerSupabase();
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from("facility_imported_members")
     .delete()
     .eq("id", parsed.data)
-    .eq("facility_id", active.id);
+    .eq("facility_id", active.id)
+    .select("id");
   if (error) return { ok: false, message: describeDbError(error, {}, "We couldn't remove that record. Please retry.") };
+  if (changed.length === 0)
+    return { ok: false, message: "That record could not be found. It may have been removed; refresh the page." };
   return { ok: true, message: "Record removed." };
 }

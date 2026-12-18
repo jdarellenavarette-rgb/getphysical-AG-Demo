@@ -59,13 +59,16 @@ export async function setSpaceActive(spaceId: string, isActive: boolean): Promis
   if (!parsed.success) return { ok: false, message: "That court could not be found." };
   const { active } = await requireSuiteSession();
   const supabase = await createServerSupabase();
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from("facility_spaces")
     .update({ is_active: isActive })
     .eq("id", parsed.data)
-    .eq("facility_id", active.id);
+    .eq("facility_id", active.id)
+    .select("id");
   if (error)
     return { ok: false, message: describeDbError(error, KNOWN, "We couldn't update the court. Please retry.") };
+  if (changed.length === 0)
+    return { ok: false, message: "That court could not be found. It may have been removed; refresh the page." };
   return { ok: true, message: isActive ? "Court is back in use." : "Court switched off." };
 }
 
@@ -190,12 +193,20 @@ export async function createBooking(_prev: FormState, formData: FormData): Promi
 
   // Moving a booking keeps who it is for and what was paid; the price is worked out again.
   if (parsed.data.bookingId) {
-    const { error } = await supabase
+    const { data: changed, error } = await supabase
       .from("space_bookings")
       .update({ space_id: parsed.data.spaceId, note: parsed.data.note, ...when })
       .eq("id", parsed.data.bookingId)
-      .eq("facility_id", active.id);
-    return error ? describe(error) : { status: "success", message: "Booking moved." };
+      .eq("facility_id", active.id)
+      .select("id");
+    if (error) return describe(error);
+    if (changed.length === 0) {
+      return {
+        status: "error",
+        message: "That booking could not be found. It may have been cancelled; refresh the page.",
+      };
+    }
+    return { status: "success", message: "Booking moved." };
   }
 
   const first = await supabase.from("space_bookings").insert({ ...row, ...when });
@@ -231,13 +242,16 @@ export async function cancelBooking(bookingId: string): Promise<ActionResult> {
   if (!parsed.success) return { ok: false, message: "That booking could not be found." };
   const { active } = await requireSuiteSession();
   const supabase = await createServerSupabase();
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from("space_bookings")
     .update({ status: "CANCELLED" })
     .eq("id", parsed.data)
-    .eq("facility_id", active.id);
+    .eq("facility_id", active.id)
+    .select("id");
   if (error)
     return { ok: false, message: describeDbError(error, KNOWN, "We couldn't cancel the booking. Please retry.") };
+  if (changed.length === 0)
+    return { ok: false, message: "That booking could not be found. It may have been removed; refresh the page." };
   return { ok: true, message: "Booking cancelled." };
 }
 

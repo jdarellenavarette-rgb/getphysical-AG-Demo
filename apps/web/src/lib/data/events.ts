@@ -21,7 +21,12 @@ export interface VenueEvent {
 }
 
 export interface EventAttendee {
-  userId: string;
+  /** Unique in the list: "u:<account>" for an app sign-up, "w:<entry>" for a walk-in. */
+  key: string;
+  /** The account, for an app sign-up; null for a walk-in. */
+  userId: string | null;
+  /** The entry, for someone added without the app; null for an app sign-up. */
+  walkInId: string | null;
   name: string;
   username: string | null;
   status: "REGISTERED" | "CANCELLED";
@@ -55,12 +60,24 @@ export async function loadEvents(facilityId: string): Promise<VenueEvent[]> {
   return [...upcoming, ...events.filter((e) => e.isPast)];
 }
 
+/** Everyone signed up: app sign-ups and people the business added without the app. */
 export async function loadEventRoster(eventId: string): Promise<EventAttendee[]> {
   const supabase = await createServerSupabase();
-  const { data, error } = await supabase.rpc("event_roster", { p_event_id: eventId });
-  if (error) throw new Error("Could not load the sign-up list.", { cause: error });
-  return (data ?? []).map((row) => ({
+  const [roster, walkIns] = await Promise.all([
+    supabase.rpc("event_roster", { p_event_id: eventId }),
+    supabase
+      .from("event_walk_ins")
+      .select("id, name, category, status, registered_at, checked_in_at")
+      .eq("event_id", eventId)
+      .order("registered_at")
+      .limit(2000),
+  ]);
+  if (roster.error) throw new Error("Could not load the sign-up list.", { cause: roster.error });
+  if (walkIns.error) throw new Error("Could not load the sign-up list.", { cause: walkIns.error });
+  const fromApp = (roster.data ?? []).map((row): EventAttendee => ({
+    key: `u:${row.user_id}`,
     userId: row.user_id,
+    walkInId: null,
     name: row.name,
     username: row.username,
     status: row.status === "CANCELLED" ? "CANCELLED" : "REGISTERED",
@@ -68,6 +85,18 @@ export async function loadEventRoster(eventId: string): Promise<EventAttendee[]>
     registeredAt: row.registered_at,
     checkedInAt: row.checked_in_at,
   }));
+  const added = (walkIns.data ?? []).map((row): EventAttendee => ({
+    key: `w:${row.id}`,
+    userId: null,
+    walkInId: row.id,
+    name: row.name,
+    username: null,
+    status: row.status === "CANCELLED" ? "CANCELLED" : "REGISTERED",
+    category: row.category,
+    registeredAt: row.registered_at,
+    checkedInAt: row.checked_in_at,
+  }));
+  return [...fromApp, ...added].sort((a, b) => (a.registeredAt ?? "").localeCompare(b.registeredAt ?? ""));
 }
 
 /** The event's draw, when one has been made. Anything that does not match the contract is ignored. */

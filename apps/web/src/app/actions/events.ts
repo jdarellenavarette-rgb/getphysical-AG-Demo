@@ -162,3 +162,64 @@ export async function updateEvent(eventId: string, _prev: FormState, formData: F
   if ((data ?? []).length === 0) return { status: "error", message: "That event could not be found." };
   return { status: "success", message: "Event saved. Tell the people signed up if the time changed." };
 }
+
+const WALK_IN_ERRORS = {
+  EVENT_FULL: "The event is full.",
+  EVENT_CLOSED: "Sign-ups for this event are closed.",
+  CATEGORY_REQUIRED: "Choose a category.",
+  CATEGORY_NOT_FOUND: "Choose one of the event's categories.",
+  CONTACT_NOT_FOUND: "That contact record is not on your list.",
+  FORBIDDEN: "Only the organizer's team can change the sign-up list.",
+};
+
+/** Add someone without the app to the sign-up list (taken by phone, chat or at the door). */
+export async function addWalkIn(eventId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = z
+    .object({
+      eventId: idSchema,
+      name: z.string().trim().min(1, "Enter their name").max(120),
+      category: z.string().trim().max(60).optional(),
+    })
+    .safeParse({
+      eventId,
+      name: formData.get("name"),
+      category: formData.get("category") || undefined,
+    });
+  if (!parsed.success)
+    return { status: "form_validation", message: parsed.error.issues[0]?.message ?? "Check the form." };
+  await requireSuiteSession();
+  const supabase = await createServerSupabase();
+  const { error } = await supabase.rpc("add_event_walk_in", {
+    p_event_id: parsed.data.eventId,
+    p_name: parsed.data.name,
+    ...(parsed.data.category ? { p_category: parsed.data.category } : {}),
+  });
+  if (error) {
+    return { status: "error", message: describeDbError(error, WALK_IN_ERRORS, "We couldn't add them. Please retry.") };
+  }
+  return { status: "success", message: `${parsed.data.name} is on the list.` };
+}
+
+/** Mark someone added without the app as arrived, or undo it. */
+export async function setWalkInAttendance(entryId: string, present: boolean): Promise<ActionResult> {
+  const parsed = idSchema.safeParse(entryId);
+  if (!parsed.success) return { ok: false, message: "That entry could not be found." };
+  await requireSuiteSession();
+  const supabase = await createServerSupabase();
+  const { error } = await supabase.rpc("set_walk_in_attendance", { p_entry_id: parsed.data, p_present: present });
+  if (error)
+    return { ok: false, message: describeDbError(error, WALK_IN_ERRORS, "We couldn't save that. Please retry.") };
+  return { ok: true, message: present ? "Marked as arrived." : "Arrival undone." };
+}
+
+/** Take someone added without the app off the list; their place is free again. */
+export async function cancelWalkIn(entryId: string): Promise<ActionResult> {
+  const parsed = idSchema.safeParse(entryId);
+  if (!parsed.success) return { ok: false, message: "That entry could not be found." };
+  await requireSuiteSession();
+  const supabase = await createServerSupabase();
+  const { error } = await supabase.rpc("cancel_event_walk_in", { p_entry_id: parsed.data });
+  if (error)
+    return { ok: false, message: describeDbError(error, WALK_IN_ERRORS, "We couldn't remove them. Please retry.") };
+  return { ok: true, message: "Removed from the list." };
+}

@@ -13,11 +13,18 @@ import { loadEventBracket, loadEventRoster, loadEvents } from "../../../../lib/d
 import { loadQrCode } from "../../../../lib/data/join-code";
 import { SUITE_TIME_ZONE, formatDateTime, formatPeso } from "../../../../lib/format";
 import { ActionForm } from "../../../../components/ui/action-form";
-import { Input, Label } from "../../../../components/ui/input";
+import { Input, Label, Select } from "../../../../components/ui/input";
 import { MessagePeople } from "../../../../components/ui/message-people";
 import { PayButton } from "../../../../components/ui/pay-button";
 import { BracketCard } from "./BracketCard";
-import { cancelEvent, setAttendance, updateEvent } from "../../../actions/events";
+import {
+  addWalkIn,
+  cancelEvent,
+  cancelWalkIn,
+  setAttendance,
+  setWalkInAttendance,
+  updateEvent,
+} from "../../../actions/events";
 
 export const metadata = { title: "Event" };
 
@@ -43,9 +50,11 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   ]);
   const going = roster.filter((r) => r.status === "REGISTERED");
   const cancelled = event.status === "CANCELLED";
-  const paidCount = going.filter(
-    (person) => (paid.get(paidKey(event.id, person.userId)) ?? 0) >= (event.entryFee ?? 0),
-  ).length;
+  // An app sign-up's payment points at the event and the person; a walk-in's at their own entry.
+  const paidFor = (person: (typeof going)[number]) =>
+    paid.get(person.walkInId ? paidKey(person.walkInId, null) : paidKey(event.id, person.userId)) ?? 0;
+  const paidCount = going.filter((person) => paidFor(person) >= (event.entryFee ?? 0)).length;
+  const isOpen = !cancelled && new Date(event.endsAt ?? event.startsAt).getTime() >= Date.now();
   const day = dayKey.format(new Date(event.startsAt));
 
   return (
@@ -109,7 +118,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           <CardHeader>
             <CardTitle>Sign-up list</CardTitle>
             <MessagePeople
-              userIds={going.map((person) => person.userId)}
+              userIds={going.flatMap((person) => (person.userId ? [person.userId] : []))}
               audience="everyone signed up"
               placeholder="A change of time, where to park, what to bring…"
             />
@@ -119,7 +128,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
               <EmptyState
                 icon={Users}
                 title="No sign-ups yet"
-                description="Share the event code so people can sign up in the GetPhysical app. They appear here straight away."
+                description="Share the event code so people can sign up in the GetPhysical app, or add someone without the app below. They appear here straight away."
               />
             ) : (
               <Table>
@@ -135,10 +144,11 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                 </thead>
                 <tbody>
                   {going.map((person) => (
-                    <tr key={person.userId}>
+                    <tr key={person.key}>
                       <Td>
                         <p className="font-semibold">{person.name}</p>
                         {person.username && <p className="text-sm text-muted-foreground">@{person.username}</p>}
+                        {person.walkInId && <p className="text-sm text-muted-foreground">Added without the app</p>}
                       </Td>
                       <Td className="whitespace-nowrap">{formatDateTime(person.registeredAt)}</Td>
                       {event.categories.length > 0 && <Td>{person.category ?? "—"}</Td>}
@@ -146,10 +156,10 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                         <Td>
                           <PayButton
                             kind="EVENT"
-                            refId={event.id}
+                            refId={person.walkInId ?? event.id}
                             userId={person.userId}
                             price={event.entryFee}
-                            paid={paid.get(paidKey(event.id, person.userId)) ?? 0}
+                            paid={paidFor(person)}
                             payerName={person.name}
                           />
                         </Td>
@@ -163,14 +173,31 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                       </Td>
                       <Td className="text-right">
                         {!cancelled && (
-                          <ActionButton
-                            action={setAttendance.bind(null, event.id, person.userId, !person.checkedInAt)}
-                            pendingLabel="Saving…"
-                            variant={person.checkedInAt ? "ghost" : "primary"}
-                            aria-label={`${person.checkedInAt ? "Undo arrival for" : "Mark arrived:"} ${person.name}`}
-                          >
-                            {person.checkedInAt ? "Undo" : "Mark arrived"}
-                          </ActionButton>
+                          <div className="flex flex-wrap justify-end gap-1">
+                            <ActionButton
+                              action={
+                                person.walkInId
+                                  ? setWalkInAttendance.bind(null, person.walkInId, !person.checkedInAt)
+                                  : setAttendance.bind(null, event.id, person.userId ?? "", !person.checkedInAt)
+                              }
+                              pendingLabel="Saving…"
+                              variant={person.checkedInAt ? "ghost" : "primary"}
+                              aria-label={`${person.checkedInAt ? "Undo arrival for" : "Mark arrived:"} ${person.name}`}
+                            >
+                              {person.checkedInAt ? "Undo" : "Mark arrived"}
+                            </ActionButton>
+                            {person.walkInId && (
+                              <ActionButton
+                                action={cancelWalkIn.bind(null, person.walkInId)}
+                                pendingLabel="Removing…"
+                                variant="ghost"
+                                aria-label={`Remove ${person.name} from the list`}
+                                confirm={{ question: "Remove them from the list?", yes: "Yes, remove" }}
+                              >
+                                Remove
+                              </ActionButton>
+                            )}
+                          </div>
                         )}
                       </Td>
                     </tr>
@@ -179,6 +206,31 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
               </Table>
             )}
           </CardContent>
+          {isOpen && (
+            <CardContent className="border-t border-border pt-4">
+              <ActionForm action={addWalkIn.bind(null, event.id)} submitLabel="Add to the list" pendingLabel="Adding…">
+                <Label className="min-w-48 flex-1">
+                  Someone without the app
+                  <Input name="name" required maxLength={120} placeholder="Their full name" />
+                </Label>
+                {event.categories.length > 0 && (
+                  <Label className="min-w-36">
+                    Category
+                    <Select name="category" required defaultValue="">
+                      <option value="" disabled>
+                        Choose…
+                      </option>
+                      {event.categories.map((category) => (
+                        <option key={category} value={category}>
+                          {category}
+                        </option>
+                      ))}
+                    </Select>
+                  </Label>
+                )}
+              </ActionForm>
+            </CardContent>
+          )}
         </Card>
 
         <Card className="self-start">

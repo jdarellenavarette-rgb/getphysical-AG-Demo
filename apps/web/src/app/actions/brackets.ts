@@ -49,7 +49,8 @@ export async function drawBracket(id: string, _prev: FormState, formData: FormDa
   const entrants = roster
     .filter((person) => person.status === "REGISTERED" && (!category || person.category === category))
     .sort((a, b) => (a.registeredAt ?? "").localeCompare(b.registeredAt ?? ""))
-    .map((person) => ({ id: person.userId, name: person.name }));
+    // Walk-ins take part too, under their entry id.
+    .map((person) => ({ id: person.userId ?? person.walkInId ?? person.key, name: person.name }));
   let bracket: Bracket;
   try {
     bracket = generateBracket(entrants, category || null);

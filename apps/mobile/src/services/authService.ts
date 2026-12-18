@@ -2,6 +2,7 @@ import { z } from "zod";
 import { hasAcceptedCurrentTerms, LEGAL_VERSION, legalAcceptanceRowSchema, type ProfileSetupInput } from "sodia-core";
 import { markSignOutRequested } from "../lib/signOutIntent";
 import { getSupabase } from "../lib/supabase";
+import { unregisterPush } from "./pushService";
 
 export type AuthResult = { ok: true } | { ok: false; message: string; field?: "email" | "code" | "username" };
 
@@ -109,6 +110,8 @@ export async function signOut(): Promise<void> {
   markSignOutRequested();
   const supabase = getSupabase();
   if (supabase) {
+    // While still signed in: stop this phone receiving the account's notifications.
+    await unregisterPush();
     await supabase.auth.signOut();
   }
 }

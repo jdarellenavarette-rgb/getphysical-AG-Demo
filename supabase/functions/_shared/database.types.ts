@@ -2420,6 +2420,30 @@ export type Database = {
         }
         Relationships: []
       }
+      push_tokens: {
+        Row: {
+          created_at: string
+          platform: string
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          platform: string
+          token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          platform?: string
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       qr_codes: {
         Row: {
           created_at: string
@@ -3762,6 +3786,10 @@ export type Database = {
           topic: string
         }[]
       }
+      register_push_token: {
+        Args: { p_platform: string; p_token: string }
+        Returns: undefined
+      }
       register_for_event: {
         Args: { p_category?: string; p_event_id: string }
         Returns: string
@@ -3917,6 +3945,10 @@ export type Database = {
           p_topic: string
         }
         Returns: number
+      }
+      unregister_push_token: {
+        Args: { p_token: string }
+        Returns: undefined
       }
       upcoming_events: {
         Args: { p_facility_id?: string }

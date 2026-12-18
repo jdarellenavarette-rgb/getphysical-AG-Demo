@@ -12,3 +12,16 @@ jest.mock("react-native-maps", () => {
   const { View } = jest.requireActual<typeof ReactNative>("react-native");
   return { __esModule: true, default: View, Marker: View, Polyline: View, PROVIDER_GOOGLE: "google" };
 });
+// Push notifications need a phone build; in tests no notification has been tapped and none can be sent.
+jest.mock("expo-notifications", () => ({
+  AndroidImportance: { HIGH: 4 },
+  setNotificationHandler: jest.fn(),
+  setNotificationChannelAsync: jest.fn(async () => null),
+  getPermissionsAsync: jest.fn(async () => ({ granted: false, canAskAgain: false })),
+  requestPermissionsAsync: jest.fn(async () => ({ granted: false, canAskAgain: false })),
+  getExpoPushTokenAsync: jest.fn(async () => {
+    throw new Error("Push notifications need a phone build");
+  }),
+  useLastNotificationResponse: () => null,
+  clearLastNotificationResponse: jest.fn(),
+}));

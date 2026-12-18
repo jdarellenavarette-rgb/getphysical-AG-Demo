@@ -62,16 +62,34 @@ export async function registerForPush(): Promise<void> {
   }
 }
 
-/** Called before signing out, while the session can still remove the token. */
+/** This phone's token, without asking for permission: null when notifications were never allowed. */
+async function currentToken(): Promise<string | null> {
+  if (registeredToken) return registeredToken;
+  const projectId = easProjectId();
+  if (!projectId || (Platform.OS !== "ios" && Platform.OS !== "android")) return null;
+  try {
+    if (!(await Notifications.getPermissionsAsync()).granted) return null;
+    return (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Stops this phone receiving anyone's messages. Called on sign-out and whenever the app finds itself
+ * signed out (a session that ended, or a sign-out made offline), so it needs no session: only the
+ * phone knows its own token. Never throws; a failure is retried the next time.
+ */
 export async function unregisterPush(): Promise<void> {
   const supabase = getSupabase();
-  const token = registeredToken;
-  if (!supabase || !token) return;
-  registeredToken = null;
-  await supabase.rpc("unregister_push_token", { p_token: token }).then(
-    () => undefined,
-    () => undefined,
+  if (!supabase) return;
+  const token = await currentToken();
+  if (!token) return;
+  const { error } = await supabase.rpc("forget_push_token", { p_token: token }).then(
+    (result) => result,
+    () => ({ error: { message: "offline" } }),
   );
+  if (!error) registeredToken = null;
 }
 
 /** Runs `onOpenMessages` when someone opens the app by tapping a message notification. */

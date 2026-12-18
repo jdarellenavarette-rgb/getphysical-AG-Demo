@@ -109,8 +109,9 @@ export const useFeedStore = create<FeedState>((set, get) => ({
 
   deletePost: async (postId) => {
     const before = get().posts;
+    const mediaUrl = before.find((p) => p.id === postId)?.media_url;
     set((state) => ({ posts: state.posts.filter((p) => p.id !== postId) }));
-    const result = await feed.deletePost(postId);
+    const result = await feed.deletePost(postId, mediaUrl);
     if (!result.ok) set({ posts: before, lastError: `The post wasn't deleted. ${result.message}` });
   },
 

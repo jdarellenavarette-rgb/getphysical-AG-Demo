@@ -100,7 +100,7 @@ beforeEach(() => {
   backend.rpcCalls.length = 0;
   backend.rpc = {
     register_push_token: () => ({ data: null, error: null }),
-    unregister_push_token: () => ({ data: null, error: null }),
+    forget_push_token: () => ({ data: null, error: null }),
   };
   mockNotifications.granted = true;
   mockNotifications.lastResponse = null;
@@ -192,7 +192,7 @@ describe("message notifications", () => {
     });
     await signOut();
     expect(backend.rpcCalls).toContainEqual({
-      name: "unregister_push_token",
+      name: "forget_push_token",
       args: { p_token: "ExponentPushToken[phone-1]" },
     });
   });
@@ -215,5 +215,32 @@ describe("message notifications", () => {
     const { rerender } = renderHook(() => useMessageNotificationTaps(open));
     rerender({});
     expect(open).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("ground covered while not recording", () => {
+  it("is not counted before Start or while paused", async () => {
+    const { result, rerender } = renderHook(({ on }: { on: boolean }) => useGpsRoute(on), {
+      initialProps: { on: true },
+    });
+    await act(async () => undefined);
+    const send = (lat: number, at: number) =>
+      taskHandlers[ROUTE_TASK]!({ data: { locations: [reading(lat, 121.05, at)] } });
+    await act(async () => {
+      await send(14.55, 1000);
+      await send(14.551, 2000);
+    });
+    expect(result.current.distanceKm).toBeCloseTo(0.1112, 3);
+
+    // Paused, then about 1.1 km further on before Resume.
+    rerender({ on: false });
+    await act(async () => undefined);
+    rerender({ on: true });
+    await act(async () => undefined);
+    await act(async () => {
+      await send(14.561, 5000);
+      await send(14.562, 6000);
+    });
+    expect(result.current.distanceKm).toBeCloseTo(0.2224, 3);
   });
 });

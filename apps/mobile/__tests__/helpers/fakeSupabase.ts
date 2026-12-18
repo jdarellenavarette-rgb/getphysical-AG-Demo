@@ -220,6 +220,13 @@ export function createFakeClient(backend: FakeBackend) {
           backend.uploads.push({ bucket, path, contentType: options?.contentType });
           return Promise.resolve({ data: { path }, error: null });
         },
+        remove: (paths: string[]) => {
+          for (const path of paths) {
+            const at = backend.uploads.findIndex((u) => u.bucket === bucket && u.path === path);
+            if (at >= 0) backend.uploads.splice(at, 1);
+          }
+          return Promise.resolve({ data: paths.map((name) => ({ name })), error: null });
+        },
         getPublicUrl: (path: string) => ({
           data: { publicUrl: `https://project.supabase.co/storage/v1/object/public/${bucket}/${path}` },
         }),

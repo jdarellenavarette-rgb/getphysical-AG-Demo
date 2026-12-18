@@ -87,6 +87,27 @@ export async function upload(userId: string, media: NonNullable<NewPost["media"]
   return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
+/**
+ * Removes a file this member uploaded, by its public address: after a post or story that failed to
+ * save, or one they deleted. The bucket is public, so a file left behind stays viewable by anyone who
+ * has its address. Best effort: a file that can't be removed now is not retried.
+ */
+export async function removeUpload(publicUrl: string | null | undefined): Promise<void> {
+  const supabase = getSupabase();
+  const marker = `/object/public/${BUCKET}/`;
+  const at = publicUrl?.indexOf(marker) ?? -1;
+  if (!supabase || !publicUrl || at < 0) return;
+  const path = decodeURIComponent(publicUrl.slice(at + marker.length).split("?")[0] ?? "");
+  if (path)
+    await supabase.storage
+      .from(BUCKET)
+      .remove([path])
+      .then(
+        () => undefined,
+        () => undefined,
+      );
+}
+
 export async function createPost(post: NewPost): Promise<ServiceResult<SodiaPostRow>> {
   const s = await session();
   if (!s) return signedOut;
@@ -109,14 +130,21 @@ export async function createPost(post: NewPost): Promise<ServiceResult<SodiaPost
     .insert({ content: post.content, facility_tag: post.facilityTag, stamp, media_url: mediaUrl })
     .select(EXPLICIT_COLUMNS.SODIA_POSTS)
     .single();
-  return error ? limited(error, "posted") : { ok: true, data };
+  if (error) {
+    await removeUpload(mediaUrl);
+    return limited(error, "posted");
+  }
+  return { ok: true, data };
 }
 
-export async function deletePost(postId: string): Promise<ServiceResult<null>> {
+/** Deletes the post, then its photo or video. */
+export async function deletePost(postId: string, mediaUrl?: string | null): Promise<ServiceResult<null>> {
   const s = await session();
   if (!s) return signedOut;
   const { error } = await s.supabase.from("sodia_posts").delete().eq("id", postId);
-  return error ? failure(error) : { ok: true, data: null };
+  if (error) return failure(error);
+  await removeUpload(mediaUrl);
+  return { ok: true, data: null };
 }
 
 export async function setLike(postId: string, liked: boolean): Promise<ServiceResult<null>> {

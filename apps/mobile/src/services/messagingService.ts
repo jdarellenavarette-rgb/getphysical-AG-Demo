@@ -69,7 +69,8 @@ export async function loadInbox(supabase: GetPhysicalClient, userId: string): Pr
       .from("messages")
       .select(EXPLICIT_COLUMNS.MESSAGES)
       .in("conversation_id", ids)
-      .order("created_at", { ascending: true })
+      // The newest 2,000 across these conversations; shown oldest first below.
+      .order("created_at", { ascending: false })
       .limit(2000),
     otherUserIds.length > 0
       ? supabase.from("profiles").select("id, name, username, avatar_url").in("id", otherUserIds)
@@ -91,7 +92,7 @@ export async function loadInbox(supabase: GetPhysicalClient, userId: string): Pr
       : (conversation.title ?? other?.name ?? other?.username ?? "Conversation");
     const avatar = (isFacility ? conversation.facilities?.logo_url : other?.avatar_url) ?? "";
 
-    const threadRows = (rows ?? []).filter((r) => r.conversation_id === conversation.id);
+    const threadRows = (rows ?? []).filter((r) => r.conversation_id === conversation.id).reverse();
     messages[conversation.id] = threadRows.map((r) =>
       toChatMessage(
         r,

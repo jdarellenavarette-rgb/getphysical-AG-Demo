@@ -5,7 +5,7 @@ import { X, MapPin, Trash2 } from "lucide-react-native";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useCrmMessagingStore } from "../../store/crmMessagingStore";
 import type { StoryItem } from "../../lib/stories";
-import { useStoriesStore } from "../../store/storiesStore";
+import { isStoryUp, useStoriesStore } from "../../store/storiesStore";
 import { showAlert } from "../../lib/alerts";
 import { formatTimeAgo } from "../../services/messagingService";
 import { useSwipeDownAnywhere } from "../../hooks/useDismissGestures";
@@ -41,7 +41,7 @@ export function StoryViewerModal({ visible, initialStoryId, onClose, onTapLocati
     const opened = allStories.find((story) => story.id === initialStoryId) ?? allStories[0];
     if (!opened) return [];
     return allStories
-      .filter((story) => story.userId === opened.userId)
+      .filter((story) => story.userId === opened.userId && isStoryUp(story))
       .map((story) => ({
         id: story.id,
         shortName: story.name.split(" ")[0] ?? story.name,

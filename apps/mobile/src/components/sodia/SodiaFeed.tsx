@@ -1,11 +1,11 @@
 import React, { useEffect } from "react";
-import { View, Text, TouchableOpacity, ScrollView } from "react-native";
+import { AppState, View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { Plus, Users } from "lucide-react-native";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useThemeStore } from "../../theme/theme";
 import { useFeedStore } from "../../store/feedStore";
 import { OWN_STORY_ID } from "../../lib/stories";
-import { useStoriesStore } from "../../store/storiesStore";
+import { isStoryUp, useStoriesStore } from "../../store/storiesStore";
 import { Avatar } from "../common/Avatar";
 import { EmptyState } from "../common/EmptyState";
 import { useRequireAccount } from "../../hooks/useRequireAccount";
@@ -39,10 +39,16 @@ export function SodiaFeed({
   onOpenEvents,
 }: SodiaFeedProps) {
   const { profile, isGuest, facilities } = useEcosystemStore();
-  const allStories = useStoriesStore((state) => state.stories);
+  const allStories = useStoriesStore((state) => state.stories).filter((story) => isStoryUp(story));
   const refreshStories = useStoriesStore((state) => state.refresh);
+  // On opening, and each time the app comes back to the screen: new stories in, expired ones out.
   useEffect(() => {
-    if (!isGuest) void refreshStories();
+    if (isGuest) return;
+    void refreshStories();
+    const foreground = AppState.addEventListener("change", (next) => {
+      if (next === "active") void refreshStories();
+    });
+    return () => foreground.remove();
   }, [isGuest, refreshStories]);
   const business = useBusinessFeed(!isGuest);
   const people = usePeopleFeed(!isGuest);

@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { Play, Pause, Square, CheckCircle2, RotateCcw, Send } from "lucide-react-native";
 import { useFeedStore } from "../../store/feedStore";
 import { useThemeStore } from "../../theme/theme";
 import { useTrackingStore, type MoveSportType } from "../../store/trackingStore";
 import { useGpsRoute } from "../../hooks/useGpsRoute";
+import { useStopwatch, formatDuration as formatTime, formatPace as paceOf } from "../../hooks/useStopwatch";
 import { StravaRouteMap } from "./StravaRouteMap";
+import { RecordingLockHint } from "./RecordingLockHint";
 import { SPORTS_LIST } from "./trackConstants";
 import { haptics } from "../../lib/haptics";
 import { styles } from "./MoveTrackerView.styles";
@@ -21,35 +23,11 @@ export function MoveTrackerView() {
 
   const [selectedSport, setSelectedSport] = useState<MoveSportType>("run");
   const [isActive, setIsActive] = useState(false);
-  const [seconds, setSeconds] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
   const [sharedToFeed, setSharedToFeed] = useState(false);
-  const { distanceKm, currentCoords, route, resetRoute } = useGpsRoute(isActive);
-
-  // 1. Elapsed Time Stopwatch: Smooth 1-second increment while active
-  useEffect(() => {
-    let t: ReturnType<typeof setInterval> | null = null;
-    if (isActive) {
-      t = setInterval(() => {
-        setSeconds((s) => s + 1);
-      }, 1000);
-    }
-    return () => clearInterval(t);
-  }, [isActive]);
-
-  const formatTime = (sec: number) =>
-    `${Math.floor(sec / 60)
-      .toString()
-      .padStart(2, "0")}:${(sec % 60).toString().padStart(2, "0")}`;
-
-  const formatPace = () => {
-    if (distanceKm < 0.01 || seconds === 0) return "-:--";
-    const totalPaceSec = Math.round(seconds / distanceKm);
-    if (totalPaceSec > 3599) return "-:--";
-    const m = Math.floor(totalPaceSec / 60);
-    const s = totalPaceSec % 60;
-    return `${m}:${s.toString().padStart(2, "0")}`;
-  };
+  const { distanceKm, currentCoords, route, resetRoute, background } = useGpsRoute(isActive);
+  const { seconds, reset: resetStopwatch } = useStopwatch(isActive);
+  const formatPace = () => paceOf(seconds, distanceKm);
 
   const activeSportObj = SPORTS_LIST.find((s) => s.id === selectedSport) || SPORTS_LIST[0]!;
   const calBurned = Math.round(
@@ -92,7 +70,7 @@ export function MoveTrackerView() {
 
   const handleReset = () => {
     setIsActive(false);
-    setSeconds(0);
+    resetStopwatch();
     resetRoute();
     setIsFinished(false);
     setSharedToFeed(false);
@@ -104,7 +82,6 @@ export function MoveTrackerView() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      {/* 1. SPORT SELECTOR PILLS */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -145,8 +122,8 @@ export function MoveTrackerView() {
           <Text style={styles.liveText}>{isActive ? "Recording" : seconds > 0 ? "Paused" : "Ready"}</Text>
         </View>
       </View>
+      {isActive && background === "off" && <RecordingLockHint />}
 
-      {/* 3. HUD DIGITAL READOUT */}
       <View style={styles.hudContainer}>
         <Text style={[styles.hudTimer, { color: colors.textPrimary }]}>{formatTime(seconds)}</Text>
         <View style={styles.dualMetricsRow}>
@@ -167,7 +144,6 @@ export function MoveTrackerView() {
         </View>
       </View>
 
-      {/* 5. CONTROLS */}
       {!isFinished ? (
         <View style={styles.actionWrap}>
           {!isActive && seconds === 0 ? (

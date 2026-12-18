@@ -3,7 +3,7 @@
 import { bracketSchema, generateBracket, recordResult, type Bracket } from "sodia-core";
 import { z } from "zod";
 import { requireSuiteSession } from "../../lib/active-facility";
-import { loadEventBracket, loadEventRoster } from "../../lib/data/events";
+import { loadEventRoster } from "../../lib/data/events";
 import { describeDbError, type ActionResult, type FormState } from "../../lib/form-state";
 import { createServerSupabase } from "../../lib/supabase/server";
 
@@ -49,7 +49,8 @@ export async function drawBracket(id: string, _prev: FormState, formData: FormDa
   const entrants = roster
     .filter((person) => person.status === "REGISTERED" && (!category || person.category === category))
     .sort((a, b) => (a.registeredAt ?? "").localeCompare(b.registeredAt ?? ""))
-    .map((person) => ({ id: person.userId, name: person.name }));
+    // Walk-ins take part too, under their entry id.
+    .map((person) => ({ id: person.userId ?? person.walkInId ?? person.key, name: person.name }));
   let bracket: Bracket;
   try {
     bracket = generateBracket(entrants, category || null);
@@ -84,18 +85,40 @@ export async function saveMatchScore(
   });
   if (!scores.success) return { status: "form_validation", message: scores.error.issues[0]?.message };
   const { active } = await requireSuiteSession();
-  const current = await loadEventBracket(active.id, parsedId.data);
-  if (!current) return { status: "error", message: "This event has no bracket yet." };
-  let next: Bracket;
-  try {
-    next = recordResult(current, matchId, scores.data.scoreA, scores.data.scoreB);
-  } catch (error) {
-    const code = error instanceof Error ? error.message : "";
-    return { status: "form_validation", message: BRACKET_ERRORS[code] ?? "We couldn't record that result." };
+  const supabase = await createServerSupabase();
+  // Two people can score matches at once: each save applies to the bracket as it is now, and if it
+  // changed meanwhile the score is applied again to the newer one, so no result is lost.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { data: row, error: readError } = await supabase
+      .from("events")
+      .select("bracket, updated_at")
+      .eq("id", parsedId.data)
+      .eq("facility_id", active.id)
+      .maybeSingle();
+    if (readError) return { status: "error", message: describeDbError(readError, {}, "We couldn't load the bracket.") };
+    const current = bracketSchema.safeParse(row?.bracket);
+    if (!row || !current.success) return { status: "error", message: "This event has no bracket yet." };
+    let next: Bracket;
+    try {
+      next = recordResult(current.data, matchId, scores.data.scoreA, scores.data.scoreB);
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "";
+      return { status: "form_validation", message: BRACKET_ERRORS[code] ?? "We couldn't record that result." };
+    }
+    let update = supabase
+      .from("events")
+      .update({ bracket: bracketSchema.parse(next) })
+      .eq("id", parsedId.data)
+      .eq("facility_id", active.id);
+    update = row.updated_at === null ? update.is("updated_at", null) : update.eq("updated_at", row.updated_at);
+    const { data: saved, error } = await update.select("id");
+    if (error)
+      return { status: "error", message: describeDbError(error, {}, "We couldn't save the bracket. Please retry.") };
+    if (saved.length > 0) {
+      return { status: "success", message: next.champion ? `${next.champion.name} wins the event.` : "Result saved." };
+    }
   }
-  const failure = await saveBracket(active.id, parsedId.data, next);
-  if (failure) return { status: "error", message: failure };
-  return { status: "success", message: next.champion ? `${next.champion.name} wins the event.` : "Result saved." };
+  return { status: "error", message: "Someone else is updating this bracket right now. Please retry." };
 }
 
 /** Throw the draw away, to draw again after late sign-ups. Results recorded so far go with it. */

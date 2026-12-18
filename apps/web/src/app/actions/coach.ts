@@ -50,13 +50,16 @@ async function setLinkStatus(clientId: string, status: "ACTIVE" | "CANCELLED", d
   if (!parsed.success) return { ok: false, message: "That client could not be found." };
   const session = await requireSuiteSession();
   const supabase = await createServerSupabase();
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from("coach_clients")
     .update({ status })
     .eq("coach_id", session.userId)
-    .eq("client_id", parsed.data);
+    .eq("client_id", parsed.data)
+    .select("client_id");
   if (error)
     return { ok: false, message: describeDbError(error, KNOWN, "We couldn't update that client. Please retry.") };
+  if (changed.length === 0)
+    return { ok: false, message: "That client could not be found. It may have been removed; refresh the page." };
   return { ok: true, message: done };
 }
 
@@ -71,7 +74,8 @@ export async function endClientLink(clientId: string): Promise<ActionResult> {
 }
 
 const packSchema = z.object({
-  clientId: z.string().uuid("Choose a client"),
+  // "u:<account>" for an app client, "c:<contact>" for a client without the app.
+  client: z.string().regex(/^[uc]:[0-9a-f-]{36}$/i, "Choose a client"),
   name: z.string().trim().min(1, "Give the pack a name").max(80, "That name is too long"),
   sessions: z.coerce.number().int("Sessions must be a whole number").min(1, "At least 1 session").max(500),
   price: z.union([z.literal(""), z.coerce.number().min(0, "The price can't be negative").max(1_000_000)]),
@@ -80,7 +84,7 @@ const packSchema = z.object({
 /** Sell a client a pack of sessions. Sessions are counted down as you log them. */
 export async function createPack(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = packSchema.safeParse({
-    clientId: formData.get("clientId") ?? "",
+    client: formData.get("clientId") ?? "",
     name: formData.get("name") ?? "",
     sessions: formData.get("sessions") ?? "",
     price: formData.get("price") ?? "",
@@ -88,8 +92,9 @@ export async function createPack(_prev: FormState, formData: FormData): Promise<
   if (!parsed.success) return { status: "form_validation", message: parsed.error.issues[0]?.message };
   const { active } = await requireSuiteSession();
   const supabase = await createServerSupabase();
+  const [kind, id] = parsed.data.client.split(":") as [string, string];
   const { error } = await supabase.from("coach_packs").insert({
-    client_id: parsed.data.clientId,
+    ...(kind === "u" ? { client_id: id } : { contact_id: id }),
     facility_id: active.id,
     name: parsed.data.name,
     sessions_total: parsed.data.sessions,
@@ -100,7 +105,12 @@ export async function createPack(_prev: FormState, formData: FormData): Promise<
       status: "error",
       message: describeDbError(
         error,
-        { NOT_A_CLIENT: "That person is not on your client list." },
+        {
+          NOT_A_CLIENT: "That person is not on your client list.",
+          CONTACT_NOT_FOUND: "That contact is not on your business's list.",
+          COACH_FREE_CLIENT_CAP_REACHED:
+            "The free plan covers 3 active clients, with or without the app. During the beta, ask us to lift it: use Report a problem.",
+        },
         "We couldn't create the pack. Please retry.",
       ),
     };
@@ -254,7 +264,12 @@ export async function savePlan(_prev: FormState, formData: FormData): Promise<Fo
       status: "error",
       message: describeDbError(
         error,
-        { NOT_A_CLIENT: "That person is not on your client list." },
+        {
+          NOT_A_CLIENT: "That person is not on your client list.",
+          CONTACT_NOT_FOUND: "That contact is not on your business's list.",
+          COACH_FREE_CLIENT_CAP_REACHED:
+            "The free plan covers 3 active clients, with or without the app. During the beta, ask us to lift it: use Report a problem.",
+        },
         "We couldn't save the plan. Please retry.",
       ),
     };
@@ -268,12 +283,15 @@ export async function endPlan(planId: string): Promise<ActionResult> {
   if (!parsed.success) return { ok: false, message: "That plan could not be found." };
   const { userId } = await requireSuiteSession();
   const supabase = await createServerSupabase();
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from("coach_plans")
     .update({ ended_at: new Date().toISOString() })
     .eq("id", parsed.data)
-    .eq("coach_id", userId);
+    .eq("coach_id", userId)
+    .select("id");
   if (error) return { ok: false, message: describeDbError(error, {}, "We couldn't end the plan. Please retry.") };
+  if (changed.length === 0)
+    return { ok: false, message: "That plan could not be found. It may have been removed; refresh the page." };
   return { ok: true, message: "Plan ended." };
 }
 

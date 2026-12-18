@@ -90,7 +90,8 @@ export function FacilityDetailSheet({ facility, visible, onClose, onSelectPass }
                 </Text>
               </View>
 
-              <VenueBusyMeter facility={facility} />
+              {/* A coach has no door or opening hours to show. */}
+              {facility.business_kind !== "COACH" && <VenueBusyMeter facility={facility} />}
             </View>
 
             {/* AMENITIES */}

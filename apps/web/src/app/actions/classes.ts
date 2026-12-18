@@ -84,13 +84,16 @@ export async function cancelClass(classId: string): Promise<ActionResult> {
   if (!parsed.success) return { ok: false, message: "That class could not be found." };
   const { active } = await requireSuiteSession();
   const supabase = await createServerSupabase();
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from("class_sessions")
     .update({ status: "CANCELLED" })
     .eq("id", parsed.data)
-    .eq("facility_id", active.id);
+    .eq("facility_id", active.id)
+    .select("id");
   if (error)
     return { ok: false, message: describeDbError(error, KNOWN, "We couldn't cancel the class. Please retry.") };
+  if (changed.length === 0)
+    return { ok: false, message: "That class could not be found. It may have been removed; refresh the page." };
   return { ok: true, message: "Class cancelled." };
 }
 

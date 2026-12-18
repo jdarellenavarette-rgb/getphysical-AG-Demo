@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Modal, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Modal, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { RefreshCw, Share2, X } from "lucide-react-native";
 import { buildIdentityQrUrl } from "sodia-core";
 import { APP_URL } from "../../lib/appLinks";
 import { getMyQrToken } from "../../services/qrService";
 import { QrCodeView } from "../common/QrCodeView";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
+import { showAlert } from "../../lib/alerts";
 
 type Kind = "USER" | "COACH" | "ORGANIZER";
 const TABS: { kind: Kind; label: string; hint: string }[] = [
@@ -45,7 +46,7 @@ export function MyQrModal({ visible, onClose }: { visible: boolean; onClose: () 
   }, [visible, kind, load]);
 
   const rotate = () =>
-    Alert.alert(
+    showAlert(
       "Replace this code?",
       "Your current QR code will stop working immediately, including any printed copies.",
       [

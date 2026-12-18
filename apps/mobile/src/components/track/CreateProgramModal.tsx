@@ -7,7 +7,6 @@ import {
   ScrollView,
   TextInput,
   TouchableOpacity,
-  Alert,
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
@@ -21,6 +20,7 @@ import {
   type ProgramDay,
   type ProgramExercise,
 } from "../../store/trackingStore";
+import { showAlert } from "../../lib/alerts";
 
 interface CreateProgramModalProps {
   visible: boolean;
@@ -62,7 +62,7 @@ export function CreateProgramModal({ visible, onClose }: CreateProgramModalProps
   };
 
   const removeDay = (dayIdx: number) => {
-    if (days.length <= 1) return Alert.alert("Requirement", "A program must contain at least 1 day.");
+    if (days.length <= 1) return showAlert("Requirement", "A program must contain at least 1 day.");
     setDays((prev) => prev.filter((_, idx) => idx !== dayIdx));
   };
 
@@ -85,7 +85,7 @@ export function CreateProgramModal({ visible, onClose }: CreateProgramModalProps
       prev.map((d, i) => {
         if (i !== dayIdx) return d;
         if (d.exercises.length <= 1) {
-          Alert.alert("Requirement", "Each day must have at least 1 exercise.");
+          showAlert("Requirement", "Each day must have at least 1 exercise.");
           return d;
         }
         return { ...d, exercises: d.exercises.filter((_, idx) => idx !== exIdx) };
@@ -109,7 +109,7 @@ export function CreateProgramModal({ visible, onClose }: CreateProgramModalProps
   };
 
   const handleSave = () => {
-    if (!title.trim()) return Alert.alert("Title Missing", "Please enter a title for your program.");
+    if (!title.trim()) return showAlert("Title Missing", "Please enter a title for your program.");
     const newProg: TrainingProgram = {
       id: Crypto.randomUUID(),
       title: title.trim(),
@@ -117,7 +117,7 @@ export function CreateProgramModal({ visible, onClose }: CreateProgramModalProps
       days,
     };
     saveProgram(newProg);
-    Alert.alert("Program Saved!", `"${title}" has been added to your Training Vault.`);
+    showAlert("Program Saved!", `"${title}" has been added to your Training Vault.`);
     setTitle("");
     setDescription("");
     onClose();

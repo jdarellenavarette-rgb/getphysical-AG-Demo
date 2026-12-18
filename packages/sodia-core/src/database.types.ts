@@ -503,7 +503,8 @@ export type Database = {
       }
       coach_packs: {
         Row: {
-          client_id: string
+          client_id: string | null
+          contact_id: string | null
           coach_id: string
           created_at: string
           facility_id: string | null
@@ -514,7 +515,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          client_id: string
+          client_id?: string | null
+          contact_id?: string | null
           coach_id?: string
           created_at?: string
           facility_id?: string | null
@@ -524,7 +526,8 @@ export type Database = {
           sessions_total: number
         }
         Update: {
-          client_id?: string
+          client_id?: string | null
+          contact_id?: string | null
           coach_id?: string
           created_at?: string
           facility_id?: string | null
@@ -996,6 +999,46 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      event_walk_ins: {
+        Row: {
+          added_by: string | null
+          category: string | null
+          checked_in_at: string | null
+          checked_in_by: string | null
+          contact_id: string | null
+          event_id: string
+          id: string
+          name: string
+          registered_at: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_by?: string | null
+          category?: string | null
+          checked_in_at?: string | null
+          checked_in_by?: string | null
+          contact_id?: string | null
+          event_id: string
+          id?: string
+          name: string
+          registered_at?: string
+          status?: string
+        }
+        Update: {
+          added_by?: string | null
+          category?: string | null
+          checked_in_at?: string | null
+          checked_in_by?: string | null
+          contact_id?: string | null
+          event_id?: string
+          id?: string
+          name?: string
+          registered_at?: string
+          status?: string
+        }
+        Relationships: []
       }
       events: {
         Row: {
@@ -2904,6 +2947,15 @@ export type Database = {
         Args: { p_source?: string; p_version: string }
         Returns: string
       }
+      add_event_walk_in: {
+        Args: {
+          p_category?: string
+          p_contact_id?: string
+          p_event_id: string
+          p_name: string
+        }
+        Returns: string
+      }
       admin_list_businesses: {
         Args: { p_query?: string }
         Returns: {
@@ -3093,6 +3145,7 @@ export type Database = {
         Args: { p_booking_id: string }
         Returns: undefined
       }
+      cancel_event_walk_in: { Args: { p_entry_id: string }; Returns: undefined }
       cancel_staff_invite: { Args: { p_invite_id: string }; Returns: undefined }
       cancel_event_registration: {
         Args: { p_event_id: string }
@@ -3783,6 +3836,10 @@ export type Database = {
         Args: { p_facility_id: string; p_muted: boolean }
         Returns: undefined
       }
+      set_walk_in_attendance: {
+        Args: { p_entry_id: string; p_present: boolean }
+        Returns: undefined
+      }
       settle_payment_order: {
         Args: {
           p_order_id: string
@@ -3877,6 +3934,13 @@ export type Database = {
           sport: string
           starts_at: string
           title: string
+        }[]
+      }
+      venue_recent_checkins: {
+        Args: { p_facility_ids: string[] }
+        Returns: {
+          facility_id: string
+          recent: number
         }[]
       }
       verify_pass_code: {

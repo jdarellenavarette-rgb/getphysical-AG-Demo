@@ -10,6 +10,8 @@ export interface OracleAnalysisResult {
   items: FoodItemBreakdown[];
   guruCommentary: string;
   poweredBy: "google_gemini" | "offline_nlp";
+  /** Parts of the description the phone's own food list did not recognise; not counted in the totals. */
+  unmatched?: string[];
 }
 
 interface KnownFoodRule {
@@ -406,15 +408,32 @@ const FOOD_DATABASE: KnownFoodRule[] = [
   },
 ];
 
-function parsePortionCount(clause: string, _keyword: string): number {
+const UNICODE_FRACTIONS: Record<string, number> = { "½": 0.5, "¼": 0.25, "¾": 0.75, "⅓": 1 / 3, "⅔": 2 / 3 };
+
+/**
+ * How many of the food's default portion a clause asks for: "2 eggs", "1/2 cup", "1 1/2 cups",
+ * "½ cup", "half", "two", or grams against the portion's own weight ("200g" of a 100 g portion is 2).
+ */
+export function parsePortionCount(clause: string, defaultPortion: string): number {
   const c = clause.toLowerCase();
-  const digitMatch = c.match(/(\d+(?:\.\d+)?)\s*(?:cups?|pieces?|pcs?|slices?|scoops?|tbsp|grams?|g|oz)?/);
-  if (digitMatch && digitMatch[1]) {
-    const val = parseFloat(digitMatch[1]);
-    if (!isNaN(val) && val > 0 && val <= 30) return val;
-    if (val > 30) return +(val / 100).toFixed(1);
+  const unicode = c.match(/(\d+)?\s*([½¼¾⅓⅔])/);
+  if (unicode) return (unicode[1] ? Number(unicode[1]) : 0) + UNICODE_FRACTIONS[unicode[2]!]!;
+  const fraction = c.match(/(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)/);
+  if (fraction && Number(fraction[3]) > 0) {
+    const value = (fraction[1] ? Number(fraction[1]) : 0) + Number(fraction[2]) / Number(fraction[3]);
+    if (value > 0 && value <= 30) return value;
   }
-  if (c.includes("half") || c.includes("1/2")) return 0.5;
+  const grams = c.match(/(\d+(?:\.\d+)?)\s*(?:grams?|g)\b/);
+  const portionGrams = defaultPortion.match(/(\d+(?:\.\d+)?)\s*g\b/i);
+  if (grams && portionGrams && Number(portionGrams[1]) > 0) {
+    return Math.round((Number(grams[1]) / Number(portionGrams[1])) * 10) / 10;
+  }
+  const count = c.match(/(\d+(?:\.\d+)?)/);
+  if (count) {
+    const value = Number(count[1]);
+    if (value > 0 && value <= 30) return value;
+  }
+  if (c.includes("half")) return 0.5;
   if (c.includes("two") || c.includes("double")) return 2;
   if (c.includes("three") || c.includes("triple")) return 3;
   if (c.includes("four")) return 4;
@@ -454,6 +473,7 @@ export async function askOracleAiFoodGuru(userPrompt: string): Promise<OracleAna
     .filter(Boolean);
 
   const matchedItems: FoodItemBreakdown[] = [];
+  const unmatched: string[] = [];
   const processedRules = new Set<string>();
 
   for (const clause of clauses) {
@@ -462,10 +482,10 @@ export async function askOracleAiFoodGuru(userPrompt: string): Promise<OracleAna
       const matchWord = food.keywords.find((kw) => clause.toLowerCase().includes(kw));
       if (matchWord && !processedRules.has(food.baseName)) {
         processedRules.add(food.baseName);
-        const count = parsePortionCount(clause, matchWord);
+        const count = parsePortionCount(clause, food.defaultPortion);
         matchedItems.push({
           name: food.baseName,
-          portion: count === 1 ? food.defaultPortion : `${count}x ${food.defaultPortion}`,
+          portion: count === 1 ? food.defaultPortion : `${+count.toFixed(2)} × ${food.defaultPortion}`,
           cal: Math.round(food.cal * count),
           p: Math.round(food.p * count * 10) / 10,
           c: Math.round(food.c * count * 10) / 10,
@@ -476,27 +496,8 @@ export async function askOracleAiFoodGuru(userPrompt: string): Promise<OracleAna
       }
     }
 
-    if (!clauseMatched && clause.length > 2) {
-      matchedItems.push({
-        name: clause.slice(0, 28),
-        portion: "1 standard serving",
-        cal: 220,
-        p: 12,
-        c: 24,
-        f: 8,
-      });
-    }
-  }
-
-  if (matchedItems.length === 0) {
-    matchedItems.push({
-      name: query.slice(0, 32),
-      portion: "1 athletic portion",
-      cal: 380,
-      p: 28,
-      c: 35,
-      f: 12,
-    });
+    // Not on the phone's food list: said so, never guessed.
+    if (!clauseMatched && clause.length > 2) unmatched.push(clause.slice(0, 40));
   }
 
   const totalCal = matchedItems.reduce((acc, i) => acc + i.cal, 0);
@@ -506,15 +507,22 @@ export async function askOracleAiFoodGuru(userPrompt: string): Promise<OracleAna
 
   const proteinPct = Math.round(((totalP * 4) / Math.max(1, totalCal)) * 100);
 
+  const source = "Estimated on your phone from common foods, because the AI estimate wasn't available.";
   return {
     headline:
-      matchedItems.length === 1 ? matchedItems[0]!.name : `${matchedItems[0]!.name} + ${matchedItems.length - 1} items`,
+      matchedItems.length === 0
+        ? "Not recognised"
+        : matchedItems.length === 1
+          ? matchedItems[0]!.name
+          : `${matchedItems[0]!.name} + ${matchedItems.length - 1} items`,
     totalCalories: totalCal,
     totalProtein: Math.round(totalP),
     totalCarbs: Math.round(totalC),
     totalFat: Math.round(totalF),
     items: matchedItems,
-    guruCommentary: `${totalP}g protein (${proteinPct}% of calories). Optimal fuel for muscle protein synthesis and recovery.`,
+    guruCommentary:
+      matchedItems.length === 0 ? source : `${source} ${Math.round(totalP)} g protein (${proteinPct}% of calories).`,
     poweredBy: "offline_nlp",
+    unmatched,
   };
 }

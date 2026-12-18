@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View, StyleSheet, StatusBar, Modal, Alert } from "react-native";
+import { View, StyleSheet, StatusBar, Modal } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HeaderBar } from "./components/common/HeaderBar";
 import { BottomBar, type MobileTab } from "./components/common/BottomBar";
@@ -34,6 +34,7 @@ import type { FacilityRow, Workplace } from "sodia-core";
 import { useCheckout } from "./hooks/useCheckout";
 import { useRequireAccount } from "./hooks/useRequireAccount";
 import { useMemberSync } from "./hooks/useMemberSync";
+import { showAlert } from "./lib/alerts";
 
 export default function App() {
   const insets = useSafeAreaInsets();
@@ -228,7 +229,7 @@ export default function App() {
               setActiveChatThread(thread);
               setIsInboxOpen(true);
             } else {
-              Alert.alert("Couldn't open the chat", useCrmMessagingStore.getState().lastError ?? "Please retry.");
+              showAlert("Couldn't open the chat", useCrmMessagingStore.getState().lastError ?? "Please retry.");
             }
           });
         }}

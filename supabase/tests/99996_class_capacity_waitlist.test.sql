@@ -16,14 +16,19 @@ select tests.ok(
   (select count(*) filter (where status = 'WAITLIST') = 2 from public.class_bookings),
   'a full class puts the next people on the waitlist');
 
+-- Who was waiting, in the order they joined (ties in time are broken by id, as the trigger does).
+create temp table waiting on commit drop as
+  select id, row_number() over (order by created_at, id) as place
+    from public.class_bookings where status = 'WAITLIST';
+
 update public.class_sessions set capacity = 2 where id = (select id from public.class_sessions where facility_id = 'fac_studio');
 select tests.ok(
   (select count(*) filter (where status = 'BOOKED') = 2 and count(*) filter (where status = 'WAITLIST') = 1
      from public.class_bookings),
   'one more place lets the first person waiting in');
 select tests.ok(
-  (select status = 'WAITLIST' from public.class_bookings
-    order by created_at desc, id desc limit 1),
+  (select b.status = 'BOOKED' from public.class_bookings b join waiting w on w.id = b.id where w.place = 1)
+  and (select b.status = 'WAITLIST' from public.class_bookings b join waiting w on w.id = b.id where w.place = 2),
   'in the order they joined the waitlist');
 
 update public.class_sessions set capacity = 10 where id = (select id from public.class_sessions where facility_id = 'fac_studio');

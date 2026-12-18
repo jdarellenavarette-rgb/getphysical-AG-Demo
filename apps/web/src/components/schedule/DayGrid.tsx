@@ -9,7 +9,28 @@ import {
 import { cn } from "../../lib/utils";
 
 const SLOT_MINUTES = 30;
-const SLOTS = ((CLOSE_HOUR - OPEN_HOUR) * 60) / SLOT_MINUTES;
+
+interface GridHours {
+  open: number;
+  close: number;
+}
+
+/**
+ * The hours the grid shows: 6 AM to 10 PM, widened to fit any booking that starts earlier or ends
+ * later that day (an early session or a late game is never cut off).
+ */
+function gridHours(schedule: DaySchedule): GridHours {
+  let open = OPEN_HOUR;
+  let close = CLOSE_HOUR;
+  for (const booking of schedule.bookings) {
+    const start = Math.max(0, minutesIntoDay(booking.startsAt, schedule.day));
+    const end = Math.min(24 * 60, minutesIntoDay(booking.endsAt, schedule.day));
+    if (end <= start) continue;
+    open = Math.min(open, Math.floor(start / 60));
+    close = Math.max(close, Math.ceil(end / 60));
+  }
+  return { open, close };
+}
 const hourLabel = (hour: number) => `${hour % 12 === 0 ? 12 : hour % 12} ${hour < 12 ? "AM" : "PM"}`;
 
 interface Block {
@@ -23,10 +44,10 @@ interface Block {
   held: boolean;
 }
 
-function rowsFor(booking: Booking, day: string): { rowStart: number; rowEnd: number } | null {
-  const open = OPEN_HOUR * 60;
+function rowsFor(booking: Booking, day: string, hours: GridHours): { rowStart: number; rowEnd: number } | null {
+  const open = hours.open * 60;
   const start = Math.max(minutesIntoDay(booking.startsAt, day), open);
-  const end = Math.min(minutesIntoDay(booking.endsAt, day), CLOSE_HOUR * 60);
+  const end = Math.min(minutesIntoDay(booking.endsAt, day), hours.close * 60);
   if (end <= start) return null;
   return {
     rowStart: Math.floor((start - open) / SLOT_MINUTES) + 2,
@@ -34,11 +55,16 @@ function rowsFor(booking: Booking, day: string): { rowStart: number; rowEnd: num
   };
 }
 
-function buildBlocks(schedule: DaySchedule, spaces: Space[], timeLabel: (iso: string) => string): Block[] {
+function buildBlocks(
+  schedule: DaySchedule,
+  spaces: Space[],
+  timeLabel: (iso: string) => string,
+  hours: GridHours,
+): Block[] {
   const column = new Map(spaces.map((space, index) => [space.id, index + 2]));
   const byId = new Map(spaces.map((space) => [space.id, space]));
   return schedule.bookings.flatMap((booking) => {
-    const rows = rowsFor(booking, schedule.day);
+    const rows = rowsFor(booking, schedule.day, hours);
     const space = byId.get(booking.spaceId);
     const own = column.get(booking.spaceId);
     if (!rows || !space || !own) return [];
@@ -69,8 +95,10 @@ function buildBlocks(schedule: DaySchedule, spaces: Space[], timeLabel: (iso: st
 /** One day across every court, in half-hour rows. The bookings table below carries the same information as text. */
 export function DayGrid({ schedule, timeLabel }: { schedule: DaySchedule; timeLabel: (iso: string) => string }) {
   const spaces = schedule.spaces.filter((space) => space.isActive);
-  const blocks = buildBlocks(schedule, spaces, timeLabel);
-  const hours = Array.from({ length: CLOSE_HOUR - OPEN_HOUR }, (_, index) => OPEN_HOUR + index);
+  const range = gridHours(schedule);
+  const blocks = buildBlocks(schedule, spaces, timeLabel, range);
+  const hours = Array.from({ length: range.close - range.open }, (_, index) => range.open + index);
+  const slots = ((range.close - range.open) * 60) / SLOT_MINUTES;
 
   return (
     <div
@@ -83,7 +111,7 @@ export function DayGrid({ schedule, timeLabel }: { schedule: DaySchedule; timeLa
         className="grid min-w-max"
         style={{
           gridTemplateColumns: `4rem repeat(${spaces.length}, minmax(9.5rem, 1fr))`,
-          gridTemplateRows: `auto repeat(${SLOTS}, 1.5rem)`,
+          gridTemplateRows: `auto repeat(${slots}, 1.5rem)`,
         }}
       >
         <div className="border-b border-border" style={{ gridColumn: 1, gridRow: 1 }} />

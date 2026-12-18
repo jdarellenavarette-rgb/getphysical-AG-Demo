@@ -108,11 +108,19 @@ export function courtPrice(
   minutes: number,
   peak: { start: number | null; end: number | null },
 ): number | null {
-  const hour = Number(startIso.slice(11, 13));
-  const inPeak =
-    court.peak_rate_php !== null && peak.start !== null && peak.end !== null && hour >= peak.start && hour < peak.end;
-  const rate = inPeak ? court.peak_rate_php : court.rate_php;
-  return rate === null ? null : Math.round(rate * (minutes / 60) * 100) / 100;
+  if (court.rate_php === null) return null;
+  // Each minute in the peak hours at the peak rate, the rest at the normal rate (as the database prices it).
+  // `startIso` is in Philippine time, like every booking time on screen.
+  let peakMinutes = 0;
+  if (court.peak_rate_php !== null && peak.start !== null && peak.end !== null) {
+    const startMinute = Number(startIso.slice(11, 13)) * 60 + Number(startIso.slice(14, 16));
+    for (let m = 0; m < minutes; m++) {
+      const hour = Math.floor(((startMinute + m) % 1440) / 60);
+      if (hour >= peak.start && hour < peak.end) peakMinutes += 1;
+    }
+  }
+  const total = (court.peak_rate_php ?? court.rate_php) * peakMinutes + court.rate_php * (minutes - peakMinutes);
+  return Math.round((total / 60) * 100) / 100;
 }
 
 /** Today and the next days as `YYYY-MM-DD` in Philippine time, where venues are. */

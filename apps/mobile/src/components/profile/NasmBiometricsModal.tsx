@@ -8,7 +8,6 @@ import {
   Modal,
   ScrollView,
   TextInput,
-  Alert,
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
@@ -18,6 +17,7 @@ import { bodyMetricsSchema } from "sodia-core";
 import { useTrackingStore } from "../../store/trackingStore";
 import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
 import { useSwipeDownToClose } from "../../hooks/useDismissGestures";
+import { showAlert } from "../../lib/alerts";
 
 interface NasmBiometricsModalProps {
   visible: boolean;
@@ -80,7 +80,7 @@ export function NasmBiometricsModal({ visible, onClose }: NasmBiometricsModalPro
       bmi,
     });
     if (!checked.success) {
-      Alert.alert("Check your details", "Age 13 to 120, height 50 to 272 cm, weight 20 to 400 kg.");
+      showAlert("Check your details", "Age 13 to 120, height 50 to 272 cm, weight 20 to 400 kg.");
       return;
     }
     updateBiometrics(
@@ -93,7 +93,7 @@ export function NasmBiometricsModal({ visible, onClose }: NasmBiometricsModalPro
         hydration: +(numWeight * 0.038).toFixed(1),
       },
     );
-    Alert.alert(
+    showAlert(
       "Targets saved",
       `Daily Targets: ${targetCalories} kcal (P: ${targetProtein}g • C: ${targetCarbs}g • F: ${targetFat}g)`,
     );

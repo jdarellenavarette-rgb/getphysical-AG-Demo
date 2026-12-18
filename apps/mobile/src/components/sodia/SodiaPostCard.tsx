@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Image, Alert, Share } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, Image, Share } from "react-native";
 import { Heart, MessageCircle, Send, MapPin, MoreHorizontal, Play, Trophy, Tag } from "lucide-react-native";
 import type { SodiaPostRow } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
@@ -7,6 +7,7 @@ import { PlayableVideoView } from "./PlayableVideoView";
 import { Avatar } from "../common/Avatar";
 import { DoubleTapLike } from "./DoubleTapLike";
 import { formatTimeAgo } from "../../services/messagingService";
+import { showAlert } from "../../lib/alerts";
 
 interface SodiaPostCardProps {
   post: SodiaPostRow;
@@ -72,7 +73,7 @@ export function SodiaPostCard({
   };
 
   const confirmDelete = () => {
-    Alert.alert("Delete this post?", "This can't be undone.", [
+    showAlert("Delete this post?", "This can't be undone.", [
       { text: "Cancel", style: "cancel" },
       { text: "Delete", style: "destructive", onPress: () => onDelete(post.id) },
     ]);

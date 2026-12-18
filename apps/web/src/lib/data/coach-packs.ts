@@ -1,9 +1,15 @@
 import "server-only";
 import { createServerSupabase } from "../supabase/server";
 
+/** Who a pack is for: "u:<account>" for an app client, "c:<contact>" for a client without the app. */
+export const clientKey = (clientId: string | null, contactId: string | null) =>
+  clientId ? `u:${clientId}` : `c:${contactId ?? ""}`;
+
 export interface CoachPack {
   id: string;
-  clientId: string;
+  /** The app client's account; null for a client without the app. */
+  clientId: string | null;
+  clientKey: string;
   name: string;
   total: number;
   used: number;
@@ -17,7 +23,7 @@ export interface UpcomingSession {
   id: string;
   packId: string;
   packName: string;
-  clientId: string;
+  clientKey: string;
   at: string;
   note: string | null;
 }
@@ -27,7 +33,7 @@ export async function loadUpcomingSessions(coachId: string): Promise<UpcomingSes
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
     .from("coach_sessions")
-    .select("id, held_at, note, coach_packs!inner(id, name, client_id, coach_id)")
+    .select("id, held_at, note, coach_packs!inner(id, name, client_id, contact_id, coach_id)")
     .eq("coach_packs.coach_id", coachId)
     .gt("held_at", new Date().toISOString())
     .order("held_at")
@@ -37,7 +43,7 @@ export async function loadUpcomingSessions(coachId: string): Promise<UpcomingSes
     id: row.id,
     packId: row.coach_packs.id,
     packName: row.coach_packs.name,
-    clientId: row.coach_packs.client_id,
+    clientKey: clientKey(row.coach_packs.client_id, row.coach_packs.contact_id),
     at: row.held_at,
     note: row.note,
   }));
@@ -48,7 +54,7 @@ export async function loadCoachPacks(coachId: string): Promise<CoachPack[]> {
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
     .from("coach_packs")
-    .select("id, client_id, name, sessions_total, price_php, created_at, coach_sessions(held_at)")
+    .select("id, client_id, contact_id, name, sessions_total, price_php, created_at, coach_sessions(held_at)")
     .eq("coach_id", coachId)
     .order("created_at", { ascending: false })
     .limit(200);
@@ -61,6 +67,7 @@ export async function loadCoachPacks(coachId: string): Promise<CoachPack[]> {
       return {
         id: row.id,
         clientId: row.client_id,
+        clientKey: clientKey(row.client_id, row.contact_id),
         name: row.name,
         total: row.sessions_total,
         used: held.length,

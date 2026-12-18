@@ -11,6 +11,7 @@ import { Table, Td, Th } from "../../../components/ui/table";
 import { requireSection } from "../../../lib/active-facility";
 import { FREE_CLIENT_CAP, loadCoachDesk, NUDGE_AFTER_DAYS, type CoachClient } from "../../../lib/data/coach";
 import { loadCoachPacks, loadUpcomingSessions } from "../../../lib/data/coach-packs";
+import { loadPeople } from "../../../lib/data/people";
 import { loadCoachPlans } from "../../../lib/data/coach-plans";
 import { loadDeskPaid } from "../../../lib/data/desk";
 import { loadQrCode } from "../../../lib/data/join-code";
@@ -48,7 +49,7 @@ function StatusBadge({ client }: { client: CoachClient }) {
 export default async function ClientsPage() {
   const session = await requireSection("clients");
   const isCoachBusiness = session.active.kind === "COACH";
-  const [desk, code, packs, paid, plans, upcoming] = await Promise.all([
+  const [desk, code, packs, paid, plans, upcoming, people] = await Promise.all([
     loadCoachDesk(session.userId, session.active),
     loadQrCode("COACH", null),
     loadCoachPacks(session.userId),
@@ -56,12 +57,24 @@ export default async function ClientsPage() {
     isCoachBusiness ? loadDeskPaid(session.active.id, "PACK") : new Map<string, number>(),
     loadCoachPlans(session.userId),
     loadUpcomingSessions(session.userId),
+    // A coaching business can also coach people without the app: its own contact records.
+    isCoachBusiness ? loadPeople(session.active.id) : null,
   ]);
+  const offAppClients = (people?.others ?? []).flatMap((person) =>
+    person.contactId && !person.onApp ? [{ id: `c:${person.contactId}`, name: `${person.name} (no app)` }] : [],
+  );
   const mine = desk.clients.filter((client) => client.isMine && client.status !== "CANCELLED");
-  const nameOf = new Map(desk.clients.map((client) => [client.id, client.name]));
-  const packClients = desk.clients
-    .filter((client) => client.isMine && client.status !== "CANCELLED")
-    .map((client) => ({ id: client.id, name: client.name }));
+  const packClients = [
+    ...desk.clients
+      .filter((client) => client.isMine && client.status !== "CANCELLED")
+      .map((client) => ({ id: `u:${client.id}`, name: client.name })),
+    ...offAppClients,
+  ];
+  // Names by client key: "u:<account>" for app clients, "c:<contact>" for clients without the app.
+  const nameOf = new Map([
+    ...desk.clients.map((client): [string, string] => [`u:${client.id}`, client.name]),
+    ...offAppClients.map((client): [string, string] => [client.id, client.name]),
+  ]);
   const current = desk.clients.filter((c) => c.status !== "CANCELLED");
   const nudges = desk.clients.filter((c) => c.needsNudge);
   const waiting = desk.clients.filter((c) => c.isMine && c.status === "PENDING");

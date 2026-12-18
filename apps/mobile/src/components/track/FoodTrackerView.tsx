@@ -1,13 +1,16 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, Alert } from "react-native";
-import { Sparkles, Check, Trash2 } from "lucide-react-native";
+import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator } from "react-native";
+import { Sparkles, Trash2 } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { haptics } from "../../lib/haptics";
 import { useTrackingStore } from "../../store/trackingStore";
 import { askOracleAiFoodGuru, type OracleAnalysisResult } from "../../services/oracleNutritionService";
 import { manilaDate } from "../../lib/manilaTime";
 import { HydrationCard } from "./HydrationCard";
+import { MealEstimateCard } from "./MealEstimateCard";
+import type { ManualMealInput } from "sodia-core";
 import { styles } from "./FoodTrackerView.styles";
+import { showAlert } from "../../lib/alerts";
 
 export function FoodTrackerView() {
   const { colors } = useThemeStore();
@@ -16,7 +19,7 @@ export function FoodTrackerView() {
   const today = manilaDate();
   const foodMeals = allMeals.filter((meal) => manilaDate(meal.date) === today);
   const confirmClear = () =>
-    Alert.alert("Clear today's meals?", "They are removed from your account.", [
+    showAlert("Clear today's meals?", "They are removed from your account.", [
       { text: "Keep them", style: "cancel" },
       { text: "Clear", style: "destructive", onPress: () => clearFoodMeals(foodMeals.map((meal) => meal.id)) },
     ]);
@@ -37,10 +40,25 @@ export function FoodTrackerView() {
       const res = await askOracleAiFoodGuru(nlpInput.trim());
       setOracleDraft(res);
     } catch {
-      Alert.alert("Couldn't estimate that meal", "Check your connection and try again.");
+      showAlert("Couldn't estimate that meal", "Check your connection and try again.");
     } finally {
       setIsAnalyzing(false);
     }
+  };
+
+  const handleLogManual = (meal: ManualMealInput) => {
+    saveFoodMeal({
+      name: meal.name,
+      totalCal: Math.round(meal.calories),
+      totalP: meal.protein,
+      totalC: meal.carbs,
+      totalF: meal.fat,
+      items: [],
+      oracleNotes: "Entered by hand",
+    });
+    setOracleDraft(null);
+    setNlpInput("");
+    haptics.success();
   };
 
   const handleCommitOracleMeal = () => {
@@ -162,41 +180,12 @@ export function FoodTrackerView() {
         </View>
 
         {oracleDraft && (
-          <View
-            style={[
-              styles.draftResultCard,
-              { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor },
-            ]}
-          >
-            <View style={styles.draftHeaderRow}>
-              <Text style={[styles.draftTitle, { color: colors.textPrimary }]}>{oracleDraft.headline}</Text>
-              <Text style={styles.draftCals}>{oracleDraft.totalCalories} kcal</Text>
-            </View>
-            <Text style={[styles.draftCommentary, { color: colors.textMuted }]}>"{oracleDraft.guruCommentary}"</Text>
-            <View style={styles.draftMacrosRow}>
-              <Text style={[styles.macroPill, { color: "#3B82F6" }]}>P: {oracleDraft.totalProtein}g</Text>
-              <Text style={[styles.macroPill, { color: "#10B981" }]}>C: {oracleDraft.totalCarbs}g</Text>
-              <Text style={[styles.macroPill, { color: "#F59E0B" }]}>F: {oracleDraft.totalFat}g</Text>
-            </View>
-            <View style={styles.draftItemsList}>
-              {oracleDraft.items.map((it, idx) => (
-                <Text key={idx} style={[styles.draftItemLine, { color: colors.textMuted }]}>
-                  • {it.portion} {it.name} ({it.cal} kcal)
-                </Text>
-              ))}
-            </View>
-            <TouchableOpacity onPress={handleCommitOracleMeal} style={styles.commitMealBtn}>
-              <Check size={16} color="#FFF" style={{ marginRight: 6 }} />
-              <Text style={styles.commitMealBtnText}>Log this meal</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => setOracleDraft(null)}
-              style={styles.discardDraftBtn}
-              accessibilityRole="button"
-            >
-              <Text style={[styles.discardDraftText, { color: colors.textMuted }]}>Discard</Text>
-            </TouchableOpacity>
-          </View>
+          <MealEstimateCard
+            draft={oracleDraft}
+            onLog={handleCommitOracleMeal}
+            onLogManual={handleLogManual}
+            onDiscard={() => setOracleDraft(null)}
+          />
         )}
       </View>
 

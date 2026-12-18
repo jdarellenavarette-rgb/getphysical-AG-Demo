@@ -1,15 +1,15 @@
-import React, { useState, useEffect, useRef } from "react";
-import { View, Text, TouchableOpacity, ScrollView, Alert } from "react-native";
+import React, { useState, useEffect } from "react";
+import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { Play, Pause, Square, CheckCircle2, RotateCcw, Send } from "lucide-react-native";
-import * as Location from "expo-location";
 import { useFeedStore } from "../../store/feedStore";
 import { useThemeStore } from "../../theme/theme";
 import { useTrackingStore, type MoveSportType } from "../../store/trackingStore";
-import { requestAndFetchUserLocation, DEFAULT_BGC_COORDS, calculateHaversineKm } from "../../services/locationService";
+import { useGpsRoute } from "../../hooks/useGpsRoute";
 import { StravaRouteMap } from "./StravaRouteMap";
 import { SPORTS_LIST } from "./trackConstants";
 import { haptics } from "../../lib/haptics";
 import { styles } from "./MoveTrackerView.styles";
+import { showAlert } from "../../lib/alerts";
 
 /** Activities shorter than this are not saved. */
 const MIN_SAVE_SECONDS = 10;
@@ -22,28 +22,9 @@ export function MoveTrackerView() {
   const [selectedSport, setSelectedSport] = useState<MoveSportType>("run");
   const [isActive, setIsActive] = useState(false);
   const [seconds, setSeconds] = useState(0);
-  const [distanceKm, setDistanceKm] = useState(0.0);
-  const [currentCoords, setCurrentCoords] = useState<[number, number]>([
-    DEFAULT_BGC_COORDS.latitude,
-    DEFAULT_BGC_COORDS.longitude,
-  ]);
-  const [route, setRoute] = useState<[number, number][]>([[DEFAULT_BGC_COORDS.latitude, DEFAULT_BGC_COORDS.longitude]]);
   const [isFinished, setIsFinished] = useState(false);
   const [sharedToFeed, setSharedToFeed] = useState(false);
-  const currentCoordsRef = useRef<[number, number]>(currentCoords);
-
-  useEffect(() => {
-    currentCoordsRef.current = currentCoords;
-  }, [currentCoords]);
-
-  useEffect(() => {
-    requestAndFetchUserLocation().then((loc) => {
-      const start: [number, number] = [loc.latitude, loc.longitude];
-      setCurrentCoords(start);
-      currentCoordsRef.current = start;
-      setRoute([start]);
-    });
-  }, []);
+  const { distanceKm, currentCoords, route, resetRoute } = useGpsRoute(isActive);
 
   // 1. Elapsed Time Stopwatch: Smooth 1-second increment while active
   useEffect(() => {
@@ -54,47 +35,6 @@ export function MoveTrackerView() {
       }, 1000);
     }
     return () => clearInterval(t);
-  }, [isActive]);
-
-  // 2. Real Hardware GPS Movement Tracker (Zero fake movement when stationary)
-  useEffect(() => {
-    let locSub: Location.LocationSubscription | null = null;
-
-    if (isActive) {
-      Location.watchPositionAsync(
-        {
-          accuracy: Location.Accuracy.BestForNavigation,
-          timeInterval: 1000,
-          distanceInterval: 1,
-        },
-        (loc) => {
-          // Reject inaccurate GPS fixes to prevent indoor jitter
-          if (loc.coords.accuracy && loc.coords.accuracy > 40) return;
-
-          const lat = loc.coords.latitude;
-          const lng = loc.coords.longitude;
-          const last = currentCoordsRef.current;
-          const movedKm = calculateHaversineKm(last[0], last[1], lat, lng);
-
-          // Only advance when physical displacement is >= 2.5 meters (0.0025 km)
-          if (movedKm >= 0.0025) {
-            const nextPt: [number, number] = [lat, lng];
-            setCurrentCoords(nextPt);
-            setRoute((prev) => [...prev, nextPt]);
-            // Keep the full sum; rounding every few metres lost distance. Rounded only for display.
-            setDistanceKm((d) => d + movedKm);
-          }
-        },
-      )
-        .then((sub) => {
-          locSub = sub;
-        })
-        .catch(() => {});
-    }
-
-    return () => {
-      locSub?.remove();
-    };
   }, [isActive]);
 
   const formatTime = (sec: number) =>
@@ -122,7 +62,7 @@ export function MoveTrackerView() {
   const handleFinish = () => {
     // Nothing worth keeping yet: offer to discard instead of saving an empty activity.
     if (seconds < MIN_SAVE_SECONDS) {
-      Alert.alert("Too short to save", "Keep going, or discard this activity.", [
+      showAlert("Too short to save", "Keep going, or discard this activity.", [
         { text: "Keep going", style: "cancel" },
         { text: "Discard", style: "destructive", onPress: handleReset },
       ]);
@@ -144,7 +84,7 @@ export function MoveTrackerView() {
   };
 
   const confirmDiscard = () => {
-    Alert.alert("Discard this activity?", "Nothing from it will be saved.", [
+    showAlert("Discard this activity?", "Nothing from it will be saved.", [
       { text: "Keep it", style: "cancel" },
       { text: "Discard", style: "destructive", onPress: handleReset },
     ]);
@@ -153,10 +93,9 @@ export function MoveTrackerView() {
   const handleReset = () => {
     setIsActive(false);
     setSeconds(0);
-    setDistanceKm(0.0);
+    resetRoute();
     setIsFinished(false);
     setSharedToFeed(false);
-    setRoute([currentCoords]);
   };
 
   return (

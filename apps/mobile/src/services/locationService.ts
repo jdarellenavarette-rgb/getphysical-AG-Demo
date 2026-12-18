@@ -7,12 +7,13 @@ export interface UserCoordinates {
   addressLabel?: string;
 }
 
-// Default benchmark location: Bonifacio Global City, Taguig (Metro Manila)
+// Where the map is centred when your location is off (BGC, Metro Manila). Marked simulated, so no
+// distance is ever measured from it as if you were there.
 export const DEFAULT_BGC_COORDS: UserCoordinates = {
   latitude: 14.5492,
   longitude: 121.0487,
   isSimulated: true,
-  addressLabel: "Bonifacio Global City, Taguig",
+  addressLabel: "Metro Manila",
 };
 
 export async function requestAndFetchUserLocation(): Promise<UserCoordinates> {

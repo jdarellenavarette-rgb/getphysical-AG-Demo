@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Modal, TextInput, Alert } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Modal, TextInput } from "react-native";
 import { Plus, Minus, Award, Flame, Timer } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { useFeedStore } from "../../store/feedStore";
@@ -9,6 +9,7 @@ import { LiftLaunchpadView } from "./LiftLaunchpadView";
 import { SetRow, SetTableHeader } from "./SetRow";
 import { haptics } from "../../lib/haptics";
 import { SheetBackdrop } from "../common/SheetParts";
+import { showAlert } from "../../lib/alerts";
 
 const REST_SECONDS = 90;
 
@@ -82,7 +83,7 @@ export function LiftTracker() {
   };
 
   const confirmDiscard = () => {
-    Alert.alert("Discard this workout?", "Nothing from this session will be saved.", [
+    showAlert("Discard this workout?", "Nothing from this session will be saved.", [
       { text: "Keep training", style: "cancel" },
       { text: "Discard", style: "destructive", onPress: endSession },
     ]);
@@ -134,7 +135,7 @@ export function LiftTracker() {
 
     haptics.success();
     endSession();
-    Alert.alert("Workout saved", "Your session is in your training history.");
+    showAlert("Workout saved", "Your session is in your training history.");
   };
 
   const handleStartWorkout = (title?: string, exercises?: ProgramExercise[]) => {

@@ -82,7 +82,8 @@ function venueRow(overrides: Record<string, unknown> = {}) {
     lng: 121.05,
     hours: "6am to 10pm",
     amenities: ["Showers"],
-    inside_now_count: 12,
+    // The stored column is never updated; the app reads recent check-ins instead.
+    inside_now_count: 0,
     max_capacity: 80,
     is_open: true,
     day_pass_price_php: 300,
@@ -582,6 +583,14 @@ describe("my coaches", () => {
 
 describe("discover and settings", () => {
   it("lists real venues, not the bundled samples", async () => {
+    // How busy: people checked in during the last two hours, counted by the database.
+    backend.rpc.venue_recent_checkins = () => ({
+      data: [
+        { facility_id: VENUE, recent: 12 },
+        { facility_id: "fac_b", recent: 12 },
+      ],
+      error: null,
+    });
     backend.tables.facilities = [venueRow(), venueRow({ id: "fac_b", name: "Court Club", lat: null, lng: null })];
     render(wrap(<DiscoverView />));
     expect(await screen.findByText("Iron Temple")).toBeTruthy();

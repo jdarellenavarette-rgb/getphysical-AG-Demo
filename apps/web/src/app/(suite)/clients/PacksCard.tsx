@@ -88,7 +88,7 @@ export function PacksCard({ packs, clients, paid, canRecordPayments }: PacksCard
           <tbody>
             {packs.map((pack) => (
               <tr key={pack.id}>
-                <Td className="font-semibold">{nameOf.get(pack.clientId) ?? "Former client"}</Td>
+                <Td className="font-semibold">{nameOf.get(pack.clientKey) ?? "Former client"}</Td>
                 <Td>
                   <p>{pack.name}</p>
                   <p className="text-sm text-muted-foreground">Since {formatDate(pack.createdAt)}</p>
@@ -109,7 +109,7 @@ export function PacksCard({ packs, clients, paid, canRecordPayments }: PacksCard
                       userId={pack.clientId}
                       price={pack.price}
                       paid={paid.get(paidKey(pack.id, pack.clientId)) ?? 0}
-                      payerName={nameOf.get(pack.clientId) ?? "Client"}
+                      payerName={nameOf.get(pack.clientKey) ?? "Client"}
                     />
                   ) : (
                     "—"

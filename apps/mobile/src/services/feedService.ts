@@ -74,7 +74,7 @@ export async function loadFeed(): Promise<ServiceResult<FeedSnapshot>> {
 }
 
 /** Uploads a photo or video to the member's own folder and returns its public address. */
-async function upload(userId: string, media: NonNullable<NewPost["media"]>): Promise<string> {
+export async function upload(userId: string, media: NonNullable<NewPost["media"]>): Promise<string> {
   const supabase = getSupabase();
   if (!supabase) throw new Error("offline");
   const response = await fetch(media.uri);

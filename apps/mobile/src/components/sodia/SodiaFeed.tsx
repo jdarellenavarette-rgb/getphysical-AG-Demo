@@ -1,10 +1,11 @@
-import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
+import React, { useEffect } from "react";
+import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { Plus, Users } from "lucide-react-native";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useThemeStore } from "../../theme/theme";
 import { useFeedStore } from "../../store/feedStore";
 import { OWN_STORY_ID } from "../../lib/stories";
+import { useStoriesStore } from "../../store/storiesStore";
 import { Avatar } from "../common/Avatar";
 import { EmptyState } from "../common/EmptyState";
 import { useRequireAccount } from "../../hooks/useRequireAccount";
@@ -14,6 +15,7 @@ import { createLoadingState, createSuccessState } from "sodia-core";
 import { SodiaPostCard } from "./SodiaPostCard";
 import { BusinessPostCard } from "./BusinessPostCard";
 import { useBusinessFeed } from "../../hooks/useBusinessFeed";
+import { styles } from "./SodiaFeed.styles";
 import { usePeopleFeed } from "../../hooks/usePeopleFeed";
 
 interface SodiaFeedProps {
@@ -36,7 +38,12 @@ export function SodiaFeed({
   onPressAuthor,
   onOpenEvents,
 }: SodiaFeedProps) {
-  const { profile, userStory, isGuest, facilities } = useEcosystemStore();
+  const { profile, isGuest, facilities } = useEcosystemStore();
+  const allStories = useStoriesStore((state) => state.stories);
+  const refreshStories = useStoriesStore((state) => state.refresh);
+  useEffect(() => {
+    if (!isGuest) void refreshStories();
+  }, [isGuest, refreshStories]);
   const business = useBusinessFeed(!isGuest);
   const people = usePeopleFeed(!isGuest);
   // People's posts and business posts, newest first.
@@ -64,9 +71,30 @@ export function SodiaFeed({
 
   const handleDelete = (id: string) => void deletePost(id);
 
-  // Other people's stories will come from the server; for now the tray holds only your own.
+  // One bubble for you, then one per person with a story up, most recent first.
+  const ownFirst = allStories.find((story) => story.userId === profile.id);
+  const others = new Map<string, { id: string; name: string; image: string; latest: string }>();
+  for (const story of allStories) {
+    if (story.userId === profile.id) continue;
+    const seen = others.get(story.userId);
+    others.set(story.userId, {
+      id: seen?.id ?? story.id,
+      name: story.name.split(" ")[0] ?? story.name,
+      image: story.avatar,
+      latest: story.createdAt,
+    });
+  }
   const stories = [
-    { id: OWN_STORY_ID, name: "Your Story", isMe: true, hasStory: !!userStory, image: profile.avatar_url },
+    {
+      id: ownFirst?.id ?? OWN_STORY_ID,
+      name: "Your Story",
+      isMe: true,
+      hasStory: !!ownFirst,
+      image: profile.avatar_url,
+    },
+    ...[...others.values()]
+      .sort((a, b) => b.latest.localeCompare(a.latest))
+      .map((person) => ({ id: person.id, name: person.name, isMe: false, hasStory: true, image: person.image })),
   ];
 
   // The empty feed has its own message above; the state view covers loading and errors.
@@ -105,7 +133,7 @@ export function SodiaFeed({
                 st.isMe && !st.hasStory && { borderColor: colors.borderLight },
               ]}
             >
-              <Avatar uri={st.image} name={profile.name} size={58} style={styles.storyAvatar} />
+              <Avatar uri={st.image} name={st.isMe ? profile.name : st.name} size={58} style={styles.storyAvatar} />
               {st.isMe && (
                 <TouchableOpacity
                   onPress={(e) => {
@@ -191,39 +219,3 @@ export function SodiaFeed({
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1 },
-  contentContainer: { paddingBottom: 110, paddingTop: 10 },
-  storiesTray: { flexGrow: 0, borderBottomWidth: 1 },
-  storiesContainer: { paddingHorizontal: 16, gap: 14, paddingBottom: 14 },
-  storyItem: { alignItems: "center", width: 68 },
-  storyRing: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    borderWidth: 2,
-    padding: 2,
-    alignItems: "center",
-    justifyContent: "center",
-    position: "relative",
-  },
-  storyRingActive: { borderColor: "#E11D48" },
-  storyAvatar: { width: "100%", height: "100%", borderRadius: 28 },
-  storyAddBadge: {
-    position: "absolute",
-    bottom: 0,
-    right: 0,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: "#E11D48",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 2,
-  },
-  storyLabel: { fontSize: 11, fontWeight: "600", marginTop: 5, textAlign: "center" },
-  feedList: { gap: 18, marginTop: 12 },
-  notice: { minHeight: 44, justifyContent: "center", paddingHorizontal: 16 },
-  noticeText: { fontSize: 12 },
-});

@@ -102,3 +102,42 @@ export function geoJsonToRoute(value: unknown): [number, number][] {
     .safeParse(value);
   return parsed.success ? parsed.data.coordinates.map(([lng, lat]) => [lat, lng]) : [];
 }
+
+/** A number typed into a form; empty is allowed for optional fields. */
+const typedAmount = (max: number, message: string, required = false) =>
+  z
+    .string()
+    .trim()
+    .refine((value) => (required ? value !== "" : true), { message })
+    .refine((value) => value === "" || /^\d+(\.\d+)?$/.test(value), { message: "Use numbers only" })
+    .refine((value) => value === "" || Number(value) <= max, { message: `Up to ${max.toLocaleString("en-US")}` });
+
+/** A meal typed in by hand, when the estimate did not recognise it: the form, as typed. */
+export const manualMealFormSchema = z.object({
+  name: z.string().trim().min(1, "Name the meal").max(120),
+  calories: typedAmount(10000, "Enter the calories", true),
+  protein: typedAmount(1000, "Enter the protein"),
+  carbs: typedAmount(1000, "Enter the carbs"),
+  fat: typedAmount(1000, "Enter the fat"),
+});
+export type ManualMealForm = z.infer<typeof manualMealFormSchema>;
+
+export interface ManualMealInput {
+  name: string;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+}
+
+/** The checked form as numbers; an empty optional field is 0. */
+export function toManualMeal(form: ManualMealForm): ManualMealInput {
+  const amount = (value: string) => (value.trim() === "" ? 0 : Number(value));
+  return {
+    name: form.name.trim(),
+    calories: amount(form.calories),
+    protein: amount(form.protein),
+    carbs: amount(form.carbs),
+    fat: amount(form.fat),
+  };
+}

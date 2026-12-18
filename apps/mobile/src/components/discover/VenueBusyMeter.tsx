@@ -2,8 +2,9 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { FacilityRow } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
+import { venueOpenNow } from "../../lib/venueDisplay";
 
-/** How full the venue is right now, against its capacity, with its opening hours. */
+/** How busy the venue is: people checked in during the last two hours, against its capacity, and its hours. */
 export function VenueBusyMeter({ facility }: { facility: FacilityRow }) {
   const { colors } = useThemeStore();
   const inside = facility.inside_now_count ?? 0;
@@ -28,7 +29,11 @@ export function VenueBusyMeter({ facility }: { facility: FacilityRow }) {
         <View style={[styles.fill, { width: `${Math.min(100, Math.round(fill * 100))}%` }]} />
       </View>
       <Text style={[styles.sub, { color: colors.textMuted }]}>
-        {[capacity > 0 ? busyLabel : null, facility.hours ? `Open ${facility.hours}` : null]
+        {[
+          capacity > 0 ? `${busyLabel} · checked in, last 2 hours` : `${inside} checked in, last 2 hours`,
+          venueOpenNow(facility) ? "Open now" : "Closed now",
+          facility.hours ? `Hours ${facility.hours}` : null,
+        ]
           .filter(Boolean)
           .join(" • ") || "Opening hours not listed"}
       </Text>

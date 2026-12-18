@@ -3879,6 +3879,13 @@ export type Database = {
           title: string
         }[]
       }
+      venue_recent_checkins: {
+        Args: { p_facility_ids: string[] }
+        Returns: {
+          facility_id: string
+          recent: number
+        }[]
+      }
       verify_pass_code: {
         Args: { p_at?: string; p_code: string; p_pass_id: string }
         Returns: Json

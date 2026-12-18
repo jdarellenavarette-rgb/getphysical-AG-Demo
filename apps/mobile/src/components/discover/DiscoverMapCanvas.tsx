@@ -97,7 +97,7 @@ export function DiscoverMapCanvas({
       <View style={[styles.gpsStatusPill, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
         <View style={styles.pulseDot} />
         <Text style={[styles.gpsStatusText, { color: colors.textPrimary }]}>
-          {userCoords.addressLabel ?? "GPS Live"}
+          {userCoords.isSimulated ? "Location off · distances hidden" : (userCoords.addressLabel ?? "Your location")}
         </Text>
       </View>
 

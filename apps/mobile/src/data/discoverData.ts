@@ -61,7 +61,11 @@ export const INITIAL_DISCOVER_FILTERS: DiscoverFilterState = {
 };
 
 // Helper to determine venue category classification
-export function getFacilityPrimaryCategory(facility: FacilityRow): "Gyms" | "Pilates Studios" | "Sports Facilities" {
+export function getFacilityPrimaryCategory(
+  facility: FacilityRow,
+): "Gyms" | "Pilates Studios" | "Sports Facilities" | "Coaches" | "Community Clubs" {
+  if (facility.business_kind === "COACH") return "Coaches";
+  if (facility.business_kind === "CLUB" || facility.registry_type === "COMMUNITY") return "Community Clubs";
   const cat = facility.category.toLowerCase();
   const name = facility.name.toLowerCase();
   if (cat.includes("pilates") || name.includes("pilates") || cat.includes("reformer") || cat.includes("lagree")) {

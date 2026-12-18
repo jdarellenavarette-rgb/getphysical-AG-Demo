@@ -12,7 +12,8 @@ const PRODUCT_COLUMNS =
 const NOT_CONFIGURED = { ok: false, reason: "error", message: "Venues are unavailable in this build." } as const;
 
 /** Kinds of business that are places to visit. Coaches and organizers are not listed as venues. */
-const VENUE_KINDS = ["GYM", "STUDIO", "CLUB"] as const;
+// Coaches are listed too, under their own filter (most have no place to put on the map).
+const VENUE_KINDS = ["GYM", "STUDIO", "CLUB", "COACH"] as const;
 
 /** Every open venue on GetPhysical, best rated first. Readable signed in or out. */
 export async function loadVenues(): Promise<ServiceResult<FacilityRow[]>> {
@@ -29,11 +30,16 @@ export async function loadVenues(): Promise<ServiceResult<FacilityRow[]>> {
     .order("name", { ascending: true })
     .limit(200);
   if (error) return failure(error);
+  // How busy each venue is: people checked in during the last two hours (exits aren't recorded).
+  // A count only; if it can't be read, the venues still show, without it.
+  const { data: recent } = await supabase.rpc("venue_recent_checkins", { p_facility_ids: data.map((row) => row.id) });
+  const recentBy = new Map((recent ?? []).map((row) => [row.facility_id, row.recent]));
   return {
     ok: true,
     // Columns the app never reads are left empty rather than fetched.
     data: data.map((row) => ({
       ...row,
+      inside_now_count: recentBy.get(row.id) ?? 0,
       coords: {},
       live_capacity: {},
       court_hourly_price: null,

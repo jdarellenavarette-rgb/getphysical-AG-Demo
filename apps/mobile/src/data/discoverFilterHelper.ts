@@ -1,4 +1,5 @@
 import type { FacilityRow } from "sodia-core";
+import { venueOpenNow } from "../lib/venueDisplay";
 import {
   getFacilityPrimaryCategory,
   type DiscoverFilterState,
@@ -28,9 +29,10 @@ export function filterDiscoverItems(
   // 1. Filter Facilities
   const filteredFacilities = allFacilities.filter((f) => {
     const primaryCat = getFacilityPrimaryCategory(f);
-    if (category === "Coaches" || category === "Community Clubs") return false;
+    // Coaches are found under their own filter; "All" shows places to go.
+    if (category === "All" && primaryCat === "Coaches") return false;
     if (category !== "All" && primaryCat !== category) return false;
-    if (openNowOnly && !f.is_open) return false;
+    if (openNowOnly && !venueOpenNow(f)) return false;
 
     // A venue without a headline price is only listed when no price range is chosen.
     const price = f.day_pass_price_php ?? f.court_hourly_price_php;

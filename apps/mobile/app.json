@@ -20,13 +20,24 @@
         "NSCameraUsageDescription": "GetPhysical needs camera access to capture workout stories, PR challenges, and reels.",
         "NSMicrophoneUsageDescription": "GetPhysical needs microphone access to record audio with workout reels.",
         "NSPhotoLibraryUsageDescription": "GetPhysical needs photo library access to attach workout media.",
-        "NSLocationWhenInUseUsageDescription": "GetPhysical uses your location to show gyms, clubs and courts near you and to map your runs."
+        "NSLocationWhenInUseUsageDescription": "GetPhysical uses your location to show gyms, clubs and courts near you and to map your runs.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "GetPhysical keeps mapping your run or ride while your screen is locked. Location is used only while you are recording.",
+        "UIBackgroundModes": ["location"]
       },
       "usesAppleSignIn": true
     },
     "android": {
       "package": "com.getphysical.sodia",
-      "permissions": ["CAMERA", "RECORD_AUDIO", "ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"],
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION",
+        "POST_NOTIFICATIONS"
+      ],
       "blockedPermissions": ["android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"],
       "adaptiveIcon": {
         "foregroundImage": "./assets/brand/adaptive_icon_foreground.png",
@@ -39,7 +50,11 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "GetPhysical uses your location to show gyms, clubs and courts near you and to map your runs."
+          "locationWhenInUsePermission": "GetPhysical uses your location to show gyms, clubs and courts near you and to map your runs.",
+          "locationAlwaysAndWhenInUsePermission": "GetPhysical keeps mapping your run or ride while your screen is locked. Location is used only while you are recording.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
         }
       ],
       [
@@ -52,6 +67,13 @@
       "expo-image-picker",
       "expo-video",
       "expo-apple-authentication",
+      [
+        "expo-notifications",
+        {
+          "color": "#E11D48",
+          "defaultChannel": "default"
+        }
+      ],
       "expo-web-browser"
     ],
     "web": {

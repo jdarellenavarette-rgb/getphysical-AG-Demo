@@ -4,6 +4,7 @@ import { attachmentPreview, type AttachmentKind, type CrmChatMessage, type Messa
 import type { DMThread } from "../components/sodia/InboxView";
 import { getSessionUserId, getSupabase } from "../lib/supabase";
 import { formatClock, loadInbox, openDirectConversation, toChatMessage } from "../services/messagingService";
+import { listenForMessageChanges } from "./chatMessageActions";
 
 export interface CrmNotificationToast {
   id: string;
@@ -124,8 +125,7 @@ export const useCrmMessagingStore = create<CrmMessagingState>((set, get) => ({
       await get().refreshInbox();
       if (!currentUserId || channel) return;
       // postgres_changes honours RLS: only rows from the user's own threads arrive.
-      channel = supabase
-        .channel(`inbox:${currentUserId}`)
+      channel = listenForMessageChanges(supabase.channel(`inbox:${currentUserId}`))
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, ({ new: row }) => {
           const message = row as MessageRow;
           const thread = get().threads.find((t) => t.id === message.conversation_id);

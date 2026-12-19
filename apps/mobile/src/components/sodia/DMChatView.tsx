@@ -5,7 +5,9 @@ import { ArrowLeft } from "lucide-react-native";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import type { CrmChatMessage } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
-import { useCrmMessagingStore } from "../../store/crmMessagingStore";
+import { isOwnMessage, useCrmMessagingStore } from "../../store/crmMessagingStore";
+import { deleteForMe, editMessage, reactToMessage, unsendMessage } from "../../store/chatMessageActions";
+import { getSessionUserId } from "../../lib/supabase";
 import { sendAttachment, setDisappearing } from "../../store/chatAttachmentSend";
 import type { DMThread } from "./InboxView";
 import { Avatar } from "../common/Avatar";
@@ -15,6 +17,7 @@ import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { ChatBubble } from "./ChatBubble";
 import { ChatComposer } from "./ChatComposer";
 import { DisappearingMenu } from "./DisappearingMenu";
+import { MessageActionsSheet } from "./MessageActionsSheet";
 
 interface DMChatViewProps {
   thread: DMThread;
@@ -37,6 +40,12 @@ export function DMChatView({ thread, onBack }: DMChatViewProps) {
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const messages = (threadMessages[thread.id] || []).filter((m) => stillUp(m, now));
+  const [myId, setMyId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<CrmChatMessage | null>(null);
+  const [editing, setEditing] = useState<CrmChatMessage | null>(null);
+  const myReaction = (msg: CrmChatMessage | null) => msg?.reactions?.find((r) => r.userId === myId)?.emoji ?? null;
+  const toggleReaction = (msg: CrmChatMessage, emoji: string) =>
+    void reactToMessage(thread.id, msg.id, myReaction(msg) === emoji ? null : emoji);
   const scrollToEnd = (animated: boolean) => setTimeout(() => listRef.current?.scrollToEnd({ animated }), 120);
 
   // Opening a chat marks it read and keeps it read while it is on screen.
@@ -48,6 +57,10 @@ export function DMChatView({ thread, onBack }: DMChatViewProps) {
       setActiveThread(null);
     };
   }, [thread.id, setActiveThread]);
+
+  useEffect(() => {
+    void getSessionUserId().then(setMyId);
+  }, []);
 
   // A disappearing chat re-checks every minute which messages are still up.
   useEffect(() => {
@@ -132,7 +145,21 @@ export function DMChatView({ thread, onBack }: DMChatViewProps) {
             data={messages}
             keyExtractor={(msg) => msg.id}
             getItemType={(msg) => (msg.isCrmBroadcast ? "broadcast" : msg.attachment ? "attachment" : "text")}
-            renderItem={({ item }) => <ChatBubble msg={item} />}
+            renderItem={({ item }) => (
+              <ChatBubble
+                msg={item}
+                myId={myId}
+                onLongPress={
+                  item.id.startsWith("pending_")
+                    ? undefined
+                    : () => {
+                        haptics.tap();
+                        setSelected(item);
+                      }
+                }
+                onToggleReaction={isMemberChat ? (emoji) => toggleReaction(item, emoji) : undefined}
+              />
+            )}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="interactive"
             showsVerticalScrollIndicator={false}
@@ -151,6 +178,30 @@ export function DMChatView({ thread, onBack }: DMChatViewProps) {
         onSendText={(text) => sent(sendMessage(thread.id, text))}
         onSendAttachment={(file, caption) => sent(sendAttachment(thread.id, file, caption))}
         onError={(message) => useCrmMessagingStore.setState({ lastError: message })}
+        editing={editing ? { id: editing.id, text: editing.text } : null}
+        onCancelEdit={() => setEditing(null)}
+        onSaveEdit={async (text) => {
+          if (!editing) return false;
+          if (!text && !editing.attachment) {
+            useCrmMessagingStore.setState({ lastError: "A message can't be empty. Unsend it instead." });
+            return false;
+          }
+          const target = editing;
+          setEditing(null);
+          return editMessage(thread.id, target.id, text);
+        }}
+      />
+
+      <MessageActionsSheet
+        message={selected}
+        isOwn={selected ? isOwnMessage(selected.senderId) : false}
+        isMemberChat={isMemberChat}
+        myReaction={myReaction(selected)}
+        onClose={() => setSelected(null)}
+        onReact={(emoji) => selected && void reactToMessage(thread.id, selected.id, emoji)}
+        onEdit={() => setEditing(selected)}
+        onUnsend={() => selected && void unsendMessage(thread.id, selected.id)}
+        onDeleteForMe={() => selected && void deleteForMe(thread.id, selected.id)}
       />
     </KeyboardAvoidingView>
   );

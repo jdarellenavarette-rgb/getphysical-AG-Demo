@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, Modal, Pressable, StyleSheet } from "react-native";
-import { Send, Paperclip, Camera, Image as ImageIcon, FileText, X } from "lucide-react-native";
+import { Send, Paperclip, Camera, Image as ImageIcon, FileText, X, Pencil, Check } from "lucide-react-native";
 import { fileSizeLabel } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import {
@@ -20,6 +20,10 @@ interface ChatComposerProps {
   onSendText: (text: string) => Promise<boolean>;
   onSendAttachment: (file: PickedFile, caption: string) => Promise<boolean>;
   onError: (message: string) => void;
+  /** The message being edited: its text fills the box, and sending saves the change. */
+  editing?: { id: string; text: string } | null;
+  onSaveEdit?: (text: string) => Promise<boolean>;
+  onCancelEdit?: () => void;
 }
 
 /** The message box: text, links, and a photo, video or file with an optional caption. */
@@ -30,11 +34,21 @@ export function ChatComposer({
   onSendText,
   onSendAttachment,
   onError,
+  editing,
+  onSaveEdit,
+  onCancelEdit,
 }: ChatComposerProps) {
   const { colors } = useThemeStore();
   const [text, setText] = useState("");
   const [file, setFile] = useState<PickedFile | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const editingId = editing?.id;
+  const editingText = editing?.text;
+  useEffect(() => {
+    if (editingId === undefined) return;
+    setFile(null);
+    setText(editingText ?? "");
+  }, [editingId, editingText]);
 
   const pick = async (picker: () => Promise<PickResult>) => {
     setMenuOpen(false);
@@ -44,6 +58,14 @@ export function ChatComposer({
   };
 
   const send = () => {
+    if (editing && onSaveEdit) {
+      const edited = text.trim();
+      setText("");
+      void onSaveEdit(edited).then((saved) => {
+        if (!saved) setText((current) => current || edited);
+      });
+      return;
+    }
     const caption = text.trim();
     if (!file && !caption) return;
     const sending = file;
@@ -59,6 +81,27 @@ export function ChatComposer({
 
   return (
     <View>
+      {editing && (
+        <View style={[styles.preview, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
+          <Pencil size={18} color={colors.accent} />
+          <View style={styles.previewMeta}>
+            <Text style={[styles.previewName, { color: colors.textPrimary }]}>Editing message</Text>
+            <Text style={[styles.previewSize, { color: colors.textMuted }]} numberOfLines={1}>
+              {editing.text || "Add a caption"}
+            </Text>
+          </View>
+          <TouchableOpacity
+            onPress={() => {
+              setText("");
+              onCancelEdit?.();
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Cancel editing"
+          >
+            <X size={18} color={colors.textMuted} />
+          </TouchableOpacity>
+        </View>
+      )}
       {file && (
         <View style={[styles.preview, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
           {file.kind === "FILE" ? (
@@ -89,7 +132,7 @@ export function ChatComposer({
           { backgroundColor: colors.bgHeader, borderTopColor: colors.borderColor, paddingBottom: bottomPadding },
         ]}
       >
-        {allowAttachments && (
+        {allowAttachments && !editing && (
           <TouchableOpacity
             onPress={() => setMenuOpen(true)}
             style={styles.attach}
@@ -114,9 +157,9 @@ export function ChatComposer({
           style={chatStyles.sendBtn}
           hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
           accessibilityRole="button"
-          accessibilityLabel="Send message"
+          accessibilityLabel={editing ? "Save edit" : "Send message"}
         >
-          <Send size={18} color="#FAFAFA" />
+          {editing ? <Check size={18} color="#FAFAFA" /> : <Send size={18} color="#FAFAFA" />}
         </TouchableOpacity>
       </View>
 

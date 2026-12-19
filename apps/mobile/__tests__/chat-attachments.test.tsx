@@ -36,12 +36,16 @@ const thread = (extra: Partial<DMThread> = {}): DMThread => ({
   ...extra,
 });
 const photo = { uri: "file:///beach.jpg", name: "beach.jpg", mime: "image/jpeg", size: 2048, kind: "PHOTO" as const };
-const wrap = (t: DMThread) =>
-  render(
+const wrap = async (t: DMThread) => {
+  const view = render(
     <SafeAreaProvider initialMetrics={METRICS}>
       <DMChatView thread={t} onBack={jest.fn()} />
     </SafeAreaProvider>,
   );
+  // Let the chat find out who is signed in.
+  await act(async () => undefined);
+  return view;
+};
 
 beforeEach(() => {
   backend.userId = "user-1";
@@ -82,7 +86,7 @@ describe("attachments", () => {
   });
 
   it("picks a file, shows it ready to send, and sends it with a caption", async () => {
-    wrap(thread());
+    await wrap(thread());
     fireEvent.press(screen.getByLabelText("Attach a photo, video or file"));
     fireEvent.press(screen.getByText("File"));
     expect(await screen.findByText("Training plan.pdf")).toBeTruthy();
@@ -122,14 +126,14 @@ describe("attachments", () => {
         ],
       },
     });
-    wrap(thread());
+    await wrap(thread());
     const image = await screen.findByLabelText("Open photo");
     expect(image).toBeTruthy();
     expect(screen.getByRole("link")).toBeTruthy();
   });
 
-  it("are not offered in a chat with a business, which can't disappear either", () => {
-    wrap(thread({ type: "facility" }));
+  it("are not offered in a chat with a business, which can't disappear either", async () => {
+    await wrap(thread({ type: "facility" }));
     expect(screen.queryByLabelText("Attach a photo, video or file")).toBeNull();
     expect(screen.queryByLabelText("Disappearing messages")).toBeNull();
   });
@@ -137,7 +141,7 @@ describe("attachments", () => {
 
 describe("disappearing messages", () => {
   it("can be turned on for both people, and the chat says so", async () => {
-    wrap(thread());
+    await wrap(thread());
     fireEvent.press(screen.getByLabelText("Disappearing messages"));
     fireEvent.press(screen.getByText("24 hours"));
     await waitFor(() =>
@@ -149,7 +153,7 @@ describe("disappearing messages", () => {
     expect(await screen.findByText("Messages disappear after 24 hours")).toBeTruthy();
   });
 
-  it("are hidden once their time is up", () => {
+  it("are hidden once their time is up", async () => {
     const past = new Date(Date.now() - 60_000).toISOString();
     useCrmMessagingStore.setState({
       threadMessages: {
@@ -167,7 +171,7 @@ describe("disappearing messages", () => {
         ],
       },
     });
-    wrap(thread());
+    await wrap(thread());
     expect(screen.queryByText("gone")).toBeNull();
   });
 

@@ -191,7 +191,7 @@ const privacy: LegalDocument = {
         "Your information is stored on servers in Singapore and may be processed in other countries by our service providers. We require them to protect it to the standard Philippine law requires.",
         "We keep your information for as long as you have an account. When you delete your account we delete or anonymise your personal information within 30 days, except records we must keep by law, such as records of payments, which we keep for the period the law requires.",
         "Records of sales and door entries are kept in a form that cannot be edited, so that Businesses' accounts stay accurate. When you delete your account these are disconnected from your identity where the law allows.",
-        "Stories disappear after 24 hours and their photos are deleted. In a chat with disappearing messages turned on, messages and their attachments are deleted for everyone after the time chosen (24 hours or 7 days). Activity notifications are shown for 90 days.",
+        "Stories disappear after 24 hours and their photos are deleted. In a chat with disappearing messages turned on, messages and their attachments are deleted for everyone after the time chosen (24 hours or 7 days). When you unsend a message, its text and attachment are deleted for everyone; when you edit one, the earlier wording is not kept. Deleting a message for yourself only hides it from you: the others in the chat keep it. Activity notifications are shown for 90 days.",
       ],
     },
     {

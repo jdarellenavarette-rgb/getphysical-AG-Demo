@@ -1,15 +1,24 @@
 import React from "react";
-import { View, Text } from "react-native";
-import { Radio, Tag, Timer } from "lucide-react-native";
-import type { CrmChatMessage } from "sodia-core";
+import { View, Text, Pressable, TouchableOpacity } from "react-native";
+import { Ban, Radio, Tag, Timer } from "lucide-react-native";
+import { groupReactions, type CrmChatMessage } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { isOwnMessage } from "../../store/crmMessagingStore";
 import { chatStyles as styles } from "./DMChatView.styles";
 import { MessageAttachment } from "./MessageAttachment";
 import { LinkedText } from "./LinkedText";
 
-/** One message: a business broadcast card, or a bubble with text, links and an attachment. */
-export function ChatBubble({ msg }: { msg: CrmChatMessage }) {
+interface ChatBubbleProps {
+  msg: CrmChatMessage;
+  myId: string | null;
+  /** Opens the message's actions: react, edit, unsend, delete. */
+  onLongPress?: () => void;
+  /** Tapping a reaction puts mine on (or takes it off). */
+  onToggleReaction?: (emoji: string) => void;
+}
+
+/** One message: a business broadcast card, or a bubble with text, links, an attachment and reactions. */
+export function ChatBubble({ msg, myId, onLongPress, onToggleReaction }: ChatBubbleProps) {
   const { colors } = useThemeStore();
   if (msg.isCrmBroadcast && msg.broadcastData) {
     return (
@@ -38,8 +47,28 @@ export function ChatBubble({ msg }: { msg: CrmChatMessage }) {
 
   const isOutgoing = isOwnMessage(msg.senderId);
   const muted = isOutgoing ? "rgba(255,255,255,0.7)" : colors.textMuted;
+  const reactions = groupReactions(msg.reactions ?? [], myId);
+  if (msg.unsent) {
+    return (
+      <Pressable
+        onLongPress={onLongPress}
+        style={[isOutgoing ? styles.outgoingBubble : styles.incomingBubble, styles.unsentBubble]}
+        accessibilityLabel={isOutgoing ? "You unsent a message" : "Message unsent"}
+      >
+        <View style={styles.unsentRow}>
+          <Ban size={13} color={colors.textMuted} />
+          <Text style={[styles.unsentText, { color: colors.textMuted }]}>
+            {isOutgoing ? "You unsent a message" : "Message unsent"}
+          </Text>
+        </View>
+      </Pressable>
+    );
+  }
   return (
-    <View
+    <Pressable
+      onLongPress={onLongPress}
+      delayLongPress={350}
+      accessibilityHint="Long press to react, edit or delete"
       style={[
         isOutgoing ? styles.outgoingBubble : styles.incomingBubble,
         { backgroundColor: isOutgoing ? colors.accent : colors.bgCard },
@@ -58,8 +87,30 @@ export function ChatBubble({ msg }: { msg: CrmChatMessage }) {
       ) : null}
       <View style={{ flexDirection: "row", alignItems: "center", alignSelf: "flex-end", gap: 4 }}>
         {msg.expiresAt ? <Timer size={10} color={muted} accessibilityLabel="Disappearing message" /> : null}
+        {msg.editedAt ? <Text style={[styles.bubbleTime, { color: muted }]}>edited</Text> : null}
         <Text style={[styles.bubbleTime, { color: muted }]}>{msg.time}</Text>
       </View>
-    </View>
+      {reactions.length > 0 && (
+        <View style={[styles.reactionRow, isOutgoing ? styles.reactionRowOut : styles.reactionRowIn]}>
+          {reactions.map((r) => (
+            <TouchableOpacity
+              key={r.emoji}
+              onPress={() => onToggleReaction?.(r.emoji)}
+              style={[
+                styles.reactionChip,
+                { backgroundColor: colors.bgCard, borderColor: r.mine ? colors.accent : colors.borderColor },
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel={`${r.emoji} ${r.count}${r.mine ? ", including you" : ""}`}
+            >
+              <Text style={styles.reactionEmoji}>{r.emoji}</Text>
+              {r.count > 1 ? (
+                <Text style={[styles.reactionCount, { color: colors.textPrimary }]}>{r.count}</Text>
+              ) : null}
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
+    </Pressable>
   );
 }

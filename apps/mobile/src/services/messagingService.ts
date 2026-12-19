@@ -49,6 +49,8 @@ export function toChatMessage(
     | "attachment_size"
     | "attachment_mime"
     | "expires_at"
+    | "edited_at"
+    | "unsent_at"
   >,
   senderName: string,
   senderAvatar: string | undefined,
@@ -75,6 +77,8 @@ export function toChatMessage(
           }
         : undefined,
     expiresAt: row.expires_at ?? undefined,
+    editedAt: row.edited_at ?? undefined,
+    unsent: row.unsent_at !== null || undefined,
   };
 }
 
@@ -94,7 +98,7 @@ export async function loadInbox(supabase: GetPhysicalClient, userId: string): Pr
     .flatMap((c) => c.conversation_participants.map((p) => p.user_id))
     .filter((id) => id !== userId);
 
-  const [{ data: rows, error: messagesError }, { data: people }] = await Promise.all([
+  const [{ data: rows, error: messagesError }, { data: people }, { data: reactions }] = await Promise.all([
     supabase
       .from("messages")
       .select(EXPLICIT_COLUMNS.MESSAGES)
@@ -107,6 +111,11 @@ export async function loadInbox(supabase: GetPhysicalClient, userId: string): Pr
       : Promise.resolve({
           data: [] as { id: string; name: string; username: string | null; avatar_url: string | null }[],
         }),
+    supabase
+      .from("message_reactions")
+      .select(EXPLICIT_COLUMNS.MESSAGE_REACTIONS)
+      .in("conversation_id", ids)
+      .not("emoji", "is", null),
   ]);
   if (messagesError) throw new Error(messagesError.message);
 
@@ -123,13 +132,16 @@ export async function loadInbox(supabase: GetPhysicalClient, userId: string): Pr
     const avatar = (isFacility ? conversation.facilities?.logo_url : other?.avatar_url) ?? "";
 
     const threadRows = (rows ?? []).filter((r) => r.conversation_id === conversation.id).reverse();
-    messages[conversation.id] = threadRows.map((r) =>
-      toChatMessage(
+    messages[conversation.id] = threadRows.map((r) => ({
+      ...toChatMessage(
         r,
         r.sender_kind === "FACILITY" ? name : r.sender_id === userId ? "You" : name,
         avatar || undefined,
       ),
-    );
+      reactions: (reactions ?? [])
+        .filter((x) => x.message_id === r.id && x.emoji)
+        .map((x) => ({ userId: x.user_id, emoji: x.emoji ?? "" })),
+    }));
     const last = threadRows[threadRows.length - 1];
     const unreadCount = threadRows.filter(
       (r) => r.sender_id !== userId && (!mine?.last_read_at || (r.created_at ?? "") > mine.last_read_at),
@@ -142,7 +154,9 @@ export async function loadInbox(supabase: GetPhysicalClient, userId: string): Pr
       lastMessage: last
         ? last.broadcast_id
           ? `📢 ${last.body.split("\n")[0]}`
-          : last.body || attachmentPreview(last.attachment_kind as AttachmentKind | null)
+          : last.unsent_at
+            ? "Message unsent"
+            : last.body || attachmentPreview(last.attachment_kind as AttachmentKind | null)
         : "",
       timeAgo: formatTimeAgo(conversation.last_message_at),
       unreadCount,

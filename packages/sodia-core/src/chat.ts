@@ -67,3 +67,27 @@ export function splitLinks(text: string): { text: string; url?: string }[] {
   if (last < text.length) parts.push({ text: text.slice(last) });
   return parts;
 }
+
+/** The reactions a message can get; each person picks one. */
+export const MESSAGE_REACTIONS = ["❤️", "👍", "😂", "😮", "😢", "🔥", "💪"] as const;
+export type MessageReaction = (typeof MESSAGE_REACTIONS)[number];
+
+/** How long after sending a message its sender may edit it. */
+export const EDIT_WINDOW_MS = 48 * 60 * 60 * 1000;
+
+/** True while a message sent at `createdAt` may still be edited. */
+export function withinEditWindow(createdAt: string, now: number = Date.now()): boolean {
+  const sent = Date.parse(createdAt);
+  return Number.isFinite(sent) && now - sent < EDIT_WINDOW_MS;
+}
+
+/** Reactions grouped for display: each emoji once, with how many people chose it and whether one was me. */
+export function groupReactions(
+  reactions: readonly { userId: string; emoji: string }[],
+  myId: string | null,
+): { emoji: string; count: number; mine: boolean }[] {
+  return MESSAGE_REACTIONS.flatMap((emoji) => {
+    const chosen = reactions.filter((r) => r.emoji === emoji);
+    return chosen.length ? [{ emoji, count: chosen.length, mine: chosen.some((r) => r.userId === myId) }] : [];
+  });
+}

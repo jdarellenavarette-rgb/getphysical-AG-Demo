@@ -2008,6 +2008,90 @@ export type Database = {
           },
         ]
       }
+      message_hidden: {
+        Row: {
+          hidden_at: string
+          message_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          hidden_at?: string
+          message_id: string
+          user_id?: string
+        }
+        Update: {
+          hidden_at?: string
+          message_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_hidden_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_hidden_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      message_reactions: {
+        Row: {
+          conversation_id: string
+          emoji: string | null
+          id: number
+          message_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          conversation_id: string
+          emoji?: string | null
+          id?: never
+          message_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          conversation_id?: string
+          emoji?: string | null
+          id?: never
+          message_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_reactions_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_reactions_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_reactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           attachment_kind: string | null
@@ -2019,10 +2103,12 @@ export type Database = {
           broadcast_id: string | null
           conversation_id: string
           created_at: string | null
+          edited_at: string | null
           expires_at: string | null
           id: string
           sender_id: string
           sender_kind: Database["public"]["Enums"]["sender_kind"]
+          unsent_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -2035,10 +2121,12 @@ export type Database = {
           broadcast_id?: string | null
           conversation_id: string
           created_at?: string | null
+          edited_at?: string | null
           expires_at?: string | null
           id?: string
           sender_id?: string
           sender_kind?: Database["public"]["Enums"]["sender_kind"]
+          unsent_at?: string | null
         }
         Update: {
           attachment_kind?: string | null
@@ -2050,10 +2138,12 @@ export type Database = {
           broadcast_id?: string | null
           conversation_id?: string
           created_at?: string | null
+          edited_at?: string | null
           expires_at?: string | null
           id?: string
           sender_id?: string
           sender_kind?: Database["public"]["Enums"]["sender_kind"]
+          unsent_at?: string | null
         }
         Relationships: [
           {
@@ -3357,6 +3447,7 @@ export type Database = {
         }
       }
       delete_court: { Args: { p_space_id: string }; Returns: undefined }
+      delete_message_for_me: { Args: { p_message_id: string }; Returns: undefined }
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined }
       derive_business_kind: {
         Args: {
@@ -3384,6 +3475,7 @@ export type Database = {
         Args: { p_facility_id: string }
         Returns: undefined
       }
+      edit_message: { Args: { p_body: string; p_message_id: string }; Returns: string }
       end_membership: {
         Args: { p_facility_id: string; p_user_id: string }
         Returns: Json
@@ -3776,6 +3868,10 @@ export type Database = {
         Returns: string
       }
       payments_mode: { Args: Record<PropertyKey, never>; Returns: string }
+      react_to_message: {
+        Args: { p_emoji: string | null; p_message_id: string }
+        Returns: undefined
+      }
       record_payment_webhook_event: {
         Args: {
           p_event_id: string
@@ -4031,6 +4127,7 @@ export type Database = {
         Args: { p_token: string }
         Returns: undefined
       }
+      unsend_message: { Args: { p_message_id: string }; Returns: undefined }
       upcoming_events: {
         Args: { p_facility_id?: string }
         Returns: {

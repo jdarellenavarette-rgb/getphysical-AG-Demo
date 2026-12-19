@@ -29,6 +29,7 @@ export type FoodLogRow = TableRow<"food_logs">;
 export type HydrationLogRow = TableRow<"hydration_logs">;
 export type ConversationRow = TableRow<"conversations">;
 export type MessageRow = TableRow<"messages">;
+export type MessageReactionRow = TableRow<"message_reactions">;
 export type CrmBroadcastRow = TableRow<"crm_broadcasts">;
 export type PaymentOrderRow = TableRow<"payment_orders">;
 
@@ -61,7 +62,8 @@ export const EXPLICIT_COLUMNS = {
     "id, facility_id, sport, round, player_a, player_b, score_a, score_b, status, court_slot, updated_at",
   CONVERSATIONS: "id, kind, facility_id, athlete_id, title, created_at, last_message_at, disappear_after_seconds",
   MESSAGES:
-    "id, conversation_id, sender_id, sender_kind, body, broadcast_id, created_at, attachment_kind, attachment_path, attachment_name, attachment_size, attachment_mime, expires_at",
+    "id, conversation_id, sender_id, sender_kind, body, broadcast_id, created_at, attachment_kind, attachment_path, attachment_name, attachment_size, attachment_mime, expires_at, edited_at, unsent_at",
+  MESSAGE_REACTIONS: "message_id, user_id, emoji",
   CRM_BROADCASTS:
     "id, facility_id, created_by, suite_mode, audience, segment_id, target_user_id, title, body, promo_code, badge_text, recipient_count, created_at",
   PAYMENT_ORDERS:

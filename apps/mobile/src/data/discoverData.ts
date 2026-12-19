@@ -1,6 +1,7 @@
 import type { FacilityRow } from "sodia-core";
 
-export type DiscoverCategory = "All" | "Gyms" | "Pilates Studios" | "Sports Facilities" | "Coaches" | "Community Clubs";
+export type DiscoverCategory =
+  "All" | "Gyms" | "Pilates Studios" | "Sports Facilities" | "Coaches" | "Community Clubs" | "People";
 
 export interface DiscoverFilterState {
   category: DiscoverCategory;

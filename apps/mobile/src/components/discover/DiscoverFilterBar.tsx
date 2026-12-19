@@ -18,6 +18,7 @@ const CATEGORIES: DiscoverCategory[] = [
   "Sports Facilities",
   "Coaches",
   "Community Clubs",
+  "People",
 ];
 
 export function DiscoverFilterBar({

@@ -35,6 +35,7 @@ function renderActivity(handlers: Partial<React.ComponentProps<typeof ActivityVi
   return render(
     <SafeAreaProvider initialMetrics={METRICS}>
       <ActivityView
+        visible
         onBack={jest.fn()}
         onOpenPost={jest.fn()}
         onOpenPerson={jest.fn()}

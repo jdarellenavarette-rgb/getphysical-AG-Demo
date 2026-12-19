@@ -3963,6 +3963,17 @@ export type Database = {
         Args: { p_accept: boolean; p_invite_id: string }
         Returns: string
       }
+      search_people: {
+        Args: { p_query: string }
+        Returns: {
+          avatar_url: string | null
+          follow_status: string
+          id: string
+          is_private: boolean
+          name: string
+          username: string | null
+        }[]
+      }
       set_problem_report_status: {
         Args: {
           p_id: number

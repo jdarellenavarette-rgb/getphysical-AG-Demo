@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
+import { Modal, View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, Bell } from "lucide-react-native";
 import { FlashList } from "@shopify/flash-list";
@@ -10,6 +10,7 @@ import { useActivityStore } from "../../store/activityStore";
 import { ActivityItem } from "./ActivityItem";
 
 interface ActivityViewProps {
+  visible: boolean;
   onBack: () => void;
   /** An entry about a post opens its comments. */
   onOpenPost: (postId: string) => void;
@@ -19,7 +20,7 @@ interface ActivityViewProps {
 }
 
 /** Likes, comments, followers, follow requests and coach invitations, newest first. */
-export function ActivityView({ onBack, onOpenPost, onOpenPerson, onOpenCoaches }: ActivityViewProps) {
+export function ActivityView({ visible, onBack, onOpenPost, onOpenPerson, onOpenCoaches }: ActivityViewProps) {
   const insets = useSafeAreaInsets();
   const edgeBack = useEdgeSwipeBack(() => onBack());
   const { colors } = useThemeStore();
@@ -27,8 +28,8 @@ export function ActivityView({ onBack, onOpenPost, onOpenPerson, onOpenCoaches }
 
   // Opening the list loads it and counts everything in it as seen.
   useEffect(() => {
-    void refresh().then(() => useActivityStore.getState().markSeen());
-  }, [refresh]);
+    if (visible) void refresh().then(() => useActivityStore.getState().markSeen());
+  }, [visible, refresh]);
 
   const open = (row: ActivityRow) => {
     if (row.kind === "COACH_INVITE") onOpenCoaches();
@@ -37,72 +38,74 @@ export function ActivityView({ onBack, onOpenPost, onOpenPerson, onOpenCoaches }
   };
 
   return (
-    <View {...edgeBack} style={[styles.container, { backgroundColor: colors.bgScreen }]}>
-      <View
-        style={[
-          styles.header,
-          {
-            paddingTop: insets.top + 6,
-            height: insets.top + 54,
-            backgroundColor: colors.bgHeader,
-            borderBottomColor: colors.borderColor,
-          },
-        ]}
-      >
-        <TouchableOpacity
-          onPress={onBack}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-          style={styles.backBtn}
-          accessibilityRole="button"
-          accessibilityLabel="Close activity"
+    <Modal visible={visible} animationType="slide" onRequestClose={onBack}>
+      <View {...edgeBack} style={[styles.container, { backgroundColor: colors.bgScreen }]}>
+        <View
+          style={[
+            styles.header,
+            {
+              paddingTop: insets.top + 6,
+              height: insets.top + 54,
+              backgroundColor: colors.bgHeader,
+              borderBottomColor: colors.borderColor,
+            },
+          ]}
         >
-          <ArrowLeft size={22} color={colors.textPrimary} />
-        </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Activity</Text>
-        <View style={styles.backBtn} />
-      </View>
-
-      {items.length > 0 ? (
-        <FlashList
-          data={items}
-          keyExtractor={(row) => row.id}
-          onRefresh={() => void refresh()}
-          refreshing={false}
-          renderItem={({ item }) => (
-            <ActivityItem
-              row={item}
-              onOpen={open}
-              onOpenPerson={(row) => onOpenPerson(row.actor_id, row.actor_name, row.actor_avatar)}
-              onAnswer={answerRequest}
-            />
-          )}
-        />
-      ) : sync === "loading" || sync === "idle" ? (
-        <View style={styles.emptyState}>
-          <ActivityIndicator color={colors.textMuted} />
-        </View>
-      ) : sync === "error" ? (
-        <View style={styles.emptyState}>
-          <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>Activity didn&apos;t load</Text>
-          <Text style={[styles.emptyBody, { color: colors.textMuted }]}>{error}</Text>
           <TouchableOpacity
-            onPress={() => void refresh()}
-            style={[styles.retry, { backgroundColor: colors.accent }]}
+            onPress={onBack}
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            style={styles.backBtn}
             accessibilityRole="button"
+            accessibilityLabel="Close activity"
           >
-            <Text style={styles.retryText}>Retry</Text>
+            <ArrowLeft size={22} color={colors.textPrimary} />
           </TouchableOpacity>
+          <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Activity</Text>
+          <View style={styles.backBtn} />
         </View>
-      ) : (
-        <View style={styles.emptyState}>
-          <Bell size={36} color={colors.textMuted} />
-          <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No activity yet</Text>
-          <Text style={[styles.emptyBody, { color: colors.textMuted }]}>
-            Likes, comments, new followers and coach invitations show up here.
-          </Text>
-        </View>
-      )}
-    </View>
+
+        {items.length > 0 ? (
+          <FlashList
+            data={items}
+            keyExtractor={(row) => row.id}
+            onRefresh={() => void refresh()}
+            refreshing={false}
+            renderItem={({ item }) => (
+              <ActivityItem
+                row={item}
+                onOpen={open}
+                onOpenPerson={(row) => onOpenPerson(row.actor_id, row.actor_name, row.actor_avatar)}
+                onAnswer={answerRequest}
+              />
+            )}
+          />
+        ) : sync === "loading" || sync === "idle" ? (
+          <View style={styles.emptyState}>
+            <ActivityIndicator color={colors.textMuted} />
+          </View>
+        ) : sync === "error" ? (
+          <View style={styles.emptyState}>
+            <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>Activity didn&apos;t load</Text>
+            <Text style={[styles.emptyBody, { color: colors.textMuted }]}>{error}</Text>
+            <TouchableOpacity
+              onPress={() => void refresh()}
+              style={[styles.retry, { backgroundColor: colors.accent }]}
+              accessibilityRole="button"
+            >
+              <Text style={styles.retryText}>Retry</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <View style={styles.emptyState}>
+            <Bell size={36} color={colors.textMuted} />
+            <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No activity yet</Text>
+            <Text style={[styles.emptyBody, { color: colors.textMuted }]}>
+              Likes, comments, new followers and coach invitations show up here.
+            </Text>
+          </View>
+        )}
+      </View>
+    </Modal>
   );
 }
 

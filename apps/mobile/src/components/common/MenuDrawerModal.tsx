@@ -50,7 +50,7 @@ export function MenuDrawerModal({
         >
           {/* TOP DRAWER HEADER */}
           <View style={[styles.header, { borderBottomColor: colors.borderColor }]}>
-            <Text style={[styles.headerTitle, { color: colors.textMuted }]}>MENU</Text>
+            <Text style={[styles.headerTitle, { color: colors.textMuted }]}>Menu</Text>
             <TouchableOpacity
               onPress={onClose}
               style={styles.closeBtn}
@@ -178,7 +178,7 @@ export function MenuDrawerModal({
             {/* 3. QA state tools: development builds only */}
             {__DEV__ && (
               <>
-                <Text style={[styles.sectionHeader, { color: colors.textMuted }]}>DEVELOPER TOOLS</Text>
+                <Text style={[styles.sectionHeader, { color: colors.textMuted }]}>Developer tools</Text>
 
                 <TouchableOpacity
                   onPress={() => {
@@ -187,7 +187,7 @@ export function MenuDrawerModal({
                   }}
                   style={[styles.toolBtn, { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor }]}
                 >
-                  <RefreshCw size={16} color="#E11D48" />
+                  <RefreshCw size={16} color="#D0007A" />
                   <View style={styles.toolTextWrap}>
                     <Text style={[styles.toolTitle, { color: colors.textPrimary }]}>Reset to Empty State</Text>
                     <Text style={[styles.toolDesc, { color: colors.textMuted }]}>

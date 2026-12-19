@@ -89,7 +89,7 @@ export function PlayableVideoView({ videoUrl, posterUrl, autoPlay = false, style
 
       {isLoading && (
         <View style={styles.loadingOverlay}>
-          <ActivityIndicator size="small" color="#E11D48" />
+          <ActivityIndicator size="small" color="#D0007A" />
         </View>
       )}
 

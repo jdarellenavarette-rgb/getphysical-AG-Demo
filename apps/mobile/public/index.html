@@ -28,6 +28,26 @@
       body {
         overflow: hidden;
       }
+      /* Archivo, as on the website and in the Business Suite, for headlines. Bundled: nothing is
+         fetched from a third party. */
+      @font-face {
+        font-family: "Archivo";
+        font-style: normal;
+        font-display: swap;
+        font-weight: 100 900;
+        font-stretch: 62% 125%;
+        src: url("/fonts/archivo-latin-standard-normal.woff2") format("woff2-variations");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2212;
+      }
+      @font-face {
+        font-family: "Archivo";
+        font-style: normal;
+        font-display: swap;
+        font-weight: 100 900;
+        font-stretch: 62% 125%;
+        src: url("/fonts/archivo-latin-ext-standard-normal.woff2") format("woff2-variations");
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0;
+      }
       /* The app fills the window and lays itself out for a phone, a tablet or a computer. */
       #root {
         display: flex;

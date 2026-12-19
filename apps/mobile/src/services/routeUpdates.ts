@@ -58,7 +58,7 @@ export async function startRouteUpdates(onLocations: Sink): Promise<RouteUpdates
       foregroundService: {
         notificationTitle: "Recording your activity",
         notificationBody: "GetPhysical is mapping your route.",
-        notificationColor: "#E11D48",
+        notificationColor: "#D0007A",
       },
     });
     return {

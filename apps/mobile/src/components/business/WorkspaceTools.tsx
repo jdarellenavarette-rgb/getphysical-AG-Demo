@@ -31,7 +31,7 @@ export function GymDeskTools() {
         </Text>
         <TouchableOpacity
           onPress={() => setScanning(true)}
-          style={[styles.primary, { backgroundColor: colors.accent }]}
+          style={[styles.primary, { backgroundColor: colors.accentSolid }]}
           accessibilityRole="button"
         >
           <QrCode size={16} color="#FFFFFF" />
@@ -57,7 +57,7 @@ export function ClubTodayList({ workplace }: { workplace: Workplace }) {
           aside={booking.price_php !== null ? formatPhp(booking.price_php) : undefined}
         />
       )}
-      header={<ListHeading>TODAY'S BOOKINGS</ListHeading>}
+      header={<ListHeading>Today's bookings</ListHeading>}
       empty={{
         icon: CalendarDays,
         title: "No bookings today",
@@ -88,7 +88,7 @@ export function CoachClientsList() {
           aside={client.status === "ACTIVE" ? `${client.workouts_7d ?? 0} this week` : undefined}
         />
       )}
-      header={<ListHeading>CLIENTS</ListHeading>}
+      header={<ListHeading>Clients</ListHeading>}
       empty={{
         icon: Users,
         title: "No clients yet",
@@ -113,7 +113,7 @@ export function OrganizerEventsList({ workplace }: { workplace: Workplace }) {
           aside={`${event.registered}${event.capacity !== null ? `/${event.capacity}` : ""} signed up`}
         />
       )}
-      header={<ListHeading>UPCOMING EVENTS</ListHeading>}
+      header={<ListHeading>Upcoming events</ListHeading>}
       empty={{ icon: CalendarDays, title: "No upcoming events", body: "Create an event in Organizer Pro on the web." }}
     />
   );
@@ -121,9 +121,9 @@ export function OrganizerEventsList({ workplace }: { workplace: Workplace }) {
 
 const styles = StyleSheet.create({
   pad: { padding: 16 },
-  heading: { fontSize: 10, fontWeight: "800", letterSpacing: 0.8, marginBottom: 10 },
+  heading: { fontSize: 10, fontWeight: "700", marginBottom: 10 },
   card: { borderRadius: 14, padding: 14, borderWidth: 1 },
-  cardTitle: { fontSize: 14, fontWeight: "800" },
+  cardTitle: { fontSize: 14, fontWeight: "700" },
   cardBody: { fontSize: 12, marginTop: 4, lineHeight: 17 },
   primary: {
     marginTop: 12,
@@ -134,5 +134,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
-  primaryText: { color: "#FFFFFF", fontWeight: "800" },
+  primaryText: { color: "#FFFFFF", fontWeight: "700" },
 });

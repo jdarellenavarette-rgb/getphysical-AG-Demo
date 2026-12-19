@@ -48,7 +48,9 @@ export function ContactSuggestionCard({
       disabled={busy !== null}
       style={[
         styles.btn,
-        isMe ? { backgroundColor: colors.accent, borderColor: colors.accent } : { borderColor: colors.borderColor },
+        isMe
+          ? { backgroundColor: colors.accentSolid, borderColor: colors.accent }
+          : { borderColor: colors.borderColor },
         busy !== null && styles.dim,
       ]}
       accessibilityRole="button"
@@ -65,7 +67,7 @@ export function ContactSuggestionCard({
   return (
     <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.accent }]}>
       <View style={styles.head}>
-        <HelpCircle size={18} color={colors.accent} />
+        <HelpCircle size={18} color={colors.textSecondary} />
         <Text style={[styles.title, { color: colors.textPrimary }]}>Is this you?</Text>
       </View>
       <Text style={[styles.body, { color: colors.textSecondary }]}>
@@ -90,11 +92,11 @@ export function ContactSuggestionCard({
 const styles = StyleSheet.create({
   card: { borderRadius: 16, borderWidth: 1.5, padding: 14, marginBottom: 12 },
   head: { flexDirection: "row", alignItems: "center", gap: 8 },
-  title: { fontSize: 15, fontWeight: "800" },
+  title: { fontSize: 15, fontWeight: "700" },
   body: { fontSize: 13, lineHeight: 19, marginTop: 6 },
   actions: { flexDirection: "row", gap: 10, marginTop: 12 },
   btn: { flex: 1, minHeight: 44, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  btnText: { fontSize: 13, fontWeight: "800" },
+  btnText: { fontSize: 13, fontWeight: "700" },
   dim: { opacity: 0.6 },
   error: { color: "#F87171", fontSize: 12, lineHeight: 17, marginTop: 8 },
 });

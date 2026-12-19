@@ -87,7 +87,7 @@ export function JourneyView() {
       <View
         style={[styles.heroCard, { backgroundColor: colors.bgCard, borderColor: colors.borderLight, borderWidth: 1 }]}
       >
-        <Text style={[styles.heroEyebrow, { color: colors.textMuted }]}>LAST 7 DAYS</Text>
+        <Text style={[styles.heroEyebrow, { color: colors.textMuted }]}>Last 7 days</Text>
         <View style={styles.calHeroBlock}>
           <Text style={[styles.calValue, { color: colors.textPrimary }]}>{weekBurned.toLocaleString()}</Text>
           <Text style={[styles.calUnit, { color: colors.textSecondary }]}> kcal burned</Text>
@@ -117,7 +117,7 @@ export function JourneyView() {
                   style={[
                     styles.barDayText,
                     { color: day.isToday ? colors.accent : colors.textMuted },
-                    day.isToday && { fontWeight: "800" },
+                    day.isToday && { fontWeight: "700" },
                   ]}
                 >
                   {day.label}
@@ -129,7 +129,7 @@ export function JourneyView() {
       </View>
 
       <View style={styles.sectionHeaderRow}>
-        <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>HISTORY</Text>
+        <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>History</Text>
         {memories.length > 4 && (
           <TouchableOpacity
             onPress={() => setShowAllActivities(!showAllActivities)}

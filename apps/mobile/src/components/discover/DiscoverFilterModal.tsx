@@ -77,7 +77,7 @@ export function DiscoverFilterModal({
           {/* HEADER */}
           <View style={[styles.header, { borderBottomColor: colors.borderColor }]}>
             <View style={styles.headerLeft}>
-              <SlidersHorizontal size={18} color="#E11D48" />
+              <SlidersHorizontal size={18} color="#D0007A" />
               <Text style={[styles.title, { color: colors.textPrimary }]}>Filters</Text>
             </View>
             <TouchableOpacity onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
@@ -87,7 +87,7 @@ export function DiscoverFilterModal({
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
             {/* 1. VENUE CATEGORY */}
-            <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>VENUE & ENTITY TYPE</Text>
+            <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>Venue & entity type</Text>
             <View style={styles.chipGrid}>
               {CATEGORIES.map((cat) => {
                 const active = draft.category === cat;
@@ -98,8 +98,8 @@ export function DiscoverFilterModal({
                     style={[
                       styles.chip,
                       {
-                        backgroundColor: active ? "#E11D48" : colors.bgCardSecondary,
-                        borderColor: active ? "#E11D48" : colors.borderColor,
+                        backgroundColor: active ? "#D0007A" : colors.bgCardSecondary,
+                        borderColor: active ? "#D0007A" : colors.borderColor,
                       },
                     ]}
                   >
@@ -110,7 +110,7 @@ export function DiscoverFilterModal({
             </View>
 
             {/* 2. SPORT / ACTIVITY */}
-            <Text style={[styles.sectionTitle, { color: colors.textMuted, marginTop: 14 }]}>SPORT & DISCIPLINE</Text>
+            <Text style={[styles.sectionTitle, { color: colors.textMuted, marginTop: 14 }]}>Sport & discipline</Text>
             <View style={styles.chipGrid}>
               {SPORTS_LIST.map((sp) => {
                 const active = draft.sport === sp;
@@ -121,7 +121,7 @@ export function DiscoverFilterModal({
                     style={[
                       styles.chip,
                       {
-                        backgroundColor: active ? colors.accent : colors.bgCardSecondary,
+                        backgroundColor: active ? colors.accentSolid : colors.bgCardSecondary,
                         borderColor: active ? colors.accent : colors.borderColor,
                       },
                     ]}
@@ -133,7 +133,7 @@ export function DiscoverFilterModal({
             </View>
 
             {/* 3. PRICE RANGE */}
-            <Text style={[styles.sectionTitle, { color: colors.textMuted, marginTop: 14 }]}>PASS / COURT PRICE</Text>
+            <Text style={[styles.sectionTitle, { color: colors.textMuted, marginTop: 14 }]}>Pass / court price</Text>
             <View style={styles.chipGrid}>
               {PRICE_TIERS.map((tier) => {
                 const active = draft.priceRange === tier.id;
@@ -144,7 +144,7 @@ export function DiscoverFilterModal({
                     style={[
                       styles.chip,
                       {
-                        backgroundColor: active ? colors.accent : colors.bgCardSecondary,
+                        backgroundColor: active ? colors.accentSolid : colors.bgCardSecondary,
                         borderColor: active ? colors.accent : colors.borderColor,
                       },
                     ]}

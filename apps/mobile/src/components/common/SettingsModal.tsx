@@ -68,7 +68,7 @@ export function SettingsModal({
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
           {/* THEME & APPEARANCE */}
           <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-            <Text style={[styles.cardHeader, { marginBottom: 12 }]}>APPEARANCE</Text>
+            <Text style={[styles.cardHeader, { marginBottom: 12 }]}>Appearance</Text>
             <View
               style={[styles.themeToggleRow, { backgroundColor: colors.bgInput }]}
               accessibilityRole="radiogroup"
@@ -83,7 +83,7 @@ export function SettingsModal({
                       haptics.tap();
                       setPreference(value);
                     }}
-                    style={[styles.themeOptionBtn, selected && { backgroundColor: colors.accent }]}
+                    style={[styles.themeOptionBtn, selected && { backgroundColor: colors.accentSolid }]}
                     accessibilityRole="radio"
                     accessibilityState={{ selected }}
                   >
@@ -97,7 +97,7 @@ export function SettingsModal({
 
           {/* ATHLETE PROFILE */}
           <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-            <Text style={styles.cardHeader}>PROFILE</Text>
+            <Text style={styles.cardHeader}>Profile</Text>
             <View style={[styles.row, { borderBottomColor: colors.borderLight }]}>
               <Text style={[styles.label, { color: colors.textSecondary }]}>Display Name</Text>
               <Text style={[styles.value, { color: colors.textPrimary }]}>
@@ -157,11 +157,11 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backBtn: { flexDirection: "row", alignItems: "center", minWidth: 44, minHeight: 44 },
-  backBtnText: { fontSize: 13, fontWeight: "700", marginLeft: 4 },
-  headerTitle: { fontSize: 16, fontWeight: "800" },
+  backBtnText: { fontSize: 13, fontWeight: "600", marginLeft: 4 },
+  headerTitle: { fontSize: 16, fontWeight: "700" },
   scrollContent: { padding: 16, paddingBottom: 60, gap: 14 },
   card: { borderRadius: 16, padding: 16, borderWidth: 1 },
-  cardHeader: { color: "#71717A", fontSize: 10, fontWeight: "800", letterSpacing: 0.8 },
+  cardHeader: { color: "#71717A", fontSize: 10, fontWeight: "700" },
   themeToggleRow: {
     flexDirection: "row",
     backgroundColor: "#27272A",
@@ -179,8 +179,8 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 8,
   },
-  themeOptionText: { color: "#A1A1AA", fontSize: 12, fontWeight: "700" },
-  themeOptionTextActive: { color: "#FFFFFF", fontWeight: "800" },
+  themeOptionText: { color: "#A1A1AA", fontSize: 12, fontWeight: "600" },
+  themeOptionTextActive: { color: "#FFFFFF", fontWeight: "700" },
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -189,5 +189,5 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   label: { fontSize: 13 },
-  value: { fontSize: 13, fontWeight: "700" },
+  value: { fontSize: 13, fontWeight: "600" },
 });

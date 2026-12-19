@@ -51,7 +51,7 @@ export function CreateProgramModal({ visible, onClose }: CreateProgramModalProps
             <X size={22} color={colors.textPrimary} />
           </TouchableOpacity>
           <View style={styles.headerTitleWrap}>
-            <Dumbbell size={18} color="#E11D48" />
+            <Dumbbell size={18} color="#D0007A" />
             <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Create Program</Text>
           </View>
           <TouchableOpacity onPress={handleSave} style={styles.saveHeaderBtn}>
@@ -65,7 +65,7 @@ export function CreateProgramModal({ visible, onClose }: CreateProgramModalProps
           contentContainerStyle={styles.scrollInner}
           keyboardShouldPersistTaps="handled"
         >
-          <Text style={[styles.label, { color: colors.textMuted }]}>PROGRAM TITLE</Text>
+          <Text style={[styles.label, { color: colors.textMuted }]}>Program title</Text>
           <TextInput
             style={[
               styles.input,
@@ -76,7 +76,7 @@ export function CreateProgramModal({ visible, onClose }: CreateProgramModalProps
             value={title}
             onChangeText={setTitle}
           />
-          <Text style={[styles.label, { color: colors.textMuted, marginTop: 12 }]}>FOCUS & DESCRIPTION</Text>
+          <Text style={[styles.label, { color: colors.textMuted, marginTop: 12 }]}>Focus & description</Text>
           <TextInput
             style={[
               styles.input,
@@ -93,7 +93,7 @@ export function CreateProgramModal({ visible, onClose }: CreateProgramModalProps
           <View style={styles.daysHeaderRow}>
             <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Training Days ({days.length})</Text>
             <TouchableOpacity onPress={addDay} style={styles.addDayBtn}>
-              <Plus size={14} color="#E11D48" />
+              <Plus size={14} color="#D0007A" />
               <Text style={styles.addDayText}>Add Day</Text>
             </TouchableOpacity>
           </View>
@@ -105,7 +105,7 @@ export function CreateProgramModal({ visible, onClose }: CreateProgramModalProps
             >
               <View style={styles.dayCardHeader}>
                 <View style={styles.dayTitleRow}>
-                  <Calendar size={15} color="#E11D48" />
+                  <Calendar size={15} color="#D0007A" />
                   <TextInput
                     style={[styles.dayNameInput, { color: colors.textPrimary }]}
                     value={day.dayName}

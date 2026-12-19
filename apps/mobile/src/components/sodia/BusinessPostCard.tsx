@@ -75,7 +75,7 @@ export function BusinessPostCard({ post, onOpenBusiness, onOpenEvents }: Busines
 const styles = StyleSheet.create({
   card: { marginHorizontal: 16, borderRadius: 16, borderWidth: 1, padding: 14 },
   header: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44 },
-  name: { fontSize: 14, fontWeight: "800" },
+  name: { fontSize: 14, fontWeight: "700" },
   meta: { fontSize: 11, marginTop: 1 },
   body: { fontSize: 14, lineHeight: 20, marginTop: 10 },
   link: {
@@ -88,5 +88,5 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
   },
-  linkText: { fontSize: 13, fontWeight: "700", flex: 1 },
+  linkText: { fontSize: 13, fontWeight: "600", flex: 1 },
 });

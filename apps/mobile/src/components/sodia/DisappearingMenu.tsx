@@ -65,9 +65,9 @@ const styles = StyleSheet.create({
   button: { marginLeft: "auto", width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "flex-end" },
   sheet: { borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 20, paddingBottom: 32 },
-  title: { fontSize: 16, fontWeight: "800" },
+  title: { fontSize: 16, fontWeight: "700" },
   body: { fontSize: 13, lineHeight: 19, marginTop: 6, marginBottom: 10 },
   option: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 14 },
-  optionText: { fontSize: 15, fontWeight: "700" },
-  error: { color: "#E11D48", fontSize: 12, marginTop: 6 },
+  optionText: { fontSize: 15, fontWeight: "600" },
+  error: { color: "#D0007A", fontSize: 12, marginTop: 6 },
 });

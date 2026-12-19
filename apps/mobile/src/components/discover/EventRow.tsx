@@ -150,7 +150,7 @@ export function EventRow({ event, onSignUp, onCancel, requireAccount }: EventRow
           style={[
             styles.btn,
             styles.btnWide,
-            { backgroundColor: colors.accent, borderColor: colors.accent },
+            { backgroundColor: colors.accentSolid, borderColor: colors.accent },
             (busy || full) && styles.dim,
           ]}
           accessibilityRole="button"
@@ -175,24 +175,24 @@ export function EventRow({ event, onSignUp, onCancel, requireAccount }: EventRow
 
 const styles = StyleSheet.create({
   card: { borderRadius: 16, borderWidth: 1, padding: 14, marginBottom: 12 },
-  title: { fontSize: 16, fontWeight: "800" },
+  title: { fontSize: 16, fontWeight: "700" },
   whenRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 6 },
-  when: { fontSize: 13, fontWeight: "700" },
+  when: { fontSize: 13, fontWeight: "600" },
   meta: { fontSize: 12, lineHeight: 17, marginTop: 4 },
   description: { fontSize: 13, lineHeight: 18, marginTop: 8 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
   chip: { minHeight: 44, justifyContent: "center", paddingHorizontal: 14, borderRadius: 22, borderWidth: 1 },
-  chipText: { fontSize: 13, fontWeight: "700" },
+  chipText: { fontSize: 13, fontWeight: "600" },
   signedUpRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 12 },
-  signedUpText: { fontSize: 13, fontWeight: "800" },
+  signedUpText: { fontSize: 13, fontWeight: "700" },
   actions: { flexDirection: "row", gap: 10, marginTop: 10 },
   btn: { flex: 1, minHeight: 44, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   btnWide: { flex: 0, marginTop: 12 },
   btnDanger: { backgroundColor: "#DC2626", borderColor: "#DC2626" },
-  btnText: { fontSize: 13, fontWeight: "800" },
-  btnTextLight: { color: "#FFFFFF", fontSize: 14, fontWeight: "800" },
+  btnText: { fontSize: 13, fontWeight: "700" },
+  btnTextLight: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
   dim: { opacity: 0.6 },
   linkBtn: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingRight: 16 },
-  linkDanger: { color: "#F87171", fontSize: 13, fontWeight: "800" },
+  linkDanger: { color: "#F87171", fontSize: 13, fontWeight: "700" },
   error: { color: "#F87171", fontSize: 12, lineHeight: 17, marginTop: 8 },
 });

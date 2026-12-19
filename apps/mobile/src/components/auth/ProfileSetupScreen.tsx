@@ -102,7 +102,7 @@ export function ProfileSetupScreen({ onDone }: { onDone: () => void }) {
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-        <Text style={s.brand}>ALMOST THERE</Text>
+        <Text style={s.brand}>Almost there</Text>
         <Text style={s.title}>Set up your profile</Text>
         <Text style={s.subtitle}>
           Your date of birth is private and can't be changed later. You must be 13 or older.

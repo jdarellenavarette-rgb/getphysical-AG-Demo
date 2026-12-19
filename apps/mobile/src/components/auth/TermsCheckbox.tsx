@@ -22,7 +22,7 @@ export function TermsCheckbox({ value, onChange, error }: TermsCheckboxProps) {
           accessibilityState={{ checked: value }}
           accessibilityLabel="I agree to the Terms of Service and Privacy Notice"
         >
-          <Icon size={22} color={value ? "#E11D48" : error ? "#F87171" : "#A1A1AA"} />
+          <Icon size={22} color={value ? "#D0007A" : error ? "#F87171" : "#A1A1AA"} />
         </TouchableOpacity>
         <Text style={styles.text}>
           I agree to the{" "}
@@ -46,6 +46,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 6 },
   box: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center", marginLeft: -11 },
   text: { color: "#D4D4D8", fontSize: 14, lineHeight: 20, flex: 1 },
-  link: { color: "#FFFFFF", fontWeight: "700", textDecorationLine: "underline" },
+  link: { color: "#FFFFFF", fontWeight: "600", textDecorationLine: "underline" },
   error: { color: "#F87171", fontSize: 12, marginTop: 2 },
 });

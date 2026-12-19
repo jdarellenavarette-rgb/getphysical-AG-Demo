@@ -15,6 +15,7 @@ import { EmptyState } from "../common/EmptyState";
 import { haptics } from "../../lib/haptics";
 import type { PassRow } from "sodia-core";
 import { isPassUsable, passVenueName } from "../../lib/passDisplay";
+import { displayFont } from "../../theme/fonts";
 
 interface CardsHubProps {
   onBrowseVenues?: () => void;
@@ -196,11 +197,11 @@ export function CardsHub({ onBrowseVenues }: CardsHubProps) {
 
 const styles = StyleSheet.create({
   scanLink: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 44 },
-  scanLinkText: { fontSize: 14, fontWeight: "700" },
+  scanLinkText: { fontSize: 14, fontWeight: "600" },
   container: { flex: 1 },
   contentContainer: { paddingBottom: 110 },
   userGreetingRow: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 },
-  userName: { fontSize: 24, fontWeight: "900", letterSpacing: -0.5 },
+  userName: { ...displayFont, fontSize: 24, fontWeight: "800", letterSpacing: -0.5 },
   userHandle: { fontSize: 12, marginTop: 2, fontWeight: "600" },
   notice: {
     flexDirection: "row",
@@ -233,8 +234,8 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     borderRadius: 12,
   },
-  actionPillPrimary: { backgroundColor: "#E11D48", borderColor: "#E11D48" },
-  actionPillText: { fontSize: 12, fontWeight: "800" },
+  actionPillPrimary: { backgroundColor: "#D0007A", borderColor: "#D0007A" },
+  actionPillText: { fontSize: 12, fontWeight: "700" },
   historySheet: {
     borderTopLeftRadius: 36,
     borderTopRightRadius: 36,
@@ -244,6 +245,6 @@ const styles = StyleSheet.create({
     minHeight: 320,
   },
   historyHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 14 },
-  historyTitle: { fontSize: 17, fontWeight: "900" },
-  viewAllText: { color: "#E11D48", fontSize: 12, fontWeight: "700" },
+  historyTitle: { fontSize: 17, fontWeight: "800" },
+  viewAllText: { color: "#D0007A", fontSize: 12, fontWeight: "600" },
 });

@@ -38,6 +38,9 @@ interface Item {
   dot?: boolean;
 }
 
+/** Icons that read well filled in, for the section you're on. */
+const FILLED = new Set(["Home", "Profile"]);
+
 /** On a tablet or computer, the app's sections down the left side, as on the big social apps. */
 export function SideNav(props: SideNavProps) {
   const { colors } = useThemeStore();
@@ -70,7 +73,12 @@ export function SideNav(props: SideNavProps) {
       accessibilityState={item.active === undefined ? undefined : { selected: item.active }}
     >
       <View>
-        <item.Icon size={24} color={colors.textPrimary} strokeWidth={item.active ? 2.6 : 1.8} />
+        <item.Icon
+          size={24}
+          color={colors.textPrimary}
+          fill={item.active && FILLED.has(item.label) ? colors.textPrimary : "none"}
+          strokeWidth={item.active ? 2.25 : 1.75}
+        />
         {item.dot ? <View style={[styles.dot, { borderColor: colors.bgHeader }]} /> : null}
       </View>
       {!props.compact && (
@@ -117,12 +125,12 @@ const styles = StyleSheet.create({
   railCompact: { width: 76, alignItems: "center" },
   brand: { height: 52, justifyContent: "center", paddingHorizontal: 12, marginBottom: 12 },
   wordmark: { width: 150, height: 28 },
-  monogram: { fontSize: 22, fontWeight: "900", fontStyle: "italic", letterSpacing: -1 },
+  monogram: { fontSize: 22, fontWeight: "800", fontStyle: "italic", letterSpacing: -1 },
   items: { flex: 1, gap: 4 },
   item: { flexDirection: "row", alignItems: "center", gap: 16, borderRadius: 10, padding: 12 },
   itemCompact: { justifyContent: "center", paddingHorizontal: 12 },
   label: { fontSize: 16, fontWeight: "500" },
-  labelActive: { fontWeight: "800" },
+  labelActive: { fontWeight: "700" },
   dot: {
     position: "absolute",
     top: -2,
@@ -130,7 +138,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: "#E11D48",
+    backgroundColor: "#D0007A",
     borderWidth: 2,
   },
 });

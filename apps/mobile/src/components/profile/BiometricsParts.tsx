@@ -83,9 +83,9 @@ export function TargetSummary(props: {
   ];
   return (
     <View style={[styles.targetHud, { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor }]}>
-      <Text style={[styles.hudTitle, { color: colors.textMuted }]}>RECOMMENDED ATHLETIC TARGET</Text>
+      <Text style={[styles.hudTitle, { color: colors.textMuted }]}>Recommended athletic target</Text>
       <Text style={styles.hudCalories}>
-        {props.calories} <Text style={styles.hudKcal}>KCAL/DAY</Text>
+        {props.calories} <Text style={styles.hudKcal}>kcal/day</Text>
       </Text>
       <View style={styles.macrosSplitRow}>
         {macros.map((m) => (

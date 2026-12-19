@@ -155,7 +155,7 @@ export function ReportProblemModal({ visible, onClose }: { visible: boolean; onC
             <TouchableOpacity
               onPress={() => void submit()}
               disabled={isSubmitting}
-              style={[styles.send, { backgroundColor: colors.accent }, isSubmitting && styles.dim]}
+              style={[styles.send, { backgroundColor: colors.accentSolid }, isSubmitting && styles.dim]}
               accessibilityRole="button"
               accessibilityState={{ disabled: isSubmitting, busy: isSubmitting }}
             >
@@ -183,10 +183,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backBtn: { flexDirection: "row", alignItems: "center", minWidth: 60, minHeight: 44 },
-  backText: { fontSize: 13, fontWeight: "700", marginLeft: 4 },
-  title: { fontSize: 16, fontWeight: "800" },
+  backText: { fontSize: 13, fontWeight: "600", marginLeft: 4 },
+  title: { fontSize: 16, fontWeight: "700" },
   body: { padding: 16 },
-  label: { fontSize: 12, fontWeight: "700", marginTop: 8, marginBottom: 8 },
+  label: { fontSize: 12, fontWeight: "600", marginTop: 8, marginBottom: 8 },
   message: { minHeight: 140, borderWidth: 1, borderRadius: 12, padding: 12, fontSize: 15, textAlignVertical: "top" },
   invalid: { borderColor: "#F87171" },
   row: { flexDirection: "row", justifyContent: "space-between", marginTop: 4, minHeight: 18 },
@@ -202,6 +202,6 @@ const styles = StyleSheet.create({
   hint: { fontSize: 12, marginTop: 4 },
   error: { color: "#F87171", fontSize: 12, lineHeight: 17, flex: 1 },
   send: { minHeight: 50, borderRadius: 14, alignItems: "center", justifyContent: "center", marginTop: 16 },
-  sendText: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" },
+  sendText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
   dim: { opacity: 0.6 },
 });

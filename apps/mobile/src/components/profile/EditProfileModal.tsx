@@ -122,7 +122,7 @@ export function EditProfileModal({ visible, onClose }: { visible: boolean; onClo
           <TouchableOpacity
             onPress={() => void submit()}
             disabled={isSubmitting}
-            style={[styles.save, { backgroundColor: colors.accent }, isSubmitting && styles.dim]}
+            style={[styles.save, { backgroundColor: colors.accentSolid }, isSubmitting && styles.dim]}
             accessibilityRole="button"
             accessibilityState={{ disabled: isSubmitting, busy: isSubmitting }}
           >
@@ -145,15 +145,15 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backBtn: { flexDirection: "row", alignItems: "center", minWidth: 60, minHeight: 44 },
-  backText: { fontSize: 13, fontWeight: "700", marginLeft: 4 },
-  title: { fontSize: 16, fontWeight: "800" },
+  backText: { fontSize: 13, fontWeight: "600", marginLeft: 4 },
+  title: { fontSize: 16, fontWeight: "700" },
   body: { padding: 16 },
-  label: { fontSize: 12, fontWeight: "700", marginTop: 6, marginBottom: 6 },
+  label: { fontSize: 12, fontWeight: "600", marginTop: 6, marginBottom: 6 },
   input: { minHeight: 46, borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, fontSize: 15 },
   multiline: { minHeight: 90, paddingTop: 12, textAlignVertical: "top" },
   invalid: { borderColor: "#F87171" },
   error: { color: "#F87171", fontSize: 12, lineHeight: 17, minHeight: 17, marginTop: 2 },
   save: { minHeight: 50, borderRadius: 14, alignItems: "center", justifyContent: "center", marginTop: 12 },
-  saveText: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" },
+  saveText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
   dim: { opacity: 0.6 },
 });

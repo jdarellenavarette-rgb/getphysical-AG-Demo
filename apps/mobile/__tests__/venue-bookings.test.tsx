@@ -139,11 +139,11 @@ describe("courts", () => {
       p_starts_at: inDays(1, 18),
       p_minutes: 60,
     });
-    expect(await screen.findByText("YOUR BOOKINGS HERE")).toBeTruthy();
+    expect(await screen.findByText("Your bookings here")).toBeTruthy();
 
-    const yours = screen.getByText("YOUR BOOKINGS HERE");
+    const yours = screen.getByText("Your bookings here");
     fireEvent.press(screen.getByLabelText("Cancel this court booking"));
-    await waitForElementToBeRemoved(() => screen.queryByText("YOUR BOOKINGS HERE"));
+    await waitForElementToBeRemoved(() => screen.queryByText("Your bookings here"));
     expect(yours).toBeTruthy();
     expect(backend.rpcCalls.some((call) => call.name === "cancel_court_booking")).toBe(true);
     expect(screen.queryByText("Booked. Pay at the desk when you arrive.")).toBeNull();

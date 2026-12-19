@@ -109,7 +109,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   if (state === "loading" && !isGuest) {
     return (
       <View style={{ flex: 1, backgroundColor: "#09090B", alignItems: "center", justifyContent: "center" }}>
-        <ActivityIndicator color="#E11D48" />
+        <ActivityIndicator color="#D0007A" />
       </View>
     );
   }

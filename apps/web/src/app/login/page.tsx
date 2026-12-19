@@ -29,13 +29,19 @@ export default async function LoginPage({
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
       <section className="relative hidden overflow-hidden bg-zinc-950 text-white lg:block">
-        <div aria-hidden className="absolute -top-40 -right-40 size-[34rem] rounded-full bg-rose-600/30 blur-3xl" />
-        <div aria-hidden className="absolute -bottom-48 -left-32 size-[30rem] rounded-full bg-rose-500/15 blur-3xl" />
+        <div
+          aria-hidden
+          className="absolute -top-40 -right-40 size-[34rem] rounded-full bg-brand-magenta/25 blur-3xl"
+        />
+        <div
+          aria-hidden
+          className="absolute -bottom-48 -left-32 size-[30rem] rounded-full bg-brand-coral/20 blur-3xl"
+        />
         {/* One centred column with a capped width, so the panel reads the same on a laptop and an ultrawide. */}
         <div className="relative mx-auto flex h-full w-full max-w-2xl flex-col justify-between gap-12 px-12 py-12 xl:px-16 xl:py-14 min-[1800px]:max-w-3xl min-[1800px]:py-20 min-[2400px]:max-w-5xl min-[2400px]:py-24">
           <BrandMark size="lg" className="[&_.text-muted-foreground]:text-zinc-300" tagline />
           <div>
-            <p className="text-sm font-semibold tracking-[0.18em] text-rose-300 uppercase min-[1800px]:text-base">
+            <p className="text-sm font-semibold tracking-[0.18em] text-[#ff6fae] uppercase min-[1800px]:text-base">
               For gyms, clubs, coaches and organizers
             </p>
             <h2 className="font-display mt-4 text-5xl leading-[1.02] text-balance xl:text-6xl min-[1800px]:text-7xl min-[2400px]:text-8xl">

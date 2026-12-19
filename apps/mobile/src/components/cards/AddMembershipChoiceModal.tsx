@@ -49,8 +49,8 @@ export function AddMembershipChoiceModal({
               }}
               style={[styles.optionItem, { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor }]}
             >
-              <View style={[styles.iconWrap, { backgroundColor: "rgba(225,29,72,0.12)" }]}>
-                <Compass size={22} color="#E11D48" />
+              <View style={[styles.iconWrap, { backgroundColor: "rgba(208, 0, 122,0.12)" }]}>
+                <Compass size={22} color="#D0007A" />
               </View>
               <View style={styles.optionTextWrap}>
                 <Text style={[styles.optionTitle, { color: colors.textPrimary }]}>Browse in Venues</Text>
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 20,
-    fontWeight: "900",
+    fontWeight: "800",
   },
   subtitle: {
     fontSize: 13,
@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
   },
   optionTitle: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   optionDesc: {
     fontSize: 12,
@@ -167,6 +167,6 @@ const styles = StyleSheet.create({
   securityText: {
     fontSize: 11,
     color: "#10B981",
-    fontWeight: "700",
+    fontWeight: "600",
   },
 });

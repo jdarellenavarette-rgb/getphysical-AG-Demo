@@ -21,7 +21,7 @@ export function DiscoverCarousel({ facilities, selectedId, userCoords, onSelect 
 
   return (
     <View style={styles.carouselSection}>
-      <Text style={[styles.carouselHeaderTitle, { color: colors.textMuted }]}>NEAR YOU</Text>
+      <Text style={[styles.carouselHeaderTitle, { color: colors.textMuted }]}>Near you</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.carouselScroll}>
         {facilities.map((fac) => {
           const occupancy = venueOccupancyLabel(fac);

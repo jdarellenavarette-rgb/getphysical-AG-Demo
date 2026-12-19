@@ -13,6 +13,7 @@ import { NasmBiometricsModal } from "./NasmBiometricsModal";
 import { MyQrModal } from "./MyQrModal";
 import { styles } from "./ProfileHub.styles";
 import { PassesTab, PersonalBestsTab } from "./ProfileTabs";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 
 interface ProfileHubProps {
   onBack?: () => void;
@@ -35,6 +36,8 @@ export function ProfileHub({ onBack, onOpenMessages }: ProfileHubProps) {
   const [isMyQrOpen, setIsMyQrOpen] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
   const [isNasmOpen, setIsNasmOpen] = useState(false);
+  // Beside the sidebar on a tablet or computer, there is no need for a way back to the feed.
+  const wide = useBreakpoint() !== "phone";
   const photoSwipe = useSwipeDownAnywhere(() => setSelectedPhoto(null));
 
   const fullName = `${profile.first_name ?? ""} ${profile.last_name ?? ""}`.trim() || "Guest";
@@ -62,7 +65,7 @@ export function ProfileHub({ onBack, onOpenMessages }: ProfileHubProps) {
     >
       <View style={[styles.coverContainer, { backgroundColor: colors.bgCardSecondary }]}>
         {profile.cover_url ? <Image source={{ uri: profile.cover_url }} style={styles.coverPhoto} /> : null}
-        {onBack && (
+        {onBack && !wide && (
           <TouchableOpacity
             onPress={onBack}
             style={styles.backButtonPill}
@@ -126,7 +129,7 @@ export function ProfileHub({ onBack, onOpenMessages }: ProfileHubProps) {
           accessibilityRole="button"
         >
           <View style={styles.nasmBannerLeft}>
-            <Activity size={15} color="#E11D48" />
+            <Activity size={16} color={colors.textPrimary} />
             <View>
               <Text style={[styles.nasmBannerTitle, { color: colors.textPrimary }]}>
                 {hasSetBiometrics
@@ -140,7 +143,7 @@ export function ProfileHub({ onBack, onOpenMessages }: ProfileHubProps) {
               </Text>
             </View>
           </View>
-          <ChevronRight size={15} color="#E11D48" />
+          <ChevronRight size={16} color={colors.textMuted} />
         </TouchableOpacity>
 
         <View style={[styles.tabsHeader, { borderBottomColor: colors.borderColor }]}>
@@ -159,7 +162,7 @@ export function ProfileHub({ onBack, onOpenMessages }: ProfileHubProps) {
               accessibilityLabel={label}
               accessibilityState={{ selected: activeTab === id }}
             >
-              <Icon size={16} color={activeTab === id ? "#E11D48" : "#71717A"} />
+              <Icon size={16} color={activeTab === id ? colors.textPrimary : "#71717A"} />
             </TouchableOpacity>
           ))}
         </View>

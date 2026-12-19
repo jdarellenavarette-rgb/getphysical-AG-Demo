@@ -32,7 +32,7 @@ it("shows a guest an empty app: no sample venues, empty wallet, sign-in prompts"
 
   // Settings → My venues asks a guest to sign in.
   fireEvent.press(screen.getByLabelText("Settings"));
-  expect(await screen.findByText("MEMBERSHIP")).toBeTruthy();
+  expect(await screen.findByText("Membership")).toBeTruthy();
   expect(screen.queryByText("Give this to the front desk to be added as a member.")).toBeNull();
   fireEvent.press(screen.getByText("My venues"));
   expect(await screen.findByText("Sign in to see your venues")).toBeTruthy();

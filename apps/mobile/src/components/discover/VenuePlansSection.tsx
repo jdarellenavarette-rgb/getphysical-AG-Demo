@@ -27,7 +27,7 @@ export function VenuePlansSection({ plans, selectedId, onSelect, onRetry }: Venu
 
   return (
     <View style={styles.section}>
-      <Text style={[styles.header, { color: colors.textMuted }]}>{payAtDesk ? "PLANS" : "CHOOSE A PLAN"}</Text>
+      <Text style={[styles.header, { color: colors.textMuted }]}>{payAtDesk ? "Plans" : "Choose a plan"}</Text>
 
       {plans.status === "loading" ? (
         <View accessibilityLabel="Loading plans" style={styles.list}>
@@ -97,7 +97,7 @@ export function VenuePlansSection({ plans, selectedId, onSelect, onRetry }: Venu
 
 const styles = StyleSheet.create({
   section: { marginBottom: 14 },
-  header: { fontSize: 10, fontWeight: "800", letterSpacing: 0.8, marginBottom: 10 },
+  header: { fontSize: 10, fontWeight: "700", marginBottom: 10 },
   list: { gap: 10 },
   card: {
     flexDirection: "row",
@@ -107,17 +107,17 @@ const styles = StyleSheet.create({
     padding: 14,
     borderWidth: 1.5,
   },
-  cardSelected: { borderColor: "#E11D48", backgroundColor: "rgba(225,29,72,0.06)" },
+  cardSelected: { borderColor: "#D0007A", backgroundColor: "rgba(208, 0, 122,0.06)" },
   skeleton: { height: 68, opacity: 0.6 },
-  title: { fontSize: 13, fontWeight: "800" },
+  title: { fontSize: 13, fontWeight: "700" },
   subtitle: { fontSize: 11, marginTop: 3 },
   priceCol: { alignItems: "flex-end", gap: 6, marginLeft: 12 },
-  price: { fontSize: 15, fontWeight: "800" },
+  price: { fontSize: 15, fontWeight: "700" },
   radio: { width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
-  radioSelected: { borderColor: "#E11D48", backgroundColor: "#E11D48" },
+  radioSelected: { borderColor: "#D0007A", backgroundColor: "#D0007A" },
   deskNote: { fontSize: 12, lineHeight: 17 },
   messageBox: { alignItems: "center", gap: 8, borderRadius: 14, borderWidth: 1, padding: 18 },
   messageText: { fontSize: 13, lineHeight: 18, textAlign: "center" },
   retryBtn: { minHeight: 44, justifyContent: "center", paddingHorizontal: 20 },
-  retryText: { color: "#E11D48", fontSize: 13, fontWeight: "800" },
+  retryText: { color: "#D0007A", fontSize: 13, fontWeight: "700" },
 });

@@ -14,10 +14,10 @@ export function PostMediaAttachmentBar({ onTakePhoto, onRecordVideo, onPickLibra
 
   return (
     <View style={[styles.attachmentBar, { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor }]}>
-      <Text style={[styles.attachTitle, { color: colors.textMuted }]}>ATTACH MULTIMEDIA:</Text>
+      <Text style={[styles.attachTitle, { color: colors.textMuted }]}>Attach multimedia:</Text>
       <View style={styles.attachBtnRow}>
         <TouchableOpacity onPress={onTakePhoto} style={styles.attachBtn}>
-          <Camera size={18} color="#E11D48" />
+          <Camera size={18} color="#D0007A" />
           <Text style={[styles.attachBtnText, { color: colors.textPrimary }]}>Take Photo</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={onRecordVideo} style={styles.attachBtn}>
@@ -35,7 +35,7 @@ export function PostMediaAttachmentBar({ onTakePhoto, onRecordVideo, onPickLibra
 
 const styles = StyleSheet.create({
   attachmentBar: { borderRadius: 14, padding: 12, borderWidth: 1, marginVertical: 8 },
-  attachTitle: { fontSize: 10, fontWeight: "800", letterSpacing: 0.6, marginBottom: 8 },
+  attachTitle: { fontSize: 10, fontWeight: "700", marginBottom: 8 },
   attachBtnRow: { flexDirection: "row", justifyContent: "space-around" },
   attachBtn: {
     flexDirection: "row",
@@ -45,5 +45,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 8,
   },
-  attachBtnText: { fontSize: 12, fontWeight: "700" },
+  attachBtnText: { fontSize: 12, fontWeight: "600" },
 });

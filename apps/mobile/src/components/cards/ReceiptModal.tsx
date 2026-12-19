@@ -45,7 +45,7 @@ export function ReceiptModal({ visible, pass, onClose }: ReceiptModalProps) {
               <ArrowLeft size={18} color={colors.textPrimary} />
               <Text style={[styles.backBtnText, { color: colors.textPrimary }]}>Back</Text>
             </TouchableOpacity>
-            <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>RECEIPT</Text>
+            <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Receipt</Text>
             <View style={{ width: 40 }} />
           </View>
 
@@ -53,7 +53,7 @@ export function ReceiptModal({ visible, pass, onClose }: ReceiptModalProps) {
             {/* SUCCESS BANNER */}
             <View style={styles.successBanner}>
               <CheckCircle2 size={36} color="#10B981" />
-              <Text style={[styles.bannerTitle, { color: colors.textPrimary }]}>PASS ISSUED</Text>
+              <Text style={[styles.bannerTitle, { color: colors.textPrimary }]}>Pass issued</Text>
               <Text style={[styles.bannerSub, { color: colors.textMuted }]}>
                 {isGift ? `${venue} gave you this pass. Nothing was charged.` : "Thank you for your purchase."}
               </Text>
@@ -147,31 +147,31 @@ const styles = StyleSheet.create({
     minWidth: 60,
     justifyContent: "center",
   },
-  backBtnText: { fontSize: 13, fontWeight: "700" },
-  headerTitle: { fontSize: 12, fontWeight: "900", letterSpacing: 1 },
+  backBtnText: { fontSize: 13, fontWeight: "600" },
+  headerTitle: { fontSize: 12, fontWeight: "800" },
   content: { padding: 18 },
   successBanner: { alignItems: "center", marginBottom: 18 },
-  bannerTitle: { fontSize: 16, fontWeight: "800", marginTop: 8 },
+  bannerTitle: { fontSize: 16, fontWeight: "700", marginTop: 8 },
   bannerSub: { fontSize: 11, marginTop: 2 },
   receiptBox: { borderRadius: 14, padding: 16, borderWidth: 1 },
   row: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 6 },
   label: { fontSize: 12 },
   value: { fontSize: 12, fontWeight: "600" },
-  valueBold: { fontSize: 13, fontWeight: "800" },
-  monoValue: { color: "#10B981", fontSize: 11, fontWeight: "700" },
+  valueBold: { fontSize: 13, fontWeight: "700" },
+  monoValue: { color: "#10B981", fontSize: 11, fontWeight: "600" },
   divider: { height: 1, marginVertical: 8 },
   totalRow: { paddingTop: 6 },
-  totalLabel: { fontSize: 14, fontWeight: "800" },
-  totalValue: { fontSize: 18, fontWeight: "900" },
+  totalLabel: { fontSize: 14, fontWeight: "700" },
+  totalValue: { fontSize: 18, fontWeight: "800" },
   securityRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginVertical: 14 },
   securityText: { color: "#10B981", fontSize: 11, fontWeight: "600" },
   closeFullBtn: {
-    backgroundColor: "#E11D48",
+    backgroundColor: "#D0007A",
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: "center",
     marginTop: 4,
     marginBottom: 20,
   },
-  closeFullText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
+  closeFullText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
 });

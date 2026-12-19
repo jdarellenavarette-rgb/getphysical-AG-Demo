@@ -60,7 +60,9 @@ export function ClassRow({ session, mine, onBook, onCancel, requireAccount }: Cl
           disabled={busy}
           style={[
             styles.btn,
-            mine ? { borderColor: colors.borderColor } : { backgroundColor: colors.accent, borderColor: colors.accent },
+            mine
+              ? { borderColor: colors.borderColor }
+              : { backgroundColor: colors.accentSolid, borderColor: colors.accent },
             busy && styles.dim,
           ]}
           accessibilityRole="button"
@@ -100,8 +102,8 @@ export function ClassRow({ session, mine, onBook, onCancel, requireAccount }: Cl
 const styles = StyleSheet.create({
   card: { borderRadius: 14, borderWidth: 1, padding: 12 },
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
-  title: { fontSize: 14, fontWeight: "800" },
-  when: { fontSize: 12, fontWeight: "700", marginTop: 3 },
+  title: { fontSize: 14, fontWeight: "700" },
+  when: { fontSize: 12, fontWeight: "600", marginTop: 3 },
   meta: { fontSize: 11, lineHeight: 16, marginTop: 3 },
   btn: {
     minHeight: 44,
@@ -112,9 +114,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  btnText: { fontSize: 13, fontWeight: "800" },
+  btnText: { fontSize: 13, fontWeight: "700" },
   dim: { opacity: 0.6 },
   mineRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 },
-  mineText: { fontSize: 12, fontWeight: "700", flex: 1 },
+  mineText: { fontSize: 12, fontWeight: "600", flex: 1 },
   error: { color: "#F87171", fontSize: 12, lineHeight: 17, marginTop: 8 },
 });

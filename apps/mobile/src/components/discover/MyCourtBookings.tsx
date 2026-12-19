@@ -30,7 +30,7 @@ export function MyCourtBookings({ bookings, courtNames, onCancel }: MyCourtBooki
 
   return (
     <View style={styles.wrap}>
-      <Text style={[styles.header, { color: colors.textMuted }]}>YOUR BOOKINGS HERE</Text>
+      <Text style={[styles.header, { color: colors.textMuted }]}>Your bookings here</Text>
       {bookings.map((booking) => {
         const started = Date.parse(booking.starts_at) <= Date.now();
         return (
@@ -75,11 +75,11 @@ export function MyCourtBookings({ bookings, courtNames, onCancel }: MyCourtBooki
 
 const styles = StyleSheet.create({
   wrap: { marginTop: 14 },
-  header: { fontSize: 10, fontWeight: "800", letterSpacing: 0.8, marginBottom: 8 },
+  header: { fontSize: 10, fontWeight: "700", marginBottom: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 10, borderTopWidth: 1, paddingVertical: 8 },
-  title: { fontSize: 13, fontWeight: "700" },
+  title: { fontSize: 13, fontWeight: "600" },
   meta: { fontSize: 11, marginTop: 2 },
   cancelBtn: { minHeight: 44, minWidth: 64, alignItems: "center", justifyContent: "center" },
-  cancelText: { color: "#F87171", fontSize: 13, fontWeight: "800" },
+  cancelText: { color: "#F87171", fontSize: 13, fontWeight: "700" },
   error: { color: "#F87171", fontSize: 12, lineHeight: 17, marginTop: 6 },
 });

@@ -48,7 +48,7 @@ export function PersonRow({ person, onOpen }: PersonRowProps) {
         onPress={() => toggleFollow(person.id)}
         style={[
           styles.follow,
-          following ? { backgroundColor: colors.bgCardSecondary } : { backgroundColor: colors.accent },
+          following ? { backgroundColor: colors.bgCardSecondary } : { backgroundColor: colors.accentSolid },
         ]}
         accessibilityRole="button"
         accessibilityLabel={`${label} ${person.name}`}
@@ -63,8 +63,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
   body: { flex: 1 },
   nameLine: { flexDirection: "row", alignItems: "center", gap: 5 },
-  name: { fontSize: 14, fontWeight: "800", flexShrink: 1 },
+  name: { fontSize: 14, fontWeight: "700", flexShrink: 1 },
   username: { fontSize: 12, marginTop: 1 },
   follow: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 8, minWidth: 92, alignItems: "center" },
-  followText: { fontSize: 12, fontWeight: "800" },
+  followText: { fontSize: 12, fontWeight: "700" },
 });

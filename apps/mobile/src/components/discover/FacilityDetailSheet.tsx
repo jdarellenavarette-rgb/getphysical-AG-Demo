@@ -97,7 +97,7 @@ export function FacilityDetailSheet({ facility, visible, onClose, onSelectPass }
 
             {/* AMENITIES */}
             <View style={[styles.amenitiesSection, amenities.length === 0 && { display: "none" }]}>
-              <Text style={[styles.sectionHeader, { color: colors.textMuted }]}>AMENITIES</Text>
+              <Text style={[styles.sectionHeader, { color: colors.textMuted }]}>Amenities</Text>
               <View style={styles.amenitiesRow}>
                 {amenities.map((item) => (
                   <View
@@ -107,7 +107,7 @@ export function FacilityDetailSheet({ facility, visible, onClose, onSelectPass }
                       { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor, borderWidth: 1 },
                     ]}
                   >
-                    <Sparkles size={11} color="#E11D48" />
+                    <Sparkles size={11} color="#D0007A" />
                     <Text style={[styles.amenityText, { color: colors.textPrimary }]}>{item}</Text>
                   </View>
                 ))}
@@ -186,11 +186,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#27272A",
   },
-  registryTagText: { color: "#FAFAFA", fontSize: 10, fontWeight: "800", letterSpacing: 0.5 },
+  registryTagText: { color: "#FAFAFA", fontSize: 10, fontWeight: "700" },
   content: { padding: 18, paddingBottom: 24 },
   titleSection: { marginBottom: 18 },
   nameRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  facName: { fontSize: 20, fontWeight: "900", flex: 1, marginRight: 8 },
+  facName: { fontSize: 20, fontWeight: "800", flex: 1, marginRight: 8 },
   ratingBadge: {
     flexDirection: "row",
     alignItems: "center",
@@ -200,11 +200,11 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 6,
   },
-  ratingText: { color: "#FBBF24", fontSize: 11, fontWeight: "800" },
+  ratingText: { color: "#FBBF24", fontSize: 11, fontWeight: "700" },
   locationRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 6 },
   addressText: { fontSize: 12 },
   amenitiesSection: { marginBottom: 20 },
-  sectionHeader: { fontSize: 10, fontWeight: "800", letterSpacing: 0.8, marginBottom: 10 },
+  sectionHeader: { fontSize: 10, fontWeight: "700", marginBottom: 10 },
   amenitiesRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   amenityChip: {
     flexDirection: "row",
@@ -222,16 +222,16 @@ const styles = StyleSheet.create({
     padding: 16,
     borderTopWidth: 1,
   },
-  footerLabel: { fontSize: 11, fontWeight: "700" },
-  footerPrice: { fontSize: 20, fontWeight: "900" },
+  footerLabel: { fontSize: 11, fontWeight: "600" },
+  footerPrice: { fontSize: 20, fontWeight: "800" },
   checkoutBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "#E11D48",
+    backgroundColor: "#D0007A",
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 12,
   },
-  checkoutBtnText: { color: "#FFFFFF", fontSize: 13, fontWeight: "800" },
+  checkoutBtnText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
 });

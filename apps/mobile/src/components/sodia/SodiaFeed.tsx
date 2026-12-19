@@ -18,6 +18,7 @@ import { useBusinessFeed } from "../../hooks/useBusinessFeed";
 import { styles } from "./SodiaFeed.styles";
 import { usePeopleFeed } from "../../hooks/usePeopleFeed";
 import { ReportSheetHost } from "../safety/ReportSheet";
+import { brandGradient } from "../../theme/brand";
 
 interface SodiaFeedProps {
   onPressFacilityCTA?: (facilityId: string) => void;
@@ -136,11 +137,16 @@ export function SodiaFeed({
               style={[
                 styles.storyRing,
                 { borderColor: colors.borderColor },
-                st.hasStory && styles.storyRingActive,
+                st.hasStory && [styles.storyRingActive, brandGradient],
                 st.isMe && !st.hasStory && { borderColor: colors.borderLight },
               ]}
             >
-              <Avatar uri={st.image} name={st.isMe ? profile.name : st.name} size={58} style={styles.storyAvatar} />
+              <Avatar
+                uri={st.image}
+                name={st.isMe ? profile.name : st.name}
+                size={58}
+                style={[styles.storyAvatar, st.hasStory && { borderWidth: 2, borderColor: colors.bgScreen }]}
+              />
               {st.isMe && (
                 <TouchableOpacity
                   onPress={(e) => {

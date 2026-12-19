@@ -60,7 +60,7 @@ describe("your businesses in Settings", () => {
     backend.tables.facility_staff = [];
     render(wrap(<SettingsBusinessCard enabled onOpenWorkplace={jest.fn()} />));
     await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(screen.queryByText("YOUR BUSINESSES")).toBeNull();
+    expect(screen.queryByText("Your businesses")).toBeNull();
   });
 });
 

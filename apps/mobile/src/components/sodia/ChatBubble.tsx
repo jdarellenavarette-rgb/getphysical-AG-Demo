@@ -22,11 +22,11 @@ export function ChatBubble({ msg, myId, onLongPress, onToggleReaction }: ChatBub
   const { colors } = useThemeStore();
   if (msg.isCrmBroadcast && msg.broadcastData) {
     return (
-      <View style={[styles.broadcastCard, { backgroundColor: colors.bgCard, borderColor: "#E11D48" }]}>
+      <View style={[styles.broadcastCard, { backgroundColor: colors.bgCard, borderColor: "#D0007A" }]}>
         <View style={styles.broadcastHeader}>
           <View style={styles.broadcastTag}>
             <Radio size={10} color="#FFFFFF" />
-            <Text style={styles.broadcastTagText}>OFFICIAL FACILITY BROADCAST</Text>
+            <Text style={styles.broadcastTagText}>Official facility broadcast</Text>
           </View>
           <Text style={[styles.broadcastTime, { color: colors.textMuted }]}>{msg.time}</Text>
         </View>
@@ -35,8 +35,8 @@ export function ChatBubble({ msg, myId, onLongPress, onToggleReaction }: ChatBub
         {msg.broadcastData.promoCode ? (
           <View style={styles.promoCodePill}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-              <Tag size={12} color="#E11D48" />
-              <Text style={styles.promoCodeLabel}>VOUCHER CREDIT CODE:</Text>
+              <Tag size={12} color="#D0007A" />
+              <Text style={styles.promoCodeLabel}>Voucher credit code:</Text>
             </View>
             <Text style={styles.promoCodeVal}>{msg.broadcastData.promoCode}</Text>
           </View>
@@ -71,7 +71,7 @@ export function ChatBubble({ msg, myId, onLongPress, onToggleReaction }: ChatBub
       accessibilityHint="Long press to react, edit or delete"
       style={[
         isOutgoing ? styles.outgoingBubble : styles.incomingBubble,
-        { backgroundColor: isOutgoing ? colors.accent : colors.bgCard },
+        { backgroundColor: isOutgoing ? colors.accentSolid : colors.bgCard },
         !isOutgoing && { borderColor: colors.borderColor, borderWidth: 1 },
       ]}
     >

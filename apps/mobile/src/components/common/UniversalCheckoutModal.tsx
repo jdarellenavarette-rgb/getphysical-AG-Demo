@@ -51,7 +51,7 @@ export function UniversalCheckoutModal({ item, visible, onClose, onConfirm, erro
         >
           <SheetGrabber panHandlers={swipe.panHandlers} />
           <View style={styles.sheetHeader}>
-            <Text style={[styles.sheetTitle, { color: colors.textPrimary }]}>CHECKOUT</Text>
+            <Text style={[styles.sheetTitle, { color: colors.textPrimary }]}>Checkout</Text>
             <TouchableOpacity
               onPress={onClose}
               hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
@@ -135,12 +135,12 @@ const styles = StyleSheet.create({
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" },
   checkoutSheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, borderWidth: 1 },
   sheetHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16 },
-  sheetTitle: { fontSize: 13, fontWeight: "800", letterSpacing: 0.8 },
+  sheetTitle: { fontSize: 13, fontWeight: "700" },
   closeBtn: { fontSize: 13, fontWeight: "600" },
   inventoryItem: { borderRadius: 12, padding: 14, marginBottom: 16 },
-  invTitle: { fontSize: 15, fontWeight: "700" },
+  invTitle: { fontSize: 15, fontWeight: "600" },
   invSubtitle: { fontSize: 12, marginTop: 2 },
-  invPrice: { color: "#10B981", fontSize: 16, fontWeight: "800", marginTop: 4 },
+  invPrice: { color: "#10B981", fontSize: 16, fontWeight: "700", marginTop: 4 },
   splitRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -151,21 +151,21 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 6,
   },
-  splitText: { color: "#10B981", fontSize: 11, fontWeight: "700" },
+  splitText: { color: "#10B981", fontSize: 11, fontWeight: "600" },
   feeBreakdown: { borderTopWidth: 1, paddingTop: 12, marginBottom: 16 },
   feeRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 6 },
   feeLabel: { fontSize: 12 },
   feeVal: { fontSize: 12, fontWeight: "600" },
   totalRow: { borderTopWidth: 1, paddingTop: 8, marginTop: 4 },
-  totalLabel: { fontSize: 14, fontWeight: "800" },
-  totalVal: { fontSize: 18, fontWeight: "900" },
+  totalLabel: { fontSize: 14, fontWeight: "700" },
+  totalVal: { fontSize: 18, fontWeight: "800" },
   payButton: {
-    backgroundColor: "#E11D48",
+    backgroundColor: "#D0007A",
     borderRadius: 12,
     paddingVertical: 14,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
   },
-  payButtonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
+  payButtonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
 });

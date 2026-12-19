@@ -23,7 +23,7 @@ export function VenueClassesSection({ facilityId, visible }: { facilityId: strin
 
   return (
     <View style={styles.section}>
-      <Text style={[styles.header, { color: colors.textMuted }]}>CLASSES THIS WEEK</Text>
+      <Text style={[styles.header, { color: colors.textMuted }]}>Classes this week</Text>
       {state.status === "loading" ? (
         <View accessibilityLabel="Loading classes" style={styles.list}>
           <View style={[styles.skeleton, { backgroundColor: colors.bgCardSecondary }]} />
@@ -59,11 +59,11 @@ export function VenueClassesSection({ facilityId, visible }: { facilityId: strin
 
 const styles = StyleSheet.create({
   section: { marginBottom: 18 },
-  header: { fontSize: 10, fontWeight: "800", letterSpacing: 0.8, marginBottom: 10 },
+  header: { fontSize: 10, fontWeight: "700", marginBottom: 10 },
   list: { gap: 10 },
   skeleton: { height: 76, borderRadius: 14, opacity: 0.6 },
   messageBox: { alignItems: "center", gap: 8, borderRadius: 14, borderWidth: 1, padding: 18 },
   messageText: { fontSize: 13, lineHeight: 18, textAlign: "center" },
   retryBtn: { minHeight: 44, justifyContent: "center", paddingHorizontal: 20 },
-  retryText: { color: "#E11D48", fontSize: 13, fontWeight: "800" },
+  retryText: { color: "#D0007A", fontSize: 13, fontWeight: "700" },
 });

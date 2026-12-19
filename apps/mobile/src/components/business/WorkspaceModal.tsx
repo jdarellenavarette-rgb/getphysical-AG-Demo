@@ -83,11 +83,11 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backBtn: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44 },
-  backText: { fontSize: 13, fontWeight: "700" },
+  backText: { fontSize: 13, fontWeight: "600" },
   badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  badgeText: { fontSize: 10, fontWeight: "800", letterSpacing: 0.5 },
+  badgeText: { fontSize: 10, fontWeight: "700" },
   titleBlock: { paddingHorizontal: 16, paddingTop: 16 },
-  title: { fontSize: 20, fontWeight: "900" },
+  title: { fontSize: 20, fontWeight: "800" },
   subtitle: { fontSize: 12, marginTop: 4 },
   webLink: {
     flexDirection: "row",
@@ -97,5 +97,5 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     paddingTop: 14,
   },
-  webText: { fontSize: 14, fontWeight: "800" },
+  webText: { fontSize: 14, fontWeight: "700" },
 });

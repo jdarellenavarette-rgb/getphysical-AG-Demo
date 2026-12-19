@@ -57,7 +57,7 @@ export function VenueProfileSection({ facilityId, visible }: { facilityId: strin
             styles.followBtn,
             following
               ? { borderColor: colors.borderColor }
-              : { backgroundColor: colors.accent, borderColor: colors.accent },
+              : { backgroundColor: colors.accentSolid, borderColor: colors.accent },
           ]}
           accessibilityRole="button"
           accessibilityLabel={
@@ -85,7 +85,7 @@ export function VenueProfileSection({ facilityId, visible }: { facilityId: strin
       {profile.about ? <Text style={[styles.about, { color: colors.textPrimary }]}>{profile.about}</Text> : null}
       {posts.length > 0 ? (
         <View style={styles.posts}>
-          <Text style={[styles.header, { color: colors.textMuted }]}>LATEST NEWS</Text>
+          <Text style={[styles.header, { color: colors.textMuted }]}>Latest news</Text>
           {posts.map((post) => (
             <View key={post.id} style={[styles.post, { borderColor: colors.borderColor }]}>
               <Text style={[styles.postBody, { color: colors.textPrimary }]} numberOfLines={4}>
@@ -116,10 +116,10 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
   },
-  followText: { fontSize: 13, fontWeight: "800" },
+  followText: { fontSize: 13, fontWeight: "700" },
   about: { fontSize: 13, lineHeight: 19, marginTop: 12 },
   posts: { marginTop: 14, gap: 8 },
-  header: { fontSize: 10, fontWeight: "800", letterSpacing: 0.8 },
+  header: { fontSize: 10, fontWeight: "700" },
   post: { borderTopWidth: 1, paddingTop: 8 },
   postBody: { fontSize: 13, lineHeight: 19 },
   error: { color: "#F87171", fontSize: 12, lineHeight: 17, marginTop: 6 },

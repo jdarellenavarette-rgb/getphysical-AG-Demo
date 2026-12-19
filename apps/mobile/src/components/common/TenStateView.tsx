@@ -18,7 +18,7 @@ export function TenStateView<T>({ state, onRetry, children }: TenStateViewProps<
     case "loading":
       return (
         <View style={[styles.centerContainer, { backgroundColor: colors.bgScreen }]}>
-          <ActivityIndicator size="large" color="#E11D48" />
+          <ActivityIndicator size="large" color="#D0007A" />
           <Text style={[styles.loadingText, { color: colors.textMuted }]}>Loading…</Text>
         </View>
       );
@@ -122,7 +122,7 @@ export function TenStateView<T>({ state, onRetry, children }: TenStateViewProps<
     case "session_expired":
       return (
         <View style={[styles.centerContainer, { backgroundColor: colors.bgScreen }]}>
-          <ShieldAlert size={44} color="#E11D48" />
+          <ShieldAlert size={44} color="#D0007A" />
           <Text style={[styles.stateTitle, { color: colors.textPrimary }]}>Session Stale</Text>
           <Text style={[styles.stateSubtitle, { color: colors.textSecondary }]}>
             Authenticate with biometrics or PIN to resume.
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
   stateTitle: {
     marginTop: 16,
     fontSize: 18,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   stateSubtitle: {
     marginTop: 8,
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     marginTop: 20,
-    backgroundColor: "#E11D48",
+    backgroundColor: "#D0007A",
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 999,

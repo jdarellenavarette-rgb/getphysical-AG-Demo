@@ -47,8 +47,8 @@ export function ChoiceChips<T extends string | number>({ label, options, selecte
 
 const styles = StyleSheet.create({
   group: { marginBottom: 12 },
-  label: { fontSize: 12, fontWeight: "700", marginBottom: 8 },
+  label: { fontSize: 12, fontWeight: "600", marginBottom: 8 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { minHeight: 40, justifyContent: "center", paddingHorizontal: 12, borderRadius: 20, borderWidth: 1 },
-  chipText: { fontSize: 13, fontWeight: "700" },
+  chipText: { fontSize: 13, fontWeight: "600" },
 });

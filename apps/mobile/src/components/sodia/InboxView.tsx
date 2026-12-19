@@ -97,7 +97,7 @@ export function InboxView({ onBack, onSelectThread }: InboxViewProps) {
           </View>
         )}
         {syncState === "loading" && threads.length === 0 && (
-          <ActivityIndicator style={{ marginTop: 32 }} color="#E11D48" />
+          <ActivityIndicator style={{ marginTop: 32 }} color="#D0007A" />
         )}
         {syncState !== "loading" && syncState !== "error" && filteredThreads.length === 0 && (
           <Text style={[styles.emptyText, { color: colors.textMuted }]}>
@@ -138,7 +138,7 @@ export function InboxView({ onBack, onSelectThread }: InboxViewProps) {
                   style={[
                     styles.lastMessage,
                     { color: colors.textSecondary },
-                    t.unreadCount > 0 && { color: colors.textPrimary, fontWeight: "700" },
+                    t.unreadCount > 0 && { color: colors.textPrimary, fontWeight: "600" },
                   ]}
                 >
                   {t.lastMessage}
@@ -155,8 +155,8 @@ export function InboxView({ onBack, onSelectThread }: InboxViewProps) {
 
 const styles = StyleSheet.create({
   syncNote: { alignItems: "center", gap: 10, paddingVertical: 24 },
-  retryBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, backgroundColor: "#E11D48" },
-  retryText: { color: "#FFFFFF", fontWeight: "800", fontSize: 13 },
+  retryBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, backgroundColor: "#D0007A" },
+  retryText: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
   emptyText: { textAlign: "center", fontSize: 13, lineHeight: 19, paddingVertical: 40, paddingHorizontal: 32 },
   container: { flex: 1 },
   header: {
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backBtn: { minWidth: 44, minHeight: 44, justifyContent: "center", alignItems: "center" },
-  headerTitle: { fontSize: 16, fontWeight: "800" },
+  headerTitle: { fontSize: 16, fontWeight: "700" },
   newMsgBtn: { padding: 4 },
   searchBox: {
     flexDirection: "row",
@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
     width: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: "#E11D48",
+    backgroundColor: "#D0007A",
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1.5,
@@ -203,9 +203,9 @@ const styles = StyleSheet.create({
   noteName: { fontSize: 10, fontWeight: "600", marginTop: 4, textAlign: "center" },
   tabRow: { flexDirection: "row", paddingHorizontal: 16, marginTop: 10, borderBottomWidth: 1, gap: 16 },
   tabPill: { paddingBottom: 10 },
-  tabPillActive: { borderBottomWidth: 2, borderBottomColor: "#E11D48" },
+  tabPillActive: { borderBottomWidth: 2, borderBottomColor: "#D0007A" },
   tabText: { fontSize: 13, fontWeight: "600" },
-  tabTextActive: { fontWeight: "700" },
+  tabTextActive: { fontWeight: "600" },
   threadList: { flex: 1, paddingHorizontal: 16, paddingTop: 4 },
   threadItem: { flexDirection: "row", alignItems: "center", paddingVertical: 12, borderBottomWidth: 1 },
   avatarContainer: { position: "relative" },
@@ -222,17 +222,17 @@ const styles = StyleSheet.create({
   },
   threadMeta: { flex: 1, marginLeft: 12 },
   topMetaRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  threadName: { fontSize: 14, fontWeight: "700", flex: 1 },
+  threadName: { fontSize: 14, fontWeight: "600", flex: 1 },
   badgePill: {
-    backgroundColor: "rgba(225, 29, 72, 0.15)",
+    backgroundColor: "rgba(208, 0, 122, 0.15)",
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
     marginRight: 6,
   },
-  badgePillText: { color: "#E11D48", fontSize: 9, fontWeight: "800" },
+  badgePillText: { color: "#D0007A", fontSize: 9, fontWeight: "700" },
   threadTime: { fontSize: 11 },
   snippetRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 },
   lastMessage: { fontSize: 12, flex: 1 },
-  unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#E11D48", marginLeft: 8 },
+  unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#D0007A", marginLeft: 8 },
 });

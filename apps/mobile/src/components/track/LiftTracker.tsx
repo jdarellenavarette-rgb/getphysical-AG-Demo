@@ -187,7 +187,7 @@ export function LiftTracker() {
         </View>
         <TouchableOpacity
           onPress={() => setIsFinishModalOpen(true)}
-          style={[styles.finishButton, { backgroundColor: colors.accent }]}
+          style={[styles.finishButton, { backgroundColor: colors.accentSolid }]}
           accessibilityRole="button"
         >
           <Text style={styles.finishText}>Finish</Text>

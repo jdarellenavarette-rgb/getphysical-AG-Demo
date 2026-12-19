@@ -66,7 +66,7 @@ export function QrScannerModal({ visible, onClose, title = "Scan QR" }: QrScanne
           />
         ) : (
           <View style={styles.permissionFallback}>
-            <QrCode size={64} color="#E11D48" />
+            <QrCode size={64} color="#D0007A" />
             <Text style={styles.fallbackTitle}>Camera access needed</Text>
             <Text style={styles.fallbackSubtitle}>Allow camera access to scan GetPhysical QR codes.</Text>
             <TouchableOpacity

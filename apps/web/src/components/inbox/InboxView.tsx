@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { ArrowLeft, Megaphone, MessageSquare, Send } from "lucide-react";
+import { ArrowLeft, Megaphone, MessageSquare, PenSquare, Send } from "lucide-react";
 import { sendCrmReply } from "../../app/actions/crm";
 import { initialsOf } from "../../lib/format";
 import type { SuiteMode } from "../../lib/suite-modes";
@@ -11,6 +11,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { EmptyState, Skeleton } from "../ui/states";
 import { BroadcastDialog } from "./BroadcastDialog";
+import { NewMessageDialog } from "./NewMessageDialog";
 import { useFacilityInbox } from "./useFacilityInbox";
 
 type Filter = "ALL" | "WAITING" | "ACTIVE" | "NOT_ACTIVE";
@@ -35,6 +36,7 @@ export function InboxView({ facilityId, facilityName, suiteMode, initialAudience
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("ALL");
   const [broadcastOpen, setBroadcastOpen] = useState(Boolean(initialAudience));
+  const [newMessageOpen, setNewMessageOpen] = useState(false);
   const [replyError, setReplyError] = useState<string | null>(null);
   const [sending, startSending] = useTransition();
   const replyRef = useRef<HTMLInputElement>(null);
@@ -95,9 +97,14 @@ export function InboxView({ facilityId, facilityName, suiteMode, initialAudience
           className={cn("flex min-h-0 flex-col border-border lg:border-r", active && "hidden lg:flex")}
         >
           <div className="grid gap-3 border-b border-border p-4">
-            <Button onClick={() => setBroadcastOpen(true)}>
-              <Megaphone size={16} aria-hidden /> New broadcast
-            </Button>
+            <div className="grid grid-cols-2 gap-2">
+              <Button onClick={() => setNewMessageOpen(true)}>
+                <PenSquare size={16} aria-hidden /> New message
+              </Button>
+              <Button variant="secondary" onClick={() => setBroadcastOpen(true)}>
+                <Megaphone size={16} aria-hidden /> Broadcast
+              </Button>
+            </div>
             <div className="flex gap-2 overflow-x-auto pb-1">
               {FILTERS.map((f) => (
                 <button
@@ -128,7 +135,7 @@ export function InboxView({ facilityId, facilityName, suiteMode, initialAudience
               <EmptyState
                 icon={MessageSquare}
                 title="No conversations yet"
-                description="Send a broadcast to your members to start one. Replies appear here."
+                description="Start one with New message, or send a broadcast to your members. Replies appear here."
               />
             )}
             {(status === "error" || status === "permission_denied" || status === "session_expired") && (
@@ -305,6 +312,18 @@ export function InboxView({ facilityId, facilityName, suiteMode, initialAudience
           )}
         </section>
       </div>
+
+      <NewMessageDialog
+        open={newMessageOpen}
+        onClose={() => setNewMessageOpen(false)}
+        onOpened={(conversationId) => {
+          setFilter("ALL");
+          void reload().then(() => {
+            setSelectedId(conversationId);
+            setTimeout(() => replyRef.current?.focus(), 0);
+          });
+        }}
+      />
 
       <BroadcastDialog
         open={broadcastOpen}

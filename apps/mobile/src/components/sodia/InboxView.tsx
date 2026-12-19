@@ -6,6 +6,7 @@ import { useThemeStore } from "../../theme/theme";
 import { useCrmMessagingStore } from "../../store/crmMessagingStore";
 import { Avatar } from "../common/Avatar";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
+import { NewChatButton } from "./NewChatButton";
 
 export interface DMThread {
   id: string;
@@ -67,7 +68,7 @@ export function InboxView({ onBack, onSelectThread }: InboxViewProps) {
           <ArrowLeft size={22} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Messages</Text>
-        <View style={styles.newMsgBtn} />
+        <NewChatButton onSelectThread={onSelectThread} />
       </View>
 
       {/* SEARCH BOX */}
@@ -168,7 +169,6 @@ const styles = StyleSheet.create({
   },
   backBtn: { minWidth: 44, minHeight: 44, justifyContent: "center", alignItems: "center" },
   headerTitle: { fontSize: 16, fontWeight: "700" },
-  newMsgBtn: { padding: 4 },
   searchBox: {
     flexDirection: "row",
     alignItems: "center",

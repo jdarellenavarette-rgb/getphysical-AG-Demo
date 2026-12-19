@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Image, TouchableOpacity, StyleSheet } from "react-native";
-import { Menu, MessageSquare, Bell, Settings } from "lucide-react-native";
+import { Menu, MessageSquare, Bell, Settings, Search } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { useCrmMessagingStore } from "../../store/crmMessagingStore";
 
@@ -9,6 +9,7 @@ interface HeaderBarProps {
   onOpenSettings?: () => void;
   onOpenActivity?: () => void;
   onOpenInbox?: () => void;
+  onOpenSearch?: () => void;
   onPressLogo?: () => void;
   /** Shows the dot on the bell until the activity screen has been opened. */
   hasUnseenActivity?: boolean;
@@ -19,6 +20,7 @@ export function HeaderBar({
   onOpenSettings,
   onOpenActivity,
   onOpenInbox,
+  onOpenSearch,
   onPressLogo,
   hasUnseenActivity = false,
 }: HeaderBarProps) {
@@ -55,8 +57,18 @@ export function HeaderBar({
         </TouchableOpacity>
       </View>
 
-      {/* QUICK ACTIONS: DM, NOTIFICATIONS, SETTINGS */}
+      {/* QUICK ACTIONS: SEARCH, DM, NOTIFICATIONS, SETTINGS */}
       <View style={styles.rightGroup}>
+        <TouchableOpacity
+          onPress={onOpenSearch}
+          hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}
+          style={styles.iconCircle}
+          accessibilityRole="button"
+          accessibilityLabel="Search"
+        >
+          <Search size={19} color={colors.textPrimary} strokeWidth={2} />
+        </TouchableOpacity>
+
         <TouchableOpacity
           onPress={onOpenInbox}
           hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}

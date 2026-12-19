@@ -8,6 +8,7 @@ import { DiscoverMapCanvas } from "./DiscoverMapCanvas";
 import { DiscoverFilterBar } from "./DiscoverFilterBar";
 import { DiscoverFilterModal } from "./DiscoverFilterModal";
 import { DiscoverListSection } from "./DiscoverListSection";
+import { DiscoverPeopleList } from "./DiscoverPeopleList";
 import { DiscoverCarousel } from "./DiscoverCarousel";
 import { DiscoverLoadState } from "./DiscoverLoadState";
 import { FacilityDetailSheet, type FacilityPassOption } from "./FacilityDetailSheet";
@@ -99,7 +100,11 @@ export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
           <Search size={16} color={colors.textMuted} />
           <TextInput
             style={[styles.searchInput, { color: colors.textPrimary }]}
-            placeholder="Search Gyms, Pilates, Courts, Clubs..."
+            placeholder={
+              filters.category === "People"
+                ? "Search people by name or @username"
+                : "Search Gyms, Pilates, Courts, Clubs..."
+            }
             placeholderTextColor={colors.textMuted}
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -151,8 +156,10 @@ export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
         onSelectSport={(sp) => setFilters((prev) => ({ ...prev, sport: sp }))}
       />
 
-      {/* 3. LOADING / ERROR / NO VENUES, THEN MAP OR LIST */}
-      {status !== "ready" ? (
+      {/* 3. PEOPLE; OR LOADING / ERROR / NO VENUES, THEN MAP OR LIST */}
+      {filters.category === "People" ? (
+        <DiscoverPeopleList query={searchQuery} />
+      ) : status !== "ready" ? (
         <DiscoverLoadState status={status} error={error} onRetry={retry} />
       ) : viewMode === "map" ? (
         <View style={styles.mapViewport}>

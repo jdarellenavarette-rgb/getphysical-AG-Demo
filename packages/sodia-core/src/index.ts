@@ -22,3 +22,4 @@ export * from "./support";
 export * from "./legal";
 export * from "./tracking";
 export * from "./activity";
+export * from "./people";

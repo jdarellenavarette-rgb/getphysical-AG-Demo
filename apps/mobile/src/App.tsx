@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View, StyleSheet, StatusBar, Modal } from "react-native";
+import { View, StyleSheet, StatusBar } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HeaderBar } from "./components/common/HeaderBar";
 import { BottomBar, type MobileTab } from "./components/common/BottomBar";
@@ -24,7 +24,9 @@ import { MyCoachesModal } from "./components/profile/MyCoachesModal";
 import { EventsModal } from "./components/discover/EventsModal";
 import { ReportProblemModal } from "./components/common/ReportProblemModal";
 import { WorkspaceModal } from "./components/business/WorkspaceModal";
-import { AthleteProfileModal, type AthleteProfileData } from "./components/profile/AthleteProfileModal";
+import { usePersonSheet } from "./store/personSheetStore";
+import { AthleteSheet } from "./components/profile/AthleteSheet";
+import { SearchModal } from "./components/common/SearchModal";
 import { athleteProfileFromPost } from "./lib/athleteProfile";
 import { useEcosystemStore } from "./store/ecosystemStore";
 import { useCrmMessagingStore } from "./store/crmMessagingStore";
@@ -33,7 +35,6 @@ import { useThemeStore } from "./theme/theme";
 import type { FacilityRow, Workplace } from "sodia-core";
 import { useCheckoutFlow } from "./hooks/useCheckoutFlow";
 import { useRequireAccount } from "./hooks/useRequireAccount";
-import { showAlert } from "./lib/alerts";
 import { useNotificationTaps } from "./services/pushService";
 import { useActivityFeed } from "./hooks/useActivityFeed";
 
@@ -41,7 +42,7 @@ export default function App() {
   const insets = useSafeAreaInsets();
   const [currentTab, setCurrentTab] = useState<MobileTab>("sodia");
   const [selectedFacilityForModal, setSelectedFacilityForModal] = useState<FacilityRow | null>(null);
-  const [selectedAthlete, setSelectedAthlete] = useState<AthleteProfileData | null>(null);
+  const { athlete: selectedAthlete, show: setSelectedAthlete } = usePersonSheet();
   const [storyOpenId, setStoryOpenId] = useState<string | null>(null);
   const [isStoryCameraOpen, setIsStoryCameraOpen] = useState(false);
   const [commentsPostId, setCommentsPostId] = useState<string | null>(null);
@@ -55,12 +56,13 @@ export default function App() {
   const [isMyCoachesOpen, setIsMyCoachesOpen] = useState(false);
   const [isEventsOpen, setIsEventsOpen] = useState(false);
   const [isReportOpen, setIsReportOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [openWorkplace, setOpenWorkplace] = useState<Workplace | null>(null);
 
   const { facilities, isGuest } = useEcosystemStore();
   const { colors } = useThemeStore();
   const requireAccount = useRequireAccount();
-  const { initRealtimeSubscription, threads, openDirectThread } = useCrmMessagingStore();
+  const { initRealtimeSubscription, threads } = useCrmMessagingStore();
 
   // Subscribes to the user's inbox; the returned teardown removes the Realtime channel.
   useEffect(() => initRealtimeSubscription(), [initRealtimeSubscription]);
@@ -68,16 +70,11 @@ export default function App() {
   const hasUnseenActivity = useActivityFeed(!isGuest);
 
   const checkout = useCheckoutFlow(isGuest, () => setCurrentTab("cards"));
-  const openCheckout = checkout.open;
-  const openComposer = () => {
-    if (requireAccount("share a post")) setIsCreatePostOpen(true);
-  };
-  const openStoryCamera = () => {
-    if (requireAccount("share a story")) setIsStoryCameraOpen(true);
-  };
-  const openInbox = () => {
-    if (requireAccount("send and read messages")) setIsInboxOpen(true);
-  };
+  const openCheckout = checkout.open; // A guest is asked to sign in before the actions below.
+  const gated = (why: string, open: () => void) => () => void (requireAccount(why) && open());
+  const openComposer = gated("share a post", () => setIsCreatePostOpen(true));
+  const openStoryCamera = gated("share a story", () => setIsStoryCameraOpen(true));
+  const openInbox = gated("send and read messages", () => setIsInboxOpen(true));
 
   return (
     <View style={[styles.screenContainer, { backgroundColor: colors.bgScreen }]}>
@@ -99,6 +96,7 @@ export default function App() {
         onOpenActivity={() => setIsActivityOpen(true)}
         hasUnseenActivity={hasUnseenActivity}
         onOpenInbox={openInbox}
+        onOpenSearch={() => setIsSearchOpen(true)}
         onPressLogo={() => setCurrentTab("sodia")}
       />
 
@@ -155,23 +153,22 @@ export default function App() {
         onClose={() => setIsInboxOpen(false)}
       />
 
-      <Modal visible={isActivityOpen} animationType="slide" onRequestClose={() => setIsActivityOpen(false)}>
-        <ActivityView
-          onBack={() => setIsActivityOpen(false)}
-          onOpenPost={(postId) => {
-            setIsActivityOpen(false);
-            setCommentsPostId(postId);
-          }}
-          onOpenPerson={(userId, name, avatar) => {
-            setIsActivityOpen(false);
-            setSelectedAthlete(athleteProfileFromPost(userId, name, avatar));
-          }}
-          onOpenCoaches={() => {
-            setIsActivityOpen(false);
-            setIsMyCoachesOpen(true);
-          }}
-        />
-      </Modal>
+      <ActivityView
+        visible={isActivityOpen}
+        onBack={() => setIsActivityOpen(false)}
+        onOpenPost={(postId) => {
+          setIsActivityOpen(false);
+          setCommentsPostId(postId);
+        }}
+        onOpenPerson={(userId, name, avatar) => {
+          setIsActivityOpen(false);
+          setSelectedAthlete(athleteProfileFromPost(userId, name, avatar));
+        }}
+        onOpenCoaches={() => {
+          setIsActivityOpen(false);
+          setIsMyCoachesOpen(true);
+        }}
+      />
 
       <MenuDrawerModal
         visible={isMenuOpen}
@@ -215,20 +212,24 @@ export default function App() {
         }}
       />
 
-      <AthleteProfileModal
-        visible={!!selectedAthlete}
+      <AthleteSheet
         athlete={selectedAthlete}
         onClose={() => setSelectedAthlete(null)}
-        onMessageAthlete={(ath) => {
-          if (!requireAccount("send a message")) return;
-          void openDirectThread({ userId: ath.userId, name: ath.name, avatar: ath.avatar }).then((thread) => {
-            if (thread) {
-              setActiveChatThread(thread);
-              setIsInboxOpen(true);
-            } else {
-              showAlert("Couldn't open the chat", useCrmMessagingStore.getState().lastError ?? "Please retry.");
-            }
-          });
+        onOpenChat={(thread) => {
+          setActiveChatThread(thread);
+          setIsInboxOpen(true);
+        }}
+      />
+      <SearchModal
+        visible={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        onOpenPerson={(p) => {
+          setIsSearchOpen(false);
+          setSelectedAthlete(athleteProfileFromPost(p.id, p.name, p.avatar_url));
+        }}
+        onOpenPlace={(f) => {
+          setIsSearchOpen(false);
+          setSelectedFacilityForModal(f);
         }}
       />
 

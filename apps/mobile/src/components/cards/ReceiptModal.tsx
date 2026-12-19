@@ -1,5 +1,6 @@
 import React from "react";
-import { Animated, View, Text, TouchableOpacity, StyleSheet, Modal, ScrollView } from "react-native";
+import { Animated, View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
+import { Modal } from "../common/Modal";
 import { ArrowLeft, CheckCircle2 } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import type { PassRow } from "sodia-core";

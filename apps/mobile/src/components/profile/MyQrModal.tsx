@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Modal, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal } from "../common/Modal";
 import { RefreshCw, Share2, X } from "lucide-react-native";
 import { buildIdentityQrUrl } from "sodia-core";
 import { APP_URL } from "../../lib/appLinks";

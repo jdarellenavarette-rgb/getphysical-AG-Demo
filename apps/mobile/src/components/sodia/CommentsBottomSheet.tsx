@@ -6,11 +6,11 @@ import {
   TouchableOpacity,
   TextInput,
   StyleSheet,
-  Modal,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
+import { Modal } from "../common/Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { X, Trash2, Flag } from "lucide-react-native";
 import { useEcosystemStore } from "../../store/ecosystemStore";

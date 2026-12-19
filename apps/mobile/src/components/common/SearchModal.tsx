@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { Modal, View, Text, TextInput, TouchableOpacity, Image, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, Image, ActivityIndicator, StyleSheet } from "react-native";
+import { Modal } from "./Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, Search, X, MapPin } from "lucide-react-native";
 import { FlashList } from "@shopify/flash-list";

@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, Pressable, StyleSheet } from "react-native";
+import { Modal } from "../common/Modal";
 import type { LucideIcon } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 

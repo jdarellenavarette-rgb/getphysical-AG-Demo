@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, Image, ScrollView, Modal } from "react-native";
+import { View, Text, TouchableOpacity, Image, ScrollView } from "react-native";
+import { Modal } from "../common/Modal";
 import { Award, Shield, MessageSquare, QrCode, ArrowLeft, Grid, X, Activity, ChevronRight } from "lucide-react-native";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useThemeStore } from "../../theme/theme";

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Animated, View, Text, StyleSheet, Modal, TouchableOpacity, ActivityIndicator } from "react-native";
+import { Animated, View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from "react-native";
+import { Modal } from "./Modal";
 import { Shield } from "lucide-react-native";
 import { calculateHybridServiceFee } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";

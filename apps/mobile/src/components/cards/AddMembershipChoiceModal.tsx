@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, StyleSheet, Modal, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { Modal } from "../common/Modal";
 import { Compass, QrCode, X, ChevronRight, ShieldCheck } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { SheetBackdrop } from "../common/SheetParts";

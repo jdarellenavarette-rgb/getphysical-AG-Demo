@@ -5,11 +5,11 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  Modal,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
+import { Modal } from "../common/Modal";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useFeedStore } from "../../store/feedStore";
 import { useThemeStore } from "../../theme/theme";

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Modal, Image, TextInput, Linking } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, Image, TextInput, Linking } from "react-native";
+import { Modal } from "../common/Modal";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
 import { X, Zap, ZapOff, RefreshCw, ChevronLeft, Send, Camera, Image as ImageIcon } from "lucide-react-native";

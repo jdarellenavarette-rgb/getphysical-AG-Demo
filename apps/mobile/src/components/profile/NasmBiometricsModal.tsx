@@ -1,14 +1,6 @@
 import React, { useState } from "react";
-import {
-  Animated,
-  View,
-  Text,
-  TouchableOpacity,
-  Modal,
-  ScrollView,
-  KeyboardAvoidingView,
-  Platform,
-} from "react-native";
+import { Animated, View, Text, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
+import { Modal } from "../common/Modal";
 import { X, Calculator, Check } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { bodyMetricsSchema } from "sodia-core";

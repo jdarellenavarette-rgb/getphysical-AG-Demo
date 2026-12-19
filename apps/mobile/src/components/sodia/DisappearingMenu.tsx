@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, Pressable, StyleSheet } from "react-native";
+import { Modal } from "../common/Modal";
 import { Check, Timer } from "lucide-react-native";
 import { DISAPPEAR_OPTIONS } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";

@@ -1,5 +1,6 @@
 import React from "react";
-import { Linking, Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal } from "../common/Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, ExternalLink } from "lucide-react-native";
 import { WORKSPACES, roleLabel, type Workplace } from "sodia-core";

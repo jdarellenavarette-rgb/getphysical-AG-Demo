@@ -1,5 +1,5 @@
 import React from "react";
-import { Modal } from "react-native";
+import { Modal } from "../common/Modal";
 import { InboxView, type DMThread } from "./InboxView";
 import { DMChatView } from "./DMChatView";
 

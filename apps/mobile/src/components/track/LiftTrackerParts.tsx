@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, TouchableOpacity, Modal } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
+import { Modal } from "../common/Modal";
 import { Award, Flame } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { SheetBackdrop } from "../common/SheetParts";

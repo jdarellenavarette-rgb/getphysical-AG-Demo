@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Animated, View, Text, TouchableOpacity, StyleSheet, Modal, Image, ScrollView } from "react-native";
+import { Animated, View, Text, TouchableOpacity, StyleSheet, Image, ScrollView } from "react-native";
+import { Modal } from "../common/Modal";
 import { X, MapPin, Star, Sparkles, ChevronRight } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import type { FacilityRow } from "sodia-core";

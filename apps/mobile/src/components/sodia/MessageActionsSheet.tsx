@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, Pressable, StyleSheet } from "react-native";
+import { Modal } from "../common/Modal";
 import { Flag, Pencil, Trash2, Undo2 } from "lucide-react-native";
 import { MESSAGE_REACTIONS, withinEditWindow, type CrmChatMessage } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";

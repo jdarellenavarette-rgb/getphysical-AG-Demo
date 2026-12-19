@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { DraftNotice } from "../../../components/ui/legal";
+import { BetaNotice } from "../../../components/ui/legal";
 import { LEGAL_DOCUMENTS, LEGAL_UPDATED, LEGAL_VERSION, findLegalDocument } from "../../../lib/legal/documents";
 
 export function generateStaticParams() {
@@ -42,7 +42,7 @@ export default async function LegalDocumentPage({ params }: { params: Promise<{ 
       <p className="mt-1 mb-6 text-sm text-muted-foreground">
         Version {LEGAL_VERSION} · Last updated {LEGAL_UPDATED}
       </p>
-      <DraftNotice />
+      <BetaNotice />
       <p className="mt-6 text-lg">{document.summary}</p>
 
       {document.sections.map((section) => (

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DraftNotice } from "../../components/ui/legal";
+import { BetaNotice } from "../../components/ui/legal";
 import { LEGAL_DOCUMENTS } from "../../lib/legal/documents";
 
 export const metadata = { title: "Terms and policies" };
@@ -11,7 +11,7 @@ export default function LegalIndexPage() {
       <p className="mt-2 mb-6 text-muted-foreground">
         The agreements and policies for the GetPhysical app and the GetPhysical Business Suite.
       </p>
-      <DraftNotice />
+      <BetaNotice />
       <ul className="mt-6 grid gap-3">
         {LEGAL_DOCUMENTS.map((document) => (
           <li key={document.slug}>

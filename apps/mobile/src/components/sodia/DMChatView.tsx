@@ -1,77 +1,79 @@
 import React, { useState, useRef, useEffect } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
-  KeyboardAvoidingView,
-  Platform,
-  Keyboard,
-} from "react-native";
+import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform, Keyboard } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowLeft, Send, Radio, Tag } from "lucide-react-native";
+import { ArrowLeft } from "lucide-react-native";
+import { FlashList, type FlashListRef } from "@shopify/flash-list";
+import type { CrmChatMessage } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
-import { isOwnMessage, useCrmMessagingStore } from "../../store/crmMessagingStore";
+import { useCrmMessagingStore } from "../../store/crmMessagingStore";
+import { sendAttachment, setDisappearing } from "../../store/chatAttachmentSend";
 import type { DMThread } from "./InboxView";
 import { Avatar } from "../common/Avatar";
 import { haptics } from "../../lib/haptics";
 import { chatStyles as styles } from "./DMChatView.styles";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
+import { ChatBubble } from "./ChatBubble";
+import { ChatComposer } from "./ChatComposer";
+import { DisappearingMenu } from "./DisappearingMenu";
 
 interface DMChatViewProps {
   thread: DMThread;
   onBack: () => void;
 }
 
+/** Disappearing messages whose time is up are gone from the screen too, without waiting for a reload. */
+const stillUp = (msg: CrmChatMessage, now: number) => !msg.expiresAt || Date.parse(msg.expiresAt) > now;
+
 export function DMChatView({ thread, onBack }: DMChatViewProps) {
   const insets = useSafeAreaInsets();
   const edgeBack = useEdgeSwipeBack(() => onBack());
   const { colors } = useThemeStore();
   const { threadMessages, sendMessage, setActiveThread, lastError } = useCrmMessagingStore();
+  // The chat's current settings, which change while it is open (the disappearing timer).
+  const live = useCrmMessagingStore((state) => state.threads.find((t) => t.id === thread.id)) ?? thread;
+  const isMemberChat = thread.type !== "facility";
 
-  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const [inputText, setInputText] = useState("");
+  const listRef = useRef<FlashListRef<CrmChatMessage>>(null);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
-
-  const messages = threadMessages[thread.id] || [];
+  const [now, setNow] = useState(() => Date.now());
+  const messages = (threadMessages[thread.id] || []).filter((m) => stillUp(m, now));
+  const scrollToEnd = (animated: boolean) => setTimeout(() => listRef.current?.scrollToEnd({ animated }), 120);
 
   // Opening a chat marks it read and keeps it read while it is on screen.
   useEffect(() => {
     setActiveThread(thread.id);
-    const timer = setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: false }), 50);
+    const timer = scrollToEnd(false);
     return () => {
       clearTimeout(timer);
       setActiveThread(null);
     };
   }, [thread.id, setActiveThread]);
 
+  // A disappearing chat re-checks every minute which messages are still up.
+  useEffect(() => {
+    if (!live.disappearAfterSeconds) return;
+    const timer = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, [live.disappearAfterSeconds]);
+
   useEffect(() => {
     const showEv = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
     const hideEv = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
-
     const showSub = Keyboard.addListener(showEv, () => {
       setIsKeyboardOpen(true);
-      setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 100);
+      scrollToEnd(true);
     });
     const hideSub = Keyboard.addListener(hideEv, () => setIsKeyboardOpen(false));
-
     return () => {
       showSub.remove();
       hideSub.remove();
     };
   }, []);
 
-  const handleSendMessage = () => {
-    if (!inputText.trim()) return;
+  const sent = (promise: Promise<boolean>) => {
     haptics.tap();
-    const text = inputText.trim();
-    setInputText("");
-    // Not sent: the words come back to the box, so nothing is lost.
-    void sendMessage(thread.id, text).then((sent) => {
-      if (!sent) setInputText((current) => current || text);
-    });
-    setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 150);
+    scrollToEnd(true);
+    return promise;
   };
 
   return (
@@ -79,9 +81,7 @@ export function DMChatView({ thread, onBack }: DMChatViewProps) {
       {...edgeBack}
       style={[styles.container, { backgroundColor: colors.bgScreen }]}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
     >
-      {/* HEADER WITH SAFE NOTCH INSET */}
       <View
         style={[
           styles.header,
@@ -105,109 +105,53 @@ export function DMChatView({ thread, onBack }: DMChatViewProps) {
         <Avatar uri={thread.avatar} name={thread.name} size={36} style={styles.headerAvatar} />
         <View style={styles.headerMeta}>
           <Text style={[styles.headerName, { color: colors.textPrimary }]}>{thread.name}</Text>
-          {thread.isOnline ? <Text style={styles.headerStatus}>Active now</Text> : null}
+          {live.disappearAfterSeconds ? (
+            <Text style={[styles.headerStatus, { color: colors.textMuted }]}>
+              Messages disappear after {live.disappearAfterSeconds === 86400 ? "24 hours" : "7 days"}
+            </Text>
+          ) : thread.isOnline ? (
+            <Text style={styles.headerStatus}>Active now</Text>
+          ) : null}
         </View>
+        {isMemberChat && (
+          <DisappearingMenu
+            seconds={live.disappearAfterSeconds ?? null}
+            onChange={(seconds) => setDisappearing(thread.id, seconds)}
+          />
+        )}
       </View>
 
-      {/* CHAT MESSAGES */}
-      <ScrollView
-        ref={scrollViewRef}
-        style={styles.chatViewport}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="interactive"
-        contentContainerStyle={{ paddingBottom: 16 }}
-      >
-        {messages.length === 0 && (
+      <View style={styles.chatViewport}>
+        {messages.length === 0 ? (
           <Text style={[styles.emptyThread, { color: colors.textMuted }]}>
             No messages yet. Say hello to {thread.name}.
           </Text>
+        ) : (
+          <FlashList
+            ref={listRef}
+            data={messages}
+            keyExtractor={(msg) => msg.id}
+            getItemType={(msg) => (msg.isCrmBroadcast ? "broadcast" : msg.attachment ? "attachment" : "text")}
+            renderItem={({ item }) => <ChatBubble msg={item} />}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="interactive"
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: 16 }}
+            onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
+          />
         )}
-
-        {/* DYNAMIC MESSAGES FROM CRM STORE */}
-        {messages.map((msg) => {
-          if (msg.isCrmBroadcast && msg.broadcastData) {
-            return (
-              <View
-                key={msg.id}
-                style={[styles.broadcastCard, { backgroundColor: colors.bgCard, borderColor: "#E11D48" }]}
-              >
-                <View style={styles.broadcastHeader}>
-                  <View style={styles.broadcastTag}>
-                    <Radio size={10} color="#FFFFFF" />
-                    <Text style={styles.broadcastTagText}>OFFICIAL FACILITY BROADCAST</Text>
-                  </View>
-                  <Text style={[styles.broadcastTime, { color: colors.textMuted }]}>{msg.time}</Text>
-                </View>
-                <Text style={[styles.broadcastTitle, { color: colors.textPrimary }]}>{msg.broadcastData.title}</Text>
-                <Text style={[styles.broadcastBody, { color: colors.textSecondary }]}>{msg.broadcastData.body}</Text>
-                {msg.broadcastData.promoCode ? (
-                  <View style={styles.promoCodePill}>
-                    <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-                      <Tag size={12} color="#E11D48" />
-                      <Text style={styles.promoCodeLabel}>VOUCHER CREDIT CODE:</Text>
-                    </View>
-                    <Text style={styles.promoCodeVal}>{msg.broadcastData.promoCode}</Text>
-                  </View>
-                ) : null}
-              </View>
-            );
-          }
-
-          const isOutgoing = isOwnMessage(msg.senderId);
-          return (
-            <View
-              key={msg.id}
-              style={[
-                isOutgoing ? styles.outgoingBubble : styles.incomingBubble,
-                { backgroundColor: isOutgoing ? colors.accent : colors.bgCard },
-                !isOutgoing && { borderColor: colors.borderColor, borderWidth: 1 },
-              ]}
-            >
-              <Text style={[styles.bubbleText, { color: isOutgoing ? "#FFFFFF" : colors.textPrimary }]}>
-                {msg.text}
-              </Text>
-              <Text style={[styles.bubbleTime, { color: isOutgoing ? "rgba(255,255,255,0.7)" : colors.textMuted }]}>
-                {msg.time}
-              </Text>
-            </View>
-          );
-        })}
-      </ScrollView>
+      </View>
 
       {lastError ? <Text style={styles.sendError}>{lastError}</Text> : null}
 
-      {/* INPUT BAR */}
-      <View
-        style={[
-          styles.inputContainer,
-          {
-            backgroundColor: colors.bgHeader,
-            borderTopColor: colors.borderColor,
-            paddingBottom: isKeyboardOpen ? 10 : Math.max(insets.bottom, 12),
-          },
-        ]}
-      >
-        <TextInput
-          style={[styles.chatInput, { backgroundColor: colors.bgInput, color: colors.textPrimary }]}
-          placeholder={`Message ${thread.name}`}
-          placeholderTextColor={colors.textMuted}
-          value={inputText}
-          onChangeText={setInputText}
-          onSubmitEditing={handleSendMessage}
-          returnKeyType="send"
-          accessibilityLabel="Message"
-        />
-        <TouchableOpacity
-          onPress={handleSendMessage}
-          style={styles.sendBtn}
-          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-          accessibilityRole="button"
-          accessibilityLabel="Send message"
-        >
-          <Send size={18} color="#FAFAFA" />
-        </TouchableOpacity>
-      </View>
+      <ChatComposer
+        placeholder={`Message ${thread.name}`}
+        allowAttachments={isMemberChat}
+        bottomPadding={isKeyboardOpen ? 10 : Math.max(insets.bottom, 12)}
+        onSendText={(text) => sent(sendMessage(thread.id, text))}
+        onSendAttachment={(file, caption) => sent(sendAttachment(thread.id, file, caption))}
+        onError={(message) => useCrmMessagingStore.setState({ lastError: message })}
+      />
     </KeyboardAvoidingView>
   );
 }

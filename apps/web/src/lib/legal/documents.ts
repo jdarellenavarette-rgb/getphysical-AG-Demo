@@ -157,7 +157,7 @@ const privacy: LegalDocument = {
         "• Location: when you allow it, your approximate location to show nearby venues, and the route of a run or ride you record.",
         "• Memberships and visits: the Businesses you have joined, your passes, and the time of each check-in.",
         "• Purchases: what you bought, when, from which Business and for how much. We do not receive or store your card or e-wallet details; the payment provider does.",
-        "• Messages and posts: what you send to a Business or post in the app, and who you follow.",
+        "• Messages and posts: what you send to a Business or to other members, including photos, videos and files you attach in chats, what you post in the app, and who you follow. Chat attachments are stored privately: only the people in that chat can open them.",
         "• Meal descriptions you ask us to estimate: the words you type are sent to an AI service to estimate calories and nutrients. Do not include anything you would not want processed this way.",
         "• Your device's notification address, if you allow notifications, so we can tell you about new messages, comments, followers and invitations.",
         "• Problem reports you send us, and what you write in them.",
@@ -191,7 +191,7 @@ const privacy: LegalDocument = {
         "Your information is stored on servers in Singapore and may be processed in other countries by our service providers. We require them to protect it to the standard Philippine law requires.",
         "We keep your information for as long as you have an account. When you delete your account we delete or anonymise your personal information within 30 days, except records we must keep by law, such as records of payments, which we keep for the period the law requires.",
         "Records of sales and door entries are kept in a form that cannot be edited, so that Businesses' accounts stay accurate. When you delete your account these are disconnected from your identity where the law allows.",
-        "Stories disappear after 24 hours and their photos are deleted. Activity notifications are shown for 90 days.",
+        "Stories disappear after 24 hours and their photos are deleted. In a chat with disappearing messages turned on, messages and their attachments are deleted for everyone after the time chosen (24 hours or 7 days). Activity notifications are shown for 90 days.",
       ],
     },
     {

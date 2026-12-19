@@ -17,6 +17,8 @@ export interface DMThread {
   isOnline?: boolean;
   type: "direct" | "coach" | "group" | "facility";
   badgeText?: string;
+  /** Disappearing-message timer of a chat between members, in seconds; null when off. */
+  disappearAfterSeconds?: number | null;
 }
 
 interface InboxViewProps {

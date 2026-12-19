@@ -681,6 +681,7 @@ export type Database = {
           athlete_id: string | null
           created_at: string | null
           created_by: string | null
+          disappear_after_seconds: number | null
           facility_id: string | null
           id: string
           kind: Database["public"]["Enums"]["conversation_kind"]
@@ -692,6 +693,7 @@ export type Database = {
           athlete_id?: string | null
           created_at?: string | null
           created_by?: string | null
+          disappear_after_seconds?: number | null
           facility_id?: string | null
           id?: string
           kind: Database["public"]["Enums"]["conversation_kind"]
@@ -702,6 +704,7 @@ export type Database = {
           athlete_id?: string | null
           created_at?: string | null
           created_by?: string | null
+          disappear_after_seconds?: number | null
           facility_id?: string | null
           id?: string
           kind?: Database["public"]["Enums"]["conversation_kind"]
@@ -2007,29 +2010,47 @@ export type Database = {
       }
       messages: {
         Row: {
+          attachment_kind: string | null
+          attachment_mime: string | null
+          attachment_name: string | null
+          attachment_path: string | null
+          attachment_size: number | null
           body: string
           broadcast_id: string | null
           conversation_id: string
           created_at: string | null
+          expires_at: string | null
           id: string
           sender_id: string
           sender_kind: Database["public"]["Enums"]["sender_kind"]
         }
         ComputedFields: never
         Insert: {
+          attachment_kind?: string | null
+          attachment_mime?: string | null
+          attachment_name?: string | null
+          attachment_path?: string | null
+          attachment_size?: number | null
           body: string
           broadcast_id?: string | null
           conversation_id: string
           created_at?: string | null
+          expires_at?: string | null
           id?: string
           sender_id?: string
           sender_kind?: Database["public"]["Enums"]["sender_kind"]
         }
         Update: {
+          attachment_kind?: string | null
+          attachment_mime?: string | null
+          attachment_name?: string | null
+          attachment_path?: string | null
+          attachment_size?: number | null
           body?: string
           broadcast_id?: string | null
           conversation_id?: string
           created_at?: string | null
+          expires_at?: string | null
           id?: string
           sender_id?: string
           sender_kind?: Database["public"]["Enums"]["sender_kind"]
@@ -3535,6 +3556,10 @@ export type Database = {
         Args: { p_ids: string[] }
         Returns: number
       }
+      forget_message_files: {
+        Args: { p_paths: string[] }
+        Returns: number
+      }
       forget_push_token: {
         Args: { p_token: string }
         Returns: undefined
@@ -3666,6 +3691,12 @@ export type Database = {
         Returns: {
           id: string
           media_url: string
+        }[]
+      }
+      my_message_files_to_remove: {
+        Args: never
+        Returns: {
+          path: string
         }[]
       }
       my_notifications: {
@@ -3973,6 +4004,10 @@ export type Database = {
           name: string
           username: string | null
         }[]
+      }
+      set_disappearing_messages: {
+        Args: { p_conversation_id: string; p_seconds: number | null }
+        Returns: undefined
       }
       set_problem_report_status: {
         Args: {

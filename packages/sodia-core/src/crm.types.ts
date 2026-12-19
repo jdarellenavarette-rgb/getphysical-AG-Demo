@@ -1,3 +1,4 @@
+import type { MessageAttachment } from "./chat";
 import { z } from "zod";
 
 export type CrmSuiteMode = "GYMDASH" | "CLUBDASH" | "COACHDASH" | "ORGANIZERDASH";
@@ -38,6 +39,10 @@ export interface CrmChatMessage {
   createdAt: string;
   time: string;
   isCrmBroadcast?: boolean;
+  /** A photo, video or file sent with the message (chats between members only). */
+  attachment?: MessageAttachment;
+  /** When a disappearing message is removed for everyone. */
+  expiresAt?: string;
   broadcastData?: {
     title: string;
     body: string;

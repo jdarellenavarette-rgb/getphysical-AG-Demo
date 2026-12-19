@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { RealtimeChannel } from "@supabase/supabase-js";
-import type { CrmChatMessage, MessageRow } from "sodia-core";
+import { attachmentPreview, type AttachmentKind, type CrmChatMessage, type MessageRow } from "sodia-core";
 import type { DMThread } from "../components/sodia/InboxView";
 import { getSessionUserId, getSupabase } from "../lib/supabase";
 import { formatClock, loadInbox, openDirectConversation, toChatMessage } from "../services/messagingService";
@@ -144,7 +144,7 @@ export const useCrmMessagingStore = create<CrmMessagingState>((set, get) => ({
               t.id === thread.id
                 ? {
                     ...t,
-                    lastMessage: message.body,
+                    lastMessage: message.body || attachmentPreview(message.attachment_kind as AttachmentKind | null),
                     timeAgo: "Just now",
                     unreadCount: fromMe || isOpen ? t.unreadCount : t.unreadCount + 1,
                   }

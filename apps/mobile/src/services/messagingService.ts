@@ -1,4 +1,11 @@
-import { EXPLICIT_COLUMNS, type CrmChatMessage, type GetPhysicalClient, type MessageRow } from "sodia-core";
+import {
+  EXPLICIT_COLUMNS,
+  attachmentPreview,
+  type AttachmentKind,
+  type CrmChatMessage,
+  type GetPhysicalClient,
+  type MessageRow,
+} from "sodia-core";
 import type { DMThread } from "../components/sodia/InboxView";
 import { getSessionUserId, getSupabase } from "../lib/supabase";
 import type { ServiceResult } from "./serviceResult";
@@ -29,7 +36,19 @@ export function formatClock(iso: string | null): string {
 export function toChatMessage(
   row: Pick<
     MessageRow,
-    "id" | "conversation_id" | "sender_id" | "sender_kind" | "body" | "broadcast_id" | "created_at"
+    | "id"
+    | "conversation_id"
+    | "sender_id"
+    | "sender_kind"
+    | "body"
+    | "broadcast_id"
+    | "created_at"
+    | "attachment_kind"
+    | "attachment_path"
+    | "attachment_name"
+    | "attachment_size"
+    | "attachment_mime"
+    | "expires_at"
   >,
   senderName: string,
   senderAvatar: string | undefined,
@@ -45,6 +64,17 @@ export function toChatMessage(
     createdAt: row.created_at ?? new Date().toISOString(),
     time: formatClock(row.created_at),
     isCrmBroadcast: row.broadcast_id !== null,
+    attachment:
+      row.attachment_path && row.attachment_kind
+        ? {
+            kind: row.attachment_kind as AttachmentKind,
+            path: row.attachment_path,
+            name: row.attachment_name ?? "file",
+            size: row.attachment_size,
+            mime: row.attachment_mime,
+          }
+        : undefined,
+    expiresAt: row.expires_at ?? undefined,
   };
 }
 
@@ -109,11 +139,16 @@ export async function loadInbox(supabase: GetPhysicalClient, userId: string): Pr
       id: conversation.id,
       name,
       avatar,
-      lastMessage: last ? (last.broadcast_id ? `📢 ${last.body.split("\n")[0]}` : last.body) : "",
+      lastMessage: last
+        ? last.broadcast_id
+          ? `📢 ${last.body.split("\n")[0]}`
+          : last.body || attachmentPreview(last.attachment_kind as AttachmentKind | null)
+        : "",
       timeAgo: formatTimeAgo(conversation.last_message_at),
       unreadCount,
       type: isFacility ? "facility" : conversation.kind === "GROUP" ? "group" : "direct",
       badgeText: isFacility ? "FACILITY" : undefined,
+      disappearAfterSeconds: conversation.disappear_after_seconds,
     });
   }
   return { threads, messages };

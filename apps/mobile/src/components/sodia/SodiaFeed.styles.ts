@@ -16,7 +16,7 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
     position: "relative",
   },
-  storyRingActive: { borderColor: "#E11D48" },
+  storyRingActive: { borderWidth: 0, padding: 3 },
   storyAvatar: { width: "100%", height: "100%", borderRadius: 28 },
   storyAddBadge: {
     position: "absolute",
@@ -25,7 +25,7 @@ export const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: "#E11D48",
+    backgroundColor: "#D0007A",
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 2,

@@ -44,7 +44,7 @@ export function VenueTagPicker({ facilities, selected, onSelect, onClear }: Venu
   if (selected) {
     return (
       <View style={styles.venueCard}>
-        <MapPin size={16} color="#E11D48" />
+        <MapPin size={16} color="#D0007A" />
         <View style={{ flex: 1, marginLeft: 8 }}>
           <Text style={[styles.venueName, { color: colors.textPrimary }]}>{selected.name}</Text>
           <Text style={styles.venueSub}>Tagged venue</Text>
@@ -62,7 +62,7 @@ export function VenueTagPicker({ facilities, selected, onSelect, onClear }: Venu
   }
   return (
     <View style={styles.venueChoices}>
-      <Text style={[styles.venueChoicesLabel, { color: colors.textMuted }]}>TAG A VENUE (OPTIONAL)</Text>
+      <Text style={[styles.venueChoicesLabel, { color: colors.textMuted }]}>Tag a venue (optional)</Text>
       <View style={styles.venueChipRow}>
         {facilities.map((fac) => (
           <TouchableOpacity
@@ -71,7 +71,7 @@ export function VenueTagPicker({ facilities, selected, onSelect, onClear }: Venu
             style={[styles.venueChip, { borderColor: colors.borderColor }]}
             accessibilityRole="button"
           >
-            <MapPin size={12} color="#E11D48" />
+            <MapPin size={12} color="#D0007A" />
             <Text style={[styles.venueChipText, { color: colors.textPrimary }]}>{fac.name}</Text>
           </TouchableOpacity>
         ))}

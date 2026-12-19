@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, Pressable, StyleSheet } from "react-native";
+import { Modal } from "../common/Modal";
 import type { LucideIcon } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 
@@ -28,8 +29,8 @@ export function ActionMenu({ actions, onClose }: { actions: readonly MenuAction[
               style={styles.option}
               accessibilityRole="button"
             >
-              <Icon size={20} color={danger ? "#E11D48" : colors.textPrimary} />
-              <Text style={[styles.optionText, { color: danger ? "#E11D48" : colors.textPrimary }]}>{label}</Text>
+              <Icon size={20} color={danger ? "#D0007A" : colors.textPrimary} />
+              <Text style={[styles.optionText, { color: danger ? "#D0007A" : colors.textPrimary }]}>{label}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -42,5 +43,5 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "flex-end" },
   sheet: { borderTopLeftRadius: 18, borderTopRightRadius: 18, paddingVertical: 12, paddingBottom: 32 },
   option: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 24, paddingVertical: 14 },
-  optionText: { fontSize: 15, fontWeight: "700" },
+  optionText: { fontSize: 15, fontWeight: "600" },
 });

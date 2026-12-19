@@ -52,7 +52,7 @@ export function ActivityItem({ row, onOpen, onOpenPerson, onAnswer }: ActivityIt
             <TouchableOpacity
               onPress={() => void answer(true)}
               disabled={busy}
-              style={[styles.button, { backgroundColor: colors.accent }, busy && styles.disabled]}
+              style={[styles.button, { backgroundColor: colors.accentSolid }, busy && styles.disabled]}
               accessibilityRole="button"
             >
               <Text style={styles.buttonText}>Accept</Text>
@@ -78,11 +78,11 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
   body: { flex: 1, gap: 8 },
   text: { fontSize: 13, lineHeight: 18 },
-  name: { fontWeight: "800" },
+  name: { fontWeight: "700" },
   actions: { flexDirection: "row", gap: 8 },
   button: { paddingHorizontal: 16, paddingVertical: 7, borderRadius: 8 },
-  buttonText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" },
+  buttonText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
   disabled: { opacity: 0.5 },
-  error: { color: "#E11D48", fontSize: 12 },
+  error: { color: "#D0007A", fontSize: 12 },
   thumb: { width: 44, height: 44, borderRadius: 6 },
 });

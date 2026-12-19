@@ -79,9 +79,9 @@ export function SetTableHeader() {
   const label = [styles.headerLabel, { color: colors.textMuted }];
   return (
     <View style={styles.headerRow}>
-      <Text style={[label, styles.headerSet]}>SET</Text>
+      <Text style={[label, styles.headerSet]}>Set</Text>
       <Text style={[label, styles.headerCell]}>KG</Text>
-      <Text style={[label, styles.headerCell]}>REPS</Text>
+      <Text style={[label, styles.headerCell]}>Reps</Text>
       <View style={styles.checkSpacer} />
     </View>
   );
@@ -97,10 +97,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   headerRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 6, marginBottom: 2 },
-  headerLabel: { fontSize: 11, fontWeight: "800", letterSpacing: 0.6, textAlign: "center" },
+  headerLabel: { fontSize: 11, fontWeight: "700", textAlign: "center" },
   headerCell: { flex: 1 },
   headerSet: { width: 32 },
-  setNumber: { width: 32, textAlign: "center", fontSize: 15, fontWeight: "800" },
+  setNumber: { width: 32, textAlign: "center", fontSize: 15, fontWeight: "700" },
   input: {
     flex: 1,
     // Lets the two fields share the row evenly instead of keeping their intrinsic width.
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     textAlign: "center",
     fontSize: 17,
-    fontWeight: "700",
+    fontWeight: "600",
     paddingVertical: 0,
   },
   check: {

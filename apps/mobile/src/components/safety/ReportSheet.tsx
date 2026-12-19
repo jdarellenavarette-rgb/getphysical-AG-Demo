@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, Modal, Pressable, StyleSheet, Switch } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, Pressable, StyleSheet, Switch } from "react-native";
+import { Modal } from "../common/Modal";
 import { Check, ShieldCheck } from "lucide-react-native";
 import { REPORT_DETAILS_MAX, REPORT_REASONS, reportKindLabel, type ReportReason } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
@@ -66,7 +67,7 @@ export function ReportSheetHost({ scope }: { scope: ReportScope }) {
                 The GetPhysical team will review it. The person isn't told who reported them.
                 {alsoBlock && owner ? ` You've blocked ${owner.name}.` : ""}
               </Text>
-              <TouchableOpacity onPress={close} style={[styles.primary, { backgroundColor: colors.accent }]}>
+              <TouchableOpacity onPress={close} style={[styles.primary, { backgroundColor: colors.accentSolid }]}>
                 <Text style={styles.primaryText}>Done</Text>
               </TouchableOpacity>
             </View>
@@ -124,7 +125,7 @@ export function ReportSheetHost({ scope }: { scope: ReportScope }) {
                 disabled={!reason || state.status === "sending"}
                 style={[
                   styles.primary,
-                  { backgroundColor: colors.accent },
+                  { backgroundColor: colors.accentSolid },
                   (!reason || state.status === "sending") && styles.dim,
                 ]}
                 accessibilityRole="button"
@@ -143,16 +144,16 @@ export function ReportSheetHost({ scope }: { scope: ReportScope }) {
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "flex-end" },
   sheet: { borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 20, paddingBottom: 32, maxHeight: "92%" },
-  title: { fontSize: 17, fontWeight: "800" },
+  title: { fontSize: 17, fontWeight: "700" },
   body: { fontSize: 13, lineHeight: 19, marginTop: 6, marginBottom: 6 },
   option: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 9 },
   optionText: { fontSize: 15, fontWeight: "600" },
   help: { fontSize: 13, lineHeight: 19, borderWidth: 1, borderRadius: 10, padding: 10, marginVertical: 6 },
   details: { minHeight: 64, borderRadius: 10, padding: 10, fontSize: 14, marginTop: 8, textAlignVertical: "top" },
   blockRow: { flexDirection: "row", alignItems: "center", paddingVertical: 10 },
-  error: { color: "#E11D48", fontSize: 13, marginTop: 6 },
+  error: { color: "#D0007A", fontSize: 13, marginTop: 6 },
   primary: { borderRadius: 12, paddingVertical: 14, alignItems: "center", marginTop: 12, alignSelf: "stretch" },
-  primaryText: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" },
+  primaryText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
   dim: { opacity: 0.5 },
   done: { alignItems: "center", gap: 8, paddingVertical: 8 },
 });

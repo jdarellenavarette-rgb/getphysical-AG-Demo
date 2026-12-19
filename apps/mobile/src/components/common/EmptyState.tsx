@@ -2,6 +2,7 @@ import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
+import { displayFont } from "../../theme/fonts";
 
 interface EmptyStateProps {
   icon: LucideIcon;
@@ -19,15 +20,15 @@ export function EmptyState({ icon: Icon, title, body, actionLabel, onAction, com
   const { colors } = useThemeStore();
   return (
     <View style={[styles.wrap, compact && styles.wrapCompact]}>
-      <View style={[styles.iconCircle, { backgroundColor: colors.accentMuted }]}>
-        <Icon size={26} color={colors.accent} />
+      <View style={[styles.iconCircle, { borderColor: colors.textPrimary }]}>
+        <Icon size={30} color={colors.textPrimary} strokeWidth={1.5} />
       </View>
       <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
       <Text style={[styles.body, { color: colors.textSecondary }]}>{body}</Text>
       {actionLabel && onAction ? (
         <TouchableOpacity
           onPress={onAction}
-          style={[styles.action, { backgroundColor: colors.accent }]}
+          style={[styles.action, { backgroundColor: colors.accentSolid }]}
           accessibilityRole="button"
         >
           <Text style={styles.actionText}>{actionLabel}</Text>
@@ -40,8 +41,15 @@ export function EmptyState({ icon: Icon, title, body, actionLabel, onAction, com
 const styles = StyleSheet.create({
   wrap: { alignItems: "center", paddingHorizontal: 32, paddingVertical: 56 },
   wrapCompact: { paddingVertical: 28 },
-  iconCircle: { width: 60, height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center" },
-  title: { fontSize: 18, fontWeight: "800", marginTop: 16, textAlign: "center" },
+  iconCircle: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    borderWidth: 1.5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  title: { ...displayFont, fontSize: 18, fontWeight: "700", marginTop: 16, textAlign: "center" },
   body: { fontSize: 14, lineHeight: 20, marginTop: 6, textAlign: "center" },
   action: {
     marginTop: 20,
@@ -51,5 +59,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  actionText: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" },
+  actionText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
 });

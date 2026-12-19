@@ -22,6 +22,7 @@ import { TermsUpdateScreen } from "./TermsUpdateScreen";
 import { ProfileSetupScreen } from "./ProfileSetupScreen";
 import { SignInScreen } from "./SignInScreen";
 import { useBlockStore } from "../../store/blockStore";
+import { NarrowColumn } from "../common/NarrowColumn";
 
 /** Who was signed in last, to tell a returning person from someone new. */
 let lastUserId: string | null = null;
@@ -108,19 +109,27 @@ export function AuthGate({ children }: { children: ReactNode }) {
   if (state === "loading" && !isGuest) {
     return (
       <View style={{ flex: 1, backgroundColor: "#09090B", alignItems: "center", justifyContent: "center" }}>
-        <ActivityIndicator color="#E11D48" />
+        <ActivityIndicator color="#D0007A" />
       </View>
     );
   }
 
   // 3. Authenticated user needs profile setup (first-time OAuth / email sign-in)
   if (state === "needs_profile" && !isGuest) {
-    return <ProfileSetupScreen onDone={() => void refresh()} />;
+    return (
+      <NarrowColumn>
+        <ProfileSetupScreen onDone={() => void refresh()} />
+      </NarrowColumn>
+    );
   }
 
   // 3b. Signed in, but the current Terms of Service and Privacy Notice are not accepted yet
   if (state === "needs_terms" && !isGuest) {
-    return <TermsUpdateScreen onDone={() => void refresh()} />;
+    return (
+      <NarrowColumn>
+        <TermsUpdateScreen onDone={() => void refresh()} />
+      </NarrowColumn>
+    );
   }
 
   // 4. Signed out, or a build without a backend: sign in or continue as guest
@@ -135,7 +144,11 @@ export function AuthGate({ children }: { children: ReactNode }) {
       }
       setIsGuest(true);
     };
-    return <SignInScreen onContinueAsGuest={continueAsGuest} />;
+    return (
+      <NarrowColumn>
+        <SignInScreen onContinueAsGuest={continueAsGuest} />
+      </NarrowColumn>
+    );
   }
 
   return <>{children}</>;

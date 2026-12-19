@@ -5,11 +5,11 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  Modal,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
+import { Modal } from "../common/Modal";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useFeedStore } from "../../store/feedStore";
 import { useThemeStore } from "../../theme/theme";
@@ -34,7 +34,7 @@ const STATUS_MAX_CHARS = 200;
 
 const BG_GRADIENTS = [
   { id: "carbon", color: "#18181B" },
-  { id: "crimson", color: "#BE123C" },
+  { id: "crimson", color: "#A8005F" },
   { id: "emerald", color: "#047857" },
   { id: "indigo", color: "#4338CA" },
 ];
@@ -143,7 +143,7 @@ export function CreatePostModal({ visible, onClose, onOpenStoryCamera, defaultMo
                 }}
                 style={styles.modeTab}
               >
-                <Text style={[styles.modeTabText, { color: "#E11D48" }]}>Story 📷</Text>
+                <Text style={[styles.modeTabText, { color: "#D0007A" }]}>Story 📷</Text>
               </TouchableOpacity>
             </View>
             <TouchableOpacity
@@ -183,7 +183,7 @@ export function CreatePostModal({ visible, onClose, onOpenStoryCamera, defaultMo
                   onChangeText={setCaption}
                   maxLength={SODIA_FIELD_LIMITS.POST_CAPTION_MAX_CHARS}
                 />
-                <Text style={[styles.charCount, { color: remainingChars < 20 ? "#E11D48" : colors.textMuted }]}>
+                <Text style={[styles.charCount, { color: remainingChars < 20 ? "#D0007A" : colors.textMuted }]}>
                   {remainingChars}
                 </Text>
                 {media && <MediaPreview media={media} onRemove={clearMedia} />}

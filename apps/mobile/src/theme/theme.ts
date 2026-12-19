@@ -17,7 +17,10 @@ export interface ColorPalette {
   textPrimary: string;
   textSecondary: string;
   textMuted: string;
+  /** Brand magenta for text, icons and links: readable on this theme's background. */
   accent: string;
+  /** Brand magenta for filled buttons, with white text on top. */
+  accentSolid: string;
   accentMuted: string;
   accentGreen: string;
   statusBarStyle: "light-content" | "dark-content";
@@ -36,8 +39,9 @@ export const darkTheme: ColorPalette = {
   textPrimary: "#FAFAFA",
   textSecondary: "#A1A1AA",
   textMuted: "#71717A",
-  accent: "#E11D48",
-  accentMuted: "rgba(225, 29, 72, 0.15)",
+  accent: "#FF6FAE",
+  accentSolid: "#D0007A",
+  accentMuted: "rgba(255, 111, 174, 0.16)",
   accentGreen: "#10B981",
   statusBarStyle: "light-content",
 };
@@ -55,8 +59,9 @@ export const lightTheme: ColorPalette = {
   textPrimary: "#09090B",
   textSecondary: "#475569",
   textMuted: "#64748B",
-  accent: "#E11D48",
-  accentMuted: "rgba(225, 29, 72, 0.1)",
+  accent: "#D0007A",
+  accentSolid: "#D0007A",
+  accentMuted: "rgba(208, 0, 122, 0.08)",
   accentGreen: "#059669",
   statusBarStyle: "dark-content",
 };

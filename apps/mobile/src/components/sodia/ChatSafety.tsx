@@ -69,5 +69,5 @@ const styles = StyleSheet.create({
   },
   text: { flex: 1, fontSize: 13, lineHeight: 18 },
   unblock: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 },
-  unblockText: { fontSize: 13, fontWeight: "700" },
+  unblockText: { fontSize: 13, fontWeight: "600" },
 });

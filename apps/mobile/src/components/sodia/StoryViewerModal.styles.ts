@@ -25,7 +25,7 @@ export const styles = StyleSheet.create({
     zIndex: 20,
   },
   authorRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  handleText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800" },
+  handleText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
   timeAgo: { color: "rgba(255,255,255,0.6)", fontSize: 11, marginLeft: 4 },
   topIconBtn: {
     width: 36,
@@ -49,11 +49,11 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.15)",
   },
-  locationText: { color: "#FAFAFA", fontSize: 11, fontWeight: "800" },
+  locationText: { color: "#FAFAFA", fontSize: 11, fontWeight: "700" },
   captionText: {
     color: "#FFFFFF",
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
     lineHeight: 20,
     textShadowColor: "#000",
     textShadowRadius: 4,

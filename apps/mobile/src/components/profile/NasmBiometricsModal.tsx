@@ -1,14 +1,6 @@
 import React, { useState } from "react";
-import {
-  Animated,
-  View,
-  Text,
-  TouchableOpacity,
-  Modal,
-  ScrollView,
-  KeyboardAvoidingView,
-  Platform,
-} from "react-native";
+import { Animated, View, Text, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
+import { Modal } from "../common/Modal";
 import { X, Calculator, Check } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { bodyMetricsSchema } from "sodia-core";
@@ -114,8 +106,8 @@ export function NasmBiometricsModal({ visible, onClose }: NasmBiometricsModalPro
           <SheetGrabber panHandlers={swipe.panHandlers} />
           <View style={styles.header}>
             <View style={styles.badgeRow}>
-              <Calculator size={16} color="#E11D48" />
-              <Text style={styles.badgeText}>BODY METRICS & TARGETS</Text>
+              <Calculator size={16} color="#D0007A" />
+              <Text style={styles.badgeText}>Body metrics & targets</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
               <X size={20} color={colors.textMuted} />

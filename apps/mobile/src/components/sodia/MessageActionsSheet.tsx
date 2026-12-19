@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, Pressable, StyleSheet } from "react-native";
+import { Modal } from "../common/Modal";
 import { Flag, Pencil, Trash2, Undo2 } from "lucide-react-native";
 import { MESSAGE_REACTIONS, withinEditWindow, type CrmChatMessage } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
@@ -104,7 +105,7 @@ function Option({
   onPress: () => void;
 }) {
   const { colors } = useThemeStore();
-  const color = danger ? "#E11D48" : colors.textPrimary;
+  const color = danger ? "#D0007A" : colors.textPrimary;
   return (
     <TouchableOpacity onPress={onPress} style={styles.option} accessibilityRole="button">
       {Icon ? <Icon size={20} color={color} /> : null}
@@ -119,8 +120,8 @@ const styles = StyleSheet.create({
   reactions: { flexDirection: "row", justifyContent: "space-between", marginBottom: 8 },
   reaction: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   emoji: { fontSize: 26 },
-  title: { fontSize: 16, fontWeight: "800", paddingHorizontal: 8, marginTop: 4 },
+  title: { fontSize: 16, fontWeight: "700", paddingHorizontal: 8, marginTop: 4 },
   body: { fontSize: 13, lineHeight: 19, paddingHorizontal: 8, marginTop: 6, marginBottom: 6 },
   option: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 8, paddingVertical: 14 },
-  optionText: { fontSize: 15, fontWeight: "700" },
+  optionText: { fontSize: 15, fontWeight: "600" },
 });

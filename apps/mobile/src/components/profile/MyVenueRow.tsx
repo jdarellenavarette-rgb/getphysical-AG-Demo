@@ -137,10 +137,10 @@ export function MyVenueRow({ membership }: { membership: MyMembershipRow }) {
 const styles = StyleSheet.create({
   card: { borderRadius: 16, borderWidth: 1, padding: 14, marginBottom: 12 },
   headRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  name: { fontSize: 15, fontWeight: "800" },
+  name: { fontSize: 15, fontWeight: "700" },
   sentence: { fontSize: 12, lineHeight: 17, marginTop: 2 },
   badge: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
-  badgeText: { fontSize: 11, fontWeight: "800" },
+  badgeText: { fontSize: 11, fontWeight: "700" },
   passLine: { fontSize: 12, marginTop: 10 },
   controlRow: {
     flexDirection: "row",
@@ -151,10 +151,10 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     borderTopWidth: 1,
   },
-  controlTitle: { fontSize: 13, fontWeight: "700" },
+  controlTitle: { fontSize: 13, fontWeight: "600" },
   controlHint: { fontSize: 11, marginTop: 2 },
   leaveBtn: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingRight: 16 },
-  leaveText: { color: "#F87171", fontSize: 13, fontWeight: "800" },
+  leaveText: { color: "#F87171", fontSize: 13, fontWeight: "700" },
   confirmBox: { borderRadius: 12, padding: 12, marginTop: 8 },
   confirmText: { fontSize: 13, lineHeight: 18 },
   confirmActions: { flexDirection: "row", gap: 10, marginTop: 12 },
@@ -167,6 +167,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   confirmBtnDanger: { backgroundColor: "#DC2626", borderColor: "#DC2626" },
-  confirmBtnText: { fontSize: 13, fontWeight: "800" },
+  confirmBtnText: { fontSize: 13, fontWeight: "700" },
   error: { color: "#F87171", fontSize: 12, lineHeight: 17, marginTop: 8 },
 });

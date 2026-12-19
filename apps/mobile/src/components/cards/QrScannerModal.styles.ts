@@ -3,7 +3,7 @@ import { StyleSheet } from "react-native";
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#000000" },
   permissionFallback: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
-  fallbackTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "800", marginTop: 14 },
+  fallbackTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "700", marginTop: 14 },
   fallbackSubtitle: {
     color: "#8E8E93",
     fontSize: 13,
@@ -12,8 +12,8 @@ export const styles = StyleSheet.create({
     lineHeight: 18,
     maxWidth: 300,
   },
-  reqBtn: { backgroundColor: "#E11D48", paddingHorizontal: 20, paddingVertical: 12, borderRadius: 12, marginTop: 18 },
-  reqBtnText: { color: "#FFFFFF", fontWeight: "800", fontSize: 13 },
+  reqBtn: { backgroundColor: "#D0007A", paddingHorizontal: 20, paddingVertical: 12, borderRadius: 12, marginTop: 18 },
+  reqBtnText: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
   topBar: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -39,7 +39,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 999,
   },
-  headerTitle: { color: "#FFFFFF", fontSize: 13, fontWeight: "800" },
+  headerTitle: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   reticleContainer: { flex: 1, alignItems: "center", justifyContent: "center" },
   reticleFrame: { width: 250, height: 250, position: "relative", justifyContent: "center", alignItems: "center" },
   corner: { position: "absolute", width: 28, height: 28, borderColor: "#10B981" },
@@ -50,8 +50,8 @@ export const styles = StyleSheet.create({
   scanLaser: {
     width: "90%",
     height: 2,
-    backgroundColor: "#E11D48",
-    shadowColor: "#E11D48",
+    backgroundColor: "#D0007A",
+    shadowColor: "#D0007A",
     shadowOpacity: 0.8,
     shadowRadius: 6,
   },
@@ -77,10 +77,10 @@ export const styles = StyleSheet.create({
   footerText: { color: "#8E8E93", fontSize: 10, fontWeight: "600" },
   panelRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: "#27272A" },
-  panelTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "800" },
+  panelTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
   panelText: { color: "#A1A1AA", fontSize: 13, marginTop: 4, lineHeight: 18 },
   actions: { flexDirection: "row", gap: 10, marginTop: 16 },
-  primaryBtn: { flex: 1, backgroundColor: "#E11D48", paddingVertical: 12, borderRadius: 12, alignItems: "center" },
+  primaryBtn: { flex: 1, backgroundColor: "#D0007A", paddingVertical: 12, borderRadius: 12, alignItems: "center" },
   secondaryBtn: {
     flex: 1,
     backgroundColor: "rgba(255,255,255,0.08)",
@@ -88,5 +88,5 @@ export const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: "center",
   },
-  btnText: { color: "#FFFFFF", fontWeight: "800", fontSize: 13 },
+  btnText: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
 });

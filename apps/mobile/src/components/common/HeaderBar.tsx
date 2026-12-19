@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Image, TouchableOpacity, StyleSheet } from "react-native";
-import { Menu, MessageSquare, Bell, Settings, Search } from "lucide-react-native";
+import { Menu, MessageCircle, Bell, Settings, Search } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { useCrmMessagingStore } from "../../store/crmMessagingStore";
 
@@ -39,7 +39,7 @@ export function HeaderBar({
           accessibilityRole="button"
           accessibilityLabel="Open menu"
         >
-          <Menu size={22} color={colors.textPrimary} strokeWidth={2.2} />
+          <Menu size={24} color={colors.textPrimary} strokeWidth={1.75} />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -66,7 +66,7 @@ export function HeaderBar({
           accessibilityRole="button"
           accessibilityLabel="Search"
         >
-          <Search size={19} color={colors.textPrimary} strokeWidth={2} />
+          <Search size={23} color={colors.textPrimary} strokeWidth={1.75} />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -76,7 +76,7 @@ export function HeaderBar({
           accessibilityRole="button"
           accessibilityLabel="Messages"
         >
-          <MessageSquare size={19} color={colors.textPrimary} strokeWidth={2} />
+          <MessageCircle size={23} color={colors.textPrimary} strokeWidth={1.75} />
           {unreadCount > 0 && <View style={[styles.notificationDot, { borderColor: colors.bgHeader }]} />}
         </TouchableOpacity>
 
@@ -87,7 +87,7 @@ export function HeaderBar({
           accessibilityRole="button"
           accessibilityLabel="Activity"
         >
-          <Bell size={19} color={colors.textPrimary} strokeWidth={2} />
+          <Bell size={23} color={colors.textPrimary} strokeWidth={1.75} />
           {hasUnseenActivity && <View style={[styles.notificationDot, { borderColor: colors.bgHeader }]} />}
         </TouchableOpacity>
 
@@ -98,7 +98,7 @@ export function HeaderBar({
           accessibilityRole="button"
           accessibilityLabel="Settings"
         >
-          <Settings size={19} color={colors.textSecondary} strokeWidth={2} />
+          <Settings size={23} color={colors.textPrimary} strokeWidth={1.75} />
         </TouchableOpacity>
       </View>
     </View>
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: "#E11D48",
+    backgroundColor: "#D0007A",
     borderWidth: 1.5,
   },
 });

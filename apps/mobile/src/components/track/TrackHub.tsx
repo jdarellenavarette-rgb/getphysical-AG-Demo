@@ -48,9 +48,9 @@ export function TrackHub() {
         <TouchableOpacity onPress={() => setIsNasmOpen(true)} style={styles.summaryItem}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 3 }}>
             <Text style={[styles.summaryVal, { color: colors.textPrimary }]}>{dailyTargets.calories}</Text>
-            <Zap size={11} color="#E11D48" />
+            <Zap size={11} color="#D0007A" />
           </View>
-          <Text style={[styles.summaryLabel, { color: "#E11D48", fontWeight: "700" }]}>Daily Goal</Text>
+          <Text style={[styles.summaryLabel, { color: "#D0007A", fontWeight: "600" }]}>Daily Goal</Text>
         </TouchableOpacity>
       </View>
 
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   summaryStrip: { flexDirection: "row", justifyContent: "space-around", paddingVertical: 10, borderBottomWidth: 1 },
   summaryItem: { alignItems: "center" },
-  summaryVal: { fontSize: 13, fontWeight: "800" },
+  summaryVal: { fontSize: 13, fontWeight: "700" },
   summaryLabel: { fontSize: 10, marginTop: 2 },
   toggleBar: {
     flexDirection: "row",
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 10,
   },
-  togglePillActive: { backgroundColor: "#E11D48" },
-  toggleText: { fontSize: 11, fontWeight: "700" },
+  togglePillActive: { backgroundColor: "#D0007A" },
+  toggleText: { fontSize: 11, fontWeight: "600" },
   toggleTextActive: { color: "#FFFFFF" },
 });

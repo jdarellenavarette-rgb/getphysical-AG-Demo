@@ -71,7 +71,7 @@ export function DiscoverMapCanvas({
         onMessage={handleMessage}
         renderLoading={() => (
           <View style={[styles.loadingBox, { backgroundColor: colors.bgScreen }]}>
-            <ActivityIndicator size="small" color="#E11D48" />
+            <ActivityIndicator size="small" color="#D0007A" />
             <Text style={[styles.loadingText, { color: colors.textMuted }]}>Loading map…</Text>
           </View>
         )}
@@ -93,7 +93,7 @@ export function DiscoverMapCanvas({
           style={[styles.hudButton, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
           activeOpacity={0.8}
         >
-          <Compass size={18} color="#E11D48" />
+          <Compass size={18} color="#D0007A" />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   gpsStatusPill: {
     position: "absolute",
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   },
   gpsStatusText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   hudControls: {
     position: "absolute",

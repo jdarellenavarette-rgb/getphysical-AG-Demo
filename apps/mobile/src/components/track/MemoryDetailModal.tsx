@@ -1,5 +1,6 @@
 import React from "react";
-import { Animated, View, Text, TouchableOpacity, StyleSheet, Modal, ScrollView } from "react-native";
+import { Animated, View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
+import { Modal } from "../common/Modal";
 import { X, Send } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { useFeedStore } from "../../store/feedStore";
@@ -86,12 +87,12 @@ export function MemoryDetailModal({ visible, item, onClose }: MemoryDetailModalP
             >
               <View style={styles.metricCol}>
                 <Text style={styles.metricValHighlight}>{item.cals}</Text>
-                <Text style={[styles.metricLabel, { color: colors.textMuted }]}>ENERGY</Text>
+                <Text style={[styles.metricLabel, { color: colors.textMuted }]}>Energy</Text>
               </View>
               <View style={[styles.divider, { backgroundColor: colors.borderColor }]} />
               <View style={styles.metricCol}>
                 <Text style={[styles.metricVal, { color: colors.textPrimary }]}>{item.duration}</Text>
-                <Text style={[styles.metricLabel, { color: colors.textMuted }]}>DURATION</Text>
+                <Text style={[styles.metricLabel, { color: colors.textMuted }]}>Duration</Text>
               </View>
             </View>
 
@@ -111,11 +112,11 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.65)", justifyContent: "flex-end" },
   sheetCard: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, maxHeight: "85%", borderWidth: 1 },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  badgePill: { backgroundColor: "rgba(225, 29, 72, 0.15)", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  badgePillText: { color: "#E11D48", fontSize: 11, fontWeight: "900" },
+  badgePill: { backgroundColor: "rgba(208, 0, 122, 0.15)", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
+  badgePillText: { color: "#D0007A", fontSize: 11, fontWeight: "800" },
   closeBtn: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
   content: { paddingBottom: 24 },
-  memoryTitle: { fontSize: 20, fontWeight: "900", marginBottom: 4 },
+  memoryTitle: { fontSize: 20, fontWeight: "800", marginBottom: 4 },
   memorySub: { fontSize: 12, marginBottom: 16 },
   metricsGrid: {
     flexDirection: "row",
@@ -126,20 +127,20 @@ const styles = StyleSheet.create({
     justifyContent: "space-around",
   },
   metricCol: { alignItems: "center" },
-  metricValHighlight: { fontSize: 24, fontWeight: "900", color: "#E11D48" },
-  metricVal: { fontSize: 24, fontWeight: "900" },
-  metricLabel: { fontSize: 10, fontWeight: "700", marginTop: 4 },
+  metricValHighlight: { fontSize: 24, fontWeight: "800", color: "#D0007A" },
+  metricVal: { fontSize: 24, fontWeight: "800" },
+  metricLabel: { fontSize: 10, fontWeight: "600", marginTop: 4 },
   divider: { width: 1, height: 40 },
-  sectionHeading: { fontSize: 14, fontWeight: "800", marginBottom: 8 },
+  sectionHeading: { fontSize: 14, fontWeight: "700", marginBottom: 8 },
   telemetryCard: { borderRadius: 12, padding: 14, borderWidth: 1, gap: 8, marginBottom: 20 },
   telemetryLine: { fontSize: 12, lineHeight: 18 },
   shareBtn: {
-    backgroundColor: "#E11D48",
+    backgroundColor: "#D0007A",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 14,
     borderRadius: 14,
   },
-  shareBtnText: { color: "#FFF", fontSize: 14, fontWeight: "800" },
+  shareBtnText: { color: "#FFF", fontSize: 14, fontWeight: "700" },
 });

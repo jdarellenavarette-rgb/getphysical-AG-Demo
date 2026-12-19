@@ -1,14 +1,15 @@
 import { StyleSheet } from "react-native";
+import { displayFont } from "../../theme/fonts";
 
 export const authStyles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#09090B" },
   content: { flexGrow: 1, justifyContent: "center", paddingHorizontal: 24, paddingVertical: 48 },
-  brand: { color: "#E11D48", fontSize: 13, fontWeight: "800", letterSpacing: 1.5 },
+  brand: { color: "#D0007A", fontSize: 13, fontWeight: "700" },
   // The brand leads the screen: centred, and about two thirds of the content width
   // (240 x 39 keeps the logo's own 6.15 : 1 proportions).
   logo: { width: 240, height: 39, alignSelf: "center", marginBottom: 32 },
   centered: { textAlign: "center" },
-  title: { color: "#FFFFFF", fontSize: 26, fontWeight: "800", marginTop: 8 },
+  title: { ...displayFont, color: "#FFFFFF", fontSize: 26, fontWeight: "700", marginTop: 8 },
   subtitle: { color: "#A1A1AA", fontSize: 14, marginTop: 8, lineHeight: 20 },
   field: { marginTop: 20 },
   label: { color: "#D4D4D8", fontSize: 13, fontWeight: "600", marginBottom: 6 },
@@ -24,7 +25,7 @@ export const authStyles = StyleSheet.create({
   },
   inputError: { borderColor: "#F87171" },
   linkDisabled: { textDecorationLine: "none", color: "#52525B" },
-  codeInput: { fontSize: 24, letterSpacing: 8, textAlign: "center", fontWeight: "700" },
+  codeInput: { fontSize: 24, textAlign: "center", fontWeight: "600" },
   error: { color: "#F87171", fontSize: 12, marginTop: 6 },
   formError: {
     color: "#FCA5A5",
@@ -34,9 +35,9 @@ export const authStyles = StyleSheet.create({
     marginTop: 16,
     fontSize: 13,
   },
-  button: { backgroundColor: "#E11D48", borderRadius: 14, paddingVertical: 15, alignItems: "center", marginTop: 20 },
+  button: { backgroundColor: "#D0007A", borderRadius: 14, paddingVertical: 15, alignItems: "center", marginTop: 20 },
   buttonDisabled: { opacity: 0.55 },
-  buttonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "800" },
+  buttonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
   link: { color: "#A1A1AA", fontSize: 14, textAlign: "center", marginTop: 18, textDecorationLine: "underline" },
   row: { flexDirection: "row", gap: 12 },
   half: { flex: 1 },
@@ -71,7 +72,7 @@ export const authStyles = StyleSheet.create({
   guestButtonTitle: {
     color: "#F4F4F5",
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   guestButtonSubtitle: {
     color: "#71717A",

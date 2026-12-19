@@ -129,17 +129,17 @@ export function MoveTrackerView() {
         <View style={styles.dualMetricsRow}>
           <View style={styles.metricCol}>
             <Text style={[styles.metricVal, { color: colors.textPrimary }]}>{distanceKm.toFixed(2)}</Text>
-            <Text style={[styles.metricLabel, { color: colors.textMuted }]}>DISTANCE (KM)</Text>
+            <Text style={[styles.metricLabel, { color: colors.textMuted }]}>Distance (km)</Text>
           </View>
           <View style={[styles.metricDivider, { backgroundColor: colors.borderColor }]} />
           <View style={styles.metricCol}>
             <Text style={[styles.metricVal, { color: colors.textPrimary }]}>{formatPace()}</Text>
-            <Text style={[styles.metricLabel, { color: colors.textMuted }]}>PACE (/KM)</Text>
+            <Text style={[styles.metricLabel, { color: colors.textMuted }]}>Pace (/km)</Text>
           </View>
           <View style={[styles.metricDivider, { backgroundColor: colors.borderColor }]} />
           <View style={styles.metricCol}>
             <Text style={[styles.metricVal, { color: colors.textPrimary }]}>{calBurned}</Text>
-            <Text style={[styles.metricLabel, { color: colors.textMuted }]}>CALORIES</Text>
+            <Text style={[styles.metricLabel, { color: colors.textMuted }]}>Calories</Text>
           </View>
         </View>
       </View>
@@ -171,7 +171,7 @@ export function MoveTrackerView() {
                   accessibilityLabel="Pause"
                 >
                   <Pause size={28} color="#FFFFFF" fill="#FFFFFF" />
-                  <Text style={styles.circleBtnLabel}>PAUSE</Text>
+                  <Text style={styles.circleBtnLabel}>Pause</Text>
                 </TouchableOpacity>
               ) : (
                 <TouchableOpacity
@@ -184,7 +184,7 @@ export function MoveTrackerView() {
                   accessibilityLabel="Resume"
                 >
                   <Play size={28} color="#FFFFFF" fill="#FFFFFF" />
-                  <Text style={styles.circleBtnLabel}>RESUME</Text>
+                  <Text style={styles.circleBtnLabel}>Resume</Text>
                 </TouchableOpacity>
               )}
               <TouchableOpacity
@@ -194,7 +194,7 @@ export function MoveTrackerView() {
                 accessibilityLabel="Finish"
               >
                 <Square size={24} color={colors.bgScreen} fill={colors.bgScreen} />
-                <Text style={[styles.circleBtnLabelDark, { color: colors.bgScreen }]}>FINISH</Text>
+                <Text style={[styles.circleBtnLabelDark, { color: colors.bgScreen }]}>Finish</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -233,7 +233,7 @@ export function MoveTrackerView() {
               <Text style={styles.shareFeedText}>Share to Feed</Text>
             </TouchableOpacity>
           ) : (
-            <Text style={{ color: "#059669", fontSize: 12, fontWeight: "700", marginTop: 12 }}>✓ Shared to Feed</Text>
+            <Text style={{ color: "#059669", fontSize: 12, fontWeight: "600", marginTop: 12 }}>✓ Shared to Feed</Text>
           )}
           <TouchableOpacity onPress={handleReset} style={styles.resetBtn}>
             <RotateCcw size={14} color={colors.textMuted} style={{ marginRight: 6 }} />

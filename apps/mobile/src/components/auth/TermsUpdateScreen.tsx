@@ -27,7 +27,7 @@ export function TermsUpdateScreen({ onDone }: { onDone: () => void }) {
 
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.content}>
-      <Text style={s.brand}>BEFORE YOU CONTINUE</Text>
+      <Text style={s.brand}>Before you continue</Text>
       <Text style={s.title}>Our terms</Text>
       <Text style={s.subtitle}>
         Please read and accept the GetPhysical Terms of Service and Privacy Notice (updated {LEGAL_UPDATED}). They

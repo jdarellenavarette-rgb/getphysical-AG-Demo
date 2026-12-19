@@ -72,8 +72,8 @@ const styles = StyleSheet.create({
   list: { gap: 8 },
   row: { flexDirection: "row", alignItems: "stretch", borderRadius: 12, borderWidth: 1, overflow: "hidden" },
   rowMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 6, padding: 12, minHeight: 56 },
-  name: { fontSize: 14, fontWeight: "800" },
+  name: { fontSize: 14, fontWeight: "700" },
   meta: { fontSize: 11, marginTop: 2 },
-  status: { fontSize: 11, fontWeight: "800", color: "#10B981" },
+  status: { fontSize: 11, fontWeight: "700", color: "#10B981" },
   qrBtn: { width: 48, alignItems: "center", justifyContent: "center", borderLeftWidth: 1 },
 });

@@ -44,8 +44,8 @@ export function StravaRouteMap({ routeCoords, currentPos }: StravaRouteMapProps)
     * { margin:0; padding:0; box-sizing:border-box; }
     html, body, #map { width:100%; height:100%; background:${isLight ? "#F4F4F5" : "#09090B"}; }
     .live-beacon {
-      width: 18px; height: 18px; border-radius: 9px; background: #E11D48;
-      border: 3px solid #FFFFFF; box-shadow: 0 0 16px rgba(225,29,72,0.9);
+      width: 18px; height: 18px; border-radius: 9px; background: #D0007A;
+      border: 3px solid #FFFFFF; box-shadow: 0 0 16px rgba(208, 0, 122,0.9);
       animation: pulse 1.6s infinite ease-in-out;
     }
     .start-beacon {
@@ -84,7 +84,7 @@ export function StravaRouteMap({ routeCoords, currentPos }: StravaRouteMapProps)
     }
 
     var polyline = L.polyline(initialCoords, {
-      color: '#E11D48',
+      color: '#D0007A',
       weight: 5.5,
       opacity: 0.95,
       lineCap: 'round',
@@ -135,14 +135,14 @@ export function StravaRouteMap({ routeCoords, currentPos }: StravaRouteMapProps)
           style={styles.mapBtn}
           accessibilityLabel="Fit Route"
         >
-          <Maximize2 size={15} color="#E11D48" />
+          <Maximize2 size={15} color="#D0007A" />
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => webViewRef.current?.injectJavaScript("window.recenter && window.recenter(); true;")}
           style={styles.mapBtn}
           accessibilityLabel="Recenter GPS"
         >
-          <Navigation size={15} color="#E11D48" />
+          <Navigation size={15} color="#D0007A" />
         </TouchableOpacity>
       </View>
     </View>
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     overflow: "hidden",
     borderWidth: 1.5,
-    borderColor: "rgba(225,29,72,0.35)",
+    borderColor: "rgba(208, 0, 122,0.35)",
     position: "relative",
   },
   webView: { flex: 1, backgroundColor: "transparent" },

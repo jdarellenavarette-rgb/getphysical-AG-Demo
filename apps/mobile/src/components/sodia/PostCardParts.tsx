@@ -103,7 +103,7 @@ export function PostActions({ liked, onLike, onComments, onShare }: PostActionsP
           accessibilityRole="button"
           accessibilityLabel={liked ? "Unlike" : "Like"}
         >
-          <Heart size={22} color={liked ? "#E11D48" : colors.textPrimary} fill={liked ? "#E11D48" : "none"} />
+          <Heart size={22} color={liked ? "#D0007A" : colors.textPrimary} fill={liked ? "#D0007A" : "none"} />
         </TouchableOpacity>
         <TouchableOpacity
           onPress={onComments}

@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
-import { Modal, View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
+import { Modal } from "../common/Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, Bell } from "lucide-react-native";
 import { FlashList } from "@shopify/flash-list";
@@ -89,7 +90,7 @@ export function ActivityView({ visible, onBack, onOpenPost, onOpenPerson, onOpen
             <Text style={[styles.emptyBody, { color: colors.textMuted }]}>{error}</Text>
             <TouchableOpacity
               onPress={() => void refresh()}
-              style={[styles.retry, { backgroundColor: colors.accent }]}
+              style={[styles.retry, { backgroundColor: colors.accentSolid }]}
               accessibilityRole="button"
             >
               <Text style={styles.retryText}>Retry</Text>
@@ -119,10 +120,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  headerTitle: { fontSize: 16, fontWeight: "800" },
+  headerTitle: { fontSize: 16, fontWeight: "700" },
   emptyState: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 40, gap: 10 },
-  emptyTitle: { fontSize: 16, fontWeight: "800" },
+  emptyTitle: { fontSize: 16, fontWeight: "700" },
   emptyBody: { fontSize: 13, textAlign: "center", lineHeight: 19 },
   retry: { marginTop: 6, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10 },
-  retryText: { color: "#FFFFFF", fontSize: 13, fontWeight: "800" },
+  retryText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
 });

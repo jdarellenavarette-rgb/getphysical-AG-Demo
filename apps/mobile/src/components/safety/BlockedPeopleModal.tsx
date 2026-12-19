@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, TouchableOpacity, Modal, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { Modal } from "../common/Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FlashList } from "@shopify/flash-list";
 import { ArrowLeft, ShieldCheck } from "lucide-react-native";
@@ -76,10 +77,10 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 8, paddingBottom: 8 },
   back: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  title: { fontSize: 18, fontWeight: "800" },
+  title: { fontSize: 18, fontWeight: "700" },
   empty: { alignItems: "center", gap: 12, padding: 32 },
   body: { fontSize: 14, lineHeight: 20, textAlign: "center" },
-  link: { fontSize: 14, fontWeight: "800" },
+  link: { fontSize: 14, fontWeight: "700" },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -89,8 +90,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   meta: { flex: 1 },
-  name: { fontSize: 15, fontWeight: "700" },
+  name: { fontSize: 15, fontWeight: "600" },
   username: { fontSize: 12, marginTop: 2 },
   unblock: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 },
-  unblockText: { fontSize: 13, fontWeight: "700" },
+  unblockText: { fontSize: 13, fontWeight: "600" },
 });

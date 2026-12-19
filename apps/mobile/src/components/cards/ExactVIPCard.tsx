@@ -57,7 +57,7 @@ export function ExactVIPCard({ pass, facilityName }: ExactVIPCardProps) {
           {/* BOTTOM ROW: MEMBER CREDENTIALS & FLIP ACTION */}
           <View style={styles.bottomRow}>
             <View>
-              <Text style={styles.labelMuted}>MEMBER</Text>
+              <Text style={styles.labelMuted}>Member</Text>
               <Text style={styles.memberName}>
                 {profile.name ?? `${profile.first_name ?? ""} ${profile.last_name ?? ""}`.trim()}
               </Text>
@@ -76,7 +76,7 @@ export function ExactVIPCard({ pass, facilityName }: ExactVIPCardProps) {
               <Zap size={13} color="#10B981" />
               <Text style={styles.qrTickingText}>ROLLING KEY • {totp ? `${totp.remainingSeconds}s REFRESH` : "—"}</Text>
             </View>
-            <Text style={styles.totpFallbackHeader}>ENTRY CODE</Text>
+            <Text style={styles.totpFallbackHeader}>Entry code</Text>
           </View>
 
           <View style={styles.qrBox}>
@@ -108,11 +108,11 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     backgroundColor: "#16161A",
     borderWidth: 1.5,
-    borderColor: "rgba(225, 29, 72, 0.4)",
+    borderColor: "rgba(208, 0, 122, 0.4)",
     overflow: "hidden",
     marginHorizontal: 4,
     marginVertical: 10,
-    shadowColor: "#E11D48",
+    shadowColor: "#D0007A",
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.35,
     shadowRadius: 16,
@@ -152,22 +152,22 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "rgba(225, 29, 72, 0.2)",
+    backgroundColor: "rgba(208, 0, 122, 0.2)",
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#E11D48",
+    borderColor: "#D0007A",
   },
   gpLogoText: {
     color: "#FAFAFA",
     fontSize: 14,
-    fontWeight: "900",
+    fontWeight: "800",
   },
   vipTag: {
-    color: "#E11D48",
+    color: "#D0007A",
     fontSize: 10,
-    fontWeight: "900",
+    fontWeight: "800",
   },
   middleRow: {
     marginVertical: 10,
@@ -175,15 +175,14 @@ const styles = StyleSheet.create({
   facilityName: {
     color: "#FAFAFA",
     fontSize: 22,
-    fontWeight: "900",
+    fontWeight: "800",
     letterSpacing: -0.5,
   },
   passType: {
-    color: "#E11D48",
+    color: "#D0007A",
     fontSize: 12,
     marginTop: 4,
-    fontWeight: "800",
-    letterSpacing: 1,
+    fontWeight: "700",
   },
   bottomRow: {
     flexDirection: "row",
@@ -193,10 +192,9 @@ const styles = StyleSheet.create({
   labelMuted: {
     color: "#71717A",
     fontSize: 9,
-    fontWeight: "800",
-    letterSpacing: 0.8,
+    fontWeight: "700",
   },
-  memberName: { color: "#FAFAFA", fontSize: 15, fontWeight: "800", marginTop: 2 },
+  memberName: { color: "#FAFAFA", fontSize: 15, fontWeight: "700", marginTop: 2 },
   flipPill: {
     flexDirection: "row",
     alignItems: "center",
@@ -207,14 +205,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.15)",
   },
-  flipPillText: { color: "#FAFAFA", fontSize: 11, fontWeight: "700" },
+  flipPillText: { color: "#FAFAFA", fontSize: 11, fontWeight: "600" },
   backFace: { flex: 1, padding: 16, alignItems: "center", justifyContent: "center", backgroundColor: "#0C0C0E" },
   qrHeader: { alignItems: "center", marginBottom: 6 },
   qrTickingRow: { flexDirection: "row", alignItems: "center" },
-  qrTickingText: { color: "#10B981", fontSize: 10, fontWeight: "800", letterSpacing: 0.5, marginLeft: 4 },
-  totpFallbackHeader: { color: "#71717A", fontSize: 9, fontWeight: "700", marginTop: 1 },
+  qrTickingText: { color: "#10B981", fontSize: 10, fontWeight: "700", marginLeft: 4 },
+  totpFallbackHeader: { color: "#71717A", fontSize: 9, fontWeight: "600", marginTop: 1 },
   qrBox: { padding: 10, backgroundColor: "#FFFFFF", borderRadius: 14, marginVertical: 6 },
   totpCodeContainer: { alignItems: "center" },
-  totpCodeText: { color: "#FAFAFA", fontSize: 22, fontWeight: "900", letterSpacing: 3 },
+  totpCodeText: { color: "#FAFAFA", fontSize: 22, fontWeight: "800" },
   totpSubtext: { color: "#71717A", fontSize: 10, marginTop: 2 },
 });

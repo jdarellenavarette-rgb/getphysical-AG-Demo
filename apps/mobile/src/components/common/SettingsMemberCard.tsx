@@ -45,7 +45,7 @@ export function SettingsMemberCard({ onOpenMyVenues, onOpenMyCoaches }: Settings
 
   return (
     <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-      <Text style={styles.cardHeader}>MEMBERSHIP</Text>
+      <Text style={styles.cardHeader}>Membership</Text>
 
       {isGuest ? (
         <Text style={[styles.hint, { color: colors.textMuted }]}>
@@ -86,12 +86,12 @@ export function SettingsMemberCard({ onOpenMyVenues, onOpenMyCoaches }: Settings
         accessibilityRole="button"
       >
         <View style={styles.linkLeft}>
-          <MapPin size={15} color={colors.accent} />
+          <MapPin size={18} color={colors.textPrimary} strokeWidth={1.75} />
           <Text style={[styles.linkTitle, { color: colors.textPrimary }]}>My venues</Text>
         </View>
         <View style={styles.linkLeft}>
           {toCheck > 0 ? (
-            <View style={[styles.badge, { backgroundColor: colors.accent }]}>
+            <View style={[styles.badge, { backgroundColor: colors.accentSolid }]}>
               <Text style={styles.badgeText}>{toCheck} to check</Text>
             </View>
           ) : null}
@@ -110,12 +110,12 @@ export function SettingsMemberCard({ onOpenMyVenues, onOpenMyCoaches }: Settings
         }
       >
         <View style={styles.linkLeft}>
-          <UserRound size={15} color={colors.accent} />
+          <UserRound size={18} color={colors.textPrimary} strokeWidth={1.75} />
           <Text style={[styles.linkTitle, { color: colors.textPrimary }]}>My coaches</Text>
         </View>
         <View style={styles.linkLeft}>
           {invitations > 0 ? (
-            <View style={[styles.badge, { backgroundColor: colors.accent }]}>
+            <View style={[styles.badge, { backgroundColor: colors.accentSolid }]}>
               <Text style={styles.badgeText}>
                 {invitations} invitation{invitations === 1 ? "" : "s"}
               </Text>
@@ -130,10 +130,10 @@ export function SettingsMemberCard({ onOpenMyVenues, onOpenMyCoaches }: Settings
 
 const styles = StyleSheet.create({
   card: { borderRadius: 16, padding: 16, borderWidth: 1 },
-  cardHeader: { color: "#71717A", fontSize: 10, fontWeight: "800", letterSpacing: 0.8, marginBottom: 10 },
+  cardHeader: { color: "#71717A", fontSize: 10, fontWeight: "700", marginBottom: 10 },
   usernameRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   label: { fontSize: 12 },
-  username: { fontSize: 17, fontWeight: "800", marginTop: 2 },
+  username: { fontSize: 17, fontWeight: "700", marginTop: 2 },
   copyBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 1,
   },
-  copyText: { fontSize: 13, fontWeight: "800" },
+  copyText: { fontSize: 13, fontWeight: "700" },
   hint: { fontSize: 12, lineHeight: 17, marginTop: 8 },
   linkRow: {
     flexDirection: "row",
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   },
   linkRowNext: { marginTop: 0 },
   badge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
-  badgeText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
+  badgeText: { color: "#FFFFFF", fontSize: 11, fontWeight: "700" },
   linkLeft: { flexDirection: "row", alignItems: "center", gap: 10 },
-  linkTitle: { fontSize: 14, fontWeight: "700" },
+  linkTitle: { fontSize: 14, fontWeight: "600" },
 });

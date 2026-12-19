@@ -17,7 +17,7 @@ export function VenueBusyMeter({ facility }: { facility: FacilityRow }) {
       <View style={styles.header}>
         <View style={styles.titleRow}>
           <View style={styles.dot} />
-          <Text style={[styles.title, { color: colors.textPrimary }]}>HOW BUSY</Text>
+          <Text style={[styles.title, { color: colors.textPrimary }]}>How busy</Text>
         </View>
         {capacity > 0 && (
           <Text style={styles.counts}>
@@ -46,8 +46,8 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#10B981" },
-  title: { fontSize: 10, fontWeight: "800", letterSpacing: 0.5 },
-  counts: { color: "#10B981", fontSize: 11, fontWeight: "800" },
+  title: { fontSize: 10, fontWeight: "700" },
+  counts: { color: "#10B981", fontSize: 11, fontWeight: "700" },
   track: { height: 6, borderRadius: 3, marginTop: 8, overflow: "hidden" },
   fill: { height: "100%", backgroundColor: "#10B981", borderRadius: 3 },
   sub: { fontSize: 10, marginTop: 6 },

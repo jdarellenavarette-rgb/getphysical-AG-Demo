@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, TouchableOpacity, Modal } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
+import { Modal } from "../common/Modal";
 import { Award, Flame } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { SheetBackdrop } from "../common/SheetParts";
@@ -10,7 +11,7 @@ export function RestTimerCard({ seconds, onChange }: { seconds: number; onChange
   const { colors } = useThemeStore();
   return (
     <View style={[styles.circularTimerCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-      <Text style={[styles.restTitle, { color: colors.textMuted }]}>REST</Text>
+      <Text style={[styles.restTitle, { color: colors.textMuted }]}>Rest</Text>
       <View style={styles.timerRingRow}>
         <TouchableOpacity
           onPress={() => onChange(Math.max(0, seconds - 15))}
@@ -20,7 +21,7 @@ export function RestTimerCard({ seconds, onChange }: { seconds: number; onChange
         </TouchableOpacity>
         <View style={styles.circularClock}>
           <Text style={[styles.secondsBig, { color: colors.textPrimary }]}>{seconds}</Text>
-          <Text style={styles.secondsLabel}>SEC</Text>
+          <Text style={styles.secondsLabel}>sec</Text>
         </View>
         <TouchableOpacity
           onPress={() => onChange(seconds + 15)}
@@ -83,7 +84,7 @@ export function FinishWorkoutModal({
             <Text style={[styles.saveQuietlyText, { color: colors.textMuted }]}>Keep Training</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={onDiscard} style={styles.saveQuietlyBtn} accessibilityRole="button">
-            <Text style={[styles.saveQuietlyText, { color: "#E11D48" }]}>Discard Workout</Text>
+            <Text style={[styles.saveQuietlyText, { color: "#D0007A" }]}>Discard Workout</Text>
           </TouchableOpacity>
         </View>
       </View>

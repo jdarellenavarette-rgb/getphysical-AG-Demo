@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Modal } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { Modal } from "../common/Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, QrCode, ShieldCheck, RefreshCw } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
@@ -53,7 +54,7 @@ export function TurnstileQRModal({ visible, onClose, facilityName, passId, onSig
             <ArrowLeft size={20} color={colors.textPrimary} />
             <Text style={[styles.backBtnText, { color: colors.textPrimary }]}>Back</Text>
           </TouchableOpacity>
-          <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>ENTRY PASS</Text>
+          <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Entry pass</Text>
           <View style={{ width: 44 }} />
         </View>
 
@@ -111,26 +112,26 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backBtn: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingVertical: 4 },
-  backBtnText: { fontSize: 13, fontWeight: "700" },
-  headerTitle: { fontSize: 13, fontWeight: "900", letterSpacing: 0.8 },
+  backBtnText: { fontSize: 13, fontWeight: "600" },
+  headerTitle: { fontSize: 13, fontWeight: "800" },
   content: { flex: 1, padding: 24, alignItems: "center", justifyContent: "center" },
   venueBadge: { alignItems: "center", marginBottom: 24 },
-  venueName: { fontSize: 20, fontWeight: "900" },
+  venueName: { fontSize: 20, fontWeight: "800" },
   venueSub: { fontSize: 12, marginTop: 4 },
   qrCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 24,
     padding: 24,
     alignItems: "center",
-    shadowColor: "#E11D48",
+    shadowColor: "#D0007A",
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.25,
     shadowRadius: 16,
     elevation: 10,
   },
-  tokenText: { color: "#09090B", fontSize: 22, fontWeight: "900", letterSpacing: 4, marginTop: 14 },
+  tokenText: { color: "#09090B", fontSize: 22, fontWeight: "800", marginTop: 14 },
   timerRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 },
-  timerText: { color: "#10B981", fontSize: 11, fontWeight: "700" },
+  timerText: { color: "#10B981", fontSize: 11, fontWeight: "600" },
   securityBox: {
     flexDirection: "row",
     alignItems: "center",
@@ -143,5 +144,5 @@ const styles = StyleSheet.create({
   },
   securityText: { color: "#10B981", fontSize: 11, flex: 1, lineHeight: 16 },
   doneBtn: { marginTop: 24, paddingVertical: 12, paddingHorizontal: 20 },
-  doneBtnText: { color: "#E11D48", fontSize: 13, fontWeight: "700" },
+  doneBtnText: { color: "#D0007A", fontSize: 13, fontWeight: "600" },
 });

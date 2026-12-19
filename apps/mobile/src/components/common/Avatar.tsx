@@ -26,7 +26,7 @@ export function Avatar({ uri, name, size, style }: AvatarProps) {
       style={[shape, { backgroundColor: colors.bgInput, alignItems: "center", justifyContent: "center" }, style]}
       accessibilityLabel={name ?? "Profile photo"}
     >
-      <Text style={{ color: colors.textSecondary, fontSize: Math.round(size * 0.38), fontWeight: "800" }}>
+      <Text style={{ color: colors.textSecondary, fontSize: Math.round(size * 0.38), fontWeight: "700" }}>
         {initialsOf(name) || "?"}
       </Text>
     </View>

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Modal, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal } from "../common/Modal";
 import { RefreshCw, Share2, X } from "lucide-react-native";
 import { buildIdentityQrUrl } from "sodia-core";
 import { APP_URL } from "../../lib/appLinks";
@@ -117,7 +118,7 @@ export function MyQrModal({ visible, onClose }: { visible: boolean; onClose: () 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#09090B", paddingTop: 60, paddingHorizontal: 20 },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  title: { color: "#FFFFFF", fontSize: 22, fontWeight: "800" },
+  title: { color: "#FFFFFF", fontSize: 22, fontWeight: "700" },
   close: {
     width: 40,
     height: 40,
@@ -128,8 +129,8 @@ const styles = StyleSheet.create({
   },
   tabs: { flexDirection: "row", gap: 8, marginTop: 20 },
   tab: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: "#18181B" },
-  tabActive: { backgroundColor: "#E11D48" },
-  tabText: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
+  tabActive: { backgroundColor: "#D0007A" },
+  tabText: { color: "#FFFFFF", fontWeight: "600", fontSize: 13 },
   card: { marginTop: 24, alignItems: "center", backgroundColor: "#FFFFFF", borderRadius: 24, padding: 20 },
   placeholder: { width: 240, height: 240, alignItems: "center", justifyContent: "center" },
   message: { color: "#3F3F46", textAlign: "center", fontSize: 14 },
@@ -141,11 +142,11 @@ const styles = StyleSheet.create({
     gap: 8,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#E11D48",
+    backgroundColor: "#D0007A",
     paddingVertical: 13,
     borderRadius: 14,
     marginTop: 12,
   },
   secondary: { backgroundColor: "#27272A" },
-  buttonText: { color: "#FFFFFF", fontWeight: "800", fontSize: 14 },
+  buttonText: { color: "#FFFFFF", fontWeight: "700", fontSize: 14 },
 });

@@ -62,7 +62,7 @@ export function VenueCourtsSection({ facilityId, visible }: { facilityId: string
   const box = { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor };
   return (
     <View style={styles.section}>
-      <Text style={[styles.header, { color: colors.textMuted }]}>BOOK A COURT</Text>
+      <Text style={[styles.header, { color: colors.textMuted }]}>Book a court</Text>
       {state.status === "signed_out" ? (
         <View style={[styles.messageBox, box]}>
           <LogIn size={20} color={colors.accent} />
@@ -138,7 +138,7 @@ export function VenueCourtsSection({ facilityId, visible }: { facilityId: string
                 <TouchableOpacity
                   onPress={() => void submit()}
                   disabled={busy}
-                  style={[styles.bookBtn, { backgroundColor: colors.accent }, busy && styles.dim]}
+                  style={[styles.bookBtn, { backgroundColor: colors.accentSolid }, busy && styles.dim]}
                   accessibilityRole="button"
                   accessibilityState={{ disabled: busy, busy }}
                 >
@@ -178,15 +178,15 @@ export function VenueCourtsSection({ facilityId, visible }: { facilityId: string
 
 const styles = StyleSheet.create({
   section: { marginBottom: 18 },
-  header: { fontSize: 10, fontWeight: "800", letterSpacing: 0.8, marginBottom: 10 },
+  header: { fontSize: 10, fontWeight: "700", marginBottom: 10 },
   card: { borderRadius: 14, borderWidth: 1, padding: 12 },
   skeleton: { height: 120, borderRadius: 12, opacity: 0.6 },
   note: { fontSize: 12, lineHeight: 17, marginTop: 4 },
   bookBtn: { minHeight: 48, borderRadius: 12, alignItems: "center", justifyContent: "center", marginTop: 4 },
-  bookText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800" },
+  bookText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
   dim: { opacity: 0.6 },
   messageBox: { alignItems: "center", gap: 8, borderRadius: 14, borderWidth: 1, padding: 18 },
   messageText: { fontSize: 13, lineHeight: 18, textAlign: "center" },
   retryBtn: { minHeight: 44, justifyContent: "center", paddingHorizontal: 20 },
-  retryText: { color: "#E11D48", fontSize: 13, fontWeight: "800" },
+  retryText: { color: "#D0007A", fontSize: 13, fontWeight: "700" },
 });

@@ -20,7 +20,7 @@ export function DiscoverPeopleList({ query }: { query: string }) {
       {retry && (
         <TouchableOpacity
           onPress={retry}
-          style={[styles.retry, { backgroundColor: colors.accent }]}
+          style={[styles.retry, { backgroundColor: colors.accentSolid }]}
           accessibilityRole="button"
         >
           <Text style={styles.retryText}>Retry</Text>
@@ -65,8 +65,8 @@ export function DiscoverPeopleList({ query }: { query: string }) {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 10, paddingHorizontal: 40 },
-  title: { fontSize: 16, fontWeight: "800" },
+  title: { fontSize: 16, fontWeight: "700" },
   body: { fontSize: 13, textAlign: "center", lineHeight: 19 },
   retry: { marginTop: 6, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10 },
-  retryText: { color: "#FFFFFF", fontSize: 13, fontWeight: "800" },
+  retryText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
 });

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, Image, Modal, ScrollView } from "react-native";
+import { View, Text, TouchableOpacity, Image, ScrollView } from "react-native";
+import { Modal } from "../common/Modal";
 import { CheckCircle2, UserPlus, MessageSquare, Award, Grid, ArrowLeft, MoreHorizontal } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { useEcosystemStore } from "../../store/ecosystemStore";
@@ -89,7 +90,7 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
             />
             <View style={styles.onlinePill}>
               <View style={styles.greenDot} />
-              <Text style={styles.onlineText}>MEMBER</Text>
+              <Text style={styles.onlineText}>Member</Text>
             </View>
           </View>
 
@@ -160,13 +161,13 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
               onPress={() => setActiveTab("grid")}
               style={[styles.tabItem, activeTab === "grid" && styles.tabItemActive]}
             >
-              <Grid size={16} color={activeTab === "grid" ? "#E11D48" : "#71717A"} />
+              <Grid size={16} color={activeTab === "grid" ? "#D0007A" : "#71717A"} />
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => setActiveTab("pr")}
               style={[styles.tabItem, activeTab === "pr" && styles.tabItemActive]}
             >
-              <Award size={16} color={activeTab === "pr" ? "#E11D48" : "#71717A"} />
+              <Award size={16} color={activeTab === "pr" ? "#D0007A" : "#71717A"} />
             </TouchableOpacity>
           </View>
 
@@ -190,7 +191,7 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
               {athlete.prStamp ? (
                 <View style={[styles.prStampCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
                   <View style={styles.prStampHeader}>
-                    <Text style={styles.prStampBadge}>LIFT STAMP • VERIFIED PR</Text>
+                    <Text style={styles.prStampBadge}>Lift stamp • verified PR</Text>
                     <Award size={14} color="#10B981" />
                   </View>
                   <Text style={[styles.prMetric, { color: colors.textPrimary }]}>{athlete.prStamp.metric}</Text>

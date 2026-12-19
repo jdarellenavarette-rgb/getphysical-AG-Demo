@@ -41,7 +41,7 @@ export function SettingsAccountCard({ onClose, onEditProfile }: { onClose: () =>
 
   return (
     <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-      <Text style={styles.cardHeader}>ACCOUNT</Text>
+      <Text style={styles.cardHeader}>Account</Text>
       <View style={[styles.row, { borderBottomColor: colors.borderLight }]}>
         <Text style={[styles.label, { color: colors.textSecondary }]}>Status</Text>
         <Text style={[styles.value, { color: isGuest ? "#F59E0B" : "#10B981" }]}>
@@ -60,7 +60,7 @@ export function SettingsAccountCard({ onClose, onEditProfile }: { onClose: () =>
           if (!isGuest) await signOut();
           setIsGuest(false);
         }}
-        style={[styles.authActionBtn, { backgroundColor: isGuest ? "#E11D48" : "#27272A" }]}
+        style={[styles.authActionBtn, { backgroundColor: isGuest ? "#D0007A" : "#27272A" }]}
         accessibilityRole="button"
       >
         {isGuest ? <LogIn size={15} color="#FFFFFF" /> : <LogOut size={15} color="#F87171" />}
@@ -86,7 +86,7 @@ export function SettingsAccountCard({ onClose, onEditProfile }: { onClose: () =>
 
 const styles = StyleSheet.create({
   card: { borderRadius: 16, padding: 16, borderWidth: 1 },
-  cardHeader: { color: "#71717A", fontSize: 10, fontWeight: "800", letterSpacing: 0.8 },
+  cardHeader: { color: "#71717A", fontSize: 10, fontWeight: "700" },
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -95,9 +95,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   label: { fontSize: 13 },
-  value: { fontSize: 13, fontWeight: "700" },
+  value: { fontSize: 13, fontWeight: "600" },
   linkRow: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44 },
-  linkText: { fontSize: 14, fontWeight: "700" },
+  linkText: { fontSize: 14, fontWeight: "600" },
   authActionBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginTop: 12,
   },
-  authActionBtnText: { fontSize: 13, fontWeight: "800" },
+  authActionBtnText: { fontSize: 13, fontWeight: "700" },
   deleteRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -116,5 +116,5 @@ const styles = StyleSheet.create({
     minHeight: 44,
     marginTop: 6,
   },
-  deleteText: { color: "#F87171", fontSize: 13, fontWeight: "700" },
+  deleteText: { color: "#F87171", fontSize: 13, fontWeight: "600" },
 });

@@ -78,7 +78,7 @@ export function LiftLaunchpadView({
       </View>
 
       <View style={[styles.launchpadCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-        <Dumbbell size={28} color="#E11D48" style={{ marginBottom: 6 }} />
+        <Dumbbell size={28} color="#D0007A" style={{ marginBottom: 6 }} />
         <Text style={[styles.launchpadTitle, { color: colors.textPrimary }]}>Quick workout</Text>
         <TextInput
           style={[
@@ -99,11 +99,11 @@ export function LiftLaunchpadView({
       {/* Training Programs Vault */}
       <View style={styles.programsSectionHeader}>
         <View style={styles.headerLeft}>
-          <BookOpen size={16} color="#E11D48" />
+          <BookOpen size={16} color="#D0007A" />
           <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Programs</Text>
         </View>
         <TouchableOpacity onPress={() => setIsCreateOpen(true)} style={styles.createProgBtn}>
-          <Plus size={13} color="#E11D48" />
+          <Plus size={13} color="#D0007A" />
           <Text style={styles.createProgText}>New Program</Text>
         </TouchableOpacity>
       </View>
@@ -130,8 +130,8 @@ export function LiftLaunchpadView({
               style={[
                 styles.progTabPill,
                 {
-                  backgroundColor: isSelected ? "#E11D48" : colors.bgCard,
-                  borderColor: isSelected ? "#E11D48" : colors.borderColor,
+                  backgroundColor: isSelected ? "#D0007A" : colors.bgCard,
+                  borderColor: isSelected ? "#D0007A" : colors.borderColor,
                 },
               ]}
             >
@@ -165,7 +165,7 @@ export function LiftLaunchpadView({
                 </View>
                 <View style={styles.launchDayBtn}>
                   <Text style={styles.launchDayText}>Start Day</Text>
-                  <ChevronRight size={14} color="#E11D48" />
+                  <ChevronRight size={14} color="#D0007A" />
                 </View>
               </TouchableOpacity>
             ))}

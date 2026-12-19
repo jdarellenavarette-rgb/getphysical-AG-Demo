@@ -11,9 +11,9 @@ export const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   headerLeft: { flexDirection: "row", alignItems: "center", gap: 8 },
-  title: { fontSize: 17, fontWeight: "800" },
+  title: { fontSize: 17, fontWeight: "700" },
   content: { padding: 16, paddingBottom: 24 },
-  sectionTitle: { fontSize: 11, fontWeight: "800", letterSpacing: 0.8, marginBottom: 8 },
+  sectionTitle: { fontSize: 11, fontWeight: "700", marginBottom: 8 },
   chipGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {
     paddingHorizontal: 12,
@@ -33,7 +33,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     marginTop: 16,
   },
-  toggleText: { fontSize: 14, fontWeight: "700" },
+  toggleText: { fontSize: 14, fontWeight: "600" },
   checkbox: {
     width: 22,
     height: 22,
@@ -54,14 +54,14 @@ export const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
   },
-  resetText: { fontSize: 14, fontWeight: "700" },
+  resetText: { fontSize: 14, fontWeight: "600" },
   applyBtn: {
     flex: 2,
     justifyContent: "center",
     alignItems: "center",
     minHeight: 48,
     borderRadius: 14,
-    backgroundColor: "#E11D48",
+    backgroundColor: "#D0007A",
   },
-  applyText: { fontSize: 14, fontWeight: "800", color: "#FFF" },
+  applyText: { fontSize: 14, fontWeight: "700", color: "#FFF" },
 });

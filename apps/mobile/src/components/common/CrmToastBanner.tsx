@@ -31,7 +31,7 @@ export function CrmToastBanner({ onPressToast }: CrmToastBannerProps) {
         {
           top: insets.top + 6,
           backgroundColor: colors.bgCard,
-          borderColor: "#E11D48",
+          borderColor: "#D0007A",
         },
       ]}
     >
@@ -50,7 +50,7 @@ export function CrmToastBanner({ onPressToast }: CrmToastBannerProps) {
           <View style={styles.topRow}>
             <View style={styles.badgePill}>
               <Bell size={10} color="#FFFFFF" />
-              <Text style={styles.badgeText}>CRM BROADCAST</Text>
+              <Text style={styles.badgeText}>CRM broadcast</Text>
             </View>
             <Text style={[styles.timeText, { color: colors.textMuted }]}>{activeToast.timestamp}</Text>
           </View>
@@ -65,7 +65,7 @@ export function CrmToastBanner({ onPressToast }: CrmToastBannerProps) {
 
           {activeToast.promoCode ? (
             <View style={styles.promoPill}>
-              <Tag size={10} color="#E11D48" />
+              <Tag size={10} color="#D0007A" />
               <Text style={styles.promoCodeText}>PROMO: {activeToast.promoCode}</Text>
             </View>
           ) : null}
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     borderRadius: 21,
     marginTop: 2,
     borderWidth: 1,
-    borderColor: "#E11D48",
+    borderColor: "#D0007A",
   },
   contentWrap: {
     flex: 1,
@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   badgePill: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#E11D48",
+    backgroundColor: "#D0007A",
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
@@ -132,8 +132,7 @@ const styles = StyleSheet.create({
   badgeText: {
     color: "#FFFFFF",
     fontSize: 9,
-    fontWeight: "900",
-    letterSpacing: 0.5,
+    fontWeight: "800",
   },
   timeText: {
     fontSize: 10,
@@ -141,7 +140,7 @@ const styles = StyleSheet.create({
   },
   titleText: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     lineHeight: 17,
   },
   bodyText: {
@@ -153,7 +152,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     alignSelf: "flex-start",
-    backgroundColor: "rgba(225, 29, 72, 0.12)",
+    backgroundColor: "rgba(208, 0, 122, 0.12)",
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
@@ -161,9 +160,9 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   promoCodeText: {
-    color: "#E11D48",
+    color: "#D0007A",
     fontSize: 10,
-    fontWeight: "900",
+    fontWeight: "800",
   },
   closeBtn: {
     padding: 4,

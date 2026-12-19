@@ -11,7 +11,7 @@ export const styles = StyleSheet.create({
     paddingBottom: 14,
     marginBottom: 12,
   },
-  headerTitle: { fontSize: 11, fontWeight: "800", letterSpacing: 0.8 },
+  headerTitle: { fontSize: 11, fontWeight: "700" },
   closeBtn: { minWidth: 40, minHeight: 40, alignItems: "center", justifyContent: "center" },
   scrollContent: { paddingBottom: 40 },
   userCard: {
@@ -24,18 +24,18 @@ export const styles = StyleSheet.create({
   },
   avatar: { width: 44, height: 44, borderRadius: 22 },
   userInfo: { flex: 1, marginLeft: 12 },
-  userName: { fontSize: 15, fontWeight: "800" },
+  userName: { fontSize: 15, fontWeight: "700" },
   userHandle: { fontSize: 11, marginTop: 1 },
   activeRoleBadge: {
-    backgroundColor: "rgba(225, 29, 72, 0.15)",
+    backgroundColor: "rgba(208, 0, 122, 0.15)",
     alignSelf: "flex-start",
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
     marginTop: 4,
   },
-  activeRoleText: { color: "#E11D48", fontSize: 9, fontWeight: "800" },
-  sectionHeader: { fontSize: 10, fontWeight: "800", letterSpacing: 0.8, marginBottom: 8, marginTop: 10 },
+  activeRoleText: { color: "#D0007A", fontSize: 9, fontWeight: "700" },
+  sectionHeader: { fontSize: 10, fontWeight: "700", marginBottom: 8, marginTop: 10 },
   navItem: {
     flexDirection: "row",
     alignItems: "center",
@@ -46,7 +46,7 @@ export const styles = StyleSheet.create({
   },
   navIconWrap: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
   navTextWrap: { flex: 1, marginLeft: 10 },
-  navTitle: { fontSize: 13, fontWeight: "700" },
+  navTitle: { fontSize: 13, fontWeight: "600" },
   navSubtitle: { fontSize: 10, marginTop: 1 },
   toolBtn: {
     flexDirection: "row",
@@ -57,6 +57,6 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
   },
   toolTextWrap: { flex: 1, marginLeft: 10 },
-  toolTitle: { fontSize: 12, fontWeight: "700" },
+  toolTitle: { fontSize: 12, fontWeight: "600" },
   toolDesc: { fontSize: 10, marginTop: 1 },
 });

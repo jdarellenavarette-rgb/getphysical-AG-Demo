@@ -42,5 +42,5 @@ const styles = StyleSheet.create({
   },
   text: { flex: 1, color: "#F59E0B", fontSize: 12, fontWeight: "600" },
   retry: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, backgroundColor: "#F59E0B" },
-  retryText: { color: "#09090B", fontSize: 12, fontWeight: "800" },
+  retryText: { color: "#09090B", fontSize: 12, fontWeight: "700" },
 });

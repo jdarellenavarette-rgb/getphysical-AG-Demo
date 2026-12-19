@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { View, StyleSheet, StatusBar } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { HeaderBar } from "./components/common/HeaderBar";
-import { BottomBar, type MobileTab } from "./components/common/BottomBar";
+import type { MobileTab } from "./components/common/BottomBar";
+import { AppFrame } from "./components/common/AppFrame";
 import { SodiaFeed } from "./components/sodia/SodiaFeed";
 import { CardsHub } from "./components/cards/CardsHub";
 import { DiscoverView, toCheckoutRequest } from "./components/discover/DiscoverView";
@@ -90,17 +90,17 @@ export default function App() {
         }}
       />
 
-      <HeaderBar
+      <AppFrame
+        currentTab={currentTab}
+        onSelectTab={setCurrentTab}
+        hasUnseenActivity={hasUnseenActivity}
         onOpenMenu={() => setIsMenuOpen(true)}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onOpenActivity={() => setIsActivityOpen(true)}
-        hasUnseenActivity={hasUnseenActivity}
         onOpenInbox={openInbox}
         onOpenSearch={() => setIsSearchOpen(true)}
-        onPressLogo={() => setCurrentTab("sodia")}
-      />
-
-      <View style={styles.contentArea}>
+        onPressCreate={openComposer}
+      >
         {currentTab === "sodia" && (
           <SodiaFeed
             onPressFacilityCTA={(id) => {
@@ -119,9 +119,7 @@ export default function App() {
         {currentTab === "cards" && <CardsHub onBrowseVenues={() => setCurrentTab("discover")} />}
         {currentTab === "track" && <TrackHub />}
         {currentTab === "profile" && <ProfileHub onBack={() => setCurrentTab("sodia")} onOpenMessages={openInbox} />}
-      </View>
-
-      <BottomBar currentTab={currentTab} onSelectTab={setCurrentTab} onPressCreate={openComposer} />
+      </AppFrame>
 
       <StoryViewerModal
         visible={storyOpenId !== null}
@@ -246,5 +244,4 @@ export default function App() {
 
 const styles = StyleSheet.create({
   screenContainer: { flex: 1 },
-  contentArea: { flex: 1 },
 });

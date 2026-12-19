@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { Modal, View, Text, TextInput, TouchableOpacity, Image, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, Image, ActivityIndicator, StyleSheet } from "react-native";
+import { Modal } from "./Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, Search, X, MapPin } from "lucide-react-native";
 import { FlashList } from "@shopify/flash-list";
@@ -197,8 +198,7 @@ const styles = StyleSheet.create({
   input: { flex: 1, fontSize: 15 },
   header: {
     fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 0.6,
+    fontWeight: "700",
     paddingHorizontal: 16,
     paddingTop: 16,
     paddingBottom: 6,
@@ -206,11 +206,11 @@ const styles = StyleSheet.create({
   loading: { paddingVertical: 14 },
   note: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
   noteText: { fontSize: 13, flexShrink: 1 },
-  retry: { fontSize: 13, fontWeight: "800" },
+  retry: { fontSize: 13, fontWeight: "700" },
   place: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
   placeImage: { width: 44, height: 44, borderRadius: 8 },
   placeBody: { flex: 1 },
-  placeName: { fontSize: 14, fontWeight: "800" },
+  placeName: { fontSize: 14, fontWeight: "700" },
   placeMeta: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 },
   placeSub: { fontSize: 12, flexShrink: 1 },
   empty: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, paddingHorizontal: 40 },

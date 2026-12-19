@@ -116,7 +116,7 @@ export function SodiaPostCard({
               <Text style={[styles.postAuthorName, { color: colors.textPrimary }]}>{post.author_name}</Text>
               {isAd && (
                 <View style={styles.sponsoredBadge}>
-                  <Text style={styles.sponsoredText}>SPONSORED</Text>
+                  <Text style={styles.sponsoredText}>Sponsored</Text>
                 </View>
               )}
             </View>
@@ -160,7 +160,7 @@ export function SodiaPostCard({
           {isChallenge && (
             <View style={styles.challengeFloatingStamp}>
               <Trophy size={13} color="#F59E0B" />
-              <Text style={styles.challengeFloatingText}>{String(stampObj?.metric ?? "PR CHALLENGE")}</Text>
+              <Text style={styles.challengeFloatingText}>{String(stampObj?.metric ?? "PR challenge")}</Text>
             </View>
           )}
 

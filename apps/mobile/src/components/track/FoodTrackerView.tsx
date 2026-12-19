@@ -100,7 +100,7 @@ export function FoodTrackerView() {
                   styles.progBarFill,
                   {
                     width: `${Math.min(100, (totalCalories / dailyTargets.calories) * 100)}%`,
-                    backgroundColor: "#E11D48",
+                    backgroundColor: "#D0007A",
                   },
                 ]}
               />
@@ -154,7 +154,7 @@ export function FoodTrackerView() {
         <View style={styles.oracleTop}>
           <View style={styles.oracleBadge}>
             <Sparkles size={13} color="#F59E0B" fill="#F59E0B" />
-            <Text style={styles.oracleBadgeText}>AI ESTIMATE</Text>
+            <Text style={styles.oracleBadgeText}>AI estimate</Text>
           </View>
         </View>
 

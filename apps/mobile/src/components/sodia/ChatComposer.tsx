@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, Modal, Pressable, StyleSheet } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, Pressable, StyleSheet } from "react-native";
+import { Modal } from "../common/Modal";
 import { Send, Paperclip, Camera, Image as ImageIcon, FileText, X, Pencil, Check } from "lucide-react-native";
 import { fileSizeLabel } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
@@ -105,9 +106,9 @@ export function ChatComposer({
       {file && (
         <View style={[styles.preview, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
           {file.kind === "FILE" ? (
-            <FileText size={20} color={colors.accent} />
+            <FileText size={20} color={colors.textPrimary} />
           ) : (
-            <ImageIcon size={20} color={colors.accent} />
+            <ImageIcon size={20} color={colors.textPrimary} />
           )}
           <View style={styles.previewMeta}>
             <Text style={[styles.previewName, { color: colors.textPrimary }]} numberOfLines={1}>
@@ -179,7 +180,7 @@ export function ChatComposer({
                 style={styles.option}
                 accessibilityRole="button"
               >
-                <Icon size={20} color={colors.accent} />
+                <Icon size={22} color={colors.textPrimary} strokeWidth={1.75} />
                 <Text style={[styles.optionText, { color: colors.textPrimary }]}>{label}</Text>
               </TouchableOpacity>
             ))}
@@ -203,10 +204,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   previewMeta: { flex: 1 },
-  previewName: { fontSize: 13, fontWeight: "700" },
+  previewName: { fontSize: 13, fontWeight: "600" },
   previewSize: { fontSize: 11, marginTop: 1 },
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "flex-end" },
   menu: { borderTopLeftRadius: 18, borderTopRightRadius: 18, paddingVertical: 12, paddingBottom: 28 },
   option: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 24, paddingVertical: 14 },
-  optionText: { fontSize: 15, fontWeight: "700" },
+  optionText: { fontSize: 15, fontWeight: "600" },
 });

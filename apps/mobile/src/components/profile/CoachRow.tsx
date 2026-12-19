@@ -47,7 +47,7 @@ export function CoachRow({ coach }: { coach: MyCoachRow }) {
       style={[
         styles.btn,
         { borderColor: primary ? colors.accent : colors.borderColor },
-        primary && { backgroundColor: colors.accent },
+        primary && { backgroundColor: colors.accentSolid },
         busy !== null && { opacity: 0.6 },
       ]}
       accessibilityRole="button"
@@ -122,13 +122,13 @@ export function CoachRow({ coach }: { coach: MyCoachRow }) {
 const styles = StyleSheet.create({
   card: { borderRadius: 16, borderWidth: 1, padding: 14, marginBottom: 12 },
   headRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  name: { fontSize: 15, fontWeight: "800" },
+  name: { fontSize: 15, fontWeight: "700" },
   sentence: { fontSize: 12, lineHeight: 17, marginTop: 2 },
   actions: { flexDirection: "row", gap: 10, marginTop: 12 },
   btn: { flex: 1, minHeight: 44, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  btnText: { fontSize: 13, fontWeight: "800" },
+  btnText: { fontSize: 13, fontWeight: "700" },
   confirmBox: { borderRadius: 12, padding: 12, marginTop: 10 },
   endBtn: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingRight: 16, marginTop: 4 },
-  endText: { color: "#F87171", fontSize: 13, fontWeight: "800" },
+  endText: { color: "#F87171", fontSize: 13, fontWeight: "700" },
   error: { color: "#F87171", fontSize: 12, lineHeight: 17, marginTop: 8 },
 });

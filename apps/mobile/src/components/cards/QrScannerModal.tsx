@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Image, Linking, Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal } from "../common/Modal";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { CheckCircle2, Info, QrCode, ShieldCheck, X, XCircle, Zap, ZapOff } from "lucide-react-native";
 import { useQrScanner, type ScanState } from "../../hooks/useQrScanner";
@@ -65,7 +66,7 @@ export function QrScannerModal({ visible, onClose, title = "Scan QR" }: QrScanne
           />
         ) : (
           <View style={styles.permissionFallback}>
-            <QrCode size={64} color="#E11D48" />
+            <QrCode size={64} color="#D0007A" />
             <Text style={styles.fallbackTitle}>Camera access needed</Text>
             <Text style={styles.fallbackSubtitle}>Allow camera access to scan GetPhysical QR codes.</Text>
             <TouchableOpacity

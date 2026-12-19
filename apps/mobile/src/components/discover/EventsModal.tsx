@@ -1,5 +1,6 @@
 import React from "react";
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal } from "../common/Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FlashList } from "@shopify/flash-list";
 import { ArrowLeft, CalendarDays, CloudOff, WifiOff } from "lucide-react-native";
@@ -100,8 +101,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backBtn: { flexDirection: "row", alignItems: "center", minWidth: 60, minHeight: 44 },
-  backBtnText: { fontSize: 13, fontWeight: "700", marginLeft: 4 },
-  headerTitle: { fontSize: 16, fontWeight: "800" },
+  backBtnText: { fontSize: 13, fontWeight: "600", marginLeft: 4 },
+  headerTitle: { fontSize: 16, fontWeight: "700" },
   listContent: { padding: 16, paddingBottom: 60 },
   staleNote: { fontSize: 12, paddingHorizontal: 16, paddingTop: 12 },
   skeleton: { height: 170, borderRadius: 16, marginBottom: 12, opacity: 0.6 },

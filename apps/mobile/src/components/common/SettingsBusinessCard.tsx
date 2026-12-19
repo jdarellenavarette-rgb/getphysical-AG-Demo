@@ -25,7 +25,7 @@ export function SettingsBusinessCard({
     <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
       <View style={styles.header}>
         <Briefcase size={15} color="#71717A" />
-        <Text style={styles.headerText}>YOUR BUSINESSES</Text>
+        <Text style={styles.headerText}>Your businesses</Text>
       </View>
       {state.status === "error" ? (
         <TouchableOpacity onPress={refresh} style={styles.row} accessibilityRole="button">
@@ -59,8 +59,8 @@ export function SettingsBusinessCard({
 const styles = StyleSheet.create({
   card: { borderRadius: 16, padding: 16, borderWidth: 1 },
   header: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 },
-  headerText: { color: "#71717A", fontSize: 10, fontWeight: "800", letterSpacing: 0.8 },
+  headerText: { color: "#71717A", fontSize: 10, fontWeight: "700" },
   row: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 56 },
-  name: { fontSize: 14, fontWeight: "700" },
+  name: { fontSize: 14, fontWeight: "600" },
   detail: { fontSize: 12, marginTop: 2 },
 });

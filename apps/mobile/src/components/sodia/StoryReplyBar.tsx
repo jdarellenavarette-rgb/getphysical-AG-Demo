@@ -57,7 +57,7 @@ export function StoryReplyBar({
 }
 
 const styles = StyleSheet.create({
-  sentNote: { color: "#10B981", fontSize: 12, fontWeight: "700", textAlign: "center", marginBottom: 8 },
+  sentNote: { color: "#10B981", fontSize: 12, fontWeight: "600", textAlign: "center", marginBottom: 8 },
   bottomReplyBar: {
     position: "absolute",
     bottom: 0,

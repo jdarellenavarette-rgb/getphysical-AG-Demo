@@ -26,5 +26,5 @@ export function ContactSuggestions() {
 
 const styles = StyleSheet.create({
   wrap: { marginBottom: 4 },
-  note: { fontSize: 13, lineHeight: 18, fontWeight: "700", marginBottom: 12 },
+  note: { fontSize: 13, lineHeight: 18, fontWeight: "600", marginBottom: 12 },
 });

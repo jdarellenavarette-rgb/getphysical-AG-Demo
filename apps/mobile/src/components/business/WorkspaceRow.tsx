@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     padding: 14,
     marginBottom: 10,
   },
-  title: { fontSize: 14, fontWeight: "800" },
+  title: { fontSize: 14, fontWeight: "700" },
   detail: { fontSize: 12, marginTop: 3 },
-  aside: { fontSize: 12, fontWeight: "800" },
+  aside: { fontSize: 12, fontWeight: "700" },
 });

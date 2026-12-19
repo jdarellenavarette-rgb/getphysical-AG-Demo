@@ -39,7 +39,7 @@ export function DiscoverFilterBar({
           <TouchableOpacity
             onPress={() => onSelectSport("All")}
             activeOpacity={0.7}
-            style={[styles.activeSportChip, { backgroundColor: colors.accent, borderColor: colors.accent }]}
+            style={[styles.activeSportChip, { backgroundColor: colors.accentSolid, borderColor: colors.accent }]}
           >
             <Text style={styles.activeSportText}>{selectedSport}</Text>
             <X size={13} color="#FFFFFF" />
@@ -60,12 +60,14 @@ export function DiscoverFilterBar({
               style={[
                 styles.categoryChip,
                 {
-                  backgroundColor: isActive ? "#E11D48" : colors.bgCard,
-                  borderColor: isActive ? "#E11D48" : colors.borderColor,
+                  backgroundColor: isActive ? colors.textPrimary : colors.bgCard,
+                  borderColor: isActive ? colors.textPrimary : colors.borderColor,
                 },
               ]}
             >
-              <Text style={[styles.categoryText, { color: isActive ? "#FFFFFF" : colors.textPrimary }]}>{cat}</Text>
+              <Text style={[styles.categoryText, { color: isActive ? colors.bgScreen : colors.textPrimary }]}>
+                {cat}
+              </Text>
             </TouchableOpacity>
           );
         })}
@@ -94,7 +96,7 @@ const styles = StyleSheet.create({
   },
   categoryText: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   activeSportChip: {
     flexDirection: "row",
@@ -108,6 +110,6 @@ const styles = StyleSheet.create({
   activeSportText: {
     color: "#FFFFFF",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 });

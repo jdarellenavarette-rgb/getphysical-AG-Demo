@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, TouchableOpacity, Image, Modal, Linking, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, Image, Linking, ActivityIndicator, StyleSheet } from "react-native";
+import { Modal } from "../common/Modal";
 import { FileText, X } from "lucide-react-native";
 import { fileSizeLabel, type MessageAttachment as Attachment } from "sodia-core";
 import { attachmentUrl } from "../../services/chatAttachmentService";
@@ -46,7 +47,7 @@ export function MessageAttachment({
         accessibilityRole="button"
         accessibilityLabel={`Open ${attachment.name}`}
       >
-        <FileText size={26} color={textColor ?? "#E11D48"} />
+        <FileText size={26} color={textColor ?? "#D0007A"} />
         <View style={styles.fileMeta}>
           <Text style={[styles.fileName, textColor ? { color: textColor } : null]} numberOfLines={2}>
             {attachment.name}
@@ -95,7 +96,7 @@ const styles = StyleSheet.create({
   media: { width: 220, height: 220, borderRadius: 12, marginBottom: 6, backgroundColor: "rgba(0,0,0,0.15)" },
   file: { flexDirection: "row", alignItems: "center", gap: 10, minWidth: 200, marginBottom: 6 },
   fileMeta: { flexShrink: 1 },
-  fileName: { fontSize: 13, fontWeight: "700", color: "#18181B" },
+  fileName: { fontSize: 13, fontWeight: "600", color: "#18181B" },
   fileSize: { fontSize: 11, color: "#71717A", marginTop: 2 },
   viewer: { flex: 1, backgroundColor: "#000000", justifyContent: "center" },
   close: { position: "absolute", top: 50, right: 20, zIndex: 2, padding: 8 },

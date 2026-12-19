@@ -12,7 +12,7 @@ import {
   Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { X, Trash2 } from "lucide-react-native";
+import { X, Trash2, Flag } from "lucide-react-native";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useThemeStore } from "../../theme/theme";
 import { useFeedStore } from "../../store/feedStore";
@@ -22,6 +22,9 @@ import { formatTimeAgo } from "../../services/messagingService";
 import { SODIA_FIELD_LIMITS } from "sodia-core";
 import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
 import { useSwipeDownToClose } from "../../hooks/useDismissGestures";
+import { ActionMenu, type MenuAction } from "../safety/ActionMenu";
+import { ReportSheetHost } from "../safety/ReportSheet";
+import { useSafetyActions } from "../../hooks/useSafetyActions";
 
 interface CommentsBottomSheetProps {
   visible: boolean;
@@ -38,7 +41,10 @@ export function CommentsBottomSheet({ visible, onClose, postId }: CommentsBottom
   const { commentsByPost, posts, addComment, deleteComment, loadComments } = useFeedStore();
   const requireAccount = useRequireAccount();
   const [commentText, setCommentText] = useState("");
-  const comments = postId ? (commentsByPost[postId] ?? []) : [];
+  const safety = useSafetyActions("comments");
+  const [menu, setMenu] = useState<MenuAction[] | null>(null);
+  // Comments from someone I blocked leave at once (the account hides them from then on).
+  const comments = (postId ? (commentsByPost[postId] ?? []) : []).filter((c) => !safety.isBlocked(c.userId));
   const postAuthorId = posts.find((p) => p.id === postId)?.user_id;
 
   // The comments as the account holds them, each time the sheet opens.
@@ -103,9 +109,26 @@ export function CommentsBottomSheet({ visible, onClose, postId }: CommentsBottom
                     <Text style={[styles.commentTime, { color: colors.textMuted }]}>{formatTimeAgo(c.createdAt)}</Text>
                   </View>
                   <Text style={[styles.commentText, { color: colors.textSecondary }]}>{c.text}</Text>
-                  <TouchableOpacity onPress={() => setCommentText(`@${c.author} `)} style={styles.replyTrigger}>
-                    <Text style={[styles.replyText, { color: colors.textMuted }]}>Reply</Text>
-                  </TouchableOpacity>
+                  <View style={styles.commentLinks}>
+                    <TouchableOpacity onPress={() => setCommentText(`@${c.author} `)} style={styles.replyTrigger}>
+                      <Text style={[styles.replyText, { color: colors.textMuted }]}>Reply</Text>
+                    </TouchableOpacity>
+                    {c.userId !== profile.id && !c.id.startsWith("local_") && (
+                      <TouchableOpacity
+                        onPress={() =>
+                          setMenu(
+                            safety.actionsFor("COMMENT", c.id, { id: c.userId, name: c.author, avatar: c.avatar }),
+                          )
+                        }
+                        style={styles.replyTrigger}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Report or block, comment by ${c.author}`}
+                      >
+                        <Flag size={12} color={colors.textMuted} />
+                      </TouchableOpacity>
+                    )}
+                  </View>
                 </View>
                 {(c.userId === profile.id || postAuthorId === profile.id) && !c.id.startsWith("local_") ? (
                   <TouchableOpacity
@@ -157,6 +180,8 @@ export function CommentsBottomSheet({ visible, onClose, postId }: CommentsBottom
           </View>
         </Animated.View>
       </KeyboardAvoidingView>
+      <ActionMenu actions={menu} onClose={() => setMenu(null)} />
+      <ReportSheetHost scope="comments" />
     </Modal>
   );
 }
@@ -185,6 +210,7 @@ const styles = StyleSheet.create({
   commentAuthor: { fontSize: 13, fontWeight: "700" },
   commentTime: { fontSize: 11 },
   commentText: { fontSize: 13, marginTop: 4, lineHeight: 18 },
+  commentLinks: { flexDirection: "row", alignItems: "center", gap: 14 },
   replyTrigger: { marginTop: 4 },
   replyText: { fontSize: 11, fontWeight: "600" },
   likeBtn: { alignItems: "center", paddingHorizontal: 6, paddingTop: 6 },

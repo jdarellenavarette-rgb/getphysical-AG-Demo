@@ -161,6 +161,8 @@ const privacy: LegalDocument = {
         "• Meal descriptions you ask us to estimate: the words you type are sent to an AI service to estimate calories and nutrients. Do not include anything you would not want processed this way.",
         "• Your device's notification address, if you allow notifications, so we can tell you about new messages, comments, followers and invitations.",
         "• Problem reports you send us, and what you write in them.",
+        "• Reports of posts, stories, comments, messages or profiles you make: what you reported, why, and a copy of it as it was then, so we can review it even if it is later changed or deleted. The person you report is not told who reported them.",
+        "• The people you block. They are not told.",
         "• Technical information: device type, app version and error reports, to keep the Service working and secure.",
       ],
     },
@@ -191,7 +193,7 @@ const privacy: LegalDocument = {
         "Your information is stored on servers in Singapore and may be processed in other countries by our service providers. We require them to protect it to the standard Philippine law requires.",
         "We keep your information for as long as you have an account. When you delete your account we delete or anonymise your personal information within 30 days, except records we must keep by law, such as records of payments, which we keep for the period the law requires.",
         "Records of sales and door entries are kept in a form that cannot be edited, so that Businesses' accounts stay accurate. When you delete your account these are disconnected from your identity where the law allows.",
-        "Stories disappear after 24 hours and their photos are deleted. In a chat with disappearing messages turned on, messages and their attachments are deleted for everyone after the time chosen (24 hours or 7 days). When you unsend a message, its text and attachment are deleted for everyone; when you edit one, the earlier wording is not kept. Deleting a message for yourself only hides it from you: the others in the chat keep it. Activity notifications are shown for 90 days.",
+        "Stories disappear after 24 hours and their photos are deleted. In a chat with disappearing messages turned on, messages and their attachments are deleted for everyone after the time chosen (24 hours or 7 days). When you unsend a message, its text and attachment are deleted for everyone; when you edit one, the earlier wording is not kept. Deleting a message for yourself only hides it from you: the others in the chat keep it. Activity notifications are shown for 90 days. Reports are kept for as long as we need them to review them and to deal with repeated abuse.",
       ],
     },
     {
@@ -414,7 +416,8 @@ const community: LegalDocument = {
     {
       heading: "4. Reporting and what happens next",
       body: [
-        'Report a post, message or account with "Report a problem" in the app\'s menu, or write to us. We review reports and may remove content, limit an account, or close it. Serious matters may be passed to the authorities.',
+        "Report a post, story, comment or profile with its ⋯ button, or a message by pressing and holding it, then choose Report. The person is not told who reported them. We review reports as quickly as we can, normally within 24 hours, and may remove content, limit an account, or close it. Serious matters may be passed to the authorities.",
+        "You can also block anyone, from their profile or your chat with them. Once blocked, neither of you sees the other's posts, stories or comments, and neither can follow or message the other. They are not told. You can unblock them in Settings, under Blocked people.",
         `If you think we got a decision wrong, write to ${CONTACT} and a person will look at it again.`,
       ],
     },

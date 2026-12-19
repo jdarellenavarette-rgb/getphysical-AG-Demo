@@ -163,6 +163,7 @@ export async function loadInbox(supabase: GetPhysicalClient, userId: string): Pr
       type: isFacility ? "facility" : conversation.kind === "GROUP" ? "group" : "direct",
       badgeText: isFacility ? "FACILITY" : undefined,
       disappearAfterSeconds: conversation.disappear_after_seconds,
+      otherUserId: conversation.kind === "DIRECT" ? other?.id : undefined,
     });
   }
   return { threads, messages };

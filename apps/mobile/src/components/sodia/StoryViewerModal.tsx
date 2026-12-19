@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { View, Text, TouchableOpacity, Image, Modal, KeyboardAvoidingView, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { X, MapPin, Trash2 } from "lucide-react-native";
+import { X, MapPin, Trash2, MoreHorizontal } from "lucide-react-native";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useCrmMessagingStore } from "../../store/crmMessagingStore";
 import type { StoryItem } from "../../lib/stories";
@@ -11,6 +11,10 @@ import { formatTimeAgo } from "../../services/messagingService";
 import { useSwipeDownAnywhere } from "../../hooks/useDismissGestures";
 import { StoryReplyBar } from "./StoryReplyBar";
 import { styles } from "./StoryViewerModal.styles";
+import { ActionMenu, type MenuAction } from "../safety/ActionMenu";
+import { ReportSheetHost } from "../safety/ReportSheet";
+import { useSafetyActions } from "../../hooks/useSafetyActions";
+import { useReportStore } from "../../store/reportStore";
 
 interface StoryViewerModalProps {
   visible: boolean;
@@ -35,6 +39,11 @@ export function StoryViewerModal({ visible, initialStoryId, onClose, onTapLocati
   const [sentNote, setSentNote] = useState<string | null>(null);
   // Swipe down anywhere to leave, as in every stories viewer.
   const swipeDown = useSwipeDownAnywhere(() => onClose());
+  const safety = useSafetyActions("story");
+  const [menu, setMenu] = useState<MenuAction[] | null>(null);
+  const reporting = useReportStore((state) => state.request?.scope === "story");
+  // The story waits while a reply is typed, or a report is being made.
+  const paused = isTyping || !!menu || reporting;
 
   // The tapped person's stories still up, oldest first, as in every stories viewer.
   const stories = useMemo<StoryItem[]>(() => {
@@ -70,13 +79,13 @@ export function StoryViewerModal({ visible, initialStoryId, onClose, onTapLocati
 
   // Advance the bar; paused while the viewer is typing a reply.
   useEffect(() => {
-    if (!visible || isTyping) return;
+    if (!visible || paused) return;
     const timer = setInterval(
       () => setProgress((prev) => Math.min(100, prev + (100 * TICK_MS) / (STORY_SECONDS * 1000))),
       TICK_MS,
     );
     return () => clearInterval(timer);
-  }, [visible, isTyping, activeStoryIdx]);
+  }, [visible, paused, activeStoryIdx]);
 
   useEffect(() => {
     if (!visible || progress < 100) return;
@@ -174,6 +183,28 @@ export function StoryViewerModal({ visible, initialStoryId, onClose, onTapLocati
               <Trash2 size={18} color="#FFFFFF" />
             </TouchableOpacity>
           )}
+          {current.authorId && !current.id.startsWith("local_") && (
+            <TouchableOpacity
+              onPress={() => {
+                const author = current.authorId;
+                if (author)
+                  setMenu(
+                    safety.actionsFor(
+                      "STORY",
+                      current.id,
+                      { id: author, name: current.name, avatar: current.avatar },
+                      onClose,
+                    ),
+                  );
+              }}
+              style={styles.topIconBtn}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel="Story options"
+            >
+              <MoreHorizontal size={20} color="#FFFFFF" />
+            </TouchableOpacity>
+          )}
           <TouchableOpacity
             onPress={onClose}
             style={styles.topIconBtn}
@@ -210,6 +241,8 @@ export function StoryViewerModal({ visible, initialStoryId, onClose, onTapLocati
             onTypingChange={setIsTyping}
           />
         )}
+        <ActionMenu actions={menu} onClose={() => setMenu(null)} />
+        <ReportSheetHost scope="story" />
       </KeyboardAvoidingView>
     </Modal>
   );

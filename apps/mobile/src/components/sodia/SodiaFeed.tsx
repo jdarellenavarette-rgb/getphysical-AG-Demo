@@ -17,6 +17,7 @@ import { BusinessPostCard } from "./BusinessPostCard";
 import { useBusinessFeed } from "../../hooks/useBusinessFeed";
 import { styles } from "./SodiaFeed.styles";
 import { usePeopleFeed } from "../../hooks/usePeopleFeed";
+import { ReportSheetHost } from "../safety/ReportSheet";
 
 interface SodiaFeedProps {
   onPressFacilityCTA?: (facilityId: string) => void;
@@ -222,6 +223,7 @@ export function SodiaFeed({
           </View>
         )}
       </TenStateView>
+      <ReportSheetHost scope="feed" />
     </ScrollView>
   );
 }

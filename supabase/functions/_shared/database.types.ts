@@ -3357,6 +3357,17 @@ export type Database = {
           workouts_7d: number
         }[]
       }
+      business_contact_search: {
+        Args: { p_facility_id: string; p_query?: string }
+        Returns: {
+          avatar_url: string
+          id: string
+          last_at: string
+          name: string
+          tie: string
+          username: string
+        }[]
+      }
       business_feed: {
         Args: { p_before?: string; p_limit?: number }
         Returns: {
@@ -3399,6 +3410,16 @@ export type Database = {
       cancel_court_booking: {
         Args: { p_booking_id: string }
         Returns: undefined
+      }
+      chat_suggestions: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_url: string
+          id: string
+          kind: string
+          name: string
+          username: string
+        }[]
       }
       close_desk_shift: {
         Args: { p_counted_cash: number; p_note?: string; p_shift_id: string }
@@ -4009,6 +4030,10 @@ export type Database = {
         }[]
       }
       new_qr_token: { Args: Record<PropertyKey, never>; Returns: string }
+      open_business_conversation: {
+        Args: { p_facility_id: string; p_user_id: string }
+        Returns: string
+      }
       open_direct_conversation: {
         Args: { p_other_user_id: string }
         Returns: string

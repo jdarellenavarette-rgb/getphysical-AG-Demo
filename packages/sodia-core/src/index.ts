@@ -25,3 +25,4 @@ export * from "./activity";
 export * from "./people";
 export * from "./chat";
 export * from "./safety";
+export * from "./contacts";

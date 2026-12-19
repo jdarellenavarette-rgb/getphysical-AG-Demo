@@ -230,6 +230,11 @@ export function createFakeClient(backend: FakeBackend) {
           }
           return Promise.resolve({ data: paths.map((name) => ({ name })), error: null });
         },
+        createSignedUrl: (path: string, seconds: number) =>
+          Promise.resolve({
+            data: { signedUrl: `https://project.supabase.co/storage/v1/object/sign/${bucket}/${path}?ttl=${seconds}` },
+            error: null,
+          }),
         getPublicUrl: (path: string) => ({
           data: { publicUrl: `https://project.supabase.co/storage/v1/object/public/${bucket}/${path}` },
         }),

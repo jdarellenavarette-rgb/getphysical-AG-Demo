@@ -7,6 +7,7 @@ import { clearWalletCache } from "../../lib/walletCache";
 import { loadTrackingHistory } from "../../services/trackingHistory";
 import { registerForPush, unregisterPush } from "../../services/pushService";
 import { cleanUpExpiredStories } from "../../services/storyService";
+import { cleanUpExpiredMessageFiles } from "../../services/chatAttachmentService";
 import { useTrackingSync } from "../../store/trackingSync";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useFeedStore } from "../../store/feedStore";
@@ -61,6 +62,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
       lastUserId = userId;
       void registerForPush();
       void cleanUpExpiredStories();
+      void cleanUpExpiredMessageFiles();
       await useTrackingSync.getState().retry();
       const history = await loadTrackingHistory();
       if (!cancelled && history.ok) useTrackingStore.getState().loadHistory(history.data);

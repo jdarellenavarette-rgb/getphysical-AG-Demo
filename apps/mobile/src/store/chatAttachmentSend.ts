@@ -1,6 +1,7 @@
 import { attachmentPreview, type CrmChatMessage } from "sodia-core";
 import { getSessionUserId, getSupabase } from "../lib/supabase";
 import { formatClock } from "../services/messagingService";
+import { sendErrorText } from "../services/messageErrors";
 import { removeAttachment, uploadAttachment, type PickedFile } from "../services/chatAttachmentService";
 import { useCrmMessagingStore } from "./crmMessagingStore";
 
@@ -60,13 +61,7 @@ export async function sendAttachment(threadId: string, file: PickedFile, caption
     .single();
   if (error) {
     await removeAttachment(uploaded.data);
-    return fail(
-      /RATE_LIMITED/.test(error.message)
-        ? "You're sending messages too fast. Wait a little and retry."
-        : /ATTACHMENTS_NOT_ALLOWED/.test(error.message)
-          ? "Chats with a business are text only."
-          : "Not sent. Check your connection and retry.",
-    );
+    return fail(sendErrorText(error.message));
   }
 
   patchThread(threadId, (messages) =>

@@ -7,6 +7,18 @@ export const styles = StyleSheet.create({
   coverContainer: { position: "relative", width: "100%", height: 140 },
   coverPhoto: { width: "100%", height: "100%" },
   coverOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.35)" },
+  moreBtn: {
+    position: "absolute",
+    top: 48,
+    right: 16,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(0,0,0,0.6)",
+  },
+  blockedNote: { flex: 1, fontSize: 13, alignSelf: "center" },
   backBtn: {
     position: "absolute",
     top: 48,

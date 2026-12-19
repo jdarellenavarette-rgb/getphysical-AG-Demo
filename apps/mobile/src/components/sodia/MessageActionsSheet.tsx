@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet } from "react-native";
-import { Pencil, Trash2, Undo2 } from "lucide-react-native";
+import { Flag, Pencil, Trash2, Undo2 } from "lucide-react-native";
 import { MESSAGE_REACTIONS, withinEditWindow, type CrmChatMessage } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 
@@ -16,6 +16,8 @@ interface MessageActionsSheetProps {
   onEdit: () => void;
   onUnsend: () => void;
   onDeleteForMe: () => void;
+  /** Someone else's message can be reported. */
+  onReport?: () => void;
 }
 
 /** What a long press on a message offers: a reaction, and edit, unsend or delete. */
@@ -29,6 +31,7 @@ export function MessageActionsSheet({
   onEdit,
   onUnsend,
   onDeleteForMe,
+  onReport,
 }: MessageActionsSheetProps) {
   const { colors } = useThemeStore();
   const [confirmUnsend, setConfirmUnsend] = useState(false);
@@ -77,6 +80,9 @@ export function MessageActionsSheet({
             <>
               {canEdit && <Option label="Edit" Icon={Pencil} onPress={act(onEdit)} />}
               {canUnsend && <Option label="Unsend for everyone" Icon={Undo2} onPress={() => setConfirmUnsend(true)} />}
+              {onReport && !isOwn && !message.unsent && (
+                <Option label="Report" Icon={Flag} danger onPress={act(onReport)} />
+              )}
               <Option label="Delete for me" Icon={Trash2} danger onPress={act(onDeleteForMe)} />
             </>
           )}

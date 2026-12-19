@@ -4,6 +4,7 @@ import { attachmentPreview, type AttachmentKind, type CrmChatMessage, type Messa
 import type { DMThread } from "../components/sodia/InboxView";
 import { getSessionUserId, getSupabase } from "../lib/supabase";
 import { formatClock, loadInbox, openDirectConversation, toChatMessage } from "../services/messagingService";
+import { sendErrorText } from "../services/messageErrors";
 import { listenForMessageChanges } from "./chatMessageActions";
 
 export interface CrmNotificationToast {
@@ -87,7 +88,7 @@ export const useCrmMessagingStore = create<CrmMessagingState>((set, get) => ({
     }
     set({ lastError: null });
     const empty = { lastMessage: "", timeAgo: "", unreadCount: 0, type: "direct" as const };
-    return get().ensureThread({ id: opened.data, name, avatar, ...empty });
+    return get().ensureThread({ id: opened.data, name, avatar, otherUserId: userId, ...empty });
   },
 
   dismissToast: () => set({ activeToast: null }),
@@ -238,11 +239,7 @@ export const useCrmMessagingStore = create<CrmMessagingState>((set, get) => ({
               .map((t) => ({ ...t, lastMessage: body, timeAgo: "Just now" })),
             ...state.threads.filter((t) => t.id !== threadId),
           ],
-      lastError: error
-        ? /RATE_LIMITED/.test(error.message)
-          ? "You're sending messages too fast. Wait a little and retry."
-          : "Message not sent. Check your connection and retry."
-        : state.lastError,
+      lastError: error ? sendErrorText(error.message) : state.lastError,
     }));
     return !error;
   },

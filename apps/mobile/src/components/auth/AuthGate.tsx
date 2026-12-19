@@ -21,6 +21,7 @@ import { OpeningLoadingScreen } from "../common/OpeningLoadingScreen";
 import { TermsUpdateScreen } from "./TermsUpdateScreen";
 import { ProfileSetupScreen } from "./ProfileSetupScreen";
 import { SignInScreen } from "./SignInScreen";
+import { useBlockStore } from "../../store/blockStore";
 
 /** Who was signed in last, to tell a returning person from someone new. */
 let lastUserId: string | null = null;
@@ -63,6 +64,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
       void registerForPush();
       void cleanUpExpiredStories();
       void cleanUpExpiredMessageFiles();
+      void useBlockStore.getState().load();
       await useTrackingSync.getState().retry();
       const history = await loadTrackingHistory();
       if (!cancelled && history.ok) useTrackingStore.getState().loadHistory(history.data);
@@ -86,6 +88,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     useBusinessFeedStore.getState().reset();
     useStoriesStore.getState().reset();
     useActivityStore.getState().reset();
+    useBlockStore.getState().reset();
     // Signed out, however it happened: this phone stops getting the last account's messages.
     void unregisterPush();
     if (takeSignOutRequested()) {

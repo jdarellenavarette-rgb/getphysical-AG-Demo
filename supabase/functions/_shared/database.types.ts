@@ -639,6 +639,80 @@ export type Database = {
           },
         ]
       }
+      content_reports: {
+        Row: {
+          created_at: string
+          details: string | null
+          handled_at: string | null
+          handled_by: string | null
+          id: number
+          reason: string
+          reporter_id: string | null
+          snapshot: string | null
+          snapshot_media: string | null
+          status: Database["public"]["Enums"]["problem_report_status"]
+          taken_down_at: string | null
+          target_id: string
+          target_kind: string
+          target_user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          details?: string | null
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: never
+          reason: string
+          reporter_id?: string | null
+          snapshot?: string | null
+          snapshot_media?: string | null
+          status?: Database["public"]["Enums"]["problem_report_status"]
+          taken_down_at?: string | null
+          target_id: string
+          target_kind: string
+          target_user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          details?: string | null
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: never
+          reason?: string
+          reporter_id?: string | null
+          snapshot?: string | null
+          snapshot_media?: string | null
+          status?: Database["public"]["Enums"]["problem_report_status"]
+          taken_down_at?: string | null
+          target_id?: string
+          target_kind?: string
+          target_user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_reports_handled_by_fkey"
+            columns: ["handled_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_reports_target_user_id_fkey"
+            columns: ["target_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       conversation_participants: {
         Row: {
           conversation_id: string
@@ -2956,6 +3030,40 @@ export type Database = {
           },
         ]
       }
+      user_blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocked_id: string
+          blocker_id: string
+          created_at?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_blocks_blocked_id_fkey"
+            columns: ["blocked_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_blocks_blocker_id_fkey"
+            columns: ["blocker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workouts_lift: {
         Row: {
           created_at: string | null
@@ -3217,6 +3325,8 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      block_user: { Args: { p_user_id: string }; Returns: undefined }
+      blocked_with_me: { Args: { p_other: string }; Returns: boolean }
       book_class: { Args: { p_session_id: string }; Returns: string }
       book_court: {
         Args: { p_minutes: number; p_space_id: string; p_starts_at: string }
@@ -3372,6 +3482,32 @@ export type Database = {
       consume_ai_quota: {
         Args: { p_daily_limit: number; p_feature: string }
         Returns: boolean
+      }
+      content_report_inbox: {
+        Args: {
+          p_before?: number
+          p_limit?: number
+          p_status?: Database["public"]["Enums"]["problem_report_status"]
+        }
+        Returns: {
+          created_at: string
+          details: string
+          handled_at: string
+          id: number
+          reason: string
+          reporter_name: string
+          reports_on_target: number
+          snapshot: string
+          snapshot_media: string
+          status: Database["public"]["Enums"]["problem_report_status"]
+          still_there: boolean
+          taken_down_at: string
+          target_id: string
+          target_kind: string
+          target_user_id: string
+          target_user_name: string
+          target_user_username: string
+        }[]
       }
       conversation_facility_id: {
         Args: { p_conversation_id: string }
@@ -3778,6 +3914,16 @@ export type Database = {
         Args: { p_body: string; p_facility_id: string; p_user_ids: string[] }
         Returns: number
       }
+      my_blocked_people: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_url: string
+          blocked_at: string
+          id: string
+          name: string
+          username: string
+        }[]
+      }
       my_expired_stories: {
         Args: never
         Returns: {
@@ -3924,6 +4070,15 @@ export type Database = {
         Returns: undefined
       }
       reopen_facility: { Args: { p_facility_id: string }; Returns: undefined }
+      report_content: {
+        Args: {
+          p_details?: string
+          p_kind: string
+          p_reason: string
+          p_target_id: string
+        }
+        Returns: number
+      }
       request_live_payouts: { Args: { p_facility_id: string }; Returns: string }
       resolve_qr_code: { Args: { p_token: string }; Returns: Json }
       problem_report_inbox: {
@@ -4018,6 +4173,13 @@ export type Database = {
         Args: { p_booking_id: string; p_present: boolean }
         Returns: undefined
       }
+      set_content_report_status: {
+        Args: {
+          p_id: number
+          p_status: Database["public"]["Enums"]["problem_report_status"]
+        }
+        Returns: undefined
+      }
       set_event_attendance: {
         Args: { p_event_id: string; p_present: boolean; p_user_id: string }
         Returns: string
@@ -4078,6 +4240,7 @@ export type Database = {
         }
         Returns: string
       }
+      take_down_reported_content: { Args: { p_id: number }; Returns: undefined }
       totp_code: {
         Args: { p_counter: number; p_secret: string }
         Returns: string
@@ -4123,6 +4286,7 @@ export type Database = {
         }
         Returns: number
       }
+      unblock_user: { Args: { p_user_id: string }; Returns: undefined }
       unregister_push_token: {
         Args: { p_token: string }
         Returns: undefined

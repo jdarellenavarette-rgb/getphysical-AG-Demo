@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { View, Text, TouchableOpacity, Image, Share } from "react-native";
 import { MapPin, MoreHorizontal, Trophy, Tag } from "lucide-react-native";
 import type { SodiaPostRow } from "sodia-core";
@@ -9,6 +9,8 @@ import { formatTimeAgo } from "../../services/messagingService";
 import { showAlert } from "../../lib/alerts";
 import { styles } from "./SodiaPostCard.styles";
 import { AdBanner, ChallengeBanner, PostActions, ReelBody } from "./PostCardParts";
+import { ActionMenu, type MenuAction } from "../safety/ActionMenu";
+import { useSafetyActions } from "../../hooks/useSafetyActions";
 
 interface SodiaPostCardProps {
   post: SodiaPostRow;
@@ -43,6 +45,8 @@ export function SodiaPostCard({
   onPressAuthor,
 }: SodiaPostCardProps) {
   const { colors } = useThemeStore();
+  const safety = useSafetyActions("feed");
+  const [menu, setMenu] = useState<MenuAction[] | null>(null);
 
   const facTag =
     post.facility_tag && typeof post.facility_tag === "object" && !Array.isArray(post.facility_tag)
@@ -79,6 +83,17 @@ export function SodiaPostCard({
       { text: "Delete", style: "destructive", onPress: () => onDelete(post.id) },
     ]);
   };
+  const openOptions = () =>
+    isOwn
+      ? confirmDelete()
+      : post.user_id &&
+        setMenu(
+          safety.actionsFor("POST", post.id, {
+            id: post.user_id,
+            name: post.author_name || "this person",
+            avatar: post.author_avatar ?? undefined,
+          }),
+        );
 
   return (
     <View style={[styles.postCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
@@ -111,9 +126,9 @@ export function SodiaPostCard({
             </Text>
           </View>
         </TouchableOpacity>
-        {isOwn && (
+        {(isOwn || (!isAd && post.user_id)) && (
           <TouchableOpacity
-            onPress={confirmDelete}
+            onPress={openOptions}
             style={styles.moreBtn}
             hitSlop={HIT_SLOP}
             accessibilityRole="button"
@@ -218,6 +233,7 @@ export function SodiaPostCard({
           </Text>
         </TouchableOpacity>
       </View>
+      <ActionMenu actions={menu} onClose={() => setMenu(null)} />
     </View>
   );
 }

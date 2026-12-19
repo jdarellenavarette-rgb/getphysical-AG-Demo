@@ -18,6 +18,9 @@ import { ChatBubble } from "./ChatBubble";
 import { ChatComposer } from "./ChatComposer";
 import { DisappearingMenu } from "./DisappearingMenu";
 import { MessageActionsSheet } from "./MessageActionsSheet";
+import { BlockedBar, ChatSafetyButton } from "./ChatSafety";
+import { ReportSheetHost } from "../safety/ReportSheet";
+import { useSafetyActions } from "../../hooks/useSafetyActions";
 
 interface DMChatViewProps {
   thread: DMThread;
@@ -43,6 +46,8 @@ export function DMChatView({ thread, onBack }: DMChatViewProps) {
   const [myId, setMyId] = useState<string | null>(null);
   const [selected, setSelected] = useState<CrmChatMessage | null>(null);
   const [editing, setEditing] = useState<CrmChatMessage | null>(null);
+  const safety = useSafetyActions("chat");
+  const iBlocked = !!thread.otherUserId && safety.isBlocked(thread.otherUserId);
   const myReaction = (msg: CrmChatMessage | null) => msg?.reactions?.find((r) => r.userId === myId)?.emoji ?? null;
   const toggleReaction = (msg: CrmChatMessage, emoji: string) =>
     void reactToMessage(thread.id, msg.id, myReaction(msg) === emoji ? null : emoji);
@@ -132,6 +137,7 @@ export function DMChatView({ thread, onBack }: DMChatViewProps) {
             onChange={(seconds) => setDisappearing(thread.id, seconds)}
           />
         )}
+        <ChatSafetyButton thread={live} />
       </View>
 
       <View style={styles.chatViewport}>
@@ -171,26 +177,30 @@ export function DMChatView({ thread, onBack }: DMChatViewProps) {
 
       {lastError ? <Text style={styles.sendError}>{lastError}</Text> : null}
 
-      <ChatComposer
-        placeholder={`Message ${thread.name}`}
-        allowAttachments={isMemberChat}
-        bottomPadding={isKeyboardOpen ? 10 : Math.max(insets.bottom, 12)}
-        onSendText={(text) => sent(sendMessage(thread.id, text))}
-        onSendAttachment={(file, caption) => sent(sendAttachment(thread.id, file, caption))}
-        onError={(message) => useCrmMessagingStore.setState({ lastError: message })}
-        editing={editing ? { id: editing.id, text: editing.text } : null}
-        onCancelEdit={() => setEditing(null)}
-        onSaveEdit={async (text) => {
-          if (!editing) return false;
-          if (!text && !editing.attachment) {
-            useCrmMessagingStore.setState({ lastError: "A message can't be empty. Unsend it instead." });
-            return false;
-          }
-          const target = editing;
-          setEditing(null);
-          return editMessage(thread.id, target.id, text);
-        }}
-      />
+      {iBlocked ? (
+        <BlockedBar thread={live} bottomPadding={Math.max(insets.bottom, 12)} />
+      ) : (
+        <ChatComposer
+          placeholder={`Message ${thread.name}`}
+          allowAttachments={isMemberChat}
+          bottomPadding={isKeyboardOpen ? 10 : Math.max(insets.bottom, 12)}
+          onSendText={(text) => sent(sendMessage(thread.id, text))}
+          onSendAttachment={(file, caption) => sent(sendAttachment(thread.id, file, caption))}
+          onError={(message) => useCrmMessagingStore.setState({ lastError: message })}
+          editing={editing ? { id: editing.id, text: editing.text } : null}
+          onCancelEdit={() => setEditing(null)}
+          onSaveEdit={async (text) => {
+            if (!editing) return false;
+            if (!text && !editing.attachment) {
+              useCrmMessagingStore.setState({ lastError: "A message can't be empty. Unsend it instead." });
+              return false;
+            }
+            const target = editing;
+            setEditing(null);
+            return editMessage(thread.id, target.id, text);
+          }}
+        />
+      )}
 
       <MessageActionsSheet
         message={selected}
@@ -202,7 +212,18 @@ export function DMChatView({ thread, onBack }: DMChatViewProps) {
         onEdit={() => setEditing(selected)}
         onUnsend={() => selected && void unsendMessage(thread.id, selected.id)}
         onDeleteForMe={() => selected && void deleteForMe(thread.id, selected.id)}
+        onReport={
+          selected && selected.senderId !== "business"
+            ? () =>
+                safety.report("MESSAGE", selected.id, {
+                  id: selected.senderId,
+                  name: thread.type === "direct" ? thread.name : selected.senderName,
+                  avatar: selected.senderAvatar,
+                })
+            : undefined
+        }
       />
+      <ReportSheetHost scope="chat" />
     </KeyboardAvoidingView>
   );
 }

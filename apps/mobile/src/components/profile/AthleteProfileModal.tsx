@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, Image, Modal, ScrollView } from "react-native";
-import { CheckCircle2, UserPlus, MessageSquare, Award, Grid, ArrowLeft } from "lucide-react-native";
+import { CheckCircle2, UserPlus, MessageSquare, Award, Grid, ArrowLeft, MoreHorizontal } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useFeedStore } from "../../store/feedStore";
@@ -8,6 +8,9 @@ import { Avatar } from "../common/Avatar";
 import { useRequireAccount } from "../../hooks/useRequireAccount";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { styles } from "./AthleteProfileModal.styles";
+import { ActionMenu, type MenuAction } from "../safety/ActionMenu";
+import { ReportSheetHost } from "../safety/ReportSheet";
+import { useSafetyActions } from "../../hooks/useSafetyActions";
 
 export interface AthleteProfileData {
   userId: string;
@@ -38,11 +41,15 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
   const { followedUserIds, toggleFollow } = useFeedStore();
   const requireAccount = useRequireAccount();
   const [activeTab, setActiveTab] = useState<"grid" | "pr">("grid");
+  const safety = useSafetyActions("profile");
+  const [menu, setMenu] = useState<MenuAction[] | null>(null);
 
   if (!visible || !athlete) return null;
 
   const isFollowing = followedUserIds[athlete.userId] ?? false;
   const isSelf = athlete.userId === profile.id;
+  const owner = { id: athlete.userId, name: athlete.name, username: athlete.username, avatar: athlete.avatar };
+  const blocked = safety.isBlocked(athlete.userId);
 
   return (
     <Modal visible={visible} animationType="slide" transparent={false} onRequestClose={onClose}>
@@ -59,6 +66,16 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
             <ArrowLeft size={20} color="#FFFFFF" />
             <Text style={styles.backBtnText}>Feed</Text>
           </TouchableOpacity>
+          {!isSelf && (
+            <TouchableOpacity
+              onPress={() => setMenu(safety.actionsFor("USER", athlete.userId, owner))}
+              style={styles.moreBtn}
+              accessibilityRole="button"
+              accessibilityLabel="More options"
+            >
+              <MoreHorizontal size={20} color="#FFFFFF" />
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* PROFILE HEADER */}
@@ -89,7 +106,19 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
           </View>
 
           {/* DUAL ACTION BUTTONS (not on your own profile) */}
-          {!isSelf && (
+          {!isSelf && blocked && (
+            <View style={styles.actionBtnRow}>
+              <Text style={[styles.blockedNote, { color: colors.textMuted }]}>You blocked {athlete.name}.</Text>
+              <TouchableOpacity
+                onPress={() => safety.unblock(owner)}
+                style={[styles.msgBtn, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
+                accessibilityRole="button"
+              >
+                <Text style={[styles.msgBtnText, { color: colors.textPrimary }]}>Unblock</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+          {!isSelf && !blocked && (
             <View style={styles.actionBtnRow}>
               <TouchableOpacity
                 onPress={() => requireAccount("follow people") && toggleFollow(athlete.userId)}
@@ -175,6 +204,8 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
             </View>
           )}
         </View>
+        <ActionMenu actions={menu} onClose={() => setMenu(null)} />
+        <ReportSheetHost scope="profile" />
       </ScrollView>
     </Modal>
   );

@@ -1,12 +1,14 @@
-import React from "react";
+import React, { useState } from "react";
 import { Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { ChevronRight, FileText, LifeBuoy } from "lucide-react-native";
+import { Ban, ChevronRight, FileText, LifeBuoy } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { LEGAL_LINKS } from "../../lib/appLinks";
+import { BlockedPeopleModal } from "../safety/BlockedPeopleModal";
 
-/** Help and policies: report a problem to the GetPhysical team, and read the terms and privacy notice. */
+/** Help, safety and policies: report a problem, see who you blocked, and read the terms and privacy notice. */
 export function SettingsHelpCard({ onReportProblem }: { onReportProblem: () => void }) {
   const { colors } = useThemeStore();
+  const [blockedOpen, setBlockedOpen] = useState(false);
   const row = (label: string, Icon: typeof LifeBuoy, onPress: () => void, last = false) => (
     <TouchableOpacity
       key={label}
@@ -23,10 +25,12 @@ export function SettingsHelpCard({ onReportProblem }: { onReportProblem: () => v
   );
   return (
     <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-      <Text style={styles.header}>HELP</Text>
+      <Text style={styles.header}>HELP AND SAFETY</Text>
       {row("Report a problem", LifeBuoy, onReportProblem)}
+      {row("Blocked people", Ban, () => setBlockedOpen(true))}
       {row("Terms of Service", FileText, () => void Linking.openURL(LEGAL_LINKS.terms))}
       {row("Privacy Notice", FileText, () => void Linking.openURL(LEGAL_LINKS.privacy), true)}
+      <BlockedPeopleModal visible={blockedOpen} onClose={() => setBlockedOpen(false)} />
     </View>
   );
 }

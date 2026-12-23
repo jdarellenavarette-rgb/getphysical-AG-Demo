@@ -1,12 +1,13 @@
-import React from "react";
+import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Linking } from "react-native";
 import { Link2, MapPin } from "../../theme/icons";
 import { countLabel, displayLink, type ProfileSummary } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
+import { PeopleListModal } from "./PeopleListModal";
 
 interface ProfileDetailsProps {
   summary: Pick<ProfileSummary, "bio" | "city" | "website_url" | "sports"> &
-    Partial<Pick<ProfileSummary, "friends" | "followers" | "following" | "mutual_friends">>;
+    Partial<Pick<ProfileSummary, "id" | "friends" | "followers" | "following" | "mutual_friends">>;
   /** The friends count opens the friends list. */
   onOpenFriends?: () => void;
 }
@@ -14,11 +15,23 @@ interface ProfileDetailsProps {
 /** Bio, city, website, sports, and the friends and follower counts, as on a profile. */
 export function ProfileDetails({ summary, onOpenFriends }: ProfileDetailsProps) {
   const { colors } = useThemeStore();
+  // Followers and following open as lists, as on Meta's profiles.
+  const [list, setList] = useState<"followers" | "following" | null>(null);
   const counts = [
     summary.friends != null ? { label: countLabel(summary.friends, "friend"), onPress: onOpenFriends } : null,
-    summary.followers != null ? { label: countLabel(summary.followers, "follower") } : null,
-    summary.following != null ? { label: `${summary.following.toLocaleString("en-PH")} following` } : null,
-  ].filter((c): c is { label: string; onPress?: () => void } => c !== null);
+    summary.followers != null
+      ? {
+          label: countLabel(summary.followers, "follower"),
+          onPress: summary.id ? () => setList("followers") : undefined,
+        }
+      : null,
+    summary.following != null
+      ? {
+          label: `${summary.following.toLocaleString("en-PH")} following`,
+          onPress: summary.id ? () => setList("following") : undefined,
+        }
+      : null,
+  ].filter((c): c is { label: string; onPress: (() => void) | undefined } => c !== null);
 
   return (
     <View style={styles.wrap}>
@@ -62,6 +75,7 @@ export function ProfileDetails({ summary, onOpenFriends }: ProfileDetailsProps) 
           ))}
         </View>
       ) : null}
+      {summary.id ? <PeopleListModal list={list} id={summary.id} onClose={() => setList(null)} /> : null}
     </View>
   );
 }

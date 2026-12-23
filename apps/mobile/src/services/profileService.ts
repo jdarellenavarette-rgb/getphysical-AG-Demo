@@ -3,6 +3,8 @@ import * as ImagePicker from "expo-image-picker";
 import {
   friendRequestSchema,
   friendSchema,
+  listedPersonSchema,
+  type ListedPerson,
   profileSummarySchema,
   type Friend,
   type FriendRequest,
@@ -126,5 +128,20 @@ export async function loadFriendRequests(): Promise<ServiceResult<FriendRequest[
   const { data, error } = await c.supabase.rpc("my_friend_requests");
   if (error) return failure(error);
   const rows = z.array(friendRequestSchema).safeParse(data ?? []);
+  return rows.success ? { ok: true, data: rows.data } : { ok: false, reason: "error", message: "Please retry." };
+}
+
+export type PeopleList = "likers" | "followers" | "following";
+
+/** Who liked a post (id is the post), or someone's followers or the people they follow (id is them). */
+export async function loadPeopleList(list: PeopleList, id: string): Promise<ServiceResult<ListedPerson[]>> {
+  const c = await client();
+  if (!c) return SIGNED_OUT;
+  const { data, error } =
+    list === "likers"
+      ? await c.supabase.rpc("post_likers", { p_post: id })
+      : await c.supabase.rpc(list === "followers" ? "followers_of" : "following_of", { p_user: id });
+  if (error) return failure(error);
+  const rows = z.array(listedPersonSchema).safeParse(data ?? []);
   return rows.success ? { ok: true, data: rows.data } : { ok: false, reason: "error", message: "Please retry." };
 }

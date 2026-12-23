@@ -12,6 +12,7 @@ import { ActionMenu, type MenuAction } from "../safety/ActionMenu";
 import { usePostMenu } from "../../hooks/usePostMenu";
 import { EditCaptionModal } from "./EditCaptionModal";
 import { PhotoViewer } from "../profile/PhotoViewer";
+import { PeopleListModal } from "../profile/PeopleListModal";
 
 interface SodiaPostCardProps {
   post: SodiaPostRow;
@@ -48,6 +49,7 @@ export function SodiaPostCard({
   const { colors } = useThemeStore();
   const [menu, setMenu] = useState<MenuAction[] | null>(null);
   const [viewing, setViewing] = useState(false);
+  const [likersOpen, setLikersOpen] = useState(false);
 
   const facTag =
     post.facility_tag && typeof post.facility_tag === "object" && !Array.isArray(post.facility_tag)
@@ -203,7 +205,11 @@ export function SodiaPostCard({
         />
 
         {likes > 0 && (
-          <Text style={[styles.likesCountText, { color: colors.textPrimary }]}>
+          <Text
+            onPress={() => setLikersOpen(true)}
+            accessibilityRole="button"
+            style={[styles.likesCountText, { color: colors.textPrimary }]}
+          >
             {likes.toLocaleString()} {likes === 1 ? "like" : "likes"}
           </Text>
         )}
@@ -225,6 +231,7 @@ export function SodiaPostCard({
       </View>
       <ActionMenu actions={menu} onClose={() => setMenu(null)} />
       <PhotoViewer uri={viewing ? post.media_url : null} onClose={() => setViewing(false)} />
+      <PeopleListModal list={likersOpen ? "likers" : null} id={post.id} onClose={() => setLikersOpen(false)} />
       {isOwn && (
         <EditCaptionModal
           postId={post.id}

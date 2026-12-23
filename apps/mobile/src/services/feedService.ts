@@ -145,6 +145,19 @@ export async function deletePost(postId: string, mediaUrl?: string | null): Prom
   return { ok: true, data: null };
 }
 
+/** One post by its id, if the member may see it (null when it was deleted or is hidden from them). */
+export async function loadPost(postId: string): Promise<ServiceResult<SodiaPostRow | null>> {
+  const s = await session();
+  if (!s) return signedOut;
+  const { data, error } = await s.supabase
+    .from("sodia_posts")
+    .select(EXPLICIT_COLUMNS.SODIA_POSTS)
+    .eq("id", postId)
+    .maybeSingle();
+  if (error) return failure(error);
+  return { ok: true, data: data ?? null };
+}
+
 /** Changes the words of the member's own post (the database lets only its author do so). */
 export async function editPost(postId: string, content: string): Promise<ServiceResult<null>> {
   const s = await session();

@@ -5,7 +5,7 @@ import type * as FakeSupabase from "./helpers/fakeSupabase";
 import { askOracleAiFoodGuru, parsePortionCount } from "../src/services/oracleNutritionService";
 import { MealEstimateCard } from "../src/components/track/MealEstimateCard";
 
-// Signed out: the AI estimate is not available, so the phone's own food list is used.
+// Signed out: the Oracle Estimate is not available, so the phone's own food list is used.
 jest.mock("../src/lib/supabase", () => {
   const fake = require("./helpers/fakeSupabase") as typeof FakeSupabase;
   const backend = fake.createFakeBackend({ userId: null });

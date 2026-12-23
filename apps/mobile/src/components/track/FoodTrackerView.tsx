@@ -159,7 +159,7 @@ export function FoodTrackerView() {
         <View style={[styles.oracleBox, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
           <View style={styles.oracleTop}>
             <View style={[styles.oracleBadge, { backgroundColor: colors.accentMuted }]}>
-              <Text style={[styles.oracleBadgeText, { color: colors.accent }]}>AI estimate</Text>
+              <Text style={[styles.oracleBadgeText, { color: colors.accent }]}>Oracle Estimate</Text>
             </View>
           </View>
 

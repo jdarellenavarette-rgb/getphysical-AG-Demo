@@ -1,14 +1,12 @@
 import React from "react";
 import { View, Image, TouchableOpacity, StyleSheet } from "react-native";
-import { MessageCircle, Bell, Search } from "../../theme/icons";
+import { MessageCircle, Bell, Search, Menu } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { useCrmMessagingStore } from "../../store/crmMessagingStore";
-import { brandGradient, satin } from "../../theme/brand";
-import { useEcosystemStore } from "../../store/ecosystemStore";
-import { Avatar } from "./Avatar";
+import { satin } from "../../theme/brand";
 
 interface HeaderBarProps {
-  /** Your photo opens the menu: profile, settings, help and signing out. */
+  /** ☰ opens the menu: profile, settings, help and signing out. */
   onOpenMenu?: () => void;
   onOpenActivity?: () => void;
   onOpenInbox?: () => void;
@@ -27,27 +25,21 @@ export function HeaderBar({
   hasUnseenActivity = false,
 }: HeaderBarProps) {
   const { colors } = useThemeStore();
-  const profile = useEcosystemStore((state) => state.profile);
   const { threads } = useCrmMessagingStore();
   const unreadCount = threads.reduce((acc, t) => acc + (t.unreadCount || 0), 0);
 
   return (
     <View style={[styles.header, { backgroundColor: colors.bgHeader, borderBottomColor: colors.borderColor }]}>
-      {/* YOUR PHOTO (OPENS THE MENU) AND THE BRAND */}
+      {/* THE MENU (☰) AND THE BRAND */}
       <View style={styles.leftGroup}>
         <TouchableOpacity
           onPress={onOpenMenu}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-          style={[styles.avatarRing, brandGradient]}
+          style={styles.menuButton}
           accessibilityRole="button"
           accessibilityLabel="Open menu"
         >
-          <Avatar
-            uri={profile.avatar_url}
-            name={profile.name}
-            size={28}
-            style={[styles.avatar, { borderColor: colors.bgHeader }]}
-          />
+          <Menu size={24} color={colors.textPrimary} />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -114,8 +106,7 @@ const styles = StyleSheet.create({
     zIndex: 40,
   },
   leftGroup: { flexDirection: "row", alignItems: "center", gap: 10 },
-  avatarRing: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
-  avatar: { borderWidth: 2 },
+  menuButton: { width: 34, height: 34, alignItems: "center", justifyContent: "center" },
   logoTouch: { paddingVertical: 9 },
   wordmark: { width: 135, height: 22 },
   rightGroup: { flexDirection: "row", alignItems: "center", gap: 10 },

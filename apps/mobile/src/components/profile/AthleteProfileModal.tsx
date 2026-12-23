@@ -1,7 +1,16 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, Image, ScrollView } from "react-native";
 import { Modal } from "../common/Modal";
-import { CheckCircle2, UserPlus, MessageSquare, Award, Grid, ArrowLeft, MoreHorizontal } from "lucide-react-native";
+import {
+  CheckCircle2,
+  UserPlus,
+  UserMinus,
+  MessageSquare,
+  Award,
+  Grid,
+  ArrowLeft,
+  MoreHorizontal,
+} from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useFeedStore } from "../../store/feedStore";
@@ -12,6 +21,12 @@ import { styles } from "./AthleteProfileModal.styles";
 import { ActionMenu, type MenuAction } from "../safety/ActionMenu";
 import { ReportSheetHost } from "../safety/ReportSheet";
 import { useSafetyActions } from "../../hooks/useSafetyActions";
+import { useProfileSummary } from "../../hooks/useProfileSummary";
+import { FriendButton } from "./FriendButton";
+import { ProfileDetails } from "./ProfileDetails";
+import { FriendsModal } from "./FriendsModal";
+import { usePersonSheet } from "../../store/personSheetStore";
+import { athleteProfileFromPost } from "../../lib/athleteProfile";
 
 export interface AthleteProfileData {
   userId: string;
@@ -44,6 +59,9 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
   const [activeTab, setActiveTab] = useState<"grid" | "pr">("grid");
   const safety = useSafetyActions("profile");
   const [menu, setMenu] = useState<MenuAction[] | null>(null);
+  const { summary, setSummary } = useProfileSummary(visible ? athlete?.userId : null);
+  const [friendsOpen, setFriendsOpen] = useState(false);
+  const openPerson = usePersonSheet((state) => state.show);
 
   if (!visible || !athlete) return null;
 
@@ -61,7 +79,9 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
       >
         {/* COVER PHOTO & TOP BAR */}
         <View style={styles.coverContainer}>
-          {athlete.coverUrl ? <Image source={{ uri: athlete.coverUrl }} style={styles.coverPhoto} /> : null}
+          {(summary?.cover_url ?? athlete.coverUrl) ? (
+            <Image source={{ uri: summary?.cover_url ?? athlete.coverUrl }} style={styles.coverPhoto} />
+          ) : null}
           <View style={styles.coverOverlay} />
           <TouchableOpacity onPress={onClose} style={styles.backBtn}>
             <ArrowLeft size={20} color="#FFFFFF" />
@@ -69,7 +89,16 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
           </TouchableOpacity>
           {!isSelf && (
             <TouchableOpacity
-              onPress={() => setMenu(safety.actionsFor("USER", athlete.userId, owner))}
+              onPress={() =>
+                setMenu([
+                  {
+                    label: isFollowing ? `Unfollow ${athlete.name}` : `Follow ${athlete.name}`,
+                    Icon: isFollowing ? UserMinus : UserPlus,
+                    onPress: () => requireAccount("follow people") && toggleFollow(athlete.userId),
+                  },
+                  ...safety.actionsFor("USER", athlete.userId, owner),
+                ])
+              }
               style={styles.moreBtn}
               accessibilityRole="button"
               accessibilityLabel="More options"
@@ -83,15 +112,11 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
         <View style={styles.profileHeader}>
           <View style={styles.avatarRow}>
             <Avatar
-              uri={athlete.avatar}
+              uri={summary?.avatar_url ?? athlete.avatar}
               name={athlete.name}
               size={84}
               style={[styles.avatar, { borderColor: colors.bgScreen }]}
             />
-            <View style={styles.onlinePill}>
-              <View style={styles.greenDot} />
-              <Text style={styles.onlineText}>Member</Text>
-            </View>
           </View>
 
           <View style={styles.nameRow}>
@@ -100,10 +125,13 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
               {athlete.isVerified && <CheckCircle2 size={16} color="#38BDF8" fill="#38BDF8" />}
             </View>
             <Text style={[styles.username, { color: colors.textSecondary }]}>
-              @{athlete.username}
+              @{summary?.username ?? athlete.username}
               {athlete.specialty ? ` • ${athlete.specialty}` : ""}
             </Text>
-            {athlete.bio ? <Text style={[styles.bioText, { color: colors.textPrimary }]}>{athlete.bio}</Text> : null}
+            <ProfileDetails
+              summary={summary ?? { bio: athlete.bio, city: null, website_url: null, sports: null }}
+              onOpenFriends={() => setFriendsOpen(true)}
+            />
           </View>
 
           {/* DUAL ACTION BUTTONS (not on your own profile) */}
@@ -121,15 +149,12 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
           )}
           {!isSelf && !blocked && (
             <View style={styles.actionBtnRow}>
-              <TouchableOpacity
-                onPress={() => requireAccount("follow people") && toggleFollow(athlete.userId)}
-                style={[styles.followBtn, isFollowing && styles.followingBtn]}
-                accessibilityRole="button"
-                accessibilityState={{ selected: isFollowing }}
-              >
-                <UserPlus size={15} color="#FFFFFF" style={{ marginRight: 6 }} />
-                <Text style={styles.followBtnText}>{isFollowing ? "Following" : "Follow"}</Text>
-              </TouchableOpacity>
+              <FriendButton
+                userId={athlete.userId}
+                name={athlete.name}
+                state={summary?.friendship ?? "NONE"}
+                onChange={(friendship) => summary && setSummary({ ...summary, friendship })}
+              />
               <TouchableOpacity
                 onPress={() => {
                   onClose();
@@ -143,17 +168,11 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
             </View>
           )}
 
-          {/* ATHLETIC STATS */}
-          <View style={[styles.metricsRow, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-            <View style={styles.metricItem}>
-              <Text style={[styles.metricVal, { color: colors.textPrimary }]}>{athlete.followersCount}</Text>
-              <Text style={styles.metricLabel}>Followers</Text>
-            </View>
-            <View style={styles.metricItem}>
-              <Text style={[styles.metricVal, { color: colors.textPrimary }]}>{athlete.workoutsCount}</Text>
-              <Text style={styles.metricLabel}>Workouts</Text>
-            </View>
-          </View>
+          {summary && !summary.can_view ? (
+            <Text style={[styles.noPhotos, { color: colors.textMuted }]}>
+              This profile is private. Follow {athlete.name} to see their posts.
+            </Text>
+          ) : null}
 
           {/* TABS */}
           <View style={[styles.tabsHeader, { borderBottomColor: colors.borderColor }]}>
@@ -172,7 +191,7 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
           </View>
 
           {/* TAB 1: PHOTO GRID */}
-          {activeTab === "grid" && (
+          {activeTab === "grid" && summary?.can_view !== false && (
             <View style={styles.photoGrid}>
               {athlete.photos.length === 0 && (
                 <Text style={[styles.noPhotos, { color: colors.textMuted }]}>No posts to show yet.</Text>
@@ -207,6 +226,15 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
         </View>
         <ActionMenu actions={menu} onClose={() => setMenu(null)} />
         <ReportSheetHost scope="profile" />
+        <FriendsModal
+          userId={friendsOpen ? athlete.userId : null}
+          name={athlete.name}
+          onClose={() => setFriendsOpen(false)}
+          onOpenPerson={(person) => {
+            setFriendsOpen(false);
+            openPerson(athleteProfileFromPost(person.id, person.name, person.avatar_url));
+          }}
+        />
       </ScrollView>
     </Modal>
   );

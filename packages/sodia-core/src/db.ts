@@ -45,9 +45,9 @@ export type PaymentOrderStatus = Enums<"payment_order_status">;
  */
 export const EXPLICIT_COLUMNS = {
   PROFILES:
-    "id, username, name, first_name, last_name, avatar, avatar_url, cover_url, bio, home_location, user_roles, active_role, is_private, streak_goal_per_week, streak_weeks, default_launch_tab, soft_deleted_at, created_at, updated_at",
+    "id, username, name, first_name, last_name, avatar, avatar_url, cover_url, bio, home_location, user_roles, active_role, is_private, streak_goal_per_week, streak_weeks, default_launch_tab, soft_deleted_at, created_at, updated_at, city, website_url, sports",
   FACILITIES:
-    "id, name, registry, registry_type, plan, category, logo, logo_url, cover_image, cover_url, address, lat, lng, hours, amenities, inside_now_count, max_capacity, is_open, day_pass_price_php, monthly_sub_price_php, court_hourly_price_php, free_member_count, rating, review_count, has_active_challenge, challenge_title, created_at",
+    "id, name, registry, registry_type, plan, category, logo, logo_url, cover_image, cover_url, address, lat, lng, hours, amenities, inside_now_count, max_capacity, is_open, day_pass_price_php, monthly_sub_price_php, court_hourly_price_php, free_member_count, rating, review_count, has_active_challenge, challenge_title, created_at, contact_phone, contact_email, website_url",
   FACILITY_STAFF: "facility_id, user_id, role, created_at",
   PASSES:
     "id, owner_id, facility_id, sku_id, pass_type, status, valid_until, gifted_by_user_id, payment_order_id, created_at",

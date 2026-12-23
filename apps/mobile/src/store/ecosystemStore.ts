@@ -74,6 +74,9 @@ export const GUEST_PROFILE: ProfileRow = {
   metrics: null,
   name: "Guest",
   coach_plan: "FREE",
+  city: null,
+  website_url: null,
+  sports: null,
 };
 
 const IDLE_WORKOUT = { title: "", durationSeconds: 0, isActive: false, restTimerSeconds: 0, isResting: false };

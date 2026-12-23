@@ -8,6 +8,8 @@ export const ACTIVITY_KINDS = [
   "FOLLOW_REQUEST",
   "FOLLOW_ACCEPTED",
   "COACH_INVITE",
+  "FRIEND_REQUEST",
+  "FRIEND_ACCEPTED",
 ] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 
@@ -28,7 +30,7 @@ export const activityRowSchema = z.object({
 export type ActivityRow = z.infer<typeof activityRowSchema>;
 
 /** The sentence after the person's name. */
-export function activityText(row: Pick<ActivityRow, "kind" | "excerpt">): string {
+export function activityText(row: Pick<ActivityRow, "kind" | "excerpt"> & { request_open?: boolean }): string {
   switch (row.kind) {
     case "LIKE":
       return "liked your post.";
@@ -42,5 +44,9 @@ export function activityText(row: Pick<ActivityRow, "kind" | "excerpt">): string
       return "accepted your follow request.";
     case "COACH_INVITE":
       return "invited you to train with them.";
+    case "FRIEND_REQUEST":
+      return row.request_open === false ? "is now your friend." : "sent you a friend request.";
+    case "FRIEND_ACCEPTED":
+      return "accepted your friend request.";
   }
 }

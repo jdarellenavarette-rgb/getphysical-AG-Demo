@@ -18,6 +18,7 @@ import { StaffInvitations } from "../../../components/team/StaffInvitations";
 import { loadMyInvitations } from "../../../lib/data/invitations";
 import { TeamCard } from "./TeamCard";
 import { VenueProfileForm } from "./VenueProfileForm";
+import { BusinessImages } from "./BusinessImages";
 
 export const metadata = { title: "Settings" };
 
@@ -166,7 +167,15 @@ export default async function SettingsPage() {
             <CardHeader>
               <CardTitle>Business profile</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="grid gap-6">
+              <BusinessImages
+                key={`images-${facility.id}`}
+                facilityId={facility.id}
+                canEdit={canManageFacility(facility.role)}
+                logoUrl={venue.logoUrl}
+                coverUrl={venue.coverUrl}
+                name={venue.name}
+              />
               <VenueProfileForm
                 key={facility.id}
                 venue={venue}

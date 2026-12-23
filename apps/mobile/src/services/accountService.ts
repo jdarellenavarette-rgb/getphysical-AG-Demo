@@ -1,4 +1,4 @@
-import type { ProfileEditInput } from "sodia-core";
+import { withScheme, type ProfileEditInput } from "sodia-core";
 import { getSessionUserId, getSupabase } from "../lib/supabase";
 import { markSignOutRequested } from "../lib/signOutIntent";
 import { failure, type ServiceResult } from "./serviceResult";
@@ -19,6 +19,9 @@ export async function updateMyProfile(
       name: `${input.firstName} ${input.lastName}`,
       username: input.username,
       bio: input.bio || null,
+      city: input.city || null,
+      website_url: withScheme(input.website) || null,
+      sports: input.sports.length ? input.sports : null,
     })
     .eq("id", userId);
   if (!error) return { ok: true, data: null };

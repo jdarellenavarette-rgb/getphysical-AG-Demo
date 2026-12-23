@@ -26,3 +26,4 @@ export * from "./people";
 export * from "./chat";
 export * from "./safety";
 export * from "./contacts";
+export * from "./friends";

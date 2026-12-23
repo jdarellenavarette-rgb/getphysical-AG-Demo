@@ -61,21 +61,27 @@ it("Prism has no coral or pink: silver for links and figures, near-black behind"
   expect(prismTheme.bgScreen).toBe("#0B0B0F");
 });
 
-it("liquid metal stays still when off-screen, and gives way to the still look on a slow phone", () => {
+it("liquid metal holds still off-screen, and on a slow phone steps down but never turns flat", () => {
   const renderCanvas = jest.fn<React.ReactNode, Parameters<CanvasRenderer>>(() => <Text>metal</Text>);
   render(
     <LiquidMetalFrame renderCanvas={renderCanvas} active={false} style={{ width: 100, height: 60 }}>
       <Text>Card</Text>
     </LiquidMetalFrame>,
   );
-  expect(screen.getByText("Card")).toBeTruthy();
   const frame = screen.getByText("Card").parent?.parent;
   act(() => frame?.props.onLayout?.({ nativeEvent: { layout: { width: 100, height: 60 } } }));
-  expect(renderCanvas).toHaveBeenLastCalledWith(expect.objectContaining({ width: 100, height: 60, still: true }));
+  expect(renderCanvas).toHaveBeenLastCalledWith(
+    expect.objectContaining({ width: 100, height: 60, still: true, scale: 1 }),
+  );
+  const last = () => renderCanvas.mock.calls[renderCanvas.mock.calls.length - 1]![0];
+  // Too slow: half resolution, then a third, then a still frame of the same metal; it is never removed.
+  act(() => last().onSlow());
+  expect(last().scale).toBe(0.5);
+  act(() => last().onSlow());
+  expect(last().scale).toBe(0.35);
+  act(() => last().onSlow());
+  expect(last()).toEqual(expect.objectContaining({ scale: 0.35, still: true }));
   expect(screen.getByText("metal")).toBeTruthy();
-  const { onSlow } = renderCanvas.mock.calls[renderCanvas.mock.calls.length - 1]![0];
-  act(() => onSlow());
-  expect(screen.queryByText("metal")).toBeNull();
 });
 
 it("metal lettering keeps the plain words for screen readers", () => {

@@ -15,7 +15,7 @@ export interface LiquidMetalProps {
   arc?: { stroke: number; sweep: number };
 }
 
-/** The still look, used before the metal loads, with motion off, or on a phone too slow for it. */
+/** The look while Skia's engine loads (the metal itself takes over as soon as it can draw). */
 const stillChrome: ViewStyle = {
   backgroundColor: "#2A2840",
   backgroundImage:
@@ -32,11 +32,16 @@ const stillPearl: ViewStyle = {
 };
 export const stillMetal: ViewStyle = PEARL_ACTIVE ? stillPearl : stillChrome;
 
+/** Resolutions to try, from full down; past the last, the liquid holds still. */
+const STEPS = [1, 0.5, 0.35];
+
 export type CanvasRenderer = (props: {
   width: number;
   height: number;
   tint: number;
   still: boolean;
+  /** Fraction of full resolution to draw at: 1, then less on a phone that can't keep up. */
+  scale: number;
   onSlow: () => void;
   arc?: { stroke: number; sweep: number };
 }) => React.ReactNode;
@@ -51,7 +56,9 @@ export function LiquidMetalFrame({
   renderCanvas,
 }: LiquidMetalProps & { renderCanvas: CanvasRenderer }) {
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
-  const [slow, setSlow] = useState(false);
+  // A slow phone steps down, never back to a flat gradient: half resolution, a third, then a still
+  // frame of the same liquid. The surface is smooth, so a lower resolution looks the same.
+  const [step, setStep] = useState(0);
   const motion = useMotionAllowed();
   return (
     <View
@@ -59,9 +66,18 @@ export function LiquidMetalFrame({
       onLayout={(e) => setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
     >
       <View style={styles.canvas} pointerEvents="none">
-        {size && !slow && size.width > 0
-          ? renderCanvas({ ...size, tint, arc, still: !motion || !active, onSlow: () => setSlow(true) })
-          : null}
+        {size && size.width > 0 ? (
+          <View key={step} style={styles.canvas}>
+            {renderCanvas({
+              ...size,
+              tint,
+              arc,
+              scale: STEPS[Math.min(step, STEPS.length - 1)]!,
+              still: !motion || !active || step >= STEPS.length,
+              onSlow: () => setStep((s) => Math.min(s + 1, STEPS.length)),
+            })}
+          </View>
+        ) : null}
       </View>
       {children}
     </View>

@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity } from "react-native";
 import { MapPin, MoreHorizontal, Trophy, Tag } from "../../theme/icons";
 import type { SodiaPostRow } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
-import { Avatar } from "../common/Avatar";
+import { StoryAvatar } from "./StoryAvatar";
 import { DoubleTapLike } from "./DoubleTapLike";
 import { formatTimeAgo } from "../../services/messagingService";
 import { styles } from "./SodiaPostCard.styles";
@@ -93,14 +93,12 @@ export function SodiaPostCard({
           onPress={() => onPressAuthor?.(post.user_id ?? "", post.author_name ?? "Athlete", post.author_avatar)}
           style={{ flexDirection: "row", alignItems: "center", flex: 1 }}
         >
-          <View style={[styles.authorAvatarRing, isAd && { borderColor: "#F59E0B" }]}>
-            <Avatar
-              uri={post.author_avatar ?? (isOwn ? profileAvatar : null)}
-              name={post.author_name}
-              size={32}
-              style={styles.postAvatar}
-            />
-          </View>
+          <StoryAvatar
+            userId={post.user_id}
+            uri={post.author_avatar ?? (isOwn ? profileAvatar : null)}
+            name={post.author_name}
+            size={36}
+          />
           <View style={styles.postAuthorInfo}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
               <Text style={[styles.postAuthorName, { color: colors.textPrimary }]}>{post.author_name}</Text>

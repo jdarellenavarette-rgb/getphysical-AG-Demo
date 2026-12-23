@@ -4,8 +4,6 @@ import { satin } from "../../theme/brand";
 export const styles = StyleSheet.create({
   postCard: { borderTopWidth: 1, borderBottomWidth: 1 },
   postTopBar: { flexDirection: "row", alignItems: "center", paddingHorizontal: 14, paddingVertical: 10 },
-  authorAvatarRing: { width: 38, height: 38, borderRadius: 19, borderWidth: 1.5, borderColor: "#D0007A", padding: 1 },
-  postAvatar: { width: "100%", height: "100%", borderRadius: 18 },
   postAuthorInfo: { flex: 1, marginLeft: 10 },
   postAuthorName: { fontSize: 13, fontWeight: "700" },
   postSubtitle: { fontSize: 11, marginTop: 1 },

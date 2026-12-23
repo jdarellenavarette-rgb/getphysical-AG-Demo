@@ -21,8 +21,11 @@ export interface LiquidMetalCanvasProps {
 }
 
 const effect = Skia.RuntimeEffect.Make(LIQUID_METAL_SKSL);
-/** Frames slower than this on average (over the first second) count as too slow. */
-const SLOW_FRAME_MS = 30;
+/**
+ * Frames slower than this on average (over the first second) count as too slow: about 22 a second.
+ * Well above 33 ms, so a phone capped at 30 a second (an iPhone in Low Power Mode) keeps it all.
+ */
+const SLOW_FRAME_MS = 45;
 
 /** The liquid metal surface, drawn on the graphics chip. Its time runs on the UI thread. */
 export default function LiquidMetalCanvas({

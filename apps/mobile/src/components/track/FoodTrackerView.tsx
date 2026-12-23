@@ -94,7 +94,7 @@ export function FoodTrackerView() {
         </View>
         <View style={styles.ringsRow}>
           <View style={styles.macroCol}>
-            <Text style={[styles.ringVal, { color: colors.textPrimary }]}>{totalCalories}</Text>
+            <Text style={[styles.ringVal, { color: colors.energy }]}>{totalCalories}</Text>
             <View style={[styles.progBarTrack, { backgroundColor: colors.borderColor }]}>
               <View
                 style={[
@@ -217,7 +217,7 @@ export function FoodTrackerView() {
               )}
             </View>
             <View style={{ alignItems: "flex-end", gap: 6 }}>
-              <Text style={styles.foodCals}>{item.totalCal} kcal</Text>
+              <Text style={[styles.foodCals, { color: colors.energy }]}>{item.totalCal} kcal</Text>
               <TouchableOpacity onPress={() => deleteFoodMeal(item.id)}>
                 <Trash2 size={14} color="#EF4444" />
               </TouchableOpacity>

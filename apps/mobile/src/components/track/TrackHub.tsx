@@ -39,7 +39,7 @@ export function TrackHub() {
           <Text style={[styles.summaryLabel, { color: colors.textMuted }]}>Workouts</Text>
         </View>
         <View style={styles.summaryItem}>
-          <Text style={[styles.summaryVal, { color: colors.textPrimary }]}>{totalBurned} kcal</Text>
+          <Text style={[styles.summaryVal, { color: colors.energy }]}>{totalBurned} kcal</Text>
           <Text style={[styles.summaryLabel, { color: colors.textMuted }]}>Burned</Text>
         </View>
         <View style={styles.summaryItem}>
@@ -49,9 +49,9 @@ export function TrackHub() {
         <TouchableOpacity onPress={() => setIsNasmOpen(true)} style={styles.summaryItem}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 3 }}>
             <Text style={[styles.summaryVal, { color: colors.textPrimary }]}>{dailyTargets.calories}</Text>
-            <Zap size={11} color="#D0007A" />
+            <Zap size={11} color={colors.energy} />
           </View>
-          <Text style={[styles.summaryLabel, { color: "#D0007A", fontWeight: "600" }]}>Daily Goal</Text>
+          <Text style={[styles.summaryLabel, { color: colors.energy, fontWeight: "600" }]}>Daily goal</Text>
         </TouchableOpacity>
       </View>
 

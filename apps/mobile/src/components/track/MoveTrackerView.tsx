@@ -138,7 +138,7 @@ export function MoveTrackerView() {
           </View>
           <View style={[styles.metricDivider, { backgroundColor: colors.borderColor }]} />
           <View style={styles.metricCol}>
-            <Text style={[styles.metricVal, { color: colors.textPrimary }]}>{calBurned}</Text>
+            <Text style={[styles.metricVal, { color: colors.energy }]}>{calBurned}</Text>
             <Text style={[styles.metricLabel, { color: colors.textMuted }]}>Calories</Text>
           </View>
         </View>

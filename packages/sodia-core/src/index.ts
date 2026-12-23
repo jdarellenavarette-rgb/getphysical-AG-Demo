@@ -27,3 +27,4 @@ export * from "./chat";
 export * from "./safety";
 export * from "./contacts";
 export * from "./friends";
+export * from "./streaks";

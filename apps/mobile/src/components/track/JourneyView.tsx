@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, ScrollView } from "react-native";
-import { TrendingUp } from "../../theme/icons";
+import { Flame, TrendingUp } from "../../theme/icons";
+import { dayStreak } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { useTrackingStore } from "../../store/trackingStore";
 import { MemoryDetailModal, type JourneyMemoryItem } from "./MemoryDetailModal";
@@ -39,6 +40,10 @@ export function JourneyView() {
   });
   const weekBurned = week.reduce((s, d) => s + d.kcal, 0);
   const weekMax = Math.max(...week.map((d) => d.kcal), 1);
+  const streak = dayStreak(
+    burnedEntries.map((e) => e.date),
+    today,
+  );
   const weekSessions = burnedEntries.filter(
     (e) => today.getTime() - new Date(e.date).getTime() < 7 * 86_400_000,
   ).length;
@@ -87,9 +92,20 @@ export function JourneyView() {
       <View
         style={[styles.heroCard, { backgroundColor: colors.bgCard, borderColor: colors.borderLight, borderWidth: 1 }]}
       >
-        <Text style={[styles.heroEyebrow, { color: colors.textMuted }]}>Last 7 days</Text>
+        <View style={styles.heroTopRow}>
+          <Text style={[styles.heroEyebrow, { color: colors.textMuted }]}>Last 7 days</Text>
+          {streak > 0 ? (
+            <View
+              style={[styles.streakBadge, { backgroundColor: `${colors.energy}1F` }]}
+              accessibilityLabel={`${streak}-day streak`}
+            >
+              <Flame size={13} color={colors.energy} fill={colors.energy} />
+              <Text style={[styles.streakBadgeText, { color: colors.energy }]}>{streak}-day streak</Text>
+            </View>
+          ) : null}
+        </View>
         <View style={styles.calHeroBlock}>
-          <Text style={[styles.calValue, { color: colors.textPrimary }]}>{weekBurned.toLocaleString()}</Text>
+          <Text style={[styles.calValue, { color: colors.energy }]}>{weekBurned.toLocaleString()}</Text>
           <Text style={[styles.calUnit, { color: colors.textSecondary }]}> kcal burned</Text>
         </View>
         <Text style={[styles.calSublabel, { color: colors.textSecondary }]}>

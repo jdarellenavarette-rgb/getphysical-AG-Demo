@@ -25,6 +25,8 @@ import { useSwipeDownToClose } from "../../hooks/useDismissGestures";
 import { ActionMenu, type MenuAction } from "../safety/ActionMenu";
 import { ReportSheetHost } from "../safety/ReportSheet";
 import { useSafetyActions } from "../../hooks/useSafetyActions";
+import { usePersonSheet } from "../../store/personSheetStore";
+import { athleteProfileFromPost } from "../../lib/athleteProfile";
 
 interface CommentsBottomSheetProps {
   visible: boolean;
@@ -38,6 +40,11 @@ export function CommentsBottomSheet({ visible, onClose, postId }: CommentsBottom
   const { profile } = useEcosystemStore();
   const { colors } = useThemeStore();
   const swipe = useSwipeDownToClose(() => onClose());
+  const showPerson = usePersonSheet((state) => state.show);
+  const openAuthor = (id: string, name: string, avatar: string | null | undefined) => {
+    onClose();
+    showPerson(athleteProfileFromPost(id, name, avatar ?? null));
+  };
   const { commentsByPost, posts, addComment, deleteComment, loadComments } = useFeedStore();
   const requireAccount = useRequireAccount();
   const [commentText, setCommentText] = useState("");
@@ -102,10 +109,21 @@ export function CommentsBottomSheet({ visible, onClose, postId }: CommentsBottom
             )}
             {comments.map((c) => (
               <View key={c.id} style={styles.commentItem}>
-                <Avatar uri={c.avatar} name={c.author} size={34} style={styles.commentAvatar} />
+                <TouchableOpacity
+                  onPress={() => openAuthor(c.userId, c.author, c.avatar)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open ${c.author}'s profile`}
+                >
+                  <Avatar uri={c.avatar} name={c.author} size={34} style={styles.commentAvatar} />
+                </TouchableOpacity>
                 <View style={styles.commentBody}>
                   <View style={styles.authorRow}>
-                    <Text style={[styles.commentAuthor, { color: colors.textPrimary }]}>{c.author}</Text>
+                    <Text
+                      onPress={() => openAuthor(c.userId, c.author, c.avatar)}
+                      style={[styles.commentAuthor, { color: colors.textPrimary }]}
+                    >
+                      {c.author}
+                    </Text>
                     <Text style={[styles.commentTime, { color: colors.textMuted }]}>{formatTimeAgo(c.createdAt)}</Text>
                   </View>
                   <Text style={[styles.commentText, { color: colors.textSecondary }]}>{c.text}</Text>

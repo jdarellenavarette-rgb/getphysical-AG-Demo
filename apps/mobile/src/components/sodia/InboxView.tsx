@@ -8,6 +8,7 @@ import { Avatar } from "../common/Avatar";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { NewChatButton } from "./NewChatButton";
 import { satin } from "../../theme/brand";
+import { Refreshable } from "../common/Refreshable";
 
 export interface DMThread {
   id: string;
@@ -87,70 +88,72 @@ export function InboxView({ onBack, onSelectThread }: InboxViewProps) {
       </View>
 
       {/* THREADS LIST */}
-      <ScrollView style={styles.threadList} showsVerticalScrollIndicator={false}>
-        {syncState === "error" && (
-          <View style={styles.syncNote}>
-            <Text style={[styles.emptyText, { color: colors.textMuted, paddingVertical: 0 }]}>
-              Couldn't load your messages. Check your connection.
+      <Refreshable onRefresh={refreshInbox}>
+        <ScrollView style={styles.threadList} showsVerticalScrollIndicator={false}>
+          {syncState === "error" && (
+            <View style={styles.syncNote}>
+              <Text style={[styles.emptyText, { color: colors.textMuted, paddingVertical: 0 }]}>
+                Couldn't load your messages. Check your connection.
+              </Text>
+              <TouchableOpacity onPress={() => void refreshInbox()} accessibilityRole="button" style={styles.retryBtn}>
+                <Text style={styles.retryText}>Retry</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+          {syncState === "loading" && threads.length === 0 && (
+            <ActivityIndicator style={{ marginTop: 32 }} color="#D0007A" />
+          )}
+          {syncState !== "loading" && syncState !== "error" && filteredThreads.length === 0 && (
+            <Text style={[styles.emptyText, { color: colors.textMuted }]}>
+              {searchQuery.trim()
+                ? `No conversations match "${searchQuery.trim()}".`
+                : syncState === "signed_out"
+                  ? "Sign in to send and receive messages."
+                  : "No messages yet. Message someone from their profile to start a conversation."}
             </Text>
-            <TouchableOpacity onPress={() => void refreshInbox()} accessibilityRole="button" style={styles.retryBtn}>
-              <Text style={styles.retryText}>Retry</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-        {syncState === "loading" && threads.length === 0 && (
-          <ActivityIndicator style={{ marginTop: 32 }} color="#D0007A" />
-        )}
-        {syncState !== "loading" && syncState !== "error" && filteredThreads.length === 0 && (
-          <Text style={[styles.emptyText, { color: colors.textMuted }]}>
-            {searchQuery.trim()
-              ? `No conversations match "${searchQuery.trim()}".`
-              : syncState === "signed_out"
-                ? "Sign in to send and receive messages."
-                : "No messages yet. Message someone from their profile to start a conversation."}
-          </Text>
-        )}
-        {filteredThreads.map((t) => (
-          <TouchableOpacity
-            key={t.id}
-            onPress={() => {
-              markThreadAsRead(t.id);
-              onSelectThread(t);
-            }}
-            style={[styles.threadItem, { borderBottomColor: colors.borderColor }]}
-          >
-            <View style={styles.avatarContainer}>
-              <Avatar uri={t.avatar} name={t.name} size={52} style={styles.avatar} />
-              {t.isOnline && <View style={[styles.onlineBadge, { borderColor: colors.bgScreen }]} />}
-            </View>
+          )}
+          {filteredThreads.map((t) => (
+            <TouchableOpacity
+              key={t.id}
+              onPress={() => {
+                markThreadAsRead(t.id);
+                onSelectThread(t);
+              }}
+              style={[styles.threadItem, { borderBottomColor: colors.borderColor }]}
+            >
+              <View style={styles.avatarContainer}>
+                <Avatar uri={t.avatar} name={t.name} size={52} style={styles.avatar} />
+                {t.isOnline && <View style={[styles.onlineBadge, { borderColor: colors.bgScreen }]} />}
+              </View>
 
-            <View style={styles.threadMeta}>
-              <View style={styles.topMetaRow}>
-                <Text style={[styles.threadName, { color: colors.textPrimary }]}>{t.name}</Text>
-                {t.badgeText && (
-                  <View style={styles.badgePill}>
-                    <Text style={styles.badgePillText}>{t.badgeText}</Text>
-                  </View>
-                )}
-                <Text style={[styles.threadTime, { color: colors.textMuted }]}>{t.timeAgo}</Text>
+              <View style={styles.threadMeta}>
+                <View style={styles.topMetaRow}>
+                  <Text style={[styles.threadName, { color: colors.textPrimary }]}>{t.name}</Text>
+                  {t.badgeText && (
+                    <View style={styles.badgePill}>
+                      <Text style={styles.badgePillText}>{t.badgeText}</Text>
+                    </View>
+                  )}
+                  <Text style={[styles.threadTime, { color: colors.textMuted }]}>{t.timeAgo}</Text>
+                </View>
+                <View style={styles.snippetRow}>
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      styles.lastMessage,
+                      { color: colors.textSecondary },
+                      t.unreadCount > 0 && { color: colors.textPrimary, fontWeight: "600" },
+                    ]}
+                  >
+                    {t.lastMessage}
+                  </Text>
+                  {t.unreadCount > 0 ? <View style={styles.unreadDot} /> : null}
+                </View>
               </View>
-              <View style={styles.snippetRow}>
-                <Text
-                  numberOfLines={1}
-                  style={[
-                    styles.lastMessage,
-                    { color: colors.textSecondary },
-                    t.unreadCount > 0 && { color: colors.textPrimary, fontWeight: "600" },
-                  ]}
-                >
-                  {t.lastMessage}
-                </Text>
-                {t.unreadCount > 0 ? <View style={styles.unreadDot} /> : null}
-              </View>
-            </View>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </Refreshable>
     </View>
   );
 }

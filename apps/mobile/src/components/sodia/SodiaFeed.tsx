@@ -19,6 +19,7 @@ import { styles } from "./SodiaFeed.styles";
 import { usePeopleFeed } from "../../hooks/usePeopleFeed";
 import { ReportSheetHost } from "../safety/ReportSheet";
 import { brandGradient } from "../../theme/brand";
+import { Refreshable } from "../common/Refreshable";
 
 interface SodiaFeedProps {
   onPressFacilityCTA?: (facilityId: string) => void;
@@ -55,8 +56,11 @@ export function SodiaFeed({
   const business = useBusinessFeed(!isGuest);
   const people = usePeopleFeed(!isGuest);
   // People's posts and business posts, newest first.
+  const hiddenPostIds = useFeedStore((state) => state.hiddenPostIds);
   const items = [
-    ...people.posts.map((post) => ({ kind: "person" as const, at: post.created_at ?? "", post })),
+    ...people.posts
+      .filter((post) => !hiddenPostIds[post.id])
+      .map((post) => ({ kind: "person" as const, at: post.created_at ?? "", post })),
     ...business.posts.map((row) => ({ kind: "business" as const, at: row.published_at, row })),
   ].sort((a, b) => b.at.localeCompare(a.at));
   // A business name opens its sheet only when it is a venue the app lists.
@@ -109,127 +113,129 @@ export function SodiaFeed({
   const feedState = people.loading && items.length === 0 ? createLoadingState() : createSuccessState(items);
 
   return (
-    <ScrollView
-      style={[styles.container, { backgroundColor: colors.bgScreen }]}
-      contentContainerStyle={styles.contentContainer}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* 1. STORIES TRAY */}
+    <Refreshable onRefresh={() => Promise.all([people.refresh(), business.refresh(), refreshStories()])}>
       <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={[styles.storiesTray, { borderBottomColor: colors.borderColor }]}
-        contentContainerStyle={styles.storiesContainer}
+        style={[styles.container, { backgroundColor: colors.bgScreen }]}
+        contentContainerStyle={styles.contentContainer}
+        showsVerticalScrollIndicator={false}
       >
-        {stories.map((st) => (
-          <TouchableOpacity
-            key={st.id}
-            onPress={() => {
-              if (st.isMe && !st.hasStory) {
-                onOpenStoryCamera?.();
-              } else {
-                onOpenStory?.(st.id);
-              }
-            }}
-            style={styles.storyItem}
-          >
-            <View
-              style={[
-                styles.storyRing,
-                { borderColor: colors.borderColor },
-                st.hasStory && [styles.storyRingActive, brandGradient],
-                st.isMe && !st.hasStory && { borderColor: colors.borderLight },
-              ]}
+        {/* 1. STORIES TRAY */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={[styles.storiesTray, { borderBottomColor: colors.borderColor }]}
+          contentContainerStyle={styles.storiesContainer}
+        >
+          {stories.map((st) => (
+            <TouchableOpacity
+              key={st.id}
+              onPress={() => {
+                if (st.isMe && !st.hasStory) {
+                  onOpenStoryCamera?.();
+                } else {
+                  onOpenStory?.(st.id);
+                }
+              }}
+              style={styles.storyItem}
             >
-              <Avatar
-                uri={st.image}
-                name={st.isMe ? profile.name : st.name}
-                size={58}
-                style={[styles.storyAvatar, st.hasStory && { borderWidth: 2, borderColor: colors.bgScreen }]}
-              />
-              {st.isMe && (
-                <TouchableOpacity
-                  onPress={(e) => {
-                    e.stopPropagation();
-                    onOpenStoryCamera?.();
-                  }}
-                  style={[styles.storyAddBadge, { borderColor: colors.bgScreen }]}
-                >
-                  <Plus size={11} color="#FFFFFF" strokeWidth={3.5} />
-                </TouchableOpacity>
-              )}
-            </View>
-            <Text numberOfLines={1} style={[styles.storyLabel, { color: colors.textSecondary }]}>
-              {st.name}
+              <View
+                style={[
+                  styles.storyRing,
+                  { borderColor: colors.borderColor },
+                  st.hasStory && [styles.storyRingActive, brandGradient],
+                  st.isMe && !st.hasStory && { borderColor: colors.borderLight },
+                ]}
+              >
+                <Avatar
+                  uri={st.image}
+                  name={st.isMe ? profile.name : st.name}
+                  size={58}
+                  style={[styles.storyAvatar, st.hasStory && { borderWidth: 2, borderColor: colors.bgScreen }]}
+                />
+                {st.isMe && (
+                  <TouchableOpacity
+                    onPress={(e) => {
+                      e.stopPropagation();
+                      onOpenStoryCamera?.();
+                    }}
+                    style={[styles.storyAddBadge, { borderColor: colors.bgScreen }]}
+                  >
+                    <Plus size={11} color="#FFFFFF" strokeWidth={3.5} />
+                  </TouchableOpacity>
+                )}
+              </View>
+              <Text numberOfLines={1} style={[styles.storyLabel, { color: colors.textSecondary }]}>
+                {st.name}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        {/* 2. FEED POSTS */}
+        {lastError ? (
+          <TouchableOpacity onPress={clearError} style={styles.notice} accessibilityRole="alert">
+            <Text style={[styles.noticeText, { color: "#F87171" }]}>{lastError} Tap to dismiss.</Text>
+          </TouchableOpacity>
+        ) : null}
+        {people.failed ? (
+          <TouchableOpacity onPress={() => void people.refresh()} style={styles.notice} accessibilityRole="button">
+            <Text style={[styles.noticeText, { color: colors.textMuted }]}>Couldn't load posts. Tap to retry.</Text>
+          </TouchableOpacity>
+        ) : null}
+        {business.failed ? (
+          <TouchableOpacity onPress={() => void business.refresh()} style={styles.notice} accessibilityRole="button">
+            <Text style={[styles.noticeText, { color: colors.textMuted }]}>
+              Couldn't load news from businesses you follow. Tap to retry.
             </Text>
           </TouchableOpacity>
-        ))}
-      </ScrollView>
-
-      {/* 2. FEED POSTS */}
-      {lastError ? (
-        <TouchableOpacity onPress={clearError} style={styles.notice} accessibilityRole="alert">
-          <Text style={[styles.noticeText, { color: "#F87171" }]}>{lastError} Tap to dismiss.</Text>
-        </TouchableOpacity>
-      ) : null}
-      {people.failed ? (
-        <TouchableOpacity onPress={() => void people.refresh()} style={styles.notice} accessibilityRole="button">
-          <Text style={[styles.noticeText, { color: colors.textMuted }]}>Couldn't load posts. Tap to retry.</Text>
-        </TouchableOpacity>
-      ) : null}
-      {business.failed ? (
-        <TouchableOpacity onPress={() => void business.refresh()} style={styles.notice} accessibilityRole="button">
-          <Text style={[styles.noticeText, { color: colors.textMuted }]}>
-            Couldn't load news from businesses you follow. Tap to retry.
-          </Text>
-        </TouchableOpacity>
-      ) : null}
-      {items.length === 0 && !people.loading && (
-        <EmptyState
-          icon={Users}
-          title="Your feed is empty"
-          body="Share a workout or a photo. Follow a venue on its page to see its news here too."
-          actionLabel="Create a post"
-          onAction={onOpenCreatePost}
-        />
-      )}
-      <TenStateView state={feedState} onRetry={onOpenCreatePost}>
-        {() => (
-          <View style={styles.feedList}>
-            {items.map(({ kind, ...item }) =>
-              kind === "business" && "row" in item ? (
-                <BusinessPostCard
-                  key={`b_${item.row.post_id}`}
-                  post={item.row}
-                  onOpenBusiness={openBusiness}
-                  onOpenEvents={onOpenEvents}
-                />
-              ) : "post" in item ? (
-                <SodiaPostCard
-                  key={item.post.id}
-                  post={item.post}
-                  profileAvatar={profile.avatar_url}
-                  isLiked={likedPostIds[item.post.id] ?? false}
-                  isOwn={item.post.user_id === profile.id}
-                  isChallengeJoined={
-                    joinedChallengeIds[
-                      String((item.post.stamp as { challengeId?: string } | null)?.challengeId ?? item.post.id)
-                    ] ?? false
-                  }
-                  commentCount={item.post.comments_count ?? 0}
-                  onToggleLike={likePost}
-                  onToggleChallenge={joinChallenge}
-                  onDelete={handleDelete}
-                  onOpenComments={onOpenComments}
-                  onPressFacilityCTA={onPressFacilityCTA}
-                  onPressAuthor={onPressAuthor}
-                />
-              ) : null,
-            )}
-          </View>
+        ) : null}
+        {items.length === 0 && !people.loading && (
+          <EmptyState
+            icon={Users}
+            title="Your feed is empty"
+            body="Share a workout or a photo. Follow a venue on its page to see its news here too."
+            actionLabel="Create a post"
+            onAction={onOpenCreatePost}
+          />
         )}
-      </TenStateView>
-      <ReportSheetHost scope="feed" />
-    </ScrollView>
+        <TenStateView state={feedState} onRetry={onOpenCreatePost}>
+          {() => (
+            <View style={styles.feedList}>
+              {items.map(({ kind, ...item }) =>
+                kind === "business" && "row" in item ? (
+                  <BusinessPostCard
+                    key={`b_${item.row.post_id}`}
+                    post={item.row}
+                    onOpenBusiness={openBusiness}
+                    onOpenEvents={onOpenEvents}
+                  />
+                ) : "post" in item ? (
+                  <SodiaPostCard
+                    key={item.post.id}
+                    post={item.post}
+                    profileAvatar={profile.avatar_url}
+                    isLiked={likedPostIds[item.post.id] ?? false}
+                    isOwn={item.post.user_id === profile.id}
+                    isChallengeJoined={
+                      joinedChallengeIds[
+                        String((item.post.stamp as { challengeId?: string } | null)?.challengeId ?? item.post.id)
+                      ] ?? false
+                    }
+                    commentCount={item.post.comments_count ?? 0}
+                    onToggleLike={likePost}
+                    onToggleChallenge={joinChallenge}
+                    onDelete={handleDelete}
+                    onOpenComments={onOpenComments}
+                    onPressFacilityCTA={onPressFacilityCTA}
+                    onPressAuthor={onPressAuthor}
+                  />
+                ) : null,
+              )}
+            </View>
+          )}
+        </TenStateView>
+        <ReportSheetHost scope="feed" />
+      </ScrollView>
+    </Refreshable>
   );
 }

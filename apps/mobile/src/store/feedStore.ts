@@ -2,6 +2,11 @@ import { create } from "zustand";
 import type { SodiaPostRow } from "sodia-core";
 import * as feed from "../services/feedService";
 import { useEcosystemStore } from "./ecosystemStore";
+import * as SecureStore from "../lib/secureStorage";
+
+const HIDDEN_KEY = "sodia.hiddenPosts";
+const saveHidden = (ids: Readonly<Record<string, boolean>>) =>
+  void SecureStore.setItemAsync(HIDDEN_KEY, JSON.stringify(Object.keys(ids))).catch(() => undefined);
 
 /** A comment on a feed post. */
 export type FeedComment = feed.PostComment;
@@ -28,6 +33,12 @@ interface FeedState {
     media?: { uri: string; kind: "photo" | "video" } | null,
   ) => Promise<boolean>;
   deletePost: (postId: string) => Promise<void>;
+  /** Changes the caption of your own post; resolves false (with the reason in lastError) if it fails. */
+  editPost: (postId: string, content: string) => Promise<boolean>;
+  /** Posts hidden from this person's feed on this device ("Hide post"). */
+  hiddenPostIds: Readonly<Record<string, boolean>>;
+  hidePost: (postId: string) => void;
+  unhidePost: (postId: string) => void;
   toggleLike: (postId: string) => void;
   toggleChallenge: (challengeId: string) => void;
   toggleFollow: (userId: string) => void;
@@ -52,6 +63,7 @@ export const useFeedStore = create<FeedState>((set, get) => ({
   joinedChallengeIds: {},
   followedUserIds: {},
   commentsByPost: {},
+  hiddenPostIds: {},
   sync: "idle",
   lastError: null,
 
@@ -59,6 +71,8 @@ export const useFeedStore = create<FeedState>((set, get) => ({
 
   refresh: async () => {
     set((state) => ({ sync: state.sync === "live" ? "live" : "loading" }));
+    const hidden = await SecureStore.getItemAsync(HIDDEN_KEY).catch(() => null);
+    if (hidden) set({ hiddenPostIds: Object.fromEntries((JSON.parse(hidden) as string[]).map((id) => [id, true])) });
     const result = await feed.loadFeed();
     if (!result.ok) {
       set({ sync: result.reason === "signed_out" ? "idle" : "error" });
@@ -113,6 +127,24 @@ export const useFeedStore = create<FeedState>((set, get) => ({
     set((state) => ({ posts: state.posts.filter((p) => p.id !== postId) }));
     const result = await feed.deletePost(postId, mediaUrl);
     if (!result.ok) set({ posts: before, lastError: `The post wasn't deleted. ${result.message}` });
+  },
+
+  editPost: async (postId, content) => {
+    const before = get().posts;
+    set((state) => ({ posts: state.posts.map((p) => (p.id === postId ? { ...p, content } : p)) }));
+    const result = await feed.editPost(postId, content);
+    if (!result.ok) set({ posts: before, lastError: `Your changes weren't saved. ${result.message}` });
+    return result.ok;
+  },
+
+  hidePost: (postId) => {
+    set((state) => ({ hiddenPostIds: { ...state.hiddenPostIds, [postId]: true } }));
+    saveHidden(get().hiddenPostIds);
+  },
+  unhidePost: (postId) => {
+    const { [postId]: _shown, ...rest } = get().hiddenPostIds;
+    set({ hiddenPostIds: rest });
+    saveHidden(rest);
   },
 
   toggleLike: (postId) => {
@@ -200,14 +232,17 @@ export const useFeedStore = create<FeedState>((set, get) => ({
     }
   },
 
-  resetFeed: () =>
+  resetFeed: () => {
+    void SecureStore.deleteItemAsync(HIDDEN_KEY).catch(() => undefined);
     set({
       posts: [],
       likedPostIds: {},
       joinedChallengeIds: {},
       followedUserIds: {},
       commentsByPost: {},
+      hiddenPostIds: {},
       sync: "idle",
       lastError: null,
-    }),
+    });
+  },
 }));

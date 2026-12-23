@@ -5,6 +5,8 @@ import { useThemeStore } from "../../theme/theme";
 import { useTrackingStore, type LiftSession, type ProgramDay, type ProgramExercise } from "../../store/trackingStore";
 import { CreateProgramModal } from "./CreateProgramModal";
 import { styles } from "./LiftLaunchpadView.styles";
+import { refreshTrackingHistory } from "../../services/trackingHistory";
+import { Refreshable } from "../common/Refreshable";
 
 interface LiftLaunchpadViewProps {
   workoutTitle: string;
@@ -47,161 +49,163 @@ export function LiftLaunchpadView({
   };
 
   return (
-    <ScrollView
-      style={[styles.container, { backgroundColor: colors.bgScreen }]}
-      contentContainerStyle={styles.emptyContent}
-    >
-      <View style={styles.prHeaderRow}>
-        <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Personal Bests</Text>
-      </View>
-
-      <View style={styles.prRingsRow}>
-        {BEST_LIFTS.map((lift) => {
-          const best = bestWeightFor(liftSessions, lift.match);
-          return (
-            <View key={lift.name} style={styles.prRingItem}>
-              <View
-                style={[
-                  styles.prRingCircle,
-                  { backgroundColor: colors.bgCard, borderColor: best ? colors.accent : colors.borderColor },
-                ]}
-              >
-                <Text style={[styles.prRingWeight, { color: best ? colors.textPrimary : colors.textMuted }]}>
-                  {best || "—"}
-                </Text>
-                <Text style={styles.prRingUnit}>KG</Text>
-              </View>
-              <Text style={[styles.prRingLabel, { color: colors.textMuted }]}>{lift.name}</Text>
-            </View>
-          );
-        })}
-      </View>
-
-      <View style={[styles.launchpadCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-        <Dumbbell size={28} color="#D0007A" style={{ marginBottom: 6 }} />
-        <Text style={[styles.launchpadTitle, { color: colors.textPrimary }]}>Quick workout</Text>
-        <TextInput
-          style={[
-            styles.customRoutineInput,
-            { backgroundColor: colors.bgCardSecondary, color: colors.textPrimary, borderColor: colors.borderColor },
-          ]}
-          value={workoutTitle}
-          onChangeText={setWorkoutTitle}
-          placeholder="Workout name (optional)"
-          placeholderTextColor={colors.textMuted}
-        />
-        <TouchableOpacity onPress={() => onStartTraining()} style={styles.startWorkoutButton}>
-          <Flame size={16} color="#FFFFFF" style={{ marginRight: 6 }} />
-          <Text style={styles.startWorkoutText}>Start Session</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Training Programs Vault */}
-      <View style={styles.programsSectionHeader}>
-        <View style={styles.headerLeft}>
-          <BookOpen size={16} color="#D0007A" />
-          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Programs</Text>
-        </View>
-        <TouchableOpacity onPress={() => setIsCreateOpen(true)} style={styles.createProgBtn}>
-          <Plus size={13} color="#D0007A" />
-          <Text style={styles.createProgText}>New Program</Text>
-        </TouchableOpacity>
-      </View>
-
-      {savedPrograms.length === 0 && (
-        <Text style={[styles.emptyNote, { color: colors.textMuted }]}>
-          No programs yet. Create one to plan your training days.
-        </Text>
-      )}
-
-      {/* Program Selector Tabs */}
+    <Refreshable onRefresh={refreshTrackingHistory}>
       <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.progTabsRow}
-        contentContainerStyle={{ gap: 8 }}
+        style={[styles.container, { backgroundColor: colors.bgScreen }]}
+        contentContainerStyle={styles.emptyContent}
       >
-        {savedPrograms.map((prog) => {
-          const isSelected = prog.id === activeProg?.id;
-          return (
-            <TouchableOpacity
-              key={prog.id}
-              onPress={() => setSelectedProgId(prog.id)}
-              style={[
-                styles.progTabPill,
-                {
-                  backgroundColor: isSelected ? "#D0007A" : colors.bgCard,
-                  borderColor: isSelected ? "#D0007A" : colors.borderColor,
-                },
-              ]}
-            >
-              <Text style={[styles.progTabTitle, { color: isSelected ? "#FFFFFF" : colors.textPrimary }]}>
-                {prog.title}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
-
-      {/* Active Program Card */}
-      {activeProg && (
-        <View style={[styles.activeProgCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-          <Text style={[styles.activeProgDesc, { color: colors.textMuted }]}>{activeProg.description}</Text>
-          <View style={styles.daysList}>
-            {activeProg.days.map((day) => (
-              <TouchableOpacity
-                key={day.id}
-                onPress={() => handleLaunchDay(day)}
-                style={[
-                  styles.dayItemRow,
-                  { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor },
-                ]}
-              >
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.dayItemName, { color: colors.textPrimary }]}>{day.dayName}</Text>
-                  <Text style={[styles.dayItemMeta, { color: colors.textMuted }]}>
-                    {day.exercises.map((e) => e.name).join(" • ")}
-                  </Text>
-                </View>
-                <View style={styles.launchDayBtn}>
-                  <Text style={styles.launchDayText}>Start Day</Text>
-                  <ChevronRight size={14} color="#D0007A" />
-                </View>
-              </TouchableOpacity>
-            ))}
-          </View>
+        <View style={styles.prHeaderRow}>
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Personal Bests</Text>
         </View>
-      )}
 
-      {/* History */}
-      <View style={[styles.historyBox, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-        <Text style={[styles.historyHeaderTitle, { color: colors.textPrimary }]}>
-          Workout History ({liftSessions.length})
-        </Text>
-        {liftSessions.length === 0 && (
+        <View style={styles.prRingsRow}>
+          {BEST_LIFTS.map((lift) => {
+            const best = bestWeightFor(liftSessions, lift.match);
+            return (
+              <View key={lift.name} style={styles.prRingItem}>
+                <View
+                  style={[
+                    styles.prRingCircle,
+                    { backgroundColor: colors.bgCard, borderColor: best ? colors.accent : colors.borderColor },
+                  ]}
+                >
+                  <Text style={[styles.prRingWeight, { color: best ? colors.textPrimary : colors.textMuted }]}>
+                    {best || "—"}
+                  </Text>
+                  <Text style={styles.prRingUnit}>KG</Text>
+                </View>
+                <Text style={[styles.prRingLabel, { color: colors.textMuted }]}>{lift.name}</Text>
+              </View>
+            );
+          })}
+        </View>
+
+        <View style={[styles.launchpadCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
+          <Dumbbell size={28} color="#D0007A" style={{ marginBottom: 6 }} />
+          <Text style={[styles.launchpadTitle, { color: colors.textPrimary }]}>Quick workout</Text>
+          <TextInput
+            style={[
+              styles.customRoutineInput,
+              { backgroundColor: colors.bgCardSecondary, color: colors.textPrimary, borderColor: colors.borderColor },
+            ]}
+            value={workoutTitle}
+            onChangeText={setWorkoutTitle}
+            placeholder="Workout name (optional)"
+            placeholderTextColor={colors.textMuted}
+          />
+          <TouchableOpacity onPress={() => onStartTraining()} style={styles.startWorkoutButton}>
+            <Flame size={16} color="#FFFFFF" style={{ marginRight: 6 }} />
+            <Text style={styles.startWorkoutText}>Start Session</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Training Programs Vault */}
+        <View style={styles.programsSectionHeader}>
+          <View style={styles.headerLeft}>
+            <BookOpen size={16} color="#D0007A" />
+            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Programs</Text>
+          </View>
+          <TouchableOpacity onPress={() => setIsCreateOpen(true)} style={styles.createProgBtn}>
+            <Plus size={13} color="#D0007A" />
+            <Text style={styles.createProgText}>New Program</Text>
+          </TouchableOpacity>
+        </View>
+
+        {savedPrograms.length === 0 && (
           <Text style={[styles.emptyNote, { color: colors.textMuted }]}>
-            No workouts yet. Finish a session and it will be saved here.
+            No programs yet. Create one to plan your training days.
           </Text>
         )}
-        {liftSessions.map((session) => (
-          <View key={session.id} style={[styles.historyRow, { borderBottomColor: colors.borderColor }]}>
-            <View>
-              <Text style={[styles.historySessionTitle, { color: colors.textPrimary }]}>{session.title}</Text>
-              <Text style={[styles.historySessionSub, { color: colors.textMuted }]}>
-                {session.exercises[0]?.name} • {session.totalSets} sets • {session.totalVolumeKg.toLocaleString()} kg
-                vol
-              </Text>
-            </View>
-            {session.isPR && (
-              <View style={styles.prBadge}>
-                <Text style={styles.prBadgeText}>PR</Text>
-              </View>
-            )}
-          </View>
-        ))}
-      </View>
 
-      <CreateProgramModal visible={isCreateOpen} onClose={() => setIsCreateOpen(false)} />
-    </ScrollView>
+        {/* Program Selector Tabs */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.progTabsRow}
+          contentContainerStyle={{ gap: 8 }}
+        >
+          {savedPrograms.map((prog) => {
+            const isSelected = prog.id === activeProg?.id;
+            return (
+              <TouchableOpacity
+                key={prog.id}
+                onPress={() => setSelectedProgId(prog.id)}
+                style={[
+                  styles.progTabPill,
+                  {
+                    backgroundColor: isSelected ? "#D0007A" : colors.bgCard,
+                    borderColor: isSelected ? "#D0007A" : colors.borderColor,
+                  },
+                ]}
+              >
+                <Text style={[styles.progTabTitle, { color: isSelected ? "#FFFFFF" : colors.textPrimary }]}>
+                  {prog.title}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
+        {/* Active Program Card */}
+        {activeProg && (
+          <View style={[styles.activeProgCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
+            <Text style={[styles.activeProgDesc, { color: colors.textMuted }]}>{activeProg.description}</Text>
+            <View style={styles.daysList}>
+              {activeProg.days.map((day) => (
+                <TouchableOpacity
+                  key={day.id}
+                  onPress={() => handleLaunchDay(day)}
+                  style={[
+                    styles.dayItemRow,
+                    { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor },
+                  ]}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.dayItemName, { color: colors.textPrimary }]}>{day.dayName}</Text>
+                    <Text style={[styles.dayItemMeta, { color: colors.textMuted }]}>
+                      {day.exercises.map((e) => e.name).join(" • ")}
+                    </Text>
+                  </View>
+                  <View style={styles.launchDayBtn}>
+                    <Text style={styles.launchDayText}>Start Day</Text>
+                    <ChevronRight size={14} color="#D0007A" />
+                  </View>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        )}
+
+        {/* History */}
+        <View style={[styles.historyBox, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
+          <Text style={[styles.historyHeaderTitle, { color: colors.textPrimary }]}>
+            Workout History ({liftSessions.length})
+          </Text>
+          {liftSessions.length === 0 && (
+            <Text style={[styles.emptyNote, { color: colors.textMuted }]}>
+              No workouts yet. Finish a session and it will be saved here.
+            </Text>
+          )}
+          {liftSessions.map((session) => (
+            <View key={session.id} style={[styles.historyRow, { borderBottomColor: colors.borderColor }]}>
+              <View>
+                <Text style={[styles.historySessionTitle, { color: colors.textPrimary }]}>{session.title}</Text>
+                <Text style={[styles.historySessionSub, { color: colors.textMuted }]}>
+                  {session.exercises[0]?.name} • {session.totalSets} sets • {session.totalVolumeKg.toLocaleString()} kg
+                  vol
+                </Text>
+              </View>
+              {session.isPR && (
+                <View style={styles.prBadge}>
+                  <Text style={styles.prBadgeText}>PR</Text>
+                </View>
+              )}
+            </View>
+          ))}
+        </View>
+
+        <CreateProgramModal visible={isCreateOpen} onClose={() => setIsCreateOpen(false)} />
+      </ScrollView>
+    </Refreshable>
   );
 }

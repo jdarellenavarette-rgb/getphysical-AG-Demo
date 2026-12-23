@@ -6,12 +6,15 @@ import type { FacilityRow } from "sodia-core";
 import type { UserCoordinates } from "../../services/locationService";
 import { venueDistanceLabel, venueOccupancyLabel, venuePriceLabel } from "../../lib/venueDisplay";
 import { satin } from "../../theme/brand";
+import { Refreshable } from "../common/Refreshable";
 
 interface DiscoverListSectionProps {
   facilities: readonly FacilityRow[];
   userCoords: UserCoordinates;
   onSelectFacility: (fac: FacilityRow) => void;
   onResetFilters: () => void;
+  /** Pull down to load the venues again. */
+  onRefresh: () => Promise<unknown>;
 }
 
 export function DiscoverListSection({
@@ -19,6 +22,7 @@ export function DiscoverListSection({
   userCoords,
   onSelectFacility,
   onResetFilters,
+  onRefresh,
 }: DiscoverListSectionProps) {
   const { colors } = useThemeStore();
 
@@ -37,47 +41,49 @@ export function DiscoverListSection({
   }
 
   return (
-    <FlashList
-      data={facilities}
-      keyExtractor={(fac) => fac.id}
-      contentContainerStyle={styles.content}
-      ItemSeparatorComponent={Gap}
-      renderItem={({ item: fac }) => {
-        const occupancy = venueOccupancyLabel(fac);
-        const cover = fac.cover_image ?? fac.cover_url;
-        return (
-          <TouchableOpacity
-            onPress={() => onSelectFacility(fac)}
-            style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
-          >
-            {cover ? (
-              <Image source={{ uri: cover }} style={styles.image} />
-            ) : (
-              <View style={[styles.image, { backgroundColor: colors.bgCardSecondary }]} />
-            )}
-            <View style={styles.body}>
-              <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
-                {fac.name}
-              </Text>
-              <Text style={[styles.category, { color: colors.textMuted }]} numberOfLines={1}>
-                {fac.category}
-              </Text>
-              <Text style={[styles.meta, { color: colors.textSecondary }]} numberOfLines={1}>
-                {venueDistanceLabel(fac, userCoords) ?? fac.address}
-              </Text>
-              <View style={styles.bottomRow}>
-                <Text style={styles.price}>{venuePriceLabel(fac)}</Text>
-                {occupancy ? (
-                  <View style={styles.badge}>
-                    <Text style={styles.badgeText}>{occupancy} Inside</Text>
-                  </View>
-                ) : null}
+    <Refreshable onRefresh={onRefresh}>
+      <FlashList
+        data={facilities}
+        keyExtractor={(fac) => fac.id}
+        contentContainerStyle={styles.content}
+        ItemSeparatorComponent={Gap}
+        renderItem={({ item: fac }) => {
+          const occupancy = venueOccupancyLabel(fac);
+          const cover = fac.cover_image ?? fac.cover_url;
+          return (
+            <TouchableOpacity
+              onPress={() => onSelectFacility(fac)}
+              style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
+            >
+              {cover ? (
+                <Image source={{ uri: cover }} style={styles.image} />
+              ) : (
+                <View style={[styles.image, { backgroundColor: colors.bgCardSecondary }]} />
+              )}
+              <View style={styles.body}>
+                <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
+                  {fac.name}
+                </Text>
+                <Text style={[styles.category, { color: colors.textMuted }]} numberOfLines={1}>
+                  {fac.category}
+                </Text>
+                <Text style={[styles.meta, { color: colors.textSecondary }]} numberOfLines={1}>
+                  {venueDistanceLabel(fac, userCoords) ?? fac.address}
+                </Text>
+                <View style={styles.bottomRow}>
+                  <Text style={styles.price}>{venuePriceLabel(fac)}</Text>
+                  {occupancy ? (
+                    <View style={styles.badge}>
+                      <Text style={styles.badgeText}>{occupancy} Inside</Text>
+                    </View>
+                  ) : null}
+                </View>
               </View>
-            </View>
-          </TouchableOpacity>
-        );
-      }}
-    />
+            </TouchableOpacity>
+          );
+        }}
+      />
+    </Refreshable>
   );
 }
 

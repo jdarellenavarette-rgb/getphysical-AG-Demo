@@ -28,6 +28,7 @@ import {
   CloudCrossIcon,
   CompassIcon,
   CopyIcon,
+  EyeClosedIcon,
   CupStarIcon,
   DangerCircleIcon,
   DocumentTextIcon,
@@ -73,9 +74,8 @@ import {
   QuestionCircleIcon,
   RefreshIcon,
   RestartIcon,
-  SendSquareIcon,
+  Plane2Icon,
   SettingsIcon,
-  ShareIcon,
   ShieldCheckIcon,
   ShieldIcon,
   ShieldWarningIcon,
@@ -159,6 +159,7 @@ export const Clock: AppIcon = ClockCircleIcon;
 export const CloudOff: AppIcon = CloudCrossIcon;
 export const Compass: AppIcon = CompassIcon;
 export const Copy: AppIcon = CopyIcon;
+export const EyeOff: AppIcon = EyeClosedIcon;
 export const CreditCard: AppIcon = CardIcon;
 export const Dumbbell: AppIcon = DumbbellLargeMinimalisticIcon;
 export const ExternalLink: AppIcon = SquareTopUpIcon;
@@ -207,9 +208,9 @@ export const RefreshCw: AppIcon = RefreshIcon;
 export const RotateCcw: AppIcon = UndoLeftRoundIcon;
 export const RotateCw: AppIcon = RestartIcon;
 export const Search: AppIcon = MagnifierIcon;
-export const Send: AppIcon = SendSquareIcon;
+export const Send: AppIcon = Plane2Icon;
 export const Settings: AppIcon = SettingsIcon;
-export const Share2: AppIcon = ShareIcon;
+export const Share2: AppIcon = Plane2Icon;
 export const Shield: AppIcon = ShieldIcon;
 export const ShieldAlert: AppIcon = ShieldWarningIcon;
 export const ShieldCheck: AppIcon = ShieldCheckIcon;

@@ -6,11 +6,12 @@ import { useThemeStore } from "../../theme/theme";
 import { Avatar } from "../common/Avatar";
 import { DoubleTapLike } from "./DoubleTapLike";
 import { formatTimeAgo } from "../../services/messagingService";
-import { showAlert } from "../../lib/alerts";
 import { styles } from "./SodiaPostCard.styles";
 import { AdBanner, ChallengeBanner, PostActions, ReelBody } from "./PostCardParts";
 import { ActionMenu, type MenuAction } from "../safety/ActionMenu";
-import { useSafetyActions } from "../../hooks/useSafetyActions";
+import { usePostMenu } from "../../hooks/usePostMenu";
+import { EditCaptionModal } from "./EditCaptionModal";
+import { PhotoViewer } from "../profile/PhotoViewer";
 
 interface SodiaPostCardProps {
   post: SodiaPostRow;
@@ -45,8 +46,8 @@ export function SodiaPostCard({
   onPressAuthor,
 }: SodiaPostCardProps) {
   const { colors } = useThemeStore();
-  const safety = useSafetyActions("feed");
   const [menu, setMenu] = useState<MenuAction[] | null>(null);
+  const [viewing, setViewing] = useState(false);
 
   const facTag =
     post.facility_tag && typeof post.facility_tag === "object" && !Array.isArray(post.facility_tag)
@@ -77,23 +78,8 @@ export function SodiaPostCard({
     void Share.share({ message: `${post.author_name ?? "Someone"} on GetPhysical: ${post.content ?? ""}`.trim() });
   };
 
-  const confirmDelete = () => {
-    showAlert("Delete this post?", "This can't be undone.", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Delete", style: "destructive", onPress: () => onDelete(post.id) },
-    ]);
-  };
-  const openOptions = () =>
-    isOwn
-      ? confirmDelete()
-      : post.user_id &&
-        setMenu(
-          safety.actionsFor("POST", post.id, {
-            id: post.user_id,
-            name: post.author_name || "this person",
-            avatar: post.author_avatar ?? undefined,
-          }),
-        );
+  const postMenu = usePostMenu(post, isOwn, onDelete, sharePost);
+  const openOptions = () => setMenu(postMenu.actions());
 
   return (
     <View style={[styles.postCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
@@ -126,7 +112,7 @@ export function SodiaPostCard({
             </Text>
           </View>
         </TouchableOpacity>
-        {(isOwn || (!isAd && post.user_id)) && (
+        {!isAd && (
           <TouchableOpacity
             onPress={openOptions}
             style={styles.moreBtn}
@@ -153,7 +139,11 @@ export function SodiaPostCard({
       ) : isReel ? (
         <ReelBody stamp={stampObj} mediaUrl={post.media_url} />
       ) : (
-        <DoubleTapLike onLike={() => !isLiked && onToggleLike(post.id)} style={styles.mediaContainer}>
+        <DoubleTapLike
+          onLike={() => !isLiked && onToggleLike(post.id)}
+          onSingleTap={() => setViewing(true)}
+          style={styles.mediaContainer}
+        >
           <Image source={{ uri: post.media_url ?? "" }} style={styles.mediaPhoto} resizeMode="cover" />
 
           {/* PR CHALLENGE FLOATING BADGE */}
@@ -234,6 +224,15 @@ export function SodiaPostCard({
         </TouchableOpacity>
       </View>
       <ActionMenu actions={menu} onClose={() => setMenu(null)} />
+      <PhotoViewer uri={viewing ? post.media_url : null} onClose={() => setViewing(false)} />
+      {isOwn && (
+        <EditCaptionModal
+          postId={post.id}
+          caption={post.content ?? ""}
+          visible={postMenu.editing}
+          onClose={postMenu.closeEditor}
+        />
+      )}
     </View>
   );
 }

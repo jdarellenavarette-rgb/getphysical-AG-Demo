@@ -12,6 +12,8 @@ import { SPORTS_LIST } from "./trackConstants";
 import { haptics } from "../../lib/haptics";
 import { styles } from "./MoveTrackerView.styles";
 import { showAlert } from "../../lib/alerts";
+import { refreshTrackingHistory } from "../../services/trackingHistory";
+import { Refreshable } from "../common/Refreshable";
 
 /** Activities shorter than this are not saved. */
 const MIN_SAVE_SECONDS = 10;
@@ -76,174 +78,173 @@ export function MoveTrackerView() {
     setSharedToFeed(false);
   };
 
+  const setRunning = (running: boolean, starting = false) => {
+    if (starting) haptics.impact();
+    else haptics.tap();
+    setIsActive(running);
+  };
+
   return (
-    <ScrollView
-      style={[styles.container, { backgroundColor: colors.bgScreen }]}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-    >
+    <Refreshable onRefresh={refreshTrackingHistory}>
       <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.sportSelectorRow}
-        contentContainerStyle={{ gap: 8 }}
+        style={[styles.container, { backgroundColor: colors.bgScreen }]}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
       >
-        {SPORTS_LIST.map((sp) => (
-          <TouchableOpacity
-            key={sp.id}
-            onPress={() => canChangeSport && setSelectedSport(sp.id)}
-            disabled={!canChangeSport}
-            accessibilityRole="button"
-            accessibilityState={{ selected: selectedSport === sp.id, disabled: !canChangeSport }}
-            style={[
-              styles.sportPill,
-              { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor },
-              selectedSport === sp.id && styles.sportPillActive,
-              !canChangeSport && selectedSport !== sp.id && { opacity: 0.4 },
-            ]}
-          >
-            <Text style={styles.sportEmoji}>{sp.icon}</Text>
-            <Text
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.sportSelectorRow}
+          contentContainerStyle={{ gap: 8 }}
+        >
+          {SPORTS_LIST.map((sp) => (
+            <TouchableOpacity
+              key={sp.id}
+              onPress={() => canChangeSport && setSelectedSport(sp.id)}
+              disabled={!canChangeSport}
+              accessibilityRole="button"
+              accessibilityState={{ selected: selectedSport === sp.id, disabled: !canChangeSport }}
               style={[
-                styles.sportLabel,
-                { color: colors.textMuted },
-                selectedSport === sp.id && styles.sportLabelActive,
+                styles.sportPill,
+                { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor },
+                selectedSport === sp.id && styles.sportPillActive,
+                !canChangeSport && selectedSport !== sp.id && { opacity: 0.4 },
               ]}
             >
-              {sp.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
-
-      <View style={styles.statusRow}>
-        <View style={styles.livePill}>
-          <View style={styles.livePulse} />
-          <Text style={styles.liveText}>{isActive ? "Recording" : seconds > 0 ? "Paused" : "Ready"}</Text>
-        </View>
-      </View>
-      {isActive && background === "off" && <RecordingLockHint />}
-
-      <View style={styles.hudContainer}>
-        <Text style={[styles.hudTimer, { color: colors.textPrimary }]}>{formatTime(seconds)}</Text>
-        <View style={styles.dualMetricsRow}>
-          <View style={styles.metricCol}>
-            <Text style={[styles.metricVal, { color: colors.textPrimary }]}>{distanceKm.toFixed(2)}</Text>
-            <Text style={[styles.metricLabel, { color: colors.textMuted }]}>Distance (km)</Text>
-          </View>
-          <View style={[styles.metricDivider, { backgroundColor: colors.borderColor }]} />
-          <View style={styles.metricCol}>
-            <Text style={[styles.metricVal, { color: colors.textPrimary }]}>{formatPace()}</Text>
-            <Text style={[styles.metricLabel, { color: colors.textMuted }]}>Pace (/km)</Text>
-          </View>
-          <View style={[styles.metricDivider, { backgroundColor: colors.borderColor }]} />
-          <View style={styles.metricCol}>
-            <Text style={[styles.metricVal, { color: colors.energy }]}>{calBurned}</Text>
-            <Text style={[styles.metricLabel, { color: colors.textMuted }]}>Calories</Text>
-          </View>
-        </View>
-      </View>
-
-      {!isFinished ? (
-        <View style={styles.actionWrap}>
-          {!isActive && seconds === 0 ? (
-            <TouchableOpacity
-              onPress={() => {
-                haptics.impact();
-                setIsActive(true);
-              }}
-              style={styles.startBtn}
-              accessibilityRole="button"
-            >
-              <Play size={20} color="#FFFFFF" fill="#FFFFFF" style={{ marginRight: 8 }} />
-              <Text style={styles.startBtnText}>Start {activeSportObj.label.toLowerCase()}</Text>
-            </TouchableOpacity>
-          ) : (
-            <View style={styles.circularControlsRow}>
-              {isActive ? (
-                <TouchableOpacity
-                  onPress={() => {
-                    haptics.tap();
-                    setIsActive(false);
-                  }}
-                  style={styles.pauseCircleBtn}
-                  accessibilityRole="button"
-                  accessibilityLabel="Pause"
-                >
-                  <Pause size={28} color="#FFFFFF" fill="#FFFFFF" />
-                  <Text style={styles.circleBtnLabel}>Pause</Text>
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity
-                  onPress={() => {
-                    haptics.tap();
-                    setIsActive(true);
-                  }}
-                  style={styles.resumeCircleBtn}
-                  accessibilityRole="button"
-                  accessibilityLabel="Resume"
-                >
-                  <Play size={28} color="#FFFFFF" fill="#FFFFFF" />
-                  <Text style={styles.circleBtnLabel}>Resume</Text>
-                </TouchableOpacity>
-              )}
-              <TouchableOpacity
-                onPress={handleFinish}
-                style={[styles.stopCircleBtn, { backgroundColor: colors.textPrimary }]}
-                accessibilityRole="button"
-                accessibilityLabel="Finish"
+              <Text style={styles.sportEmoji}>{sp.icon}</Text>
+              <Text
+                style={[
+                  styles.sportLabel,
+                  { color: colors.textMuted },
+                  selectedSport === sp.id && styles.sportLabelActive,
+                ]}
               >
-                <Square size={24} color={colors.bgScreen} fill={colors.bgScreen} />
-                <Text style={[styles.circleBtnLabelDark, { color: colors.bgScreen }]}>Finish</Text>
-              </TouchableOpacity>
-            </View>
-          )}
-          {!isActive && seconds > 0 && (
-            <TouchableOpacity onPress={confirmDiscard} style={styles.discardBtn} accessibilityRole="button">
-              <Text style={[styles.discardBtnText, { color: colors.textMuted }]}>Discard activity</Text>
+                {sp.label}
+              </Text>
             </TouchableOpacity>
-          )}
-        </View>
-      ) : (
-        <View style={[styles.finishedCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-          <CheckCircle2 size={36} color="#059669" />
-          <Text style={[styles.finishedTitle, { color: colors.textPrimary }]}>{activeSportObj.label} saved</Text>
-          <Text style={[styles.finishedDesc, { color: colors.textMuted }]}>
-            {distanceKm.toFixed(2)} km in {formatTime(seconds)} • {calBurned} kcal
-          </Text>
-          {!sharedToFeed ? (
-            <TouchableOpacity
-              onPress={() => {
-                addPost(
-                  `${activeSportObj.label} completed: ${distanceKm.toFixed(2)} km in ${formatTime(seconds)}.`,
-                  undefined,
-                  {
-                    id: `stamp_move_${Date.now()}`,
-                    type: "move",
-                    title: `${activeSportObj.label} session`,
-                    primaryMetric: `${distanceKm.toFixed(2)} km`,
-                    isVerified: false,
-                  },
-                );
-                setSharedToFeed(true);
-              }}
-              style={styles.shareFeedBtn}
-            >
-              <Send size={14} color="#FFF" style={{ marginRight: 6 }} />
-              <Text style={styles.shareFeedText}>Share to Feed</Text>
-            </TouchableOpacity>
-          ) : (
-            <Text style={{ color: "#059669", fontSize: 12, fontWeight: "600", marginTop: 12 }}>✓ Shared to Feed</Text>
-          )}
-          <TouchableOpacity onPress={handleReset} style={styles.resetBtn}>
-            <RotateCcw size={14} color={colors.textMuted} style={{ marginRight: 6 }} />
-            <Text style={[styles.resetBtnText, { color: colors.textMuted }]}>New Activity</Text>
-          </TouchableOpacity>
-        </View>
-      )}
+          ))}
+        </ScrollView>
 
-      {/* 4. REAL ROUTE MAP */}
-      <StravaRouteMap routeCoords={route} currentPos={currentCoords} isTracking={isActive} />
-    </ScrollView>
+        <View style={styles.statusRow}>
+          <View style={styles.livePill}>
+            <View style={styles.livePulse} />
+            <Text style={styles.liveText}>{isActive ? "Recording" : seconds > 0 ? "Paused" : "Ready"}</Text>
+          </View>
+        </View>
+        {isActive && background === "off" && <RecordingLockHint />}
+
+        <View style={styles.hudContainer}>
+          <Text style={[styles.hudTimer, { color: colors.textPrimary }]}>{formatTime(seconds)}</Text>
+          <View style={styles.dualMetricsRow}>
+            <View style={styles.metricCol}>
+              <Text style={[styles.metricVal, { color: colors.textPrimary }]}>{distanceKm.toFixed(2)}</Text>
+              <Text style={[styles.metricLabel, { color: colors.textMuted }]}>Distance (km)</Text>
+            </View>
+            <View style={[styles.metricDivider, { backgroundColor: colors.borderColor }]} />
+            <View style={styles.metricCol}>
+              <Text style={[styles.metricVal, { color: colors.textPrimary }]}>{formatPace()}</Text>
+              <Text style={[styles.metricLabel, { color: colors.textMuted }]}>Pace (/km)</Text>
+            </View>
+            <View style={[styles.metricDivider, { backgroundColor: colors.borderColor }]} />
+            <View style={styles.metricCol}>
+              <Text style={[styles.metricVal, { color: colors.energy }]}>{calBurned}</Text>
+              <Text style={[styles.metricLabel, { color: colors.textMuted }]}>Calories</Text>
+            </View>
+          </View>
+        </View>
+
+        {!isFinished ? (
+          <View style={styles.actionWrap}>
+            {!isActive && seconds === 0 ? (
+              <TouchableOpacity
+                onPress={() => setRunning(true, true)}
+                style={styles.startBtn}
+                accessibilityRole="button"
+              >
+                <Play size={20} color="#FFFFFF" fill="#FFFFFF" style={{ marginRight: 8 }} />
+                <Text style={styles.startBtnText}>Start {activeSportObj.label.toLowerCase()}</Text>
+              </TouchableOpacity>
+            ) : (
+              <View style={styles.circularControlsRow}>
+                {isActive ? (
+                  <TouchableOpacity
+                    onPress={() => setRunning(false)}
+                    style={styles.pauseCircleBtn}
+                    accessibilityRole="button"
+                    accessibilityLabel="Pause"
+                  >
+                    <Pause size={28} color="#FFFFFF" fill="#FFFFFF" />
+                    <Text style={styles.circleBtnLabel}>Pause</Text>
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity
+                    onPress={() => setRunning(true)}
+                    style={styles.resumeCircleBtn}
+                    accessibilityRole="button"
+                    accessibilityLabel="Resume"
+                  >
+                    <Play size={28} color="#FFFFFF" fill="#FFFFFF" />
+                    <Text style={styles.circleBtnLabel}>Resume</Text>
+                  </TouchableOpacity>
+                )}
+                <TouchableOpacity
+                  onPress={handleFinish}
+                  style={[styles.stopCircleBtn, { backgroundColor: colors.textPrimary }]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Finish"
+                >
+                  <Square size={24} color={colors.bgScreen} fill={colors.bgScreen} />
+                  <Text style={[styles.circleBtnLabelDark, { color: colors.bgScreen }]}>Finish</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+            {!isActive && seconds > 0 && (
+              <TouchableOpacity onPress={confirmDiscard} style={styles.discardBtn} accessibilityRole="button">
+                <Text style={[styles.discardBtnText, { color: colors.textMuted }]}>Discard activity</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        ) : (
+          <View style={[styles.finishedCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
+            <CheckCircle2 size={36} color="#059669" />
+            <Text style={[styles.finishedTitle, { color: colors.textPrimary }]}>{activeSportObj.label} saved</Text>
+            <Text style={[styles.finishedDesc, { color: colors.textMuted }]}>
+              {distanceKm.toFixed(2)} km in {formatTime(seconds)} • {calBurned} kcal
+            </Text>
+            {!sharedToFeed ? (
+              <TouchableOpacity
+                onPress={() => {
+                  addPost(
+                    `${activeSportObj.label} completed: ${distanceKm.toFixed(2)} km in ${formatTime(seconds)}.`,
+                    undefined,
+                    {
+                      id: `stamp_move_${Date.now()}`,
+                      type: "move",
+                      title: `${activeSportObj.label} session`,
+                      primaryMetric: `${distanceKm.toFixed(2)} km`,
+                      isVerified: false,
+                    },
+                  );
+                  setSharedToFeed(true);
+                }}
+                style={styles.shareFeedBtn}
+              >
+                <Send size={14} color="#FFF" style={{ marginRight: 6 }} />
+                <Text style={styles.shareFeedText}>Share to Feed</Text>
+              </TouchableOpacity>
+            ) : (
+              <Text style={{ color: "#059669", fontSize: 12, fontWeight: "600", marginTop: 12 }}>✓ Shared to Feed</Text>
+            )}
+            <TouchableOpacity onPress={handleReset} style={styles.resetBtn}>
+              <RotateCcw size={14} color={colors.textMuted} style={{ marginRight: 6 }} />
+              <Text style={[styles.resetBtnText, { color: colors.textMuted }]}>New Activity</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {/* 4. REAL ROUTE MAP */}
+        <StravaRouteMap routeCoords={route} currentPos={currentCoords} isTracking={isActive} />
+      </ScrollView>
+    </Refreshable>
   );
 }

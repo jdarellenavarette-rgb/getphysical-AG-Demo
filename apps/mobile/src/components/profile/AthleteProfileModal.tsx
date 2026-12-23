@@ -25,8 +25,10 @@ import { useProfileSummary } from "../../hooks/useProfileSummary";
 import { FriendButton } from "./FriendButton";
 import { ProfileDetails } from "./ProfileDetails";
 import { FriendsModal } from "./FriendsModal";
+import { PhotoViewer } from "./PhotoViewer";
 import { usePersonSheet } from "../../store/personSheetStore";
 import { athleteProfileFromPost } from "../../lib/athleteProfile";
+import { Refreshable } from "../common/Refreshable";
 
 export interface AthleteProfileData {
   userId: string;
@@ -59,8 +61,9 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
   const [activeTab, setActiveTab] = useState<"grid" | "pr">("grid");
   const safety = useSafetyActions("profile");
   const [menu, setMenu] = useState<MenuAction[] | null>(null);
-  const { summary, setSummary } = useProfileSummary(visible ? athlete?.userId : null);
+  const { summary, setSummary, reload } = useProfileSummary(visible ? athlete?.userId : null);
   const [friendsOpen, setFriendsOpen] = useState(false);
+  const [viewing, setViewing] = useState<string | null>(null);
   const openPerson = usePersonSheet((state) => state.show);
 
   if (!visible || !athlete) return null;
@@ -72,170 +75,176 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
 
   return (
     <Modal visible={visible} animationType="slide" transparent={false} onRequestClose={onClose}>
-      <ScrollView
-        {...edgeBack}
-        style={[styles.container, { backgroundColor: colors.bgScreen }]}
-        contentContainerStyle={styles.content}
-      >
-        {/* COVER PHOTO & TOP BAR */}
-        <View style={styles.coverContainer}>
-          {(summary?.cover_url ?? athlete.coverUrl) ? (
-            <Image source={{ uri: summary?.cover_url ?? athlete.coverUrl }} style={styles.coverPhoto} />
-          ) : null}
-          <View style={styles.coverOverlay} />
-          <TouchableOpacity onPress={onClose} style={styles.backBtn}>
-            <ArrowLeft size={20} color="#FFFFFF" />
-            <Text style={styles.backBtnText}>Feed</Text>
-          </TouchableOpacity>
-          {!isSelf && (
-            <TouchableOpacity
-              onPress={() =>
-                setMenu([
-                  {
-                    label: isFollowing ? `Unfollow ${athlete.name}` : `Follow ${athlete.name}`,
-                    Icon: isFollowing ? UserMinus : UserPlus,
-                    onPress: () => requireAccount("follow people") && toggleFollow(athlete.userId),
-                  },
-                  ...safety.actionsFor("USER", athlete.userId, owner),
-                ])
-              }
-              style={styles.moreBtn}
-              accessibilityRole="button"
-              accessibilityLabel="More options"
-            >
-              <MoreHorizontal size={20} color="#FFFFFF" />
+      <Refreshable onRefresh={reload}>
+        <ScrollView
+          {...edgeBack}
+          style={[styles.container, { backgroundColor: colors.bgScreen }]}
+          contentContainerStyle={styles.content}
+        >
+          <View style={styles.coverContainer}>
+            {(summary?.cover_url ?? athlete.coverUrl) ? (
+              <Image source={{ uri: summary?.cover_url ?? athlete.coverUrl }} style={styles.coverPhoto} />
+            ) : null}
+            <View style={styles.coverOverlay} />
+            <TouchableOpacity onPress={onClose} style={styles.backBtn}>
+              <ArrowLeft size={20} color="#FFFFFF" />
+              <Text style={styles.backBtnText}>Feed</Text>
             </TouchableOpacity>
-          )}
-        </View>
-
-        {/* PROFILE HEADER */}
-        <View style={styles.profileHeader}>
-          <View style={styles.avatarRow}>
-            <Avatar
-              uri={summary?.avatar_url ?? athlete.avatar}
-              name={athlete.name}
-              size={84}
-              style={[styles.avatar, { borderColor: colors.bgScreen }]}
-            />
-          </View>
-
-          <View style={styles.nameRow}>
-            <View style={styles.fullNameRow}>
-              <Text style={[styles.fullName, { color: colors.textPrimary }]}>{athlete.name}</Text>
-              {athlete.isVerified && <CheckCircle2 size={16} color="#38BDF8" fill="#38BDF8" />}
-            </View>
-            <Text style={[styles.username, { color: colors.textSecondary }]}>
-              @{summary?.username ?? athlete.username}
-              {athlete.specialty ? ` • ${athlete.specialty}` : ""}
-            </Text>
-            <ProfileDetails
-              summary={summary ?? { bio: athlete.bio, city: null, website_url: null, sports: null }}
-              onOpenFriends={() => setFriendsOpen(true)}
-            />
-          </View>
-
-          {/* DUAL ACTION BUTTONS (not on your own profile) */}
-          {!isSelf && blocked && (
-            <View style={styles.actionBtnRow}>
-              <Text style={[styles.blockedNote, { color: colors.textMuted }]}>You blocked {athlete.name}.</Text>
+            {!isSelf && (
               <TouchableOpacity
-                onPress={() => safety.unblock(owner)}
-                style={[styles.msgBtn, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
+                onPress={() =>
+                  setMenu([
+                    {
+                      label: isFollowing ? `Unfollow ${athlete.name}` : `Follow ${athlete.name}`,
+                      Icon: isFollowing ? UserMinus : UserPlus,
+                      onPress: () => requireAccount("follow people") && toggleFollow(athlete.userId),
+                    },
+                    ...safety.actionsFor("USER", athlete.userId, owner),
+                  ])
+                }
+                style={styles.moreBtn}
                 accessibilityRole="button"
+                accessibilityLabel="More options"
               >
-                <Text style={[styles.msgBtnText, { color: colors.textPrimary }]}>Unblock</Text>
+                <MoreHorizontal size={20} color="#FFFFFF" />
               </TouchableOpacity>
-            </View>
-          )}
-          {!isSelf && !blocked && (
-            <View style={styles.actionBtnRow}>
-              <FriendButton
-                userId={athlete.userId}
-                name={athlete.name}
-                state={summary?.friendship ?? "NONE"}
-                onChange={(friendship) => summary && setSummary({ ...summary, friendship })}
-              />
-              <TouchableOpacity
-                onPress={() => {
-                  onClose();
-                  onMessageAthlete?.(athlete);
-                }}
-                style={[styles.msgBtn, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
-              >
-                <MessageSquare size={15} color={colors.textPrimary} style={{ marginRight: 6 }} />
-                <Text style={[styles.msgBtnText, { color: colors.textPrimary }]}>Message</Text>
-              </TouchableOpacity>
-            </View>
-          )}
-
-          {summary && !summary.can_view ? (
-            <Text style={[styles.noPhotos, { color: colors.textMuted }]}>
-              This profile is private. Follow {athlete.name} to see their posts.
-            </Text>
-          ) : null}
-
-          {/* TABS */}
-          <View style={[styles.tabsHeader, { borderBottomColor: colors.borderColor }]}>
-            <TouchableOpacity
-              onPress={() => setActiveTab("grid")}
-              style={[styles.tabItem, activeTab === "grid" && styles.tabItemActive]}
-            >
-              <Grid size={16} color={activeTab === "grid" ? "#D0007A" : "#71717A"} />
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => setActiveTab("pr")}
-              style={[styles.tabItem, activeTab === "pr" && styles.tabItemActive]}
-            >
-              <Award size={16} color={activeTab === "pr" ? "#D0007A" : "#71717A"} />
-            </TouchableOpacity>
+            )}
           </View>
 
-          {/* TAB 1: PHOTO GRID */}
-          {activeTab === "grid" && summary?.can_view !== false && (
-            <View style={styles.photoGrid}>
-              {athlete.photos.length === 0 && (
-                <Text style={[styles.noPhotos, { color: colors.textMuted }]}>No posts to show yet.</Text>
-              )}
-              {athlete.photos.map((url, i) => (
-                <View key={i} style={styles.photoWrap}>
-                  <Image source={{ uri: url }} style={styles.gridImg} />
-                </View>
-              ))}
+          <View style={styles.profileHeader}>
+            <View style={styles.avatarRow}>
+              <Avatar
+                uri={summary?.avatar_url ?? athlete.avatar}
+                name={athlete.name}
+                size={84}
+                style={[styles.avatar, { borderColor: colors.bgScreen }]}
+              />
             </View>
-          )}
 
-          {/* TAB 2: VERIFIED PR STAMP */}
-          {activeTab === "pr" && (
-            <View style={styles.prContainer}>
-              {athlete.prStamp ? (
-                <View style={[styles.prStampCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-                  <View style={styles.prStampHeader}>
-                    <Text style={styles.prStampBadge}>Lift stamp • verified PR</Text>
-                    <Award size={14} color="#10B981" />
-                  </View>
-                  <Text style={[styles.prMetric, { color: colors.textPrimary }]}>{athlete.prStamp.metric}</Text>
-                  <Text style={[styles.prTitle, { color: colors.textSecondary }]}>
-                    {athlete.prStamp.title} • {athlete.prStamp.venue}
-                  </Text>
-                </View>
-              ) : (
-                <Text style={[styles.noPhotos, { color: colors.textMuted }]}>No verified personal bests yet.</Text>
-              )}
+            <View style={styles.nameRow}>
+              <View style={styles.fullNameRow}>
+                <Text style={[styles.fullName, { color: colors.textPrimary }]}>{athlete.name}</Text>
+                {athlete.isVerified && <CheckCircle2 size={16} color="#38BDF8" fill="#38BDF8" />}
+              </View>
+              <Text style={[styles.username, { color: colors.textSecondary }]}>
+                @{summary?.username ?? athlete.username}
+                {athlete.specialty ? ` • ${athlete.specialty}` : ""}
+              </Text>
+              <ProfileDetails
+                summary={summary ?? { bio: athlete.bio, city: null, website_url: null, sports: null }}
+                onOpenFriends={() => setFriendsOpen(true)}
+              />
             </View>
-          )}
-        </View>
-        <ActionMenu actions={menu} onClose={() => setMenu(null)} />
-        <ReportSheetHost scope="profile" />
-        <FriendsModal
-          userId={friendsOpen ? athlete.userId : null}
-          name={athlete.name}
-          onClose={() => setFriendsOpen(false)}
-          onOpenPerson={(person) => {
-            setFriendsOpen(false);
-            openPerson(athleteProfileFromPost(person.id, person.name, person.avatar_url));
-          }}
-        />
-      </ScrollView>
+
+            {/* DUAL ACTION BUTTONS (not on your own profile) */}
+            {!isSelf && blocked && (
+              <View style={styles.actionBtnRow}>
+                <Text style={[styles.blockedNote, { color: colors.textMuted }]}>You blocked {athlete.name}.</Text>
+                <TouchableOpacity
+                  onPress={() => safety.unblock(owner)}
+                  style={[styles.msgBtn, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
+                  accessibilityRole="button"
+                >
+                  <Text style={[styles.msgBtnText, { color: colors.textPrimary }]}>Unblock</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+            {!isSelf && !blocked && (
+              <View style={styles.actionBtnRow}>
+                <FriendButton
+                  userId={athlete.userId}
+                  name={athlete.name}
+                  state={summary?.friendship ?? "NONE"}
+                  onChange={(friendship) => summary && setSummary({ ...summary, friendship })}
+                />
+                <TouchableOpacity
+                  onPress={() => {
+                    onClose();
+                    onMessageAthlete?.(athlete);
+                  }}
+                  style={[styles.msgBtn, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
+                >
+                  <MessageSquare size={15} color={colors.textPrimary} style={{ marginRight: 6 }} />
+                  <Text style={[styles.msgBtnText, { color: colors.textPrimary }]}>Message</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {summary && !summary.can_view ? (
+              <Text style={[styles.noPhotos, { color: colors.textMuted }]}>
+                This profile is private. Follow {athlete.name} to see their posts.
+              </Text>
+            ) : null}
+
+            <View style={[styles.tabsHeader, { borderBottomColor: colors.borderColor }]}>
+              <TouchableOpacity
+                onPress={() => setActiveTab("grid")}
+                style={[styles.tabItem, activeTab === "grid" && styles.tabItemActive]}
+              >
+                <Grid size={16} color={activeTab === "grid" ? "#D0007A" : "#71717A"} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setActiveTab("pr")}
+                style={[styles.tabItem, activeTab === "pr" && styles.tabItemActive]}
+              >
+                <Award size={16} color={activeTab === "pr" ? "#D0007A" : "#71717A"} />
+              </TouchableOpacity>
+            </View>
+
+            {activeTab === "grid" && summary?.can_view !== false && (
+              <View style={styles.photoGrid}>
+                {athlete.photos.length === 0 && (
+                  <Text style={[styles.noPhotos, { color: colors.textMuted }]}>No posts to show yet.</Text>
+                )}
+                {athlete.photos.map((url, i) => (
+                  <TouchableOpacity
+                    key={i}
+                    style={styles.photoWrap}
+                    onPress={() => setViewing(url)}
+                    accessibilityRole="imagebutton"
+                  >
+                    <Image source={{ uri: url }} style={styles.gridImg} />
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
+
+            {/* TAB 2: VERIFIED PR STAMP */}
+            {activeTab === "pr" && (
+              <View style={styles.prContainer}>
+                {athlete.prStamp ? (
+                  <View
+                    style={[styles.prStampCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
+                  >
+                    <View style={styles.prStampHeader}>
+                      <Text style={styles.prStampBadge}>Lift stamp • verified PR</Text>
+                      <Award size={14} color="#10B981" />
+                    </View>
+                    <Text style={[styles.prMetric, { color: colors.textPrimary }]}>{athlete.prStamp.metric}</Text>
+                    <Text style={[styles.prTitle, { color: colors.textSecondary }]}>
+                      {athlete.prStamp.title} • {athlete.prStamp.venue}
+                    </Text>
+                  </View>
+                ) : (
+                  <Text style={[styles.noPhotos, { color: colors.textMuted }]}>No verified personal bests yet.</Text>
+                )}
+              </View>
+            )}
+          </View>
+          <ActionMenu actions={menu} onClose={() => setMenu(null)} />
+          <ReportSheetHost scope="profile" />
+          <PhotoViewer uri={viewing} onClose={() => setViewing(null)} />
+          <FriendsModal
+            userId={friendsOpen ? athlete.userId : null}
+            name={athlete.name}
+            onClose={() => setFriendsOpen(false)}
+            onOpenPerson={(person) => {
+              setFriendsOpen(false);
+              openPerson(athleteProfileFromPost(person.id, person.name, person.avatar_url));
+            }}
+          />
+        </ScrollView>
+      </Refreshable>
     </Modal>
   );
 }

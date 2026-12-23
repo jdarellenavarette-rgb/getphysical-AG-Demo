@@ -4,7 +4,7 @@ import { Modal } from "../common/Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, Bell } from "../../theme/icons";
 import { FlashList } from "@shopify/flash-list";
-import type { ActivityRow } from "sodia-core";
+import { groupActivity, type ActivityRow } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { useActivityStore } from "../../store/activityStore";
@@ -35,11 +35,11 @@ export function ActivityView({ visible, onBack, onOpenPost, onOpenPerson, onOpen
     if (visible) void refresh().then(() => useActivityStore.getState().markSeen());
   }, [visible, refresh]);
 
-  // A comment opens the comments; a like opens the post itself, as in Meta's apps.
+  // A comment, a reply or a comment like opens the comments; a like or mention opens the post, as in Meta's apps.
   const [postId, setPostId] = useState<string | null>(null);
   const open = (row: ActivityRow) => {
     if (row.kind === "COACH_INVITE") onOpenCoaches();
-    else if (row.post_id && row.kind === "COMMENT") onOpenPost(row.post_id);
+    else if (row.post_id && ["COMMENT", "COMMENT_REPLY", "COMMENT_LIKE"].includes(row.kind)) onOpenPost(row.post_id);
     else if (row.post_id) setPostId(row.post_id);
     else onOpenPerson(row.actor_id, row.actor_name, row.actor_avatar);
   };
@@ -74,11 +74,11 @@ export function ActivityView({ visible, onBack, onOpenPost, onOpenPerson, onOpen
         {items.length > 0 ? (
           <Refreshable onRefresh={refresh}>
             <FlashList
-              data={items}
-              keyExtractor={(row) => row.id}
+              data={groupActivity(items)}
+              keyExtractor={(group) => group.row.id}
               renderItem={({ item }) => (
                 <ActivityItem
-                  row={item}
+                  group={item}
                   onOpen={open}
                   onOpenPerson={(row) => onOpenPerson(row.actor_id, row.actor_name, row.actor_avatar)}
                   onAnswer={answerRequest}

@@ -1,13 +1,14 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, Image, StyleSheet } from "react-native";
-import { activityText, type ActivityRow } from "sodia-core";
+import { activityText, groupNames, type ActivityGroup, type ActivityRow } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { Avatar } from "../common/Avatar";
 import { formatTimeAgo } from "../../services/messagingService";
 import { satin } from "../../theme/brand";
 
 interface ActivityItemProps {
-  row: ActivityRow;
+  /** One entry: likes of one post and new followers come grouped. */
+  group: ActivityGroup;
   onOpen: (row: ActivityRow) => void;
   onOpenPerson: (row: ActivityRow) => void;
   /** Answers a follow or friend request; resolves to an error message, or null when done. */
@@ -15,7 +16,9 @@ interface ActivityItemProps {
 }
 
 /** One entry: who, what, when, and the post it was about; a follow request can be answered here. */
-export function ActivityItem({ row, onOpen, onOpenPerson, onAnswer }: ActivityItemProps) {
+export function ActivityItem({ group, onOpen, onOpenPerson, onAnswer }: ActivityItemProps) {
+  const { row } = group;
+  const names = groupNames(group);
   const { colors } = useThemeStore();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,9 +34,9 @@ export function ActivityItem({ row, onOpen, onOpenPerson, onAnswer }: ActivityIt
   return (
     <TouchableOpacity
       onPress={() => onOpen(row)}
-      style={[styles.row, row.read_at === null && { backgroundColor: colors.accentMuted }]}
+      style={[styles.row, group.unread && { backgroundColor: colors.accentMuted }]}
       accessibilityRole="button"
-      accessibilityLabel={`${row.actor_name} ${activityText(row)}`}
+      accessibilityLabel={`${names} ${activityText(row)}`}
     >
       <TouchableOpacity
         onPress={() => onOpenPerson(row)}
@@ -44,7 +47,7 @@ export function ActivityItem({ row, onOpen, onOpenPerson, onAnswer }: ActivityIt
       </TouchableOpacity>
       <View style={styles.body}>
         <Text style={[styles.text, { color: colors.textPrimary }]} numberOfLines={3}>
-          <Text style={styles.name}>{row.actor_name} </Text>
+          <Text style={styles.name}>{names} </Text>
           {activityText(row)}
           <Text style={{ color: colors.textMuted }}> {formatTimeAgo(row.created_at)}</Text>
         </Text>

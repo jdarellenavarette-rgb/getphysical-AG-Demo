@@ -3,9 +3,10 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 import { attachmentPreview, type AttachmentKind, type CrmChatMessage, type MessageRow } from "sodia-core";
 import type { DMThread } from "../components/sodia/InboxView";
 import { getSessionUserId, getSupabase } from "../lib/supabase";
-import { formatClock, loadInbox, openDirectConversation, toChatMessage } from "../services/messagingService";
-import { sendErrorText } from "../services/messageErrors";
+import { loadInbox, openDirectConversation, toChatMessage } from "../services/messagingService";
 import { listenForMessageChanges } from "./chatMessageActions";
+import { sendTextMessage } from "./chatSendMessage";
+import { isActiveNow, loadActivity } from "../services/presenceService";
 
 export interface CrmNotificationToast {
   id: string;
@@ -38,13 +39,16 @@ export interface CrmMessagingState {
   initRealtimeSubscription: () => () => void;
   dismissToast: () => void;
   /** True once the message is saved; false (with lastError set) when it was not sent. */
-  sendMessage: (threadId: string, text: string) => Promise<boolean>;
+  sendMessage: (threadId: string, text: string, replyToId?: string) => Promise<boolean>;
   markThreadAsRead: (threadId: string) => void;
   refreshInbox: () => Promise<void>;
 }
 
 let channel: RealtimeChannel | null = null;
 let currentUserId: string | null = null;
+
+/** The signed-in person, as the inbox last loaded them. */
+export const getInboxUserId = (): string | null => currentUserId;
 
 /** Sender id used for messages written while signed out (product preview). */
 export const PREVIEW_SENDER_ID = "me";
@@ -58,6 +62,15 @@ function teardown(): void {
   const supabase = getSupabase();
   if (supabase && channel) void supabase.removeChannel(channel);
   channel = null;
+}
+
+/** Marks the people you chat with who are in the app now (a dot on their photo), where they share it. */
+async function showWhoIsActive(): Promise<void> {
+  const people = useCrmMessagingStore.getState().threads.flatMap((t) => (t.otherUserId ? [t.otherUserId] : []));
+  const found = await loadActivity(people);
+  useCrmMessagingStore.setState((state) => ({
+    threads: state.threads.map((t) => ({ ...t, isOnline: isActiveNow(t.otherUserId && found[t.otherUserId]) })),
+  }));
 }
 
 export const useCrmMessagingStore = create<CrmMessagingState>((set, get) => ({
@@ -113,6 +126,7 @@ export const useCrmMessagingStore = create<CrmMessagingState>((set, get) => ({
     try {
       const inbox = await loadInbox(supabase, userId);
       set({ threads: inbox.threads, threadMessages: inbox.messages, syncState: "live", lastError: null });
+      void showWhoIsActive();
     } catch (error) {
       set({ syncState: "error", lastError: error instanceof Error ? error.message : "Could not load messages" });
     }
@@ -183,64 +197,5 @@ export const useCrmMessagingStore = create<CrmMessagingState>((set, get) => ({
     };
   },
 
-  sendMessage: async (threadId, text) => {
-    const body = text.trim();
-    if (!body) return false;
-    const supabase = getSupabase();
-    if (!supabase || !currentUserId) {
-      set({ lastError: "Sign in to send messages." });
-      return false;
-    }
-    const optimisticId = `pending_${Date.now()}`;
-    const optimistic: CrmChatMessage = {
-      id: optimisticId,
-      threadId,
-      senderId: currentUserId,
-      senderName: "You",
-      text: body,
-      time: "Sending…",
-      createdAt: new Date().toISOString(),
-    };
-    set((state) => ({
-      threadMessages: { ...state.threadMessages, [threadId]: [...(state.threadMessages[threadId] ?? []), optimistic] },
-      lastError: null,
-    }));
-
-    const { data, error } = await supabase
-      .from("messages")
-      .insert({ conversation_id: threadId, body })
-      .select("id, created_at")
-      .single();
-
-    set((state) => ({
-      threadMessages: {
-        ...state.threadMessages,
-        [threadId]: (state.threadMessages[threadId] ?? []).flatMap((m) => {
-          if (m.id !== optimisticId) return [m];
-          if (error) return []; // roll back the bubble: it was not sent
-          // Drop it if the Realtime echo already delivered the confirmed row.
-          if ((state.threadMessages[threadId] ?? []).some((x) => x.id === data.id)) return [];
-          return [
-            {
-              ...m,
-              id: data.id,
-              time: formatClock(data.created_at ?? new Date().toISOString()),
-              createdAt: data.created_at ?? m.createdAt,
-            },
-          ];
-        }),
-      },
-      // Only a saved message moves its conversation to the top of the inbox.
-      threads: error
-        ? state.threads
-        : [
-            ...state.threads
-              .filter((t) => t.id === threadId)
-              .map((t) => ({ ...t, lastMessage: body, timeAgo: "Just now" })),
-            ...state.threads.filter((t) => t.id !== threadId),
-          ],
-      lastError: error ? sendErrorText(error.message) : state.lastError,
-    }));
-    return !error;
-  },
+  sendMessage: (threadId, text, replyToId) => sendTextMessage(threadId, text, replyToId),
 }));

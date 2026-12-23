@@ -26,10 +26,32 @@ export interface FakeBackend {
   /** Files uploaded to storage, by bucket and path. */
   uploads: { bucket: string; path: string; contentType?: string }[];
   rpcCalls: { name: string; args: Record<string, unknown> }[];
+  /** Realtime channels joined, and broadcasts sent on them. */
+  channels: { topic: string; isPrivate: boolean; removed: boolean }[];
+  broadcasts: { topic: string; event: string; payload: unknown }[];
+  /** Broadcast listeners, to deliver an event as if someone else sent it. */
+  listeners: { topic: string; event: string; callback: (message: { payload: unknown }) => void }[];
 }
 
 export function createFakeBackend(initial: Partial<FakeBackend> = {}): FakeBackend {
-  return { tables: {}, rpc: {}, failing: {}, userId: "user-1", queries: [], rpcCalls: [], uploads: [], ...initial };
+  return {
+    tables: {},
+    rpc: {},
+    failing: {},
+    userId: "user-1",
+    queries: [],
+    rpcCalls: [],
+    uploads: [],
+    channels: [],
+    broadcasts: [],
+    listeners: [],
+    ...initial,
+  };
+}
+
+/** Hands a broadcast to everyone listening on that topic, as another person's app would. */
+export function deliverBroadcast(backend: FakeBackend, topic: string, event: string, payload: unknown): void {
+  for (const l of backend.listeners) if (l.topic === topic && l.event === event) l.callback({ payload });
 }
 
 /** `demo\_%` → /^demo_.*$/: `%` is any run of characters, `\_` a literal underscore. */
@@ -210,6 +232,28 @@ class FakeQuery implements PromiseLike<Reply> {
 export function createFakeClient(backend: FakeBackend) {
   return {
     from: (table: string) => new FakeQuery(backend, table),
+    channel: (topic: string, options?: { config?: { private?: boolean } }) => {
+      const joined = { topic, isPrivate: !!options?.config?.private, removed: false };
+      backend.channels.push(joined);
+      const ch = {
+        joined,
+        on: (_type: string, filter: { event?: string }, callback: (message: { payload: unknown }) => void) => {
+          backend.listeners.push({ topic, event: filter.event ?? "*", callback });
+          return ch;
+        },
+        subscribe: () => ch,
+        send: (message: { event: string; payload: unknown }) => {
+          backend.broadcasts.push({ topic, event: message.event, payload: message.payload });
+          return Promise.resolve("ok");
+        },
+      };
+      return ch;
+    },
+    removeChannel: (ch: { joined: { removed: boolean; topic: string } }) => {
+      ch.joined.removed = true;
+      backend.listeners = backend.listeners.filter((l) => l.topic !== ch.joined.topic);
+      return Promise.resolve("ok");
+    },
     rpc: (name: string, args: Record<string, unknown> = {}) => {
       backend.rpcCalls.push({ name, args });
       const handler = backend.rpc[name];

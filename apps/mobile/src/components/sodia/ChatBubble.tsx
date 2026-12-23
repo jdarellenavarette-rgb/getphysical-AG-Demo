@@ -8,18 +8,22 @@ import { isOwnMessage } from "../../store/crmMessagingStore";
 import { chatStyles as styles } from "./DMChatView.styles";
 import { MessageAttachment } from "./MessageAttachment";
 import { LinkedText } from "./LinkedText";
+import { QuotedReply } from "./ChatReplyParts";
+import { LinkCard } from "./LinkCard";
 
 interface ChatBubbleProps {
   msg: CrmChatMessage;
   myId: string | null;
   /** Opens the message's actions: react, edit, unsend, delete. */
   onLongPress?: () => void;
+  /** The message this one replies to. */
+  quoted?: { name: string; text: string };
   /** Tapping a reaction puts mine on (or takes it off). */
   onToggleReaction?: (emoji: string) => void;
 }
 
 /** One message: a business broadcast card, or a bubble with text, links, an attachment and reactions. */
-export function ChatBubble({ msg, myId, onLongPress, onToggleReaction }: ChatBubbleProps) {
+export function ChatBubble({ msg, myId, quoted, onLongPress, onToggleReaction }: ChatBubbleProps) {
   const { colors } = useThemeStore();
   if (msg.isCrmBroadcast && msg.broadcastData) {
     return (
@@ -76,6 +80,7 @@ export function ChatBubble({ msg, myId, onLongPress, onToggleReaction }: ChatBub
         !isOutgoing && { borderColor: colors.borderColor, borderWidth: 1 },
       ]}
     >
+      {quoted && <QuotedReply name={quoted.name} text={quoted.text} light={isOutgoing} />}
       {msg.attachment && (
         <MessageAttachment attachment={msg.attachment} sending={msg.id.startsWith("pending_")} light={isOutgoing} />
       )}
@@ -86,6 +91,7 @@ export function ChatBubble({ msg, myId, onLongPress, onToggleReaction }: ChatBub
           linkColor={isOutgoing ? "#FFFFFF" : "#2563EB"}
         />
       ) : null}
+      {msg.text && !msg.attachment ? <LinkCard text={msg.text} light={isOutgoing} /> : null}
       <View style={{ flexDirection: "row", alignItems: "center", alignSelf: "flex-end", gap: 4 }}>
         {msg.expiresAt ? <Timer size={10} color={muted} accessibilityLabel="Disappearing message" /> : null}
         {msg.editedAt ? <Text style={[styles.bubbleTime, { color: muted }]}>edited</Text> : null}

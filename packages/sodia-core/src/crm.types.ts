@@ -47,6 +47,8 @@ export interface CrmChatMessage {
   editedAt?: string;
   /** True when its sender removed it for everyone; it has no text or attachment left. */
   unsent?: boolean;
+  /** The earlier message in this chat that this one replies to. */
+  replyToId?: string;
   /** One emoji per person (chats between members only). */
   reactions?: { userId: string; emoji: string }[];
   broadcastData?: {

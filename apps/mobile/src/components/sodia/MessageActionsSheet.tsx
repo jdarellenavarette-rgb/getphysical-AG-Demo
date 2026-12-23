@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, Pressable, StyleSheet } from "react-native";
 import { Modal } from "../common/Modal";
-import { Flag, Pencil, Trash2, Undo2 } from "../../theme/icons";
+import { Flag, Pencil, Reply, Trash2, Undo2 } from "../../theme/icons";
 import { MESSAGE_REACTIONS, withinEditWindow, type CrmChatMessage } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 
@@ -15,6 +15,8 @@ interface MessageActionsSheetProps {
   onClose: () => void;
   onReact: (emoji: string | null) => void;
   onEdit: () => void;
+  /** Reply to this message (chats between members). */
+  onReply?: () => void;
   onUnsend: () => void;
   onDeleteForMe: () => void;
   /** Someone else's message can be reported. */
@@ -30,6 +32,7 @@ export function MessageActionsSheet({
   onClose,
   onReact,
   onEdit,
+  onReply,
   onUnsend,
   onDeleteForMe,
   onReport,
@@ -79,6 +82,7 @@ export function MessageActionsSheet({
             </>
           ) : (
             <>
+              {onReply && <Option label="Reply" Icon={Reply} onPress={act(onReply)} />}
               {canEdit && <Option label="Edit" Icon={Pencil} onPress={act(onEdit)} />}
               {canUnsend && <Option label="Unsend for everyone" Icon={Undo2} onPress={() => setConfirmUnsend(true)} />}
               {onReport && !isOwn && !message.unsent && (

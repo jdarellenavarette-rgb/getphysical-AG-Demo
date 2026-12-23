@@ -15,7 +15,12 @@ const patchThread = (threadId: string, change: (messages: CrmChatMessage[]) => C
  * uploaded to the chat's private folder, then saved as a message. If anything fails it is taken back
  * and an uploaded file removed. Resolves to whether it was sent.
  */
-export async function sendAttachment(threadId: string, file: PickedFile, caption: string): Promise<boolean> {
+export async function sendAttachment(
+  threadId: string,
+  file: PickedFile,
+  caption: string,
+  replyToId?: string,
+): Promise<boolean> {
   const supabase = getSupabase();
   const userId = await getSessionUserId();
   const fail = (message: string) => {
@@ -56,6 +61,7 @@ export async function sendAttachment(threadId: string, file: PickedFile, caption
       attachment_name: file.name.slice(0, 200),
       attachment_size: file.size,
       attachment_mime: file.mime,
+      reply_to_id: replyToId ?? null,
     })
     .select("id, created_at, expires_at")
     .single();

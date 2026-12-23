@@ -51,6 +51,7 @@ export function toChatMessage(
     | "expires_at"
     | "edited_at"
     | "unsent_at"
+    | "reply_to_id"
   >,
   senderName: string,
   senderAvatar: string | undefined,
@@ -79,6 +80,7 @@ export function toChatMessage(
     expiresAt: row.expires_at ?? undefined,
     editedAt: row.edited_at ?? undefined,
     unsent: row.unsent_at !== null || undefined,
+    replyToId: row.reply_to_id ?? undefined,
   };
 }
 

@@ -59,3 +59,46 @@ export function activityText(row: Pick<ActivityRow, "kind" | "excerpt"> & { requ
       return row.excerpt ? `mentioned you: ${row.excerpt}` : "mentioned you.";
   }
 }
+
+/** Likes, comment likes and follows that come together show as one entry, as in Meta's apps. */
+const GROUPED_KINDS: readonly ActivityKind[] = ["LIKE", "COMMENT_LIKE", "FOLLOW"];
+
+/** One entry of the Activity list: the newest row, and the other people who did the same. */
+export interface ActivityGroup {
+  row: ActivityRow;
+  /** The other people, newest first, each once. */
+  others: ActivityRow[];
+  /** Any row in the group not yet seen. */
+  unread: boolean;
+  /** Every row the group stands for. */
+  ids: string[];
+}
+
+/** Groups likes of the same post and new followers into one entry each, newest first; the rest stay as they are. */
+export function groupActivity(rows: readonly ActivityRow[]): ActivityGroup[] {
+  const groups: ActivityGroup[] = [];
+  const byKey = new Map<string, ActivityGroup>();
+  for (const row of rows) {
+    const key = GROUPED_KINDS.includes(row.kind) ? `${row.kind}:${row.post_id ?? ""}` : null;
+    const group = key ? byKey.get(key) : undefined;
+    if (!group) {
+      const created = { row, others: [], unread: row.read_at === null, ids: [row.id] };
+      groups.push(created);
+      if (key) byKey.set(key, created);
+      continue;
+    }
+    group.ids.push(row.id);
+    group.unread ||= row.read_at === null;
+    const seen = row.actor_id === group.row.actor_id || group.others.some((o) => o.actor_id === row.actor_id);
+    if (!seen) group.others.push(row);
+  }
+  return groups;
+}
+
+/** "Ana", "Ana and Ben", or "Ana and 3 others". */
+export function groupNames(group: Pick<ActivityGroup, "row" | "others">): string {
+  const [second] = group.others;
+  if (!second) return group.row.actor_name;
+  if (group.others.length === 1) return `${group.row.actor_name} and ${second.actor_name}`;
+  return `${group.row.actor_name} and ${group.others.length} others`;
+}

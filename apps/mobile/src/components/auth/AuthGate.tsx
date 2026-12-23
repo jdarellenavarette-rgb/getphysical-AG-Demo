@@ -25,6 +25,7 @@ import { useBlockStore } from "../../store/blockStore";
 import { NarrowColumn } from "../common/NarrowColumn";
 import { useCommentsStore } from "../../store/commentsStore";
 import { useSavedStore } from "../../store/savedStore";
+import { useRecentSearches } from "../../store/recentSearchStore";
 
 /** Who was signed in last, to tell a returning person from someone new. */
 let lastUserId: string | null = null;
@@ -90,6 +91,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     resetFeed();
     useCommentsStore.getState().reset();
     useSavedStore.getState().reset();
+    useRecentSearches.getState().clear();
     useMemberStore.getState().resetMember();
     useBusinessFeedStore.getState().reset();
     useStoriesStore.getState().reset();

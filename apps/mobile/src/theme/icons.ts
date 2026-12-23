@@ -95,6 +95,7 @@ import {
   TrashBinMinimalisticIcon,
   TuningIcon,
   UndoLeftIcon,
+  ReplyIcon,
   UndoLeftRoundIcon,
   UserCheckIcon,
   UserCrossIcon,
@@ -230,6 +231,7 @@ export const Trash2: AppIcon = TrashBinMinimalisticIcon;
 export const TrendingUp: AppIcon = GraphUpIcon;
 export const Trophy: AppIcon = CupStarIcon;
 export const Undo2: AppIcon = UndoLeftIcon;
+export const Reply: AppIcon = ReplyIcon;
 export const User: AppIcon = UserIcon;
 export const UserCheck: AppIcon = UserCheckIcon;
 export const UserMinus: AppIcon = UserMinusIcon;

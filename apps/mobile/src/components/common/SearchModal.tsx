@@ -9,6 +9,8 @@ import { useThemeStore } from "../../theme/theme";
 import { useDiscoverVenues } from "../../hooks/useDiscoverVenues";
 import { usePeopleSearch } from "../../hooks/usePeopleSearch";
 import { PersonRow } from "./PersonRow";
+import { RecentSearches } from "./RecentSearches";
+import { useRecentSearches } from "../../store/recentSearchStore";
 
 interface SearchModalProps {
   visible: boolean;
@@ -60,6 +62,16 @@ export function SearchModal({ visible, onClose, onOpenPerson, onOpenPlace }: Sea
     else items.push(...places.map((facility) => ({ kind: "place" as const, facility })));
   }
 
+  // What you open from search is kept as a recent search, on this phone.
+  const openPerson = (person: PersonResult) => {
+    useRecentSearches.getState().addPerson(person);
+    onOpenPerson(person);
+  };
+  const openPlace = (f: FacilityRow) => {
+    useRecentSearches.getState().addPlace({ id: f.id, name: f.name, image: f.cover_image ?? f.cover_url ?? null });
+    onOpenPlace(f);
+  };
+
   const close = () => {
     setQuery("");
     onClose();
@@ -83,12 +95,12 @@ export function SearchModal({ visible, onClose, onOpenPerson, onOpenPlace }: Sea
           </View>
         );
       case "person":
-        return <PersonRow person={item.person} onOpen={onOpenPerson} />;
+        return <PersonRow person={item.person} onOpen={openPerson} />;
       case "place": {
         const f = item.facility;
         const cover = f.cover_image ?? f.cover_url;
         return (
-          <TouchableOpacity onPress={() => onOpenPlace(f)} style={styles.place} accessibilityRole="button">
+          <TouchableOpacity onPress={() => openPlace(f)} style={styles.place} accessibilityRole="button">
             {cover ? (
               <Image source={{ uri: cover }} style={styles.placeImage} />
             ) : (
@@ -149,12 +161,13 @@ export function SearchModal({ visible, onClose, onOpenPerson, onOpenPlace }: Sea
           </View>
         </View>
         {q.length < 2 ? (
-          <View style={styles.empty}>
-            <Search size={32} color={colors.textMuted} />
-            <Text style={[styles.emptyText, { color: colors.textMuted }]}>
-              Find people by name or @username, and gyms, studios, coaches and clubs by name or area.
-            </Text>
-          </View>
+          <RecentSearches
+            onOpenPerson={openPerson}
+            onOpenPlace={(id) => {
+              const place = venues.find((f) => f.id === id);
+              if (place) openPlace(place);
+            }}
+          />
         ) : (
           <FlashList
             data={items}
@@ -213,6 +226,4 @@ const styles = StyleSheet.create({
   placeName: { fontSize: 14, fontWeight: "700" },
   placeMeta: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 },
   placeSub: { fontSize: 12, flexShrink: 1 },
-  empty: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, paddingHorizontal: 40 },
-  emptyText: { fontSize: 13, textAlign: "center", lineHeight: 19 },
 });

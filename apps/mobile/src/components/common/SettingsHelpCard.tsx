@@ -5,9 +5,16 @@ import { useThemeStore } from "../../theme/theme";
 import { LEGAL_LINKS } from "../../lib/appLinks";
 import { BlockedPeopleModal } from "../safety/BlockedPeopleModal";
 import { HiddenPostsModal } from "./HiddenPostsModal";
+import { ActivityStatusRow } from "./ActivityStatusRow";
 
 /** Help, safety and policies: report a problem, see who you blocked, and read the terms and privacy notice. */
-export function SettingsHelpCard({ onReportProblem }: { onReportProblem: () => void }) {
+export function SettingsHelpCard({
+  onReportProblem,
+  visible = true,
+}: {
+  onReportProblem: () => void;
+  visible?: boolean;
+}) {
   const { colors } = useThemeStore();
   const [blockedOpen, setBlockedOpen] = useState(false);
   const [hiddenOpen, setHiddenOpen] = useState(false);
@@ -27,7 +34,8 @@ export function SettingsHelpCard({ onReportProblem }: { onReportProblem: () => v
   );
   return (
     <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-      <Text style={styles.header}>Help and safety</Text>
+      <Text style={styles.header}>Privacy, help and safety</Text>
+      <ActivityStatusRow visible={visible} />
       {row("Report a problem", LifeBuoy, onReportProblem)}
       {row("Blocked people", Ban, () => setBlockedOpen(true))}
       {row("Hidden posts", EyeOff, () => setHiddenOpen(true))}

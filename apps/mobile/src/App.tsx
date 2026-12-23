@@ -37,6 +37,7 @@ import { useCheckoutFlow } from "./hooks/useCheckoutFlow";
 import { useRequireAccount } from "./hooks/useRequireAccount";
 import { useNotificationTaps } from "./services/pushService";
 import { useActivityFeed } from "./hooks/useActivityFeed";
+import { useActivityHeartbeat } from "./hooks/useActivityHeartbeat";
 import { PostScreensHost } from "./components/sodia/PostScreensHost";
 
 export default function App() {
@@ -69,6 +70,7 @@ export default function App() {
   useEffect(() => initRealtimeSubscription(), [initRealtimeSubscription]);
   useNotificationTaps({ onOpenMessages: () => setIsInboxOpen(true), onOpenActivity: () => setIsActivityOpen(true) });
   const hasUnseenActivity = useActivityFeed(!isGuest);
+  useActivityHeartbeat(!isGuest);
 
   const checkout = useCheckoutFlow(isGuest, () => setCurrentTab("cards"));
   const openCheckout = checkout.open; // A guest is asked to sign in before the actions below.

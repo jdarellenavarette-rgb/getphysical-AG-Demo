@@ -124,6 +124,7 @@ export function SettingsModal({
           />
 
           <SettingsHelpCard
+            visible={visible}
             onReportProblem={() => {
               onClose();
               onReportProblem?.();

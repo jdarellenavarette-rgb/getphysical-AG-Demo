@@ -12,6 +12,7 @@ import {
   type PickedFile,
 } from "../../services/chatAttachmentService";
 import { chatStyles } from "./DMChatView.styles";
+import { ReplyBar } from "./ChatReplyParts";
 
 interface ChatComposerProps {
   placeholder: string;
@@ -25,6 +26,11 @@ interface ChatComposerProps {
   editing?: { id: string; text: string } | null;
   onSaveEdit?: (text: string) => Promise<boolean>;
   onCancelEdit?: () => void;
+  /** The message being replied to, shown above the box. */
+  replying?: { name: string; text: string } | null;
+  onCancelReply?: () => void;
+  /** Called as you type, to show "typing…" to the other person. */
+  onTyping?: () => void;
 }
 
 /** The message box: text, links, and a photo, video or file with an optional caption. */
@@ -38,6 +44,9 @@ export function ChatComposer({
   editing,
   onSaveEdit,
   onCancelEdit,
+  replying,
+  onCancelReply,
+  onTyping,
 }: ChatComposerProps) {
   const { colors } = useThemeStore();
   const [text, setText] = useState("");
@@ -82,6 +91,9 @@ export function ChatComposer({
 
   return (
     <View>
+      {replying && !editing && (
+        <ReplyBar name={replying.name} text={replying.text} onCancel={() => onCancelReply?.()} />
+      )}
       {editing && (
         <View style={[styles.preview, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
           <Pencil size={18} color={colors.accent} />
@@ -148,7 +160,10 @@ export function ChatComposer({
           placeholder={file ? "Add a caption" : placeholder}
           placeholderTextColor={colors.textMuted}
           value={text}
-          onChangeText={setText}
+          onChangeText={(value) => {
+            setText(value);
+            if (value) onTyping?.();
+          }}
           onSubmitEditing={send}
           returnKeyType="send"
           accessibilityLabel="Message"

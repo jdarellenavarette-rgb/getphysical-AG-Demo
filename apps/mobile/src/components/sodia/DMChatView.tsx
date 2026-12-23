@@ -1,24 +1,24 @@
 import React, { useState, useRef, useEffect } from "react";
-import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform, Keyboard } from "react-native";
+import { View, Text, KeyboardAvoidingView, Platform, Keyboard } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowLeft } from "../../theme/icons";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import type { CrmChatMessage } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { isOwnMessage, useCrmMessagingStore } from "../../store/crmMessagingStore";
 import { deleteForMe, editMessage, reactToMessage, unsendMessage } from "../../store/chatMessageActions";
 import { getSessionUserId } from "../../lib/supabase";
-import { sendAttachment, setDisappearing } from "../../store/chatAttachmentSend";
+import { sendAttachment } from "../../store/chatAttachmentSend";
 import type { DMThread } from "./InboxView";
-import { Avatar } from "../common/Avatar";
 import { haptics } from "../../lib/haptics";
 import { chatStyles as styles } from "./DMChatView.styles";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { ChatBubble } from "./ChatBubble";
+import { ChatHeader } from "./ChatHeader";
+import { replySnippet, SwipeToReply } from "./ChatReplyParts";
+import { useChatPresence } from "../../hooks/useChatPresence";
 import { ChatComposer } from "./ChatComposer";
-import { DisappearingMenu } from "./DisappearingMenu";
 import { MessageActionsSheet } from "./MessageActionsSheet";
-import { BlockedBar, ChatSafetyButton } from "./ChatSafety";
+import { BlockedBar } from "./ChatSafety";
 import { ReportSheetHost } from "../safety/ReportSheet";
 import { useSafetyActions } from "../../hooks/useSafetyActions";
 
@@ -46,6 +46,18 @@ export function DMChatView({ thread, onBack }: DMChatViewProps) {
   const [myId, setMyId] = useState<string | null>(null);
   const [selected, setSelected] = useState<CrmChatMessage | null>(null);
   const [editing, setEditing] = useState<CrmChatMessage | null>(null);
+  const [replyTo, setReplyTo] = useState<CrmChatMessage | null>(null);
+  const presence = useChatPresence(thread.id, thread.otherUserId, isMemberChat);
+  const byId = new Map(messages.map((m) => [m.id, m]));
+  const nameOf = (m: CrmChatMessage | undefined) =>
+    !m ? thread.name : isOwnMessage(m.senderId) ? "You" : m.senderName;
+  const quoteOf = (m: CrmChatMessage) => {
+    if (!m.replyToId) return undefined;
+    const original = byId.get(m.replyToId);
+    return { name: nameOf(original), text: replySnippet(original) };
+  };
+  const canReply = (m: CrmChatMessage) =>
+    isMemberChat && !m.unsent && !m.isCrmBroadcast && !m.id.startsWith("pending_");
   const safety = useSafetyActions("chat");
   const iBlocked = !!thread.otherUserId && safety.isBlocked(thread.otherUserId);
   const myReaction = (msg: CrmChatMessage | null) => msg?.reactions?.find((r) => r.userId === myId)?.emoji ?? null;
@@ -88,6 +100,13 @@ export function DMChatView({ thread, onBack }: DMChatViewProps) {
     };
   }, []);
 
+  /** The message being replied to, once: sending clears it. */
+  const takeReply = () => {
+    const id = replyTo?.id;
+    setReplyTo(null);
+    return id;
+  };
+
   const sent = (promise: Promise<boolean>) => {
     haptics.tap();
     scrollToEnd(true);
@@ -100,45 +119,13 @@ export function DMChatView({ thread, onBack }: DMChatViewProps) {
       style={[styles.container, { backgroundColor: colors.bgScreen }]}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <View
-        style={[
-          styles.header,
-          {
-            paddingTop: insets.top + 6,
-            height: insets.top + 56,
-            backgroundColor: colors.bgHeader,
-            borderBottomColor: colors.borderColor,
-          },
-        ]}
-      >
-        <TouchableOpacity
-          onPress={onBack}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-          style={styles.backBtn}
-          accessibilityRole="button"
-          accessibilityLabel="Back to messages"
-        >
-          <ArrowLeft size={22} color={colors.textPrimary} />
-        </TouchableOpacity>
-        <Avatar uri={thread.avatar} name={thread.name} size={36} style={styles.headerAvatar} />
-        <View style={styles.headerMeta}>
-          <Text style={[styles.headerName, { color: colors.textPrimary }]}>{thread.name}</Text>
-          {live.disappearAfterSeconds ? (
-            <Text style={[styles.headerStatus, { color: colors.textMuted }]}>
-              Messages disappear after {live.disappearAfterSeconds === 86400 ? "24 hours" : "7 days"}
-            </Text>
-          ) : thread.isOnline ? (
-            <Text style={styles.headerStatus}>Active now</Text>
-          ) : null}
-        </View>
-        {isMemberChat && (
-          <DisappearingMenu
-            seconds={live.disappearAfterSeconds ?? null}
-            onChange={(seconds) => setDisappearing(thread.id, seconds)}
-          />
-        )}
-        <ChatSafetyButton thread={live} />
-      </View>
+      <ChatHeader
+        thread={thread}
+        live={live}
+        isMemberChat={isMemberChat}
+        status={presence.typing ? "typing…" : presence.activeText}
+        onBack={onBack}
+      />
 
       <View style={styles.chatViewport}>
         {messages.length === 0 ? (
@@ -152,19 +139,22 @@ export function DMChatView({ thread, onBack }: DMChatViewProps) {
             keyExtractor={(msg) => msg.id}
             getItemType={(msg) => (msg.isCrmBroadcast ? "broadcast" : msg.attachment ? "attachment" : "text")}
             renderItem={({ item }) => (
-              <ChatBubble
-                msg={item}
-                myId={myId}
-                onLongPress={
-                  item.id.startsWith("pending_")
-                    ? undefined
-                    : () => {
-                        haptics.tap();
-                        setSelected(item);
-                      }
-                }
-                onToggleReaction={isMemberChat ? (emoji) => toggleReaction(item, emoji) : undefined}
-              />
+              <SwipeToReply onReply={canReply(item) ? () => setReplyTo(item) : undefined}>
+                <ChatBubble
+                  msg={item}
+                  myId={myId}
+                  quoted={quoteOf(item)}
+                  onLongPress={
+                    item.id.startsWith("pending_")
+                      ? undefined
+                      : () => {
+                          haptics.tap();
+                          setSelected(item);
+                        }
+                  }
+                  onToggleReaction={isMemberChat ? (emoji) => toggleReaction(item, emoji) : undefined}
+                />
+              </SwipeToReply>
             )}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="interactive"
@@ -184,8 +174,11 @@ export function DMChatView({ thread, onBack }: DMChatViewProps) {
           placeholder={`Message ${thread.name}`}
           allowAttachments={isMemberChat}
           bottomPadding={isKeyboardOpen ? 10 : Math.max(insets.bottom, 12)}
-          onSendText={(text) => sent(sendMessage(thread.id, text))}
-          onSendAttachment={(file, caption) => sent(sendAttachment(thread.id, file, caption))}
+          onSendText={(text) => sent(sendMessage(thread.id, text, takeReply()))}
+          onSendAttachment={(file, caption) => sent(sendAttachment(thread.id, file, caption, takeReply()))}
+          replying={replyTo ? { name: nameOf(replyTo), text: replySnippet(replyTo) } : null}
+          onCancelReply={() => setReplyTo(null)}
+          onTyping={presence.notifyTyping}
           onError={(message) => useCrmMessagingStore.setState({ lastError: message })}
           editing={editing ? { id: editing.id, text: editing.text } : null}
           onCancelEdit={() => setEditing(null)}
@@ -208,6 +201,7 @@ export function DMChatView({ thread, onBack }: DMChatViewProps) {
         isMemberChat={isMemberChat}
         myReaction={myReaction(selected)}
         onClose={() => setSelected(null)}
+        onReply={selected && canReply(selected) ? () => setReplyTo(selected) : undefined}
         onReact={(emoji) => selected && void reactToMessage(thread.id, selected.id, emoji)}
         onEdit={() => setEditing(selected)}
         onUnsend={() => selected && void unsendMessage(thread.id, selected.id)}

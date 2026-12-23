@@ -4,7 +4,7 @@ import { Text } from "react-native";
 import { act, render, screen } from "@testing-library/react-native";
 import * as SecureStore from "../src/lib/secureStorage";
 import { pearlTheme, prismTheme, useThemeStore } from "../src/theme/theme";
-import { restartForTheme } from "../src/theme/savedTheme";
+import { metalFor, restartForTheme, savedChoice } from "../src/theme/savedTheme";
 import { LiquidMetalFrame, type CanvasRenderer } from "../src/components/prism/LiquidMetalFrame";
 import { MetalText } from "../src/components/prism/MetalText";
 
@@ -21,23 +21,37 @@ jest.mock("../src/lib/secureStorage", () => ({
 
 beforeEach(() => jest.clearAllMocks());
 
-it("choosing Prism saves it and restarts the app so every screen takes it", async () => {
-  await act(async () => useThemeStore.getState().setPreference("prism"));
-  expect(SecureStore.setItemAsync).toHaveBeenCalledWith("sodia.theme", "prism");
+it("Dark with the Liquid finish is Prism: it saves both and restarts the app", async () => {
+  useThemeStore.setState({ preference: "dark", finish: "classic" });
+  await act(async () => useThemeStore.getState().setFinish("liquid"));
+  expect(SecureStore.setItemAsync).toHaveBeenCalledWith("sodia.theme", "dark");
+  expect(SecureStore.setItemAsync).toHaveBeenCalledWith("sodia.finish", "liquid");
   expect(restartForTheme).toHaveBeenCalledTimes(1);
+  expect(metalFor("dark", "liquid")).toBe("prism");
 });
 
-it("choosing Pearl, Prism's light twin, also saves it and restarts", async () => {
-  await act(async () => useThemeStore.getState().setPreference("pearl"));
-  expect(SecureStore.setItemAsync).toHaveBeenCalledWith("sodia.theme", "pearl");
+it("Light with the Liquid finish is Pearl, Prism's light twin", async () => {
+  useThemeStore.setState({ preference: "light", finish: "classic" });
+  await act(async () => useThemeStore.getState().setFinish("liquid"));
+  expect(SecureStore.setItemAsync).toHaveBeenCalledWith("sodia.theme", "light");
   expect(restartForTheme).toHaveBeenCalledTimes(1);
+  expect(metalFor("light", "liquid")).toBe("pearl");
   expect(pearlTheme).toEqual(expect.objectContaining({ mode: "light", pearl: true, textPrimary: "#1C1D24" }));
 });
 
-it("switching between Light and Dark needs no restart", async () => {
+it("switching between Light and Dark with the Classic finish needs no restart", async () => {
+  useThemeStore.setState({ preference: "dark", finish: "classic" });
   await act(async () => useThemeStore.getState().setPreference("light"));
   expect(useThemeStore.getState().colors.mode).toBe("light");
   expect(restartForTheme).not.toHaveBeenCalled();
+  expect(metalFor("light", "classic")).toBeNull();
+});
+
+it("a Prism or Pearl choice saved before becomes Dark or Light with Liquid", () => {
+  jest.mocked(SecureStore.getItem).mockReturnValueOnce("prism");
+  expect(savedChoice()).toEqual({ preference: "dark", finish: "liquid" });
+  jest.mocked(SecureStore.getItem).mockReturnValueOnce("pearl");
+  expect(savedChoice()).toEqual({ preference: "light", finish: "liquid" });
 });
 
 it("Prism has no coral or pink: silver for links and figures, near-black behind", () => {

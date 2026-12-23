@@ -2,10 +2,9 @@ import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
 import { Modal } from "./Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowLeft, Moon, Sun, Smartphone, Sparkles, type AppIcon } from "../../theme/icons";
+import { ArrowLeft } from "../../theme/icons";
 import { useEcosystemStore } from "../../store/ecosystemStore";
-import { useThemeStore, type ThemePreference } from "../../theme/theme";
-import { haptics } from "../../lib/haptics";
+import { useThemeStore } from "../../theme/theme";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { SettingsMemberCard } from "./SettingsMemberCard";
 import { SettingsHelpCard } from "./SettingsHelpCard";
@@ -13,15 +12,7 @@ import { SettingsBusinessCard } from "./SettingsBusinessCard";
 import { SettingsAccountCard } from "./SettingsAccountCard";
 import { EditProfileModal } from "../profile/EditProfileModal";
 import type { Workplace } from "sodia-core";
-import { satin } from "../../theme/brand";
-
-const THEME_OPTIONS: { value: ThemePreference; label: string; Icon: AppIcon }[] = [
-  { value: "system", label: "System", Icon: Smartphone },
-  { value: "light", label: "Light", Icon: Sun },
-  { value: "dark", label: "Dark", Icon: Moon },
-  { value: "prism", label: "Prism", Icon: Sparkles },
-  { value: "pearl", label: "Pearl", Icon: Sparkles },
-];
+import { AppearanceCard } from "./AppearanceCard";
 
 interface SettingsModalProps {
   visible: boolean;
@@ -44,7 +35,7 @@ export function SettingsModal({
   const edgeBack = useEdgeSwipeBack(() => onClose());
   const { profile, isGuest } = useEcosystemStore();
   const [isEditOpen, setIsEditOpen] = useState(false);
-  const { colors, preference, setPreference } = useThemeStore();
+  const { colors } = useThemeStore();
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
@@ -70,37 +61,7 @@ export function SettingsModal({
 
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
           {/* THEME & APPEARANCE */}
-          <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-            <Text style={[styles.cardHeader, { marginBottom: 12 }]}>Appearance</Text>
-            <View
-              style={[styles.themeToggleRow, { backgroundColor: colors.bgInput }]}
-              accessibilityRole="radiogroup"
-              accessibilityLabel="Appearance"
-            >
-              {THEME_OPTIONS.map(({ value, label, Icon }) => {
-                const selected = preference === value;
-                return (
-                  <TouchableOpacity
-                    key={value}
-                    onPress={() => {
-                      haptics.tap();
-                      setPreference(value);
-                    }}
-                    style={[styles.themeOptionBtn, selected && satin]}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected }}
-                  >
-                    <Icon size={14} color={selected ? "#FFFFFF" : colors.textMuted} />
-                    <Text style={[styles.themeOptionText, selected && styles.themeOptionTextActive]}>{label}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-            <Text style={[styles.themeNote, { color: colors.textMuted }]}>
-              Prism: dark, with silver lettering and liquid chrome. Pearl: light, with pearl glass. The app restarts to
-              switch into or out of them.
-            </Text>
-          </View>
+          <AppearanceCard />
 
           {/* ATHLETE PROFILE */}
           <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
@@ -170,26 +131,6 @@ const styles = StyleSheet.create({
   scrollContent: { padding: 16, paddingBottom: 60, gap: 14 },
   card: { borderRadius: 16, padding: 16, borderWidth: 1 },
   cardHeader: { color: "#71717A", fontSize: 10, fontWeight: "700" },
-  themeToggleRow: {
-    flexDirection: "row",
-    backgroundColor: "#27272A",
-    borderRadius: 10,
-    padding: 3,
-    gap: 4,
-    marginTop: 4,
-  },
-  themeNote: { fontSize: 12, lineHeight: 17, marginTop: 10 },
-  themeOptionBtn: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    paddingVertical: 8,
-    borderRadius: 8,
-  },
-  themeOptionText: { color: "#A1A1AA", fontSize: 12, fontWeight: "600" },
-  themeOptionTextActive: { color: "#FFFFFF", fontWeight: "700" },
   row: {
     flexDirection: "row",
     justifyContent: "space-between",

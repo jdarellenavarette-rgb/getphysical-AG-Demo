@@ -5,6 +5,7 @@ import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { HeaderBar } from "./HeaderBar";
 import { BottomBar, type MobileTab } from "./BottomBar";
 import { SideNav } from "./SideNav";
+import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 
 interface AppFrameProps {
   currentTab: MobileTab;
@@ -35,6 +36,8 @@ const CONTENT_WIDTH: Record<MobileTab, number> = {
 export function AppFrame({ currentTab, onSelectTab, children, ...actions }: AppFrameProps) {
   const breakpoint = useBreakpoint();
   const { colors } = useThemeStore();
+  // On a phone, swipe right from the left edge to open the menu, as in Facebook.
+  const edgeOpen = useEdgeSwipeBack(() => actions.onOpenMenu?.());
 
   if (breakpoint === "phone") {
     return (
@@ -47,7 +50,9 @@ export function AppFrame({ currentTab, onSelectTab, children, ...actions }: AppF
           onOpenSearch={actions.onOpenSearch}
           onPressLogo={() => onSelectTab("sodia")}
         />
-        <View style={styles.content}>{children}</View>
+        <View {...edgeOpen} style={styles.content}>
+          {children}
+        </View>
         <BottomBar currentTab={currentTab} onSelectTab={onSelectTab} onPressCreate={actions.onPressCreate} />
       </>
     );

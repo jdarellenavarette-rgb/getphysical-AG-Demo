@@ -1,15 +1,15 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { View, Text, TouchableOpacity, Image, KeyboardAvoidingView, Platform } from "react-native";
 import { Modal } from "../common/Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { X, MapPin, Trash2, MoreHorizontal } from "../../theme/icons";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useCrmMessagingStore } from "../../store/crmMessagingStore";
-import type { StoryItem } from "../../lib/stories";
-import { isStoryUp, useStoriesStore } from "../../store/storiesStore";
+import { useStoriesStore } from "../../store/storiesStore";
 import { showAlert } from "../../lib/alerts";
 import { formatTimeAgo } from "../../services/messagingService";
-import { useSwipeDownAnywhere } from "../../hooks/useDismissGestures";
+import { useStorySwipes } from "../../hooks/useDismissGestures";
+import { useStoryPeople } from "../../hooks/useStoryPeople";
 import { StoryReplyBar } from "./StoryReplyBar";
 import { styles } from "./StoryViewerModal.styles";
 import { ActionMenu, type MenuAction } from "../safety/ActionMenu";
@@ -31,52 +31,33 @@ const TICK_MS = 100;
 export function StoryViewerModal({ visible, initialStoryId, onClose, onTapLocationTag }: StoryViewerModalProps) {
   const insets = useSafeAreaInsets();
   const { profile } = useEcosystemStore();
-  const allStories = useStoriesStore((state) => state.stories);
   const deleteStory = useStoriesStore((state) => state.deleteStory);
   const { openDirectThread, sendMessage } = useCrmMessagingStore();
   const [activeStoryIdx, setActiveStoryIdx] = useState(0);
   const [progress, setProgress] = useState(0);
   const [isTyping, setIsTyping] = useState(false);
   const [sentNote, setSentNote] = useState<string | null>(null);
-  // Swipe down anywhere to leave, as in every stories viewer.
-  const swipeDown = useSwipeDownAnywhere(() => onClose());
   const safety = useSafetyActions("story");
   const [menu, setMenu] = useState<MenuAction[] | null>(null);
   const reporting = useReportStore((state) => state.request?.scope === "story");
   // The story waits while a reply is typed, or a report is being made.
-  const paused = isTyping || !!menu || reporting;
+  const [held, setHeld] = useState(false);
+  const paused = isTyping || !!menu || reporting || held;
 
-  // The tapped person's stories still up, oldest first, as in every stories viewer.
-  const stories = useMemo<StoryItem[]>(() => {
-    const opened = allStories.find((story) => story.id === initialStoryId) ?? allStories[0];
-    if (!opened) return [];
-    return allStories
-      .filter((story) => story.userId === opened.userId && isStoryUp(story))
-      .map((story) => ({
-        id: story.id,
-        shortName: story.name.split(" ")[0] ?? story.name,
-        name: story.name,
-        authorId: story.userId === profile.id ? undefined : story.userId,
-        avatar: story.avatar,
-        mediaUrl: story.mediaUrl,
-        caption: story.caption,
-        createdAt: story.createdAt,
-      }));
-  }, [allStories, initialStoryId, profile.id]);
-
+  const { stories, openedId, jumpPerson } = useStoryPeople(visible, initialStoryId, profile.id);
   const current = stories[activeStoryIdx] ?? stories[0];
   const isOwn = !!current && !current.authorId;
 
-  // Each open starts on the story that was tapped.
+  // Each open (and each new person) starts on the story that was tapped, or their first.
   useEffect(() => {
     if (!visible) return;
-    const start = stories.findIndex((s) => s.id === initialStoryId);
+    const start = stories.findIndex((s) => s.id === openedId);
     setActiveStoryIdx(start >= 0 ? start : 0);
     setProgress(0);
     setSentNote(null);
-    // Only when the viewer opens; later edits to the list must not jump the story.
+    // Only when the viewer opens or moves to another person; later edits must not jump the story.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, initialStoryId]);
+  }, [visible, openedId]);
 
   // Advance the bar; paused while the viewer is typing a reply.
   useEffect(() => {
@@ -93,9 +74,8 @@ export function StoryViewerModal({ visible, initialStoryId, onClose, onTapLocati
     if (activeStoryIdx < stories.length - 1) {
       setActiveStoryIdx(activeStoryIdx + 1);
       setProgress(0);
-    } else {
-      onClose();
-    }
+    } else if (!jumpPerson(1)) onClose();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, progress, activeStoryIdx, stories.length, onClose]);
 
   /** Replies and reactions are real direct messages to the story's author. */
@@ -113,33 +93,46 @@ export function StoryViewerModal({ visible, initialStoryId, onClose, onTapLocati
       setActiveStoryIdx((i) => i + 1);
       setProgress(0);
       setSentNote(null);
-    } else {
-      onClose();
-    }
+    } else if (!jumpPerson(1)) onClose();
   };
 
   const handlePrev = () => {
     if (activeStoryIdx > 0) {
       setActiveStoryIdx((i) => i - 1);
       setProgress(0);
-    }
+    } else jumpPerson(-1);
   };
+  // Swipe down to leave, left or right for the next or previous person; hold to pause.
+  const swipes = useStorySwipes({
+    onDown: onClose,
+    onLeft: () => jumpPerson(1) || onClose(),
+    onRight: () => jumpPerson(-1),
+  });
+  const hold = { onLongPress: () => setHeld(true), onPressOut: () => setHeld(false), delayLongPress: 200 };
 
   if (!current) return null;
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        {...swipeDown}
-        style={styles.overlay}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
+      <KeyboardAvoidingView {...swipes} style={styles.overlay} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <Image source={{ uri: current.mediaUrl }} style={styles.bgMedia} resizeMode="cover" />
         <View style={styles.darkGradientOverlay} />
 
         {/* TAP ZONES */}
-        <TouchableOpacity onPress={handlePrev} style={styles.leftTapZone} />
-        <TouchableOpacity onPress={handleNext} style={styles.rightTapZone} />
+        <TouchableOpacity
+          onPress={handlePrev}
+          {...hold}
+          activeOpacity={1}
+          style={styles.leftTapZone}
+          accessibilityLabel="Previous story"
+        />
+        <TouchableOpacity
+          onPress={handleNext}
+          {...hold}
+          activeOpacity={1}
+          style={styles.rightTapZone}
+          accessibilityLabel="Next story"
+        />
 
         {/* SEGMENTED PROGRESS BARS */}
         <View style={[styles.progressRow, { paddingTop: insets.top + 6 }]}>

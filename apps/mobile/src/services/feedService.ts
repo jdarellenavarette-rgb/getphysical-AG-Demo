@@ -5,7 +5,8 @@ import { failure, type ServiceResult } from "./serviceResult";
 
 /** Members' posts, likes, comments and follows, in their account. */
 
-const FEED_LIMIT = 50;
+/** Posts per page of the feed; older ones load as the member scrolls. */
+export const FEED_LIMIT = 50;
 const BUCKET = "post-media";
 const signedOut = { ok: false, reason: "signed_out", message: "Sign in to share and react to posts." } as const;
 
@@ -43,16 +44,13 @@ const limited = (error: { message: string; code?: string }, what: string): Servi
     ? { ok: false, reason: "error", message: `You've ${what} a lot in the last hour. Try again later.` }
     : failure(error);
 
-/** The newest posts the member may see, which of them they liked, and whom they follow. */
-export async function loadFeed(): Promise<ServiceResult<FeedSnapshot>> {
+/** The newest posts the member may see (or those older than `before`), their likes, and follows. */
+export async function loadFeed(before?: string): Promise<ServiceResult<FeedSnapshot>> {
   const s = await session();
   if (!s) return signedOut;
+  const query = s.supabase.from("sodia_posts").select(EXPLICIT_COLUMNS.SODIA_POSTS);
   const [posts, follows] = await Promise.all([
-    s.supabase
-      .from("sodia_posts")
-      .select(EXPLICIT_COLUMNS.SODIA_POSTS)
-      .order("created_at", { ascending: false })
-      .limit(FEED_LIMIT),
+    (before ? query.lt("created_at", before) : query).order("created_at", { ascending: false }).limit(FEED_LIMIT),
     s.supabase.from("follows").select("followee_id").eq("follower_id", s.userId).limit(1000),
   ]);
   if (posts.error) return failure(posts.error);

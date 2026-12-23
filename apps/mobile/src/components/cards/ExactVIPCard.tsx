@@ -17,7 +17,7 @@ interface ExactVIPCardProps {
 /** In Prism the card's face is liquid metal; otherwise the usual dark face. */
 const Face = ({ style, children }: { style: ViewStyle; children: React.ReactNode }) =>
   PRISM_ACTIVE ? (
-    <LiquidMetal style={[style, { backgroundColor: undefined }]} tint={0.8}>
+    <LiquidMetal style={[style, { backgroundColor: undefined }]} tint={1}>
       {children}
     </LiquidMetal>
   ) : (
@@ -123,8 +123,8 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     backgroundImage:
-      "linear-gradient(90deg, rgba(8,8,12,0.62) 0%, rgba(8,8,12,0.3) 55%, rgba(8,8,12,0.05) 100%), " +
-      "linear-gradient(180deg, rgba(8,8,12,0) 40%, rgba(8,8,12,0.55) 100%)",
+      "linear-gradient(90deg, rgba(8,8,12,0.45) 0%, rgba(8,8,12,0.12) 50%, rgba(8,8,12,0) 100%), " +
+      "linear-gradient(180deg, rgba(8,8,12,0) 55%, rgba(8,8,12,0.4) 100%)",
   },
   cardContainer: {
     height: 224,

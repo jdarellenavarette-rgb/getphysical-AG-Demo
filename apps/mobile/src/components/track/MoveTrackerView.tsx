@@ -43,7 +43,7 @@ export function MoveTrackerView() {
     // Nothing worth keeping yet: offer to discard instead of saving an empty activity.
     if (seconds < MIN_SAVE_SECONDS) {
       showAlert("Too short to save", "Keep going, or discard this activity.", [
-        { text: "Keep going", style: "cancel" },
+        { text: "Cancel", style: "cancel" },
         { text: "Discard", style: "destructive", onPress: handleReset },
       ]);
       return;
@@ -65,7 +65,7 @@ export function MoveTrackerView() {
 
   const confirmDiscard = () => {
     showAlert("Discard this activity?", "Nothing from it will be saved.", [
-      { text: "Keep it", style: "cancel" },
+      { text: "Cancel", style: "cancel" },
       { text: "Discard", style: "destructive", onPress: handleReset },
     ]);
   };

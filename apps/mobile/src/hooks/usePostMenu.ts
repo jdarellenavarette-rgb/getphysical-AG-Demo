@@ -23,6 +23,7 @@ import { postLink } from "../lib/appLinks";
 import { useSavedStore } from "../store/savedStore";
 import { showAlert } from "../lib/alerts";
 import { haptics } from "../lib/haptics";
+import { showToast } from "../lib/toast";
 
 /**
  * The ⋯ menu on a post, as in Meta's apps. Your own post: edit the caption, share, copy the text or
@@ -48,18 +49,14 @@ export function usePostMenu(post: SodiaPostRow, isOwn: boolean, onDelete: (id: s
     {
       label: "Copy link",
       Icon: Link2,
-      onPress: () =>
-        void copyText(postLink(post.id)).then((r) => r === "copied" && showAlert("Link copied", postLink(post.id))),
+      onPress: () => void copyText(postLink(post.id)).then((r) => r === "copied" && showToast("Link copied")),
     },
     ...(post.content
       ? [
           {
             label: "Copy text",
             Icon: Copy,
-            onPress: () =>
-              void copyText(post.content).then(
-                (r) => r === "copied" && showAlert("Copied", "The post's text is copied."),
-              ),
+            onPress: () => void copyText(post.content).then((r) => r === "copied" && showToast("Text copied")),
           },
         ]
       : []),
@@ -101,10 +98,7 @@ export function usePostMenu(post: SodiaPostRow, isOwn: boolean, onDelete: (id: s
         onPress: () => {
           haptics.tap();
           hidePost(post.id);
-          showAlert("Post hidden", "You won't see this post in your feed.", [
-            { text: "Undo", onPress: () => unhidePost(post.id) },
-            { text: "OK", style: "cancel" },
-          ]);
+          showToast("Post hidden", { text: "Undo", onPress: () => unhidePost(post.id) });
         },
       },
       ...safety.actionsFor("POST", post.id, { id: userId, name, avatar: post.author_avatar ?? undefined }),

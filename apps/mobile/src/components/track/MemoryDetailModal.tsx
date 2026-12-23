@@ -8,6 +8,7 @@ import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
 import { useSwipeDownToClose } from "../../hooks/useDismissGestures";
 import { showAlert } from "../../lib/alerts";
 import { satin } from "../../theme/brand";
+import { showToast } from "../../lib/toast";
 
 export interface JourneyMemoryItem {
   id: string;
@@ -47,7 +48,7 @@ export function MemoryDetailModal({ visible, item, onClose }: MemoryDetailModalP
       isVerified: false,
     });
     if (shared) {
-      showAlert("Shared to feed", "Your session has been posted.");
+      showToast("Shared to your feed");
       onClose();
     } else {
       showAlert("Not shared", useFeedStore.getState().lastError ?? "Please retry.");

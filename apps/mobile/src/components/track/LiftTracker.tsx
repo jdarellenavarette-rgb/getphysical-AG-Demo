@@ -12,6 +12,7 @@ import { showAlert } from "../../lib/alerts";
 import { styles } from "./LiftTracker.styles";
 import { FinishWorkoutModal, RestTimerCard } from "./LiftTrackerParts";
 import { satin } from "../../theme/brand";
+import { showToast } from "../../lib/toast";
 
 const REST_SECONDS = 90;
 
@@ -86,7 +87,7 @@ export function LiftTracker() {
 
   const confirmDiscard = () => {
     showAlert("Discard this workout?", "Nothing from this session will be saved.", [
-      { text: "Keep training", style: "cancel" },
+      { text: "Cancel", style: "cancel" },
       { text: "Discard", style: "destructive", onPress: endSession },
     ]);
   };
@@ -137,7 +138,7 @@ export function LiftTracker() {
 
     haptics.success();
     endSession();
-    showAlert("Workout saved", "Your session is in your training history.");
+    showToast("Workout saved");
   };
 
   const handleStartWorkout = (title?: string, exercises?: ProgramExercise[]) => {

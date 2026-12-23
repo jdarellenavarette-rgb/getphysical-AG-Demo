@@ -158,7 +158,7 @@ export function StoryViewerModal({ visible, initialStoryId, onClose, onTapLocati
             <TouchableOpacity
               onPress={() =>
                 showAlert("Delete this story?", "It is removed for everyone.", [
-                  { text: "Keep it", style: "cancel" },
+                  { text: "Cancel", style: "cancel" },
                   {
                     text: "Delete",
                     style: "destructive",

@@ -20,6 +20,7 @@ import { usePeopleFeed } from "../../hooks/usePeopleFeed";
 import { ReportSheetHost } from "../safety/ReportSheet";
 import { brandGradient } from "../../theme/brand";
 import { Refreshable } from "../common/Refreshable";
+import { useFeedScroll } from "../../hooks/useFeedScroll";
 
 interface SodiaFeedProps {
   onPressFacilityCTA?: (facilityId: string) => void;
@@ -112,9 +113,13 @@ export function SodiaFeed({
   // The empty feed has its own message above; the state view covers loading and errors.
   const feedState = people.loading && items.length === 0 ? createLoadingState() : createSuccessState(items);
 
+  const refreshAll = () => Promise.all([people.refresh(), business.refresh(), refreshStories()]);
+  const scroll = useFeedScroll(!isGuest, refreshAll);
   return (
-    <Refreshable onRefresh={() => Promise.all([people.refresh(), business.refresh(), refreshStories()])}>
+    <Refreshable onRefresh={refreshAll}>
       <ScrollView
+        ref={scroll.ref}
+        onScroll={scroll.onScroll}
         style={[styles.container, { backgroundColor: colors.bgScreen }]}
         contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}

@@ -5,6 +5,7 @@ import { Home, Compass, Plus, Dumbbell, CreditCard, type AppIcon } from "../../t
 import { useThemeStore } from "../../theme/theme";
 import { brandGradient } from "../../theme/brand";
 import { haptics } from "../../lib/haptics";
+import { useTabReselect } from "../../store/tabReselectStore";
 
 export type MobileTab = "sodia" | "discover" | "track" | "cards" | "profile";
 
@@ -44,8 +45,10 @@ export function BottomBar({ currentTab, onSelectTab, onPressCreate }: BottomBarP
       <TouchableOpacity
         key={id}
         onPress={() => {
-          if (!active) haptics.tap();
-          onSelectTab(id);
+          haptics.tap();
+          // Tapping the open tab again takes its screen back to the top, as in Meta's apps.
+          if (active) useTabReselect.getState().reselect(id);
+          else onSelectTab(id);
         }}
         style={styles.tabButton}
         accessibilityRole="tab"

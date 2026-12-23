@@ -86,3 +86,34 @@ export function useSwipeDownAnywhere(onClose: () => void): GestureResponderHandl
     [],
   );
 }
+
+const SIDE_DISTANCE = 60;
+
+/**
+ * Swipe down anywhere to close, and left or right to move on, as in a stories viewer. Spread the
+ * returned handlers on the viewer's root view.
+ */
+export function useStorySwipes(handlers: {
+  onDown: () => void;
+  onLeft: () => void;
+  onRight: () => void;
+}): GestureResponderHandlers {
+  const latest = useRef(handlers);
+  latest.current = handlers;
+
+  return useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponderCapture: (_e, g) =>
+          (g.dy > 14 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5) ||
+          (Math.abs(g.dx) > 14 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5),
+        onPanResponderRelease: (_e, g) => {
+          if (Math.abs(g.dx) > Math.abs(g.dy)) {
+            if (g.dx < -SIDE_DISTANCE || g.vx < -DISMISS_VELOCITY) latest.current.onLeft();
+            else if (g.dx > SIDE_DISTANCE || g.vx > DISMISS_VELOCITY) latest.current.onRight();
+          } else if (g.dy > DISMISS_DISTANCE || g.vy > DISMISS_VELOCITY) latest.current.onDown();
+        },
+      }).panHandlers,
+    [],
+  );
+}

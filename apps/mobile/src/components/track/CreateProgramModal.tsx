@@ -9,6 +9,7 @@ import { useTrackingStore, type TrainingProgram } from "../../store/trackingStor
 import { useProgramDraft } from "../../hooks/useProgramDraft";
 import { showAlert } from "../../lib/alerts";
 import { styles } from "./CreateProgramModal.styles";
+import { showToast } from "../../lib/toast";
 
 interface CreateProgramModalProps {
   visible: boolean;
@@ -25,7 +26,7 @@ export function CreateProgramModal({ visible, onClose }: CreateProgramModalProps
   const { days, addDay, removeDay, updateDayName, addExercise, removeExercise, updateExercise } = useProgramDraft();
 
   const handleSave = () => {
-    if (!title.trim()) return showAlert("Title Missing", "Please enter a title for your program.");
+    if (!title.trim()) return showAlert("Add a title", "Give your program a name.");
     const newProg: TrainingProgram = {
       id: Crypto.randomUUID(),
       title: title.trim(),
@@ -33,7 +34,7 @@ export function CreateProgramModal({ visible, onClose }: CreateProgramModalProps
       days,
     };
     saveProgram(newProg);
-    showAlert("Program Saved!", `"${title}" has been added to your Training Vault.`);
+    showToast("Program saved");
     setTitle("");
     setDescription("");
     onClose();

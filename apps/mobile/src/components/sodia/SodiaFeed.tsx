@@ -1,24 +1,22 @@
 import React, { useEffect } from "react";
 import { AppState, View, Text, TouchableOpacity, ScrollView } from "react-native";
-import { Plus, Users } from "../../theme/icons";
+import { Users } from "../../theme/icons";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useThemeStore } from "../../theme/theme";
 import { useFeedStore } from "../../store/feedStore";
-import { OWN_STORY_ID } from "../../lib/stories";
-import { isStoryUp, useStoriesStore } from "../../store/storiesStore";
-import { Avatar } from "../common/Avatar";
+import { useStoriesStore } from "../../store/storiesStore";
 import { EmptyState } from "../common/EmptyState";
 import { useRequireAccount } from "../../hooks/useRequireAccount";
 import { haptics } from "../../lib/haptics";
 import { TenStateView } from "../common/TenStateView";
 import { createLoadingState, createSuccessState } from "sodia-core";
 import { SodiaPostCard } from "./SodiaPostCard";
+import { StoryTray } from "./StoryTray";
 import { BusinessPostCard } from "./BusinessPostCard";
 import { useBusinessFeed } from "../../hooks/useBusinessFeed";
 import { styles } from "./SodiaFeed.styles";
 import { usePeopleFeed } from "../../hooks/usePeopleFeed";
 import { ReportSheetHost } from "../safety/ReportSheet";
-import { brandGradient } from "../../theme/brand";
 import { Refreshable } from "../common/Refreshable";
 import { useFeedScroll } from "../../hooks/useFeedScroll";
 
@@ -43,7 +41,6 @@ export function SodiaFeed({
   onOpenEvents,
 }: SodiaFeedProps) {
   const { profile, isGuest, facilities } = useEcosystemStore();
-  const allStories = useStoriesStore((state) => state.stories).filter((story) => isStoryUp(story));
   const refreshStories = useStoriesStore((state) => state.refresh);
   // On opening, and each time the app comes back to the screen: new stories in, expired ones out.
   useEffect(() => {
@@ -84,32 +81,6 @@ export function SodiaFeed({
 
   const handleDelete = (id: string) => void deletePost(id);
 
-  // One bubble for you, then one per person with a story up, most recent first.
-  const ownFirst = allStories.find((story) => story.userId === profile.id);
-  const others = new Map<string, { id: string; name: string; image: string; latest: string }>();
-  for (const story of allStories) {
-    if (story.userId === profile.id) continue;
-    const seen = others.get(story.userId);
-    others.set(story.userId, {
-      id: seen?.id ?? story.id,
-      name: story.name.split(" ")[0] ?? story.name,
-      image: story.avatar,
-      latest: story.createdAt,
-    });
-  }
-  const stories = [
-    {
-      id: ownFirst?.id ?? OWN_STORY_ID,
-      name: "Your Story",
-      isMe: true,
-      hasStory: !!ownFirst,
-      image: profile.avatar_url,
-    },
-    ...[...others.values()]
-      .sort((a, b) => b.latest.localeCompare(a.latest))
-      .map((person) => ({ id: person.id, name: person.name, isMe: false, hasStory: true, image: person.image })),
-  ];
-
   // The empty feed has its own message above; the state view covers loading and errors.
   const feedState = people.loading && items.length === 0 ? createLoadingState() : createSuccessState(items);
 
@@ -125,56 +96,11 @@ export function SodiaFeed({
         showsVerticalScrollIndicator={false}
       >
         {/* 1. STORIES TRAY */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={[styles.storiesTray, { borderBottomColor: colors.borderColor }]}
-          contentContainerStyle={styles.storiesContainer}
-        >
-          {stories.map((st) => (
-            <TouchableOpacity
-              key={st.id}
-              onPress={() => {
-                if (st.isMe && !st.hasStory) {
-                  onOpenStoryCamera?.();
-                } else {
-                  onOpenStory?.(st.id);
-                }
-              }}
-              style={styles.storyItem}
-            >
-              <View
-                style={[
-                  styles.storyRing,
-                  { borderColor: colors.borderColor },
-                  st.hasStory && [styles.storyRingActive, brandGradient],
-                  st.isMe && !st.hasStory && { borderColor: colors.borderLight },
-                ]}
-              >
-                <Avatar
-                  uri={st.image}
-                  name={st.isMe ? profile.name : st.name}
-                  size={58}
-                  style={[styles.storyAvatar, st.hasStory && { borderWidth: 2, borderColor: colors.bgScreen }]}
-                />
-                {st.isMe && (
-                  <TouchableOpacity
-                    onPress={(e) => {
-                      e.stopPropagation();
-                      onOpenStoryCamera?.();
-                    }}
-                    style={[styles.storyAddBadge, { borderColor: colors.bgScreen }]}
-                  >
-                    <Plus size={11} color="#FFFFFF" strokeWidth={3.5} />
-                  </TouchableOpacity>
-                )}
-              </View>
-              <Text numberOfLines={1} style={[styles.storyLabel, { color: colors.textSecondary }]}>
-                {st.name}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+        <StoryTray
+          me={{ id: profile.id, name: profile.name ?? "", avatar: profile.avatar_url }}
+          onOpenStory={(id) => onOpenStory?.(id)}
+          onOpenCamera={() => onOpenStoryCamera?.()}
+        />
 
         {/* 2. FEED POSTS */}
         {lastError ? (

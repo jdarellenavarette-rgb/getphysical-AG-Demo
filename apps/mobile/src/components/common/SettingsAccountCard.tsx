@@ -19,7 +19,7 @@ export function SettingsAccountCard({ onClose, onEditProfile }: { onClose: () =>
       "Your profile, training, meals, posts and follows are removed and you can't sign in again. " +
         "Payments and check-ins stay with the businesses, without your name. This can't be undone.",
       [
-        { text: "Keep my account", style: "cancel" },
+        { text: "Cancel", style: "cancel" },
         {
           text: "Delete",
           style: "destructive",

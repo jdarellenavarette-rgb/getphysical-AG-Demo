@@ -2987,6 +2987,7 @@ export type Database = {
           author_avatar: string | null;
           author_name: string;
           caption: string | null;
+          caption_style: string;
           created_at: string | null;
           expires_at: string | null;
           id: string;
@@ -2998,6 +2999,7 @@ export type Database = {
           author_avatar?: string | null;
           author_name?: string;
           caption?: string | null;
+          caption_style?: string;
           created_at?: string | null;
           expires_at?: string | null;
           id?: string;
@@ -3008,6 +3010,7 @@ export type Database = {
           author_avatar?: string | null;
           author_name?: string;
           caption?: string | null;
+          caption_style?: string;
           created_at?: string | null;
           expires_at?: string | null;
           id?: string;
@@ -3018,6 +3021,144 @@ export type Database = {
           {
             foreignKeyName: "sodia_stories_user_id_fkey";
             columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      story_comments: {
+        Row: {
+          body: string;
+          created_at: string;
+          id: string;
+          story_id: string;
+          user_id: string;
+        };
+        Insert: {
+          body: string;
+          created_at?: string;
+          id?: string;
+          story_id: string;
+          user_id?: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          id?: string;
+          story_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "story_comments_story_id_fkey";
+            columns: ["story_id"];
+            isOneToOne: false;
+            referencedRelation: "sodia_stories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "story_comments_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      story_likes: {
+        Row: {
+          created_at: string;
+          story_id: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          story_id: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          story_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "story_likes_story_id_fkey";
+            columns: ["story_id"];
+            isOneToOne: false;
+            referencedRelation: "sodia_stories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "story_likes_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      story_mutes: {
+        Row: {
+          created_at: string;
+          muted_id: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          muted_id: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          muted_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "story_mutes_muted_id_fkey";
+            columns: ["muted_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "story_mutes_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      story_views: {
+        Row: {
+          story_id: string;
+          viewed_at: string;
+          viewer_id: string;
+        };
+        Insert: {
+          story_id: string;
+          viewed_at?: string;
+          viewer_id?: string;
+        };
+        Update: {
+          story_id?: string;
+          viewed_at?: string;
+          viewer_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "story_views_story_id_fkey";
+            columns: ["story_id"];
+            isOneToOne: false;
+            referencedRelation: "sodia_stories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "story_views_viewer_id_fkey";
+            columns: ["viewer_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
@@ -4136,6 +4277,12 @@ export type Database = {
       set_activity_status: { Args: { p_show: boolean }; Returns: undefined };
       touch_activity: { Args: never; Returns: undefined };
       typing_conversation: { Args: { p_topic: string }; Returns: string };
+      can_see_story: { Args: { p_story: string }; Returns: boolean };
+      story_author: { Args: { p_story: string }; Returns: string };
+      story_viewers: {
+        Args: { p_story: string };
+        Returns: { avatar_url: string; liked: boolean; name: string; user_id: string; viewed_at: string }[];
+      };
       mark_conversation_read: {
         Args: { p_conversation_id: string };
         Returns: undefined;

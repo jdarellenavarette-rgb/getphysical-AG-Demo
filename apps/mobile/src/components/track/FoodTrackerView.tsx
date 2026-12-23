@@ -23,7 +23,7 @@ export function FoodTrackerView() {
   const foodMeals = allMeals.filter((meal) => manilaDate(meal.date) === today);
   const confirmClear = () =>
     showAlert("Clear today's meals?", "They are removed from your account.", [
-      { text: "Keep them", style: "cancel" },
+      { text: "Cancel", style: "cancel" },
       { text: "Clear", style: "destructive", onPress: () => clearFoodMeals(foodMeals.map((meal) => meal.id)) },
     ]);
 

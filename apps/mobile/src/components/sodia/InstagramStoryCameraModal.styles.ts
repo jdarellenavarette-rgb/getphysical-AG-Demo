@@ -88,6 +88,15 @@ export const styles = StyleSheet.create({
   modeTextActive: { color: "#FFFFFF", fontSize: 13, fontWeight: "800" },
   previewContainer: { flex: 1, position: "relative" },
   previewMedia: { width: "100%", height: "100%" },
+  centerTextZone: { position: "absolute", top: "28%", bottom: "28%", left: 24, right: 24, justifyContent: "center" },
+  centerTextInput: {
+    color: "#FFFFFF",
+    fontSize: 30,
+    fontWeight: "800",
+    textAlign: "center",
+    textShadowColor: "rgba(0,0,0,0.55)",
+    textShadowRadius: 8,
+  },
   previewTopBar: {
     position: "absolute",
     top: 48,

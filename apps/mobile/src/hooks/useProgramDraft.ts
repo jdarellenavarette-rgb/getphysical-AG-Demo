@@ -32,7 +32,7 @@ export function useProgramDraft() {
   };
 
   const removeDay = (dayIdx: number) => {
-    if (days.length <= 1) return showAlert("Requirement", "A program must contain at least 1 day.");
+    if (days.length <= 1) return showAlert("Keep one day", "A program needs at least one day.");
     setDays((prev) => prev.filter((_, idx) => idx !== dayIdx));
   };
 
@@ -55,7 +55,7 @@ export function useProgramDraft() {
       prev.map((d, i) => {
         if (i !== dayIdx) return d;
         if (d.exercises.length <= 1) {
-          showAlert("Requirement", "Each day must have at least 1 exercise.");
+          showAlert("Add an exercise", "Each day needs at least one exercise.");
           return d;
         }
         return { ...d, exercises: d.exercises.filter((_, idx) => idx !== exIdx) };

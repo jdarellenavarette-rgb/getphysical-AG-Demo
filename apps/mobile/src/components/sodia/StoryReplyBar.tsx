@@ -1,93 +1,121 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, TextInput } from "react-native";
+import { Heart, MessageCircle } from "../../theme/icons";
 
-/** Reply to someone's story, or react with an emoji: each is a direct message to them. */
+/** Quick reactions shown while you write, as on Instagram; each is sent to them as a message. */
+export const STORY_REACTIONS = ["😂", "😮", "😍", "😢", "👏", "🔥", "💪", "🎉"] as const;
+
+/**
+ * The bottom of someone else's story: a message to them, the comments, and a heart. While you type,
+ * a row of quick reactions appears above.
+ */
 export function StoryReplyBar({
   name,
   bottomInset,
   sentNote,
+  liked,
+  commentCount,
   onSend,
+  onReact,
+  onToggleLike,
+  onOpenComments,
   onTypingChange,
 }: {
   name: string;
   bottomInset: number;
   sentNote: string | null;
+  liked: boolean;
+  commentCount: number;
   onSend: (text: string) => void;
+  onReact: (emoji: string) => void;
+  onToggleLike: () => void;
+  onOpenComments: () => void;
   onTypingChange: (typing: boolean) => void;
 }) {
   const [replyText, setReplyText] = useState("");
+  const [focused, setFocused] = useState(false);
   const reply = () => {
     const text = replyText.trim();
     if (!text) return;
-    onSend(`Replied to your story: ${text}`);
+    onSend(text);
     setReplyText("");
   };
   return (
-    <View style={[styles.bottomReplyBar, { paddingBottom: Math.max(bottomInset, 16) + 8 }]}>
+    <View style={[styles.bar, { paddingBottom: Math.max(bottomInset, 12) + 6 }]}>
       {sentNote ? <Text style={styles.sentNote}>{sentNote}</Text> : null}
-      <View style={styles.replyInputWrap}>
+      {focused && (
+        <View style={styles.reactions}>
+          {STORY_REACTIONS.map((emoji) => (
+            <TouchableOpacity
+              key={emoji}
+              onPress={() => onReact(emoji)}
+              accessibilityRole="button"
+              accessibilityLabel={`React with ${emoji}`}
+            >
+              <Text style={styles.reaction}>{emoji}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
+      <View style={styles.row}>
         <TextInput
-          style={styles.replyInput}
-          placeholder={`Reply to ${name}...`}
-          placeholderTextColor="#A1A1AA"
+          style={styles.input}
+          placeholder={`Send message to ${name.split(" ")[0] ?? name}`}
+          placeholderTextColor="rgba(255,255,255,0.75)"
           value={replyText}
           onChangeText={setReplyText}
-          onFocus={() => onTypingChange(true)}
-          onBlur={() => onTypingChange(false)}
+          onFocus={() => {
+            setFocused(true);
+            onTypingChange(true);
+          }}
+          onBlur={() => {
+            // Let a tap on a reaction land before the row goes.
+            setTimeout(() => setFocused(false), 150);
+            onTypingChange(false);
+          }}
           onSubmitEditing={reply}
           returnKeyType="send"
           accessibilityLabel="Reply to story"
         />
-      </View>
-      <View style={styles.quickEmojisRow}>
-        {["🔥", "💪", "👏", "❤️"].map((emo) => (
-          <TouchableOpacity
-            key={emo}
-            onPress={() => onSend(emo)}
-            style={styles.emojiBtn}
-            accessibilityRole="button"
-            accessibilityLabel={`React with ${emo}`}
-          >
-            <Text style={styles.emojiText}>{emo}</Text>
-          </TouchableOpacity>
-        ))}
+        <TouchableOpacity
+          onPress={onOpenComments}
+          style={styles.icon}
+          accessibilityRole="button"
+          accessibilityLabel="Comments"
+        >
+          <MessageCircle size={26} color="#FFFFFF" />
+          {commentCount > 0 ? <Text style={styles.count}>{commentCount}</Text> : null}
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={onToggleLike}
+          style={styles.icon}
+          accessibilityRole="button"
+          accessibilityLabel={liked ? "Unlike story" : "Like story"}
+          accessibilityState={{ selected: liked }}
+        >
+          <Heart size={26} color="#FFFFFF" fill={liked ? "#FF3040" : undefined} />
+        </TouchableOpacity>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  sentNote: { color: "#10B981", fontSize: 12, fontWeight: "600", textAlign: "center", marginBottom: 8 },
-  bottomReplyBar: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 14,
-    gap: 10,
-    zIndex: 25,
-  },
-  replyInputWrap: {
+  bar: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 12, zIndex: 30 },
+  sentNote: { color: "#FFFFFF", fontSize: 12, fontWeight: "600", textAlign: "center", marginBottom: 8 },
+  reactions: { flexDirection: "row", justifyContent: "space-between", paddingHorizontal: 8, paddingBottom: 12 },
+  reaction: { fontSize: 30 },
+  row: { flexDirection: "row", alignItems: "center", gap: 6 },
+  input: {
     flex: 1,
     height: 44,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.3)",
-    backgroundColor: "rgba(0,0,0,0.5)",
-    justifyContent: "center",
-    paddingHorizontal: 14,
+    borderColor: "rgba(255,255,255,0.6)",
+    paddingHorizontal: 16,
+    color: "#FFFFFF",
+    fontSize: 16,
   },
-  replyInput: { color: "#FAFAFA", fontSize: 13 },
-  quickEmojisRow: { flexDirection: "row", gap: 8 },
-  emojiBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: "rgba(0,0,0,0.5)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  emojiText: { fontSize: 16 },
+  icon: { width: 42, height: 44, alignItems: "center", justifyContent: "center" },
+  count: { position: "absolute", top: 2, right: 0, color: "#FFFFFF", fontSize: 11, fontWeight: "700" },
 });

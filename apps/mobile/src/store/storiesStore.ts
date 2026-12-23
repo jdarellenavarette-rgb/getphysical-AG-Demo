@@ -12,7 +12,7 @@ interface StoriesState {
   lastError: string | null;
   refresh: () => Promise<void>;
   /** Shares a story: shown at once, saved to the account, and taken back if that fails. */
-  addStory: (mediaUri: string, caption: string) => Promise<boolean>;
+  addStory: (mediaUri: string, caption: string, captionStyle?: stories.CaptionStyle) => Promise<boolean>;
   deleteStory: (storyId: string) => Promise<void>;
   reset: () => void;
 }
@@ -33,7 +33,7 @@ export const useStoriesStore = create<StoriesState>((set, get) => ({
     set({ stories: [...result.data, ...sending], sync: "live" });
   },
 
-  addStory: async (mediaUri, caption) => {
+  addStory: async (mediaUri, caption, captionStyle = "BOTTOM") => {
     const { profile } = useEcosystemStore.getState();
     const local: Story = {
       id: `local_${Date.now()}`,
@@ -42,11 +42,12 @@ export const useStoriesStore = create<StoriesState>((set, get) => ({
       avatar: profile.avatar_url ?? "",
       mediaUrl: mediaUri,
       caption,
+      captionStyle,
       createdAt: new Date().toISOString(),
       expiresAt: new Date(Date.now() + 24 * 3600_000).toISOString(),
     };
     set((state) => ({ stories: [...state.stories, local], lastError: null }));
-    const result = await stories.createStory(mediaUri, caption);
+    const result = await stories.createStory(mediaUri, caption, captionStyle);
     set((state) => ({
       stories: result.ok
         ? state.stories.map((story) => (story.id === local.id ? result.data : story))

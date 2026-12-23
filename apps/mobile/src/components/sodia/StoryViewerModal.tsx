@@ -2,15 +2,21 @@ import React, { useState, useEffect } from "react";
 import { View, Text, TouchableOpacity, Image, KeyboardAvoidingView, Platform } from "react-native";
 import { Modal } from "../common/Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { X, MapPin, Trash2, MoreHorizontal } from "../../theme/icons";
+import { MapPin } from "../../theme/icons";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useCrmMessagingStore } from "../../store/crmMessagingStore";
-import { useStoriesStore } from "../../store/storiesStore";
-import { showAlert } from "../../lib/alerts";
-import { formatTimeAgo } from "../../services/messagingService";
 import { useStorySwipes } from "../../hooks/useDismissGestures";
 import { useStoryPeople } from "../../hooks/useStoryPeople";
 import { StoryReplyBar } from "./StoryReplyBar";
+import { StoryHeader } from "./StoryHeader";
+import { StoryOwnBar } from "./StoryOwnBar";
+import { StoryCommentsSheet, StoryViewersSheet } from "./StorySheets";
+import { MentionText } from "./MentionText";
+import { useStoryMenu } from "../../hooks/useStoryMenu";
+import { useStorySocial } from "../../store/storySocialStore";
+import { usePersonSheet } from "../../store/personSheetStore";
+import { athleteProfileFromPost } from "../../lib/athleteProfile";
+import { loadStoryViewers } from "../../services/storySocialService";
 import { styles } from "./StoryViewerModal.styles";
 import { ActionMenu, type MenuAction } from "../safety/ActionMenu";
 import { ReportSheetHost } from "../safety/ReportSheet";
@@ -31,7 +37,6 @@ const TICK_MS = 100;
 export function StoryViewerModal({ visible, initialStoryId, onClose, onTapLocationTag }: StoryViewerModalProps) {
   const insets = useSafeAreaInsets();
   const { profile } = useEcosystemStore();
-  const deleteStory = useStoriesStore((state) => state.deleteStory);
   const { openDirectThread, sendMessage } = useCrmMessagingStore();
   const [activeStoryIdx, setActiveStoryIdx] = useState(0);
   const [progress, setProgress] = useState(0);
@@ -42,7 +47,12 @@ export function StoryViewerModal({ visible, initialStoryId, onClose, onTapLocati
   const reporting = useReportStore((state) => state.request?.scope === "story");
   // The story waits while a reply is typed, or a report is being made.
   const [held, setHeld] = useState(false);
-  const paused = isTyping || !!menu || reporting || held;
+  const [sheet, setSheet] = useState<"comments" | "viewers" | null>(null);
+  const [viewCount, setViewCount] = useState<number | null>(null);
+  const paused = isTyping || !!menu || reporting || held || !!sheet;
+  const social = useStorySocial();
+  const showPerson = usePersonSheet((state) => state.show);
+  const menuFor = useStoryMenu(safety, onClose);
 
   const { stories, openedId, jumpPerson } = useStoryPeople(visible, initialStoryId, profile.id);
   const current = stories[activeStoryIdx] ?? stories[0];
@@ -58,6 +68,18 @@ export function StoryViewerModal({ visible, initialStoryId, onClose, onTapLocati
     // Only when the viewer opens or moves to another person; later edits must not jump the story.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, openedId]);
+
+  // Seeing someone's story counts as a view (once); on your own, how many have seen it.
+  const currentId = current?.id;
+  useEffect(() => {
+    if (!visible || !current || current.id.startsWith("local_")) return;
+    if (current.authorId) social.markViewed(current.id);
+    else {
+      setViewCount(null);
+      void loadStoryViewers(current.id).then((r) => r.ok && setViewCount(r.data.length));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, currentId]);
 
   // Advance the bar; paused while the viewer is typing a reply.
   useEffect(() => {
@@ -78,7 +100,7 @@ export function StoryViewerModal({ visible, initialStoryId, onClose, onTapLocati
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, progress, activeStoryIdx, stories.length, onClose]);
 
-  /** Replies and reactions are real direct messages to the story's author. */
+  /** Replies and reactions are real direct messages to the story's author, saying which story. */
   const sendToAuthor = (text: string) => {
     if (!current?.authorId) return;
     const name = current.name;
@@ -148,67 +170,25 @@ export function StoryViewerModal({ visible, initialStoryId, onClose, onTapLocati
           ))}
         </View>
 
-        {/* STORY HEADER (USER INFO & CLOSE) */}
-        <View style={styles.topBar}>
-          <View style={styles.authorRow}>
-            <Text style={styles.handleText}>{isOwn ? "Your story" : current.name}</Text>
-            <Text style={styles.timeAgo}>{formatTimeAgo(current.createdAt)}</Text>
+        <StoryHeader
+          story={current}
+          isOwn={isOwn}
+          onOpenPerson={() => {
+            if (!current.authorId) return;
+            onClose();
+            showPerson(athleteProfileFromPost(current.authorId, current.name, current.avatar || null));
+          }}
+          onMore={
+            current.id.startsWith("local_") ? undefined : () => setMenu(menuFor(current, isOwn, stories.length <= 1))
+          }
+          onClose={onClose}
+        />
+
+        {current.caption && current.captionStyle === "CENTER" ? (
+          <View style={styles.centerTextZone} pointerEvents="box-none">
+            <MentionText text={current.caption} style={styles.centerText} />
           </View>
-          {isOwn && !current.id.startsWith("local_") && (
-            <TouchableOpacity
-              onPress={() =>
-                showAlert("Delete this story?", "It is removed for everyone.", [
-                  { text: "Keep it", style: "cancel" },
-                  {
-                    text: "Delete",
-                    style: "destructive",
-                    onPress: () => {
-                      if (stories.length <= 1) onClose();
-                      void deleteStory(current.id);
-                    },
-                  },
-                ])
-              }
-              style={styles.topIconBtn}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              accessibilityRole="button"
-              accessibilityLabel="Delete story"
-            >
-              <Trash2 size={18} color="#FFFFFF" />
-            </TouchableOpacity>
-          )}
-          {current.authorId && !current.id.startsWith("local_") && (
-            <TouchableOpacity
-              onPress={() => {
-                const author = current.authorId;
-                if (author)
-                  setMenu(
-                    safety.actionsFor(
-                      "STORY",
-                      current.id,
-                      { id: author, name: current.name, avatar: current.avatar },
-                      onClose,
-                    ),
-                  );
-              }}
-              style={styles.topIconBtn}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              accessibilityRole="button"
-              accessibilityLabel="Story options"
-            >
-              <MoreHorizontal size={20} color="#FFFFFF" />
-            </TouchableOpacity>
-          )}
-          <TouchableOpacity
-            onPress={onClose}
-            style={styles.topIconBtn}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            accessibilityRole="button"
-            accessibilityLabel="Close story"
-          >
-            <X size={20} color="#FFFFFF" />
-          </TouchableOpacity>
-        </View>
+        ) : null}
 
         {/* CAPTION & LOCATION PILL */}
         <View style={styles.storyContentZone}>
@@ -222,19 +202,44 @@ export function StoryViewerModal({ visible, initialStoryId, onClose, onTapLocati
               <Text style={styles.locationText}>{current.locationTag.name}</Text>
             </TouchableOpacity>
           ) : null}
-          {current.caption ? <Text style={styles.captionText}>{current.caption}</Text> : null}
+          {current.caption && current.captionStyle !== "CENTER" ? (
+            <MentionText text={current.caption} style={styles.captionText} />
+          ) : null}
         </View>
 
-        {/* REPLY BAR (not shown on your own story) */}
-        {!isOwn && (
+        {isOwn ? (
+          !current.id.startsWith("local_") && (
+            <StoryOwnBar
+              viewCount={viewCount}
+              commentCount={social.commentCounts[current.id] ?? 0}
+              bottomInset={insets.bottom}
+              onOpenViewers={() => setSheet("viewers")}
+              onOpenComments={() => setSheet("comments")}
+            />
+          )
+        ) : (
           <StoryReplyBar
             name={current.name}
             bottomInset={insets.bottom}
             sentNote={sentNote}
-            onSend={sendToAuthor}
+            liked={!!social.liked[current.id]}
+            commentCount={social.commentCounts[current.id] ?? 0}
+            onSend={(text) => sendToAuthor(`Replied to your story: ${text}`)}
+            onReact={(emoji) => sendToAuthor(`Reacted ${emoji} to your story`)}
+            onToggleLike={() => social.toggleLike(current.id)}
+            onOpenComments={() => setSheet("comments")}
             onTypingChange={setIsTyping}
           />
         )}
+        {sheet === "comments" && (
+          <StoryCommentsSheet
+            storyId={current.id}
+            myId={profile.id}
+            isOwnStory={isOwn}
+            onClose={() => setSheet(null)}
+          />
+        )}
+        {sheet === "viewers" && <StoryViewersSheet storyId={current.id} onClose={() => setSheet(null)} />}
         <ActionMenu actions={menu} onClose={() => setMenu(null)} />
         <ReportSheetHost scope="story" />
       </KeyboardAvoidingView>

@@ -25,6 +25,8 @@ export function InstagramStoryCameraModal({ visible, onClose }: InstagramStoryCa
   const [flash, setFlash] = useState<"off" | "on">("off");
   const [selectedMediaUri, setSelectedMediaUri] = useState<string | null>(null);
   const [storyText, setStoryText] = useState("");
+  // "Aa": the words across the middle of the photo, large, instead of a caption at the bottom.
+  const [textOnPhoto, setTextOnPhoto] = useState(false);
 
   const cameraRef = useRef<CameraView>(null);
 
@@ -70,6 +72,7 @@ export function InstagramStoryCameraModal({ visible, onClose }: InstagramStoryCa
   const handleClose = () => {
     setSelectedMediaUri(null);
     setStoryText("");
+    setTextOnPhoto(false);
     onClose();
   };
 
@@ -79,7 +82,7 @@ export function InstagramStoryCameraModal({ visible, onClose }: InstagramStoryCa
     const caption = storyText.trim();
     handleClose();
     // Shown at once; if it can't be shared, it is taken back and the reason shown.
-    void addStory(uri, caption).then((shared) => {
+    void addStory(uri, caption, textOnPhoto ? "CENTER" : "BOTTOM").then((shared) => {
       if (!shared) showAlert("Story not shared", useStoriesStore.getState().lastError ?? "Please retry.");
     });
   };
@@ -99,11 +102,20 @@ export function InstagramStoryCameraModal({ visible, onClose }: InstagramStoryCa
               >
                 <ChevronLeft size={28} color="#FFFFFF" />
               </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setTextOnPhoto((on) => !on)}
+                style={[styles.topIconBtn, textOnPhoto && { backgroundColor: "#FFFFFF" }]}
+                accessibilityRole="button"
+                accessibilityLabel="Text on photo"
+                accessibilityState={{ selected: textOnPhoto }}
+              >
+                <Text style={{ color: textOnPhoto ? "#000" : "#FFF", fontSize: 18, fontWeight: "800" }}>Aa</Text>
+              </TouchableOpacity>
             </View>
-            <View style={styles.overlayContent}>
+            <View style={textOnPhoto ? styles.centerTextZone : styles.overlayContent}>
               <TextInput
-                style={styles.floatingStoryInput}
-                placeholder="Add a caption..."
+                style={textOnPhoto ? styles.centerTextInput : styles.floatingStoryInput}
+                placeholder={textOnPhoto ? "Type something…" : "Add a caption…"}
                 placeholderTextColor="rgba(255,255,255,0.7)"
                 value={storyText}
                 onChangeText={setStoryText}

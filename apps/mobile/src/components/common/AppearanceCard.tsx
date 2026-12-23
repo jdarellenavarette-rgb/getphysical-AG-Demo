@@ -3,6 +3,11 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Moon, Smartphone, Sparkles, Sun, type AppIcon } from "../../theme/icons";
 import { satin } from "../../theme/brand";
 import { haptics } from "../../lib/haptics";
+import { METAL_ACTIVE, PEARL_ACTIVE } from "../../theme/savedTheme";
+import { LiquidMetal } from "../prism/LiquidMetal";
+
+/** The chosen option's words: dark on Pearl's glass, white elsewhere. */
+const INK = PEARL_ACTIVE ? "#1C1D24" : "#FFFFFF";
 import { useThemeStore, type ThemeFinish, type ThemePreference } from "../../theme/theme";
 
 const MODES: { value: ThemePreference; label: string; Icon: AppIcon }[] = [
@@ -40,13 +45,24 @@ export function AppearanceCard() {
                 haptics.tap();
                 choose(value);
               }}
-              style={[styles.option, selected && satin]}
+              style={[styles.option, selected && !METAL_ACTIVE && satin]}
               accessibilityRole="radio"
               accessibilityState={{ selected }}
             >
-              {Icon ? <Icon size={14} color={selected ? "#FFFFFF" : colors.textMuted} /> : null}
+              {/* With Liquid on, the chosen option is the same liquid metal as the rest of Prism or Pearl. */}
+              {selected && METAL_ACTIVE ? <LiquidMetal style={styles.liquid} tint={0.9} /> : null}
+              {Icon ? (
+                <View style={styles.above}>
+                  <Icon size={14} color={selected ? INK : colors.textMuted} />
+                </View>
+              ) : null}
               <Text
-                style={[styles.optionText, { color: selected ? "#FFFFFF" : colors.textMuted }, selected && styles.on]}
+                style={[
+                  styles.optionText,
+                  { color: selected ? INK : colors.textMuted },
+                  selected && styles.on,
+                  selected && METAL_ACTIVE && !PEARL_ACTIVE && styles.lift,
+                ]}
               >
                 {text}
               </Text>
@@ -83,7 +99,10 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 8,
   },
-  optionText: { fontSize: 12, fontWeight: "600" },
+  optionText: { fontSize: 12, fontWeight: "600", zIndex: 1 },
   on: { fontWeight: "700" },
+  liquid: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 8 },
+  above: { zIndex: 1 },
+  lift: { textShadowColor: "rgba(0,0,0,0.45)", textShadowRadius: 4 },
   note: { fontSize: 12, lineHeight: 17, marginTop: 10 },
 });

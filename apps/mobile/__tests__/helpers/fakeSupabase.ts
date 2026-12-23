@@ -190,7 +190,13 @@ class FakeQuery implements PromiseLike<Reply> {
     if (failure) return { data: null, error: { message: failure } };
     let rows = (this.backend.tables[this.query.table] ?? []).filter((row) =>
       this.query.filters.every((f) => {
-        if (f.op === "eq") return row[f.column] === f.value;
+        if (f.op === "eq") {
+          // "stamp->>isPR": a field inside a JSON column, compared as text, as PostgREST does.
+          const [col, key] = f.column.split("->>");
+          if (key === undefined) return row[f.column] === f.value;
+          const inner = (row[col!] as Record<string, unknown> | null)?.[key];
+          return inner == null ? f.value === null : String(inner) === f.value;
+        }
         if (f.op === "in") return (f.value as unknown[]).includes(row[f.column]);
         if (f.op === "not.is") return row[f.column] !== f.value;
         if (f.op === "gte") return Date.parse(String(row[f.column])) >= Date.parse(String(f.value));

@@ -1,48 +1,37 @@
 import type { FacilityRow } from "sodia-core";
 import type { UserCoordinates } from "../../services/locationService";
+import { ESCAPE_JS, pinCss, venuePinsJson, type MapPalette } from "./mapShared";
 
 interface BuildMapHtmlOptions {
   facilities: readonly FacilityRow[];
   selectedId: string | null;
   userCoords: UserCoordinates;
-  isLight: boolean;
-  /** The theme's solid accent for the selected pin (white lettering on it). */
-  activeColor?: string;
+  palette: MapPalette;
   apiKey?: string;
 }
 
+/**
+ * The Venues map without a Mapbox token: Leaflet with Geoapify's gray "Positron" (light) or "Dark
+ * Matter" (dark) tiles; failing those, OpenStreetMap's tiles turned gray, so the map never looks
+ * colourful and out of place. Credits stay visible, as the tile providers require.
+ */
 export function buildLeafletMapHtml({
   facilities,
   selectedId,
   userCoords,
-  isLight,
-  activeColor = "#D0007A",
+  palette,
   apiKey,
 }: BuildMapHtmlOptions): string {
+  const isLight = palette.isLight;
   const effectiveKey = apiKey || process.env.EXPO_PUBLIC_MAPS_API_KEY || "";
-
   const primaryTileUrl = isLight
-    ? `https://maps.geoapify.com/v1/tile/osm-bright-smooth/{z}/{x}/{y}.png?apiKey=${effectiveKey}`
-    : `https://maps.geoapify.com/v1/tile/dark-matter-purple-roads/{z}/{x}/{y}.png?apiKey=${effectiveKey}`;
-
+    ? `https://maps.geoapify.com/v1/tile/positron/{z}/{x}/{y}.png?apiKey=${effectiveKey}`
+    : `https://maps.geoapify.com/v1/tile/dark-matter-dark-grey/{z}/{x}/{y}.png?apiKey=${effectiveKey}`;
   const fallbackTileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-
-  const venuesJson = JSON.stringify(
-    facilities
-      .filter((f) => f.lat != null && f.lng != null)
-      .map((f) => ({
-        id: f.id,
-        name: f.name,
-        lat: f.lat,
-        lng: f.lng,
-        // The venue's own price, or its name when it has not set one: never a made-up figure.
-        label: (() => {
-          const price = f.day_pass_price_php ?? f.court_hourly_price_php;
-          return price != null ? `₱${price}` : f.name.length > 14 ? `${f.name.slice(0, 13)}…` : f.name;
-        })(),
-        isSelected: f.id === selectedId,
-      })),
-  );
+  // OpenStreetMap's own tiles are colourful: drawn in gray, and darkened in the dark looks.
+  const grayTiles = isLight
+    ? "grayscale(1) contrast(0.85) brightness(1.08)"
+    : "grayscale(1) invert(1) contrast(0.85) brightness(0.8)";
 
   return `
 <!DOCTYPE html>
@@ -55,18 +44,9 @@ export function buildLeafletMapHtml({
   <style>
     * { margin:0; padding:0; box-sizing:border-box; user-select:none; }
     html, body, #map { width:100%; height:100%; background:${isLight ? "#E5E7EB" : "#0C0C0F"}; font-family:-apple-system,BlinkMacSystemFont,sans-serif; }
-    .price-pin {
-      display:flex; align-items:center; gap:4px; padding:5px 9px; border-radius:999px;
-      font-weight:800; font-size:12px; background:${isLight ? "#FFFFFF" : "#141418"};
-      color:${isLight ? "#0F172A" : "#FFFFFF"}; border:1.5px solid ${isLight ? "#CBD5E1" : "rgba(255,255,255,0.2)"};
-      box-shadow:0 3px 8px rgba(0,0,0,0.3); cursor:pointer; white-space:nowrap;
-    }
-    .price-pin.active { background:${activeColor}; color:#FFFFFF; border-color:#FFFFFF; transform:scale(1.12); z-index:999 !important; }
-    .dot { width:6px; height:6px; border-radius:3px; background:#10B981; }
-    .gps-halo { width:24px; height:24px; border-radius:12px; background:rgba(59,130,246,0.3); display:flex; align-items:center; justify-content:center; animation:pulse 2s infinite; }
-    .gps-dot { width:12px; height:12px; border-radius:6px; background:#3B82F6; border:2px solid #FFF; }
-    @keyframes pulse { 0%{ transform:scale(0.9); opacity:0.9; } 70%{ transform:scale(1.5); opacity:0; } 100%{ transform:scale(0.9); opacity:0; } }
-    .leaflet-control-attribution { display:none !important; }
+    ${pinCss(palette)}
+    .gray-tiles .leaflet-tile { filter:${grayTiles}; }
+    .leaflet-control-attribution { font-size:9px; opacity:0.55; background:transparent !important; }
   </style>
 </head>
 <body>
@@ -74,14 +54,16 @@ export function buildLeafletMapHtml({
   <script>
     const userLat = ${userCoords.latitude};
     const userLng = ${userCoords.longitude};
-    const map = L.map('map', { zoomControl:false }).setView([userLat, userLng], 14);
+    const map = L.map('map', { zoomControl:false, attributionControl:true }).setView([userLat, userLng], 14);
 
     const primaryUrl = '${primaryTileUrl}';
     const fallbackUrl = '${fallbackTileUrl}';
-    const tiles = L.tileLayer(primaryUrl, { maxZoom: 19 }).addTo(map);
+    const tiles = L.tileLayer(primaryUrl, { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+    if (!'${effectiveKey}') { document.body.classList.add('gray-tiles'); tiles.setUrl(fallbackUrl); }
     tiles.on('tileerror', function() {
       if (!this._fallbackApplied) {
         this._fallbackApplied = true;
+        document.body.classList.add('gray-tiles');
         this.setUrl(fallbackUrl);
       }
     });
@@ -91,11 +73,11 @@ export function buildLeafletMapHtml({
     L.marker([userLat, userLng], { icon:userIcon }).addTo(map).bindPopup('<b>You</b><br>${userCoords.addressLabel ?? "Current Location"}');
 
     // Venue Markers
-    const venues = ${venuesJson};
-    const escapeHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
+    const venues = ${venuePinsJson(facilities, selectedId)};
+    ${ESCAPE_JS}
     venues.forEach(v => {
       const pinClass = v.isSelected ? 'price-pin active' : 'price-pin';
-      const icon = L.divIcon({ className:'', html:'<div class="' + pinClass + '"><span class="dot"></span>' + escapeHtml(v.label) + '</div>', iconAnchor:[35, 16] });
+      const icon = L.divIcon({ className:'', html:'<div class="pin-wrap"><div class="' + pinClass + '">' + escapeHtml(v.label) + '</div></div>', iconSize:null });
       const marker = L.marker([v.lat, v.lng], { icon:icon }).addTo(map);
       marker.on('click', () => { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type:'SELECT_VENUE', id:v.id })); });
     });

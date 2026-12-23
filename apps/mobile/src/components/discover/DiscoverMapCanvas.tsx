@@ -6,6 +6,9 @@ import type { FacilityRow } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import type { UserCoordinates } from "../../services/locationService";
 import { buildLeafletMapHtml } from "./mapHtmlBuilder";
+import { buildMapboxHtml } from "./mapboxHtmlBuilder";
+
+const MAPBOX_TOKEN = process.env.EXPO_PUBLIC_MAPBOX_TOKEN ?? "";
 
 interface DiscoverMapCanvasProps {
   facilities: readonly FacilityRow[];
@@ -29,14 +32,24 @@ export function DiscoverMapCanvas({
   const webViewRef = useRef<WebViewHandle>(null);
   const isLight = themeMode === "light";
 
-  const mapHtml = buildLeafletMapHtml({
-    facilities,
-    selectedId,
-    userCoords,
+  const palette = {
     isLight,
+    card: colors.bgCard,
+    text: colors.textPrimary,
+    border: colors.borderColor,
     activeColor: colors.accentSolid,
-    apiKey: process.env.EXPO_PUBLIC_MAPS_API_KEY,
-  });
+    accent: colors.accent,
+  };
+  // Mapbox when its public token is set (EXPO_PUBLIC_MAPBOX_TOKEN); otherwise the gray Leaflet map.
+  const mapHtml = MAPBOX_TOKEN
+    ? buildMapboxHtml({ facilities, selectedId, userCoords, palette, token: MAPBOX_TOKEN })
+    : buildLeafletMapHtml({
+        facilities,
+        selectedId,
+        userCoords,
+        palette,
+        apiKey: process.env.EXPO_PUBLIC_MAPS_API_KEY,
+      });
 
   const handleMessage = (event: WebViewMessageEvent) => {
     try {

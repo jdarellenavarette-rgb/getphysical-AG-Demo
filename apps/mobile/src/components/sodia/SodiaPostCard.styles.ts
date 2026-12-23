@@ -14,8 +14,9 @@ export const styles = StyleSheet.create({
   },
   sponsoredText: { fontSize: 9, fontWeight: "800" },
   moreBtn: { minWidth: 36, minHeight: 36, alignItems: "center", justifyContent: "center" },
-  mediaContainer: { position: "relative", width: "100%", height: 310 },
-  reelMediaContainer: { height: 380 },
+  // Media takes its own shape (see PhotoCarousel); videos sit in a 4:5 frame, as Reels do in the feed.
+  mediaContainer: { position: "relative", width: "100%" },
+  reelMediaContainer: { aspectRatio: 4 / 5, backgroundColor: "#000" },
   mediaPhoto: { width: "100%", height: "100%" },
   reelBadge: {
     position: "absolute",

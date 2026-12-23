@@ -146,7 +146,7 @@ export function SodiaPostCard({
           onSingleTap={() => setViewing(true)}
           style={styles.mediaContainer}
         >
-          <PhotoCarousel urls={photos} height={310} onIndexChange={setPhotoIndex} />
+          <PhotoCarousel urls={photos} onIndexChange={setPhotoIndex} />
 
           {/* PR CHALLENGE FLOATING BADGE */}
           {isChallenge && (

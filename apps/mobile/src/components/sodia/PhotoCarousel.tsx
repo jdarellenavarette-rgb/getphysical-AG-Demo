@@ -1,29 +1,35 @@
 import React, { useState } from "react";
 import { Image, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { FlashList } from "@shopify/flash-list";
+import { useMediaRatio } from "../../hooks/useMediaRatio";
 
 /**
- * A post's photos, swiped sideways with dots underneath, as on Instagram. One photo shows on its
- * own. Reports which photo is showing, so a tap can open that one.
+ * A post's photos, swiped sideways with dots underneath, as on Instagram. Shown at the first photo's
+ * own shape (kept between 4:5 and 1.91:1), and every photo in the post uses that frame. One photo
+ * shows on its own. Reports which photo is showing, so a tap can open that one.
  */
 export function PhotoCarousel({
   urls,
-  height,
   onIndexChange,
 }: {
   urls: readonly string[];
-  height: number;
   onIndexChange: (index: number) => void;
 }) {
+  const ratio = useMediaRatio(urls[0]);
   const [width, setWidth] = useState(0);
   const [index, setIndex] = useState(0);
   const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
+  const height = width / ratio;
 
   if (urls.length < 2) {
-    return <Image source={{ uri: urls[0] ?? "" }} style={[styles.photo, { height }]} resizeMode="cover" />;
+    return <Image source={{ uri: urls[0] ?? "" }} style={[styles.photo, { aspectRatio: ratio }]} resizeMode="cover" />;
   }
   return (
-    <View onLayout={onLayout} style={{ height }} accessibilityLabel={`Photo ${index + 1} of ${urls.length}`}>
+    <View
+      onLayout={onLayout}
+      style={{ width: "100%", aspectRatio: ratio }}
+      accessibilityLabel={`Photo ${index + 1} of ${urls.length}`}
+    >
       {width > 0 && (
         <FlashList
           data={urls}

@@ -48,11 +48,17 @@
         src: url("/fonts/archivo-latin-ext-standard-normal.woff2") format("woff2-variations");
         unicode-range: U+0100-02BA, U+02BD-02C5, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0;
       }
-      /* The app fills the window and lays itself out for a phone, a tablet or a computer. */
+      /* The app fills the whole screen and lays itself out for a phone, a tablet or a computer.
+         Pinned to the screen, not "100%": opened from an iPhone's home screen, 100% stops above the
+         home-indicator strip and left a black band under the tab bar. dvh follows Safari's toolbars. */
       #root {
         display: flex;
-        flex: 1;
-        height: 100%;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 100vh;
+        height: 100dvh;
       }
     </style>
   </head>

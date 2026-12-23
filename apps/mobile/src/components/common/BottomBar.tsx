@@ -23,6 +23,15 @@ const RIGHT: [MobileTab, string, LucideIcon][] = [
   ["cards", "Wallet", CreditCard],
 ];
 
+/**
+ * How far the floating tab bar sits from the bottom edge. On a phone with a home indicator it
+ * overlaps the indicator's safe area a little, as iOS's own floating tab bar does, and stays clear
+ * of the indicator itself; elsewhere it keeps a small gap.
+ */
+export function dockOffset(safeBottom: number): number {
+  return safeBottom > 0 ? Math.max(safeBottom - 14, 8) : 10;
+}
+
 /** The tab bar on a phone. The tab you're on is drawn filled and bold, as in Meta's apps. */
 export function BottomBar({ currentTab, onSelectTab, onPressCreate }: BottomBarProps) {
   const insets = useSafeAreaInsets();
@@ -64,7 +73,7 @@ export function BottomBar({ currentTab, onSelectTab, onPressCreate }: BottomBarP
   };
 
   return (
-    <View style={[styles.dockContainer, { bottom: Math.max(insets.bottom, 10) }]}>
+    <View style={[styles.dockContainer, { bottom: dockOffset(insets.bottom) }]}>
       <View
         style={[
           styles.dockSurface,

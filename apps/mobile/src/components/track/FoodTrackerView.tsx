@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator } from "react-native";
-import { Send, Trash2 } from "../../theme/icons";
+import { Trash2 } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { haptics } from "../../lib/haptics";
 import { useTrackingStore } from "../../store/trackingStore";
@@ -183,7 +183,7 @@ export function FoodTrackerView() {
               {isAnalyzing ? (
                 <ActivityIndicator size="small" color={SATIN_INK} />
               ) : (
-                <Send size={18} color={SATIN_INK} />
+                <Text style={[styles.askOracleText, { color: SATIN_INK }]}>Ask</Text>
               )}
             </TouchableOpacity>
           </View>

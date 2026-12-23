@@ -23,6 +23,8 @@ export interface ColorPalette {
   accentSolid: string;
   accentMuted: string;
   accentGreen: string;
+  /** Brand coral for energy: calories, the daily goal and streaks. Readable on this theme's background. */
+  energy: string;
   statusBarStyle: "light-content" | "dark-content";
 }
 
@@ -43,6 +45,7 @@ export const darkTheme: ColorPalette = {
   accentSolid: "#D0007A",
   accentMuted: "rgba(255, 111, 174, 0.16)",
   accentGreen: "#10B981",
+  energy: "#FC8364",
   statusBarStyle: "light-content",
 };
 
@@ -63,6 +66,7 @@ export const lightTheme: ColorPalette = {
   accentSolid: "#D0007A",
   accentMuted: "rgba(208, 0, 122, 0.08)",
   accentGreen: "#059669",
+  energy: "#C2412A",
   statusBarStyle: "dark-content",
 };
 

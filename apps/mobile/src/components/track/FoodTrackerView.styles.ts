@@ -42,7 +42,7 @@ export const styles = StyleSheet.create({
   draftResultCard: { marginTop: 14, borderRadius: 14, borderWidth: 1, padding: 12 },
   draftHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   draftTitle: { fontSize: 15, fontWeight: "700" },
-  draftCals: { fontSize: 15, fontWeight: "800", color: "#D0007A" },
+  draftCals: { fontSize: 15, fontWeight: "800" },
   draftCommentary: { fontSize: 12, fontStyle: "italic", marginTop: 4, marginBottom: 8 },
   draftMacrosRow: { flexDirection: "row", gap: 12, marginBottom: 8 },
   macroPill: { fontSize: 12, fontWeight: "700" },
@@ -81,5 +81,5 @@ export const styles = StyleSheet.create({
   foodName: { fontSize: 13, fontWeight: "700" },
   foodMacros: { fontSize: 11, marginTop: 2 },
   foodNotes: { fontSize: 10, fontStyle: "italic", marginTop: 2 },
-  foodCals: { fontSize: 13, fontWeight: "700", color: "#D0007A" },
+  foodCals: { fontSize: 13, fontWeight: "700" },
 });

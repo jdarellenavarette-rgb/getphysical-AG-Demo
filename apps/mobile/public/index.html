@@ -60,6 +60,15 @@
         height: 100vh;
         height: 100dvh;
       }
+      /* iPhone Safari zooms into any text box under 16px when it is tapped. On touch screens text
+         boxes use 16px, so typing never zooms the page; pinch-to-zoom still works. */
+      @media (pointer: coarse) {
+        input,
+        textarea,
+        select {
+          font-size: 16px !important;
+        }
+      }
     </style>
   </head>
 

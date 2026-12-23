@@ -34,7 +34,7 @@ export function MealEstimateCard({
         <>
           <View style={styles.draftHeaderRow}>
             <Text style={[styles.draftTitle, { color: colors.textPrimary }]}>{draft.headline}</Text>
-            <Text style={styles.draftCals}>{draft.totalCalories} kcal</Text>
+            <Text style={[styles.draftCals, { color: colors.energy }]}>{draft.totalCalories} kcal</Text>
           </View>
           <Text style={[styles.draftCommentary, { color: colors.textMuted }]}>{draft.guruCommentary}</Text>
           <View style={styles.draftMacrosRow}>

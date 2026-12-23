@@ -10,6 +10,8 @@ export interface StoryItem {
   avatar: string;
   mediaUrl: string;
   caption: string;
+  /** BOTTOM: a caption under the photo; CENTER: large text across it. */
+  captionStyle?: "BOTTOM" | "CENTER";
   createdAt: string;
   locationTag?: { id: string; name: string };
 }

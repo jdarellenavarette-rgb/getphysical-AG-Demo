@@ -4,8 +4,8 @@ import { satin } from "../../theme/brand";
 export const styles = StyleSheet.create({
   container: { flex: 1 },
   contentContainer: { paddingBottom: 110, paddingTop: 10 },
-  storiesTray: { flexGrow: 0, borderBottomWidth: 1 },
-  storiesContainer: { paddingHorizontal: 16, gap: 14, paddingBottom: 14 },
+  storiesTray: { height: 108, borderBottomWidth: 1 },
+  storiesContainer: { paddingHorizontal: 16, paddingBottom: 14 },
   storyItem: { alignItems: "center", width: 68 },
   storyRing: {
     width: 64,

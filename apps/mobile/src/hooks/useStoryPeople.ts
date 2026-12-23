@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { StoryItem } from "../lib/stories";
 import { isStoryUp, useStoriesStore } from "../store/storiesStore";
+import { useStorySocial } from "../store/storySocialStore";
 
 /**
  * Which person's stories are showing, and moving on to the next or previous person, as in every
@@ -15,8 +16,13 @@ export function useStoryPeople(visible: boolean, initialStoryId: string | null, 
   }, [visible, initialStoryId]);
 
   const up = useMemo(() => allStories.filter(isStoryUp), [allStories]);
-  const people = useMemo(() => [...new Set(up.map((story) => story.userId))], [up]);
+  const muted = useStorySocial((state) => state.muted);
   const opened = up.find((story) => story.id === openedId) ?? up[0];
+  // Stories play on from person to person, past anyone you muted (unless you opened theirs).
+  const people = useMemo(
+    () => [...new Set(up.map((story) => story.userId))].filter((id) => id === opened?.userId || !muted[id]),
+    [up, muted, opened?.userId],
+  );
 
   // That person's stories still up, oldest first.
   const stories = useMemo<StoryItem[]>(
@@ -32,6 +38,7 @@ export function useStoryPeople(visible: boolean, initialStoryId: string | null, 
               avatar: story.avatar,
               mediaUrl: story.mediaUrl,
               caption: story.caption,
+              captionStyle: story.captionStyle,
               createdAt: story.createdAt,
             }))
         : [],

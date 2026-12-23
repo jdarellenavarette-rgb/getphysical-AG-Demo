@@ -122,8 +122,7 @@ import {
   BookmarkIcon as BookmarkBold,
 } from "@solar-icons/react-native/bold";
 
-/** The app's icons: Solar by 480 Design (CC BY 4.0), linear style; one place maps each to its drawing.
- * Pass `fill` to an icon with a filled twin (heart, play, star, bookmark) to draw the bold version. */
+/** Solar icons (480 Design, CC BY 4.0), linear; `fill` draws the bold twin of heart, play, star, bookmark. */
 export type AppIconProps = IconProps;
 export type AppIcon = React.ComponentType<AppIconProps>;
 
@@ -248,3 +247,4 @@ export const X: AppIcon = CloseIcon;
 export const XCircle: AppIcon = CloseCircleIcon;
 export const Zap: AppIcon = solid(BoltIcon, ZapBold);
 export const ZapOff: AppIcon = BoltCircleIcon;
+export * from "./iconsMore";

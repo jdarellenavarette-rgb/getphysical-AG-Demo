@@ -100,6 +100,7 @@ export function SodiaFeed({
           me={{ id: profile.id, name: profile.name ?? "", avatar: profile.avatar_url }}
           onOpenStory={(id) => onOpenStory?.(id)}
           onOpenCamera={() => onOpenStoryCamera?.()}
+          onOpenPerson={(id, name, avatar) => onPressAuthor?.(id, name, avatar)}
         />
 
         {/* 2. FEED POSTS */}

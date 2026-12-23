@@ -11,7 +11,9 @@ export const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
+    // No ring unless there is a story; the space stays so photos line up.
     borderWidth: 2,
+    borderColor: "transparent",
     padding: 2,
     alignItems: "center",
     justifyContent: "center",

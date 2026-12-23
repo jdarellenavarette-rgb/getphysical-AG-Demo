@@ -5,6 +5,11 @@
  */
 export const APP_URL = (process.env.EXPO_PUBLIC_APP_URL ?? "https://app.getphysical.fitness").replace(/\/+$/, "");
 
+/** A post's own web address, to share or copy; it opens the post in the app. */
+export function postLink(postId: string): string {
+  return `${APP_URL}/p/${encodeURIComponent(postId)}`;
+}
+
 export const APP_HOSTS: readonly string[] = [new URL(APP_URL).hostname.toLowerCase()];
 
 export function facilityLink(slug: string): string {

@@ -56,7 +56,7 @@ export const EXPLICIT_COLUMNS = {
     "id, reference_no, idempotency_key, user_id, member_name, buyer_display_name, facility_id, facility_name, type, entry_type, amount, gross_amount_php, platform_fee_php, net_facility_amount_php, description, method, payment_method, status, reversing_transaction_id, payment_order_id, timestamp",
   ACCESS_SCANS: "id, facility_id, user_id, pass_id, scanned_by, member_name, avatar, status, reason, created_at",
   SODIA_POSTS:
-    "id, user_id, author_name, author_avatar, author_role, content, media_url, likes_count, comments_count, facility_tag, stamp, created_at",
+    "id, user_id, author_name, author_avatar, author_role, content, media_url, media_urls, likes_count, comments_count, comments_off, facility_tag, stamp, created_at",
   PR_CHALLENGES: "id, title, category, benchmark, facility_id, expires_in_days, participants_count, created_at",
   TOURNAMENT_MATCHES:
     "id, facility_id, sport, round, player_a, player_b, score_a, score_b, status, court_slot, updated_at",

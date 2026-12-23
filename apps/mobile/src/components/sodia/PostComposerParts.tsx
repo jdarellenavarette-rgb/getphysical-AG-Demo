@@ -7,9 +7,23 @@ import { formatClipDuration, type PostMedia } from "../../hooks/usePostMedia";
 import { styles } from "./CreatePostModal.styles";
 
 /** The attached photo or video, with a button to remove it. */
-export function MediaPreview({ media, onRemove }: { media: PostMedia; onRemove: () => void }) {
+export function MediaPreview({
+  media,
+  onRemove,
+  extra = 0,
+}: {
+  media: PostMedia;
+  onRemove: () => void;
+  /** How many more photos come after this one. */
+  extra?: number;
+}) {
   return (
     <View style={styles.mediaPreviewCard}>
+      {extra > 0 && (
+        <View style={styles.moreBadge} accessibilityLabel={`${extra + 1} photos`}>
+          <Text style={styles.moreBadgeText}>1/{extra + 1}</Text>
+        </View>
+      )}
       {media.kind === "photo" ? (
         <Image source={{ uri: media.uri }} style={styles.previewImage} />
       ) : (

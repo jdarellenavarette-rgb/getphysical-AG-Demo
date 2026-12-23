@@ -48,7 +48,7 @@ export function CreatePostModal({ visible, onClose, onOpenStoryCamera, defaultMo
   const [caption, setCaption] = useState("");
   const [selectedBgColor, setSelectedBgColor] = useState(BG_GRADIENTS[0]!.color);
   const [selectedFacilityId, setSelectedFacilityId] = useState<string | null>(null);
-  const { media, takePhoto, recordVideo, pickFromLibrary, clear: clearMedia } = usePostMedia();
+  const { media, morePhotos, takePhoto, recordVideo, pickFromLibrary, clear: clearMedia } = usePostMedia();
 
   const selectedFac = facilities.find((f) => f.id === selectedFacilityId);
   const limit = activeTab === "status" ? STATUS_MAX_CHARS : SODIA_FIELD_LIMITS.POST_CAPTION_MAX_CHARS;
@@ -90,7 +90,13 @@ export function CreatePostModal({ visible, onClose, onOpenStoryCamera, defaultMo
         { uri: media.uri, kind: "video" },
       );
     } else {
-      addPost(text, selectedFacilityId ?? undefined, undefined, media ? { uri: media.uri, kind: "photo" } : null);
+      addPost(
+        text,
+        selectedFacilityId ?? undefined,
+        undefined,
+        media ? { uri: media.uri, kind: "photo" } : null,
+        morePhotos,
+      );
     }
     haptics.success();
     handleClose();
@@ -186,7 +192,7 @@ export function CreatePostModal({ visible, onClose, onOpenStoryCamera, defaultMo
                 <Text style={[styles.charCount, { color: remainingChars < 20 ? "#D0007A" : colors.textMuted }]}>
                   {remainingChars}
                 </Text>
-                {media && <MediaPreview media={media} onRemove={clearMedia} />}
+                {media && <MediaPreview media={media} onRemove={clearMedia} extra={morePhotos.length} />}
                 <PostMediaAttachmentBar
                   onTakePhoto={() => void takePhoto()}
                   onRecordVideo={() => void recordVideo()}

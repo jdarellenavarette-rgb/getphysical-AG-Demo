@@ -28,6 +28,8 @@ import {
   CloudCrossIcon,
   CompassIcon,
   CopyIcon,
+  BookmarkIcon,
+  ChatRoundOffIcon,
   EyeClosedIcon,
   CupStarIcon,
   DangerCircleIcon,
@@ -116,14 +118,11 @@ import {
   StopIcon as SquareBold,
   StarIcon as StarBold,
   BoltIcon as ZapBold,
+  BookmarkIcon as BookmarkBold,
 } from "@solar-icons/react-native/bold";
 
-/**
- * The app's icons: Solar by 480 Design (CC BY 4.0), in its linear style. Each icon the app uses is
- * mapped to its Solar drawing here, so screens import from this file and the set can change in one
- * place. Pass `fill` to an icon that has a filled twin (a liked heart, a play button, a rating star)
- * and it draws the bold, filled version in that colour.
- */
+/** The app's icons: Solar by 480 Design (CC BY 4.0), linear style; one place maps each to its drawing.
+ * Pass `fill` to an icon with a filled twin (heart, play, star, bookmark) to draw the bold version. */
 export type AppIconProps = IconProps;
 export type AppIcon = React.ComponentType<AppIconProps>;
 
@@ -159,6 +158,8 @@ export const Clock: AppIcon = ClockCircleIcon;
 export const CloudOff: AppIcon = CloudCrossIcon;
 export const Compass: AppIcon = CompassIcon;
 export const Copy: AppIcon = CopyIcon;
+export const Bookmark: AppIcon = solid(BookmarkIcon, BookmarkBold);
+export const MessageCircleOff: AppIcon = ChatRoundOffIcon;
 export const EyeOff: AppIcon = EyeClosedIcon;
 export const CreditCard: AppIcon = CardIcon;
 export const Dumbbell: AppIcon = DumbbellLargeMinimalisticIcon;

@@ -2,6 +2,17 @@ import { StyleSheet } from "react-native";
 import { satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
+  moreBadge: {
+    position: "absolute",
+    top: 10,
+    left: 10,
+    zIndex: 2,
+    backgroundColor: "rgba(0,0,0,0.6)",
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  moreBadgeText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.65)", justifyContent: "flex-end" },
   container: { borderTopLeftRadius: 24, borderTopRightRadius: 24, height: "88%", padding: 18, borderWidth: 1 },
   header: {

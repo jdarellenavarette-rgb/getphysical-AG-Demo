@@ -23,6 +23,8 @@ import { ProfileSetupScreen } from "./ProfileSetupScreen";
 import { SignInScreen } from "./SignInScreen";
 import { useBlockStore } from "../../store/blockStore";
 import { NarrowColumn } from "../common/NarrowColumn";
+import { useCommentsStore } from "../../store/commentsStore";
+import { useSavedStore } from "../../store/savedStore";
 
 /** Who was signed in last, to tell a returning person from someone new. */
 let lastUserId: string | null = null;
@@ -66,6 +68,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
       void cleanUpExpiredStories();
       void cleanUpExpiredMessageFiles();
       void useBlockStore.getState().load();
+      void useSavedStore.getState().load();
       await useTrackingSync.getState().retry();
       const history = await loadTrackingHistory();
       if (!cancelled && history.ok) useTrackingStore.getState().loadHistory(history.data);
@@ -85,6 +88,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
     if (state !== "signed_out") return;
     resetSession();
     resetFeed();
+    useCommentsStore.getState().reset();
+    useSavedStore.getState().reset();
     useMemberStore.getState().resetMember();
     useBusinessFeedStore.getState().reset();
     useStoriesStore.getState().reset();

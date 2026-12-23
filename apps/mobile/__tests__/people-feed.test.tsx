@@ -2,6 +2,7 @@
 import { act } from "@testing-library/react-native";
 import type * as FakeSupabase from "./helpers/fakeSupabase";
 import { useFeedStore } from "../src/store/feedStore";
+import { useCommentsStore } from "../src/store/commentsStore";
 import { GUEST_PROFILE, useEcosystemStore } from "../src/store/ecosystemStore";
 
 jest.mock("../src/lib/supabase", () => {
@@ -83,7 +84,7 @@ describe("the people feed", () => {
     await act(() => useFeedStore.getState().refresh());
     act(() => useFeedStore.getState().toggleLike("p1"));
     await act(async () => {
-      await useFeedStore.getState().addComment("p1", "Strong pace!");
+      await useCommentsStore.getState().addComment("p1", "Strong pace!");
       useFeedStore.getState().toggleFollow("user-3");
     });
     await act(async () => undefined);
@@ -92,7 +93,8 @@ describe("the people feed", () => {
     expect(backend.tables.sodia_post_comments).toEqual([
       expect.objectContaining({ post_id: "p1", body: "Strong pace!" }),
     ]);
-    expect(useFeedStore.getState().commentsByPost.p1?.[0]?.id).not.toMatch(/^local_/);
+    expect(useCommentsStore.getState().commentsByPost.p1?.[0]?.id).not.toMatch(/^local_/);
+    expect(useFeedStore.getState().posts[0]?.comments_count).toBe(2);
     expect(backend.tables.follows).toContainEqual(
       expect.objectContaining({ follower_id: "user-1", followee_id: "user-3", status: "PENDING" }),
     );

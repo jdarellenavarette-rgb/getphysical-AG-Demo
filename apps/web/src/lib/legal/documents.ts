@@ -158,7 +158,7 @@ const privacy: LegalDocument = {
         "• Location: when you allow it, your approximate location to show nearby venues, and the route of a run or ride you record.",
         "• Memberships and visits: the Businesses you have joined, your passes, and the time of each check-in.",
         "• Purchases: what you bought, when, from which Business and for how much. We do not receive or store your card or e-wallet details; the payment provider does.",
-        "• Messages and posts: what you send to a Business or to other members, including photos, videos and files you attach in chats, what you post in the app, who you follow, and your friends and friend requests. Chat attachments are stored privately: only the people in that chat can open them.",
+        "• Messages and posts: what you send to a Business or to other members, including photos, videos and files you attach in chats, what you post in the app, who you follow, your friends and friend requests, and the posts you save (only you see these). When you @mention someone, they are told. Chat attachments are stored privately: only the people in that chat can open them.",
         "• Meal descriptions you ask us to estimate: the words you type are sent to an AI service to estimate calories and nutrients. Do not include anything you would not want processed this way.",
         "• Your device's notification address, if you allow notifications, so we can tell you about new messages, comments, followers and invitations.",
         "• Problem reports you send us, and what you write in them.",

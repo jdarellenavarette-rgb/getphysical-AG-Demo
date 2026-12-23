@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
 import { Modal } from "../common/Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,6 +11,7 @@ import { useActivityStore } from "../../store/activityStore";
 import { ActivityItem } from "./ActivityItem";
 import { satin } from "../../theme/brand";
 import { Refreshable } from "../common/Refreshable";
+import { PostModal } from "./PostModal";
 
 interface ActivityViewProps {
   visible: boolean;
@@ -34,9 +35,12 @@ export function ActivityView({ visible, onBack, onOpenPost, onOpenPerson, onOpen
     if (visible) void refresh().then(() => useActivityStore.getState().markSeen());
   }, [visible, refresh]);
 
+  // A comment opens the comments; a like opens the post itself, as in Meta's apps.
+  const [postId, setPostId] = useState<string | null>(null);
   const open = (row: ActivityRow) => {
     if (row.kind === "COACH_INVITE") onOpenCoaches();
-    else if (row.post_id) onOpenPost(row.post_id);
+    else if (row.post_id && row.kind === "COMMENT") onOpenPost(row.post_id);
+    else if (row.post_id) setPostId(row.post_id);
     else onOpenPerson(row.actor_id, row.actor_name, row.actor_avatar);
   };
 
@@ -104,6 +108,14 @@ export function ActivityView({ visible, onBack, onOpenPost, onOpenPerson, onOpen
           </View>
         )}
       </View>
+      <PostModal
+        postId={postId}
+        onClose={() => setPostId(null)}
+        onOpenComments={(id) => {
+          setPostId(null);
+          onOpenPost(id);
+        }}
+      />
     </Modal>
   );
 }

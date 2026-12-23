@@ -3881,6 +3881,26 @@ export type Database = {
         Args: { p_token: string }
         Returns: undefined
       }
+      followers_of: {
+        Args: { p_user: string }
+        Returns: {
+          avatar_url: string
+          i_follow: boolean
+          id: string
+          name: string
+          username: string
+        }[]
+      }
+      following_of: {
+        Args: { p_user: string }
+        Returns: {
+          avatar_url: string
+          i_follow: boolean
+          id: string
+          name: string
+          username: string
+        }[]
+      }
       friends_of: {
         Args: { p_user: string }
         Returns: {
@@ -4132,6 +4152,16 @@ export type Database = {
         Returns: string
       }
       payments_mode: { Args: Record<PropertyKey, never>; Returns: string }
+      post_likers: {
+        Args: { p_post: string }
+        Returns: {
+          avatar_url: string
+          id: string
+          liked_at: string
+          name: string
+          username: string
+        }[]
+      }
       profile_summary: {
         Args: { p_user: string }
         Returns: {

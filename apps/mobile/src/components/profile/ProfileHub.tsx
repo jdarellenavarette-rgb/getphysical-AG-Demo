@@ -100,6 +100,7 @@ export function ProfileHub({ onBack, onOpenMessages }: ProfileHubProps) {
             <Text style={[styles.username, { color: colors.textSecondary }]}>@{profile.username}</Text>
             <ProfileDetails
               summary={{
+                id: profile.id,
                 bio: profile.bio,
                 city: profile.city,
                 website_url: profile.website_url,

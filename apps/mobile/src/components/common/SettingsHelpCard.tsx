@@ -1,14 +1,16 @@
 import React, { useState } from "react";
 import { Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Ban, ChevronRight, FileText, LifeBuoy } from "../../theme/icons";
+import { Ban, ChevronRight, EyeOff, FileText, LifeBuoy } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { LEGAL_LINKS } from "../../lib/appLinks";
 import { BlockedPeopleModal } from "../safety/BlockedPeopleModal";
+import { HiddenPostsModal } from "./HiddenPostsModal";
 
 /** Help, safety and policies: report a problem, see who you blocked, and read the terms and privacy notice. */
 export function SettingsHelpCard({ onReportProblem }: { onReportProblem: () => void }) {
   const { colors } = useThemeStore();
   const [blockedOpen, setBlockedOpen] = useState(false);
+  const [hiddenOpen, setHiddenOpen] = useState(false);
   const row = (label: string, Icon: typeof LifeBuoy, onPress: () => void, last = false) => (
     <TouchableOpacity
       key={label}
@@ -28,9 +30,11 @@ export function SettingsHelpCard({ onReportProblem }: { onReportProblem: () => v
       <Text style={styles.header}>Help and safety</Text>
       {row("Report a problem", LifeBuoy, onReportProblem)}
       {row("Blocked people", Ban, () => setBlockedOpen(true))}
+      {row("Hidden posts", EyeOff, () => setHiddenOpen(true))}
       {row("Terms of Service", FileText, () => void Linking.openURL(LEGAL_LINKS.terms))}
       {row("Privacy Notice", FileText, () => void Linking.openURL(LEGAL_LINKS.privacy), true)}
       <Text style={[styles.credit, { color: colors.textMuted }]}>Icons: Solar by 480 Design, CC BY 4.0.</Text>
+      <HiddenPostsModal visible={hiddenOpen} onClose={() => setHiddenOpen(false)} />
       <BlockedPeopleModal visible={blockedOpen} onClose={() => setBlockedOpen(false)} />
     </View>
   );

@@ -79,3 +79,14 @@ export function countLabel(count: number, singular: string, plural = `${singular
 export function displayLink(url: string): string {
   return url.replace(/^https?:\/\//i, "").replace(/\/$/, "");
 }
+
+/** One person in a list opened from a post or profile: who liked, followers, following. */
+export const listedPersonSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+  username: z.string().nullable(),
+  avatar_url: z.string().nullable(),
+  /** Whether I follow them; not given for who liked a post. */
+  i_follow: z.boolean().optional(),
+});
+export type ListedPerson = z.infer<typeof listedPersonSchema>;

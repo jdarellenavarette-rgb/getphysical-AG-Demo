@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native";
 import { displayFont } from "../../theme/fonts";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   noPhotos: { width: "100%", textAlign: "center", fontSize: 13, paddingVertical: 28 },
@@ -64,7 +64,7 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
   },
   followingBtn: { backgroundColor: "#71717A" },
-  followBtnText: { color: "#FFF", fontSize: 13, fontWeight: "700" },
+  followBtnText: { color: SATIN_INK, fontSize: 13, fontWeight: "700" },
   msgBtn: {
     flex: 1,
     borderRadius: 12,

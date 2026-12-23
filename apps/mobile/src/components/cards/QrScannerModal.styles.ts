@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#000000" },
@@ -14,7 +14,7 @@ export const styles = StyleSheet.create({
     maxWidth: 300,
   },
   reqBtn: { ...satin, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 12, marginTop: 18 },
-  reqBtnText: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
+  reqBtnText: { color: SATIN_INK, fontWeight: "700", fontSize: 13 },
   topBar: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -90,4 +90,5 @@ export const styles = StyleSheet.create({
     alignItems: "center",
   },
   btnText: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
+  primaryBtnText: { color: SATIN_INK, fontWeight: "700", fontSize: 13 },
 });

@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" },
@@ -64,5 +64,5 @@ export const styles = StyleSheet.create({
     borderRadius: 14,
     ...satin,
   },
-  applyText: { fontSize: 14, fontWeight: "700", color: "#FFF" },
+  applyText: { fontSize: 14, fontWeight: "700", color: SATIN_INK },
 });

@@ -8,7 +8,7 @@ import { getMyQrToken } from "../../services/qrService";
 import { QrCodeView } from "../common/QrCodeView";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { showAlert } from "../../lib/alerts";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 type Kind = "USER" | "COACH" | "ORGANIZER";
 const TABS: { kind: Kind; label: string; hint: string }[] = [
@@ -74,7 +74,7 @@ export function MyQrModal({ visible, onClose }: { visible: boolean; onClose: () 
               onPress={() => setKind(t.kind)}
               style={[styles.tab, kind === t.kind && styles.tabActive]}
             >
-              <Text style={styles.tabText}>{t.label}</Text>
+              <Text style={[styles.tabText, kind === t.kind && styles.tabTextActive]}>{t.label}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -92,7 +92,7 @@ export function MyQrModal({ visible, onClose }: { visible: boolean; onClose: () 
               <Text style={styles.message}>{state.message}</Text>
               {state.status === "error" && (
                 <TouchableOpacity onPress={() => void load(kind)} style={styles.button}>
-                  <Text style={styles.buttonText}>Retry</Text>
+                  <Text style={[styles.buttonText, styles.buttonTextSatin]}>Retry</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -102,8 +102,8 @@ export function MyQrModal({ visible, onClose }: { visible: boolean; onClose: () 
         {state.status === "ready" && (
           <View style={styles.actions}>
             <TouchableOpacity onPress={() => void Share.share({ message: state.url })} style={styles.button}>
-              <Share2 size={16} color="#FFFFFF" />
-              <Text style={styles.buttonText}>Share link</Text>
+              <Share2 size={16} color={SATIN_INK} />
+              <Text style={[styles.buttonText, styles.buttonTextSatin]}>Share link</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={rotate} style={[styles.button, styles.secondary]}>
               <RefreshCw size={16} color="#FFFFFF" />
@@ -132,6 +132,7 @@ const styles = StyleSheet.create({
   tab: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: "#18181B" },
   tabActive: { ...satin },
   tabText: { color: "#FFFFFF", fontWeight: "600", fontSize: 13 },
+  tabTextActive: { color: SATIN_INK },
   card: { marginTop: 24, alignItems: "center", backgroundColor: "#FFFFFF", borderRadius: 24, padding: 20 },
   placeholder: { width: 240, height: 240, alignItems: "center", justifyContent: "center" },
   message: { color: "#3F3F46", textAlign: "center", fontSize: 14 },
@@ -150,4 +151,5 @@ const styles = StyleSheet.create({
   },
   secondary: { backgroundColor: "#27272A" },
   buttonText: { color: "#FFFFFF", fontWeight: "700", fontSize: 14 },
+  buttonTextSatin: { color: SATIN_INK },
 });

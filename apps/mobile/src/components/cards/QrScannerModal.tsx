@@ -169,7 +169,7 @@ function ScanPanel({
             <Text style={styles.btnText}>Cancel</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={onConfirm} style={styles.primaryBtn}>
-            <Text style={styles.btnText}>{KIND_ACTION[kind]}</Text>
+            <Text style={styles.primaryBtnText}>{KIND_ACTION[kind]}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -195,11 +195,11 @@ function ScanPanel({
             onPress={() => void Linking.openURL(facilityLink(state.facilitySlug!))}
             style={styles.primaryBtn}
           >
-            <Text style={styles.btnText}>View passes</Text>
+            <Text style={styles.primaryBtnText}>View passes</Text>
           </TouchableOpacity>
         ) : (
           <TouchableOpacity onPress={onClose} style={styles.primaryBtn}>
-            <Text style={styles.btnText}>Done</Text>
+            <Text style={styles.primaryBtnText}>Done</Text>
           </TouchableOpacity>
         )}
       </View>

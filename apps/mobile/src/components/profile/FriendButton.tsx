@@ -7,7 +7,7 @@ import { friendAction, type FriendAction } from "../../services/profileService";
 import { useRequireAccount } from "../../hooks/useRequireAccount";
 import { showAlert } from "../../lib/alerts";
 import { haptics } from "../../lib/haptics";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 interface FriendButtonProps {
   userId: string;
@@ -35,7 +35,7 @@ export function FriendButton({ userId, name, state, onChange }: FriendButtonProp
   const solid = [styles.button, satin];
   const soft = [styles.button, { backgroundColor: colors.bgCard, borderColor: colors.borderColor, borderWidth: 1 }];
   const label = (text: string, light: boolean) => (
-    <Text style={[styles.text, { color: light ? "#FFFFFF" : colors.textPrimary }]}>{text}</Text>
+    <Text style={[styles.text, { color: light ? SATIN_INK : colors.textPrimary }]}>{text}</Text>
   );
   if (busy) {
     return (
@@ -49,7 +49,7 @@ export function FriendButton({ userId, name, state, onChange }: FriendButtonProp
     return (
       <View style={styles.pair}>
         <TouchableOpacity onPress={() => void run("confirm")} style={solid} accessibilityRole="button">
-          <UserCheck size={16} color="#FFFFFF" />
+          <UserCheck size={16} color={SATIN_INK} />
           {label("Confirm", true)}
         </TouchableOpacity>
         <TouchableOpacity onPress={() => void run("delete")} style={soft} accessibilityRole="button">
@@ -86,7 +86,7 @@ export function FriendButton({ userId, name, state, onChange }: FriendButtonProp
   }
   return (
     <TouchableOpacity onPress={() => void run("add")} style={solid} accessibilityRole="button">
-      <UserPlus size={16} color="#FFFFFF" />
+      <UserPlus size={16} color={SATIN_INK} />
       {label("Add friend", true)}
     </TouchableOpacity>
   );

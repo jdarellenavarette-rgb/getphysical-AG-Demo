@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   emptyNote: { fontSize: 13, lineHeight: 19, paddingVertical: 12 },
@@ -52,7 +52,7 @@ export const styles = StyleSheet.create({
     width: "100%",
     justifyContent: "center",
   },
-  startWorkoutText: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
+  startWorkoutText: { color: SATIN_INK, fontWeight: "700", fontSize: 13 },
   programsSectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",

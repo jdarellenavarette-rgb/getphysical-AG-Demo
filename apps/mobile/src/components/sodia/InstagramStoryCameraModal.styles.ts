@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   galleryIconWrap: { alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.15)" },
@@ -22,7 +22,7 @@ export const styles = StyleSheet.create({
     width: "100%",
     alignItems: "center",
   },
-  enablePermBtnText: { color: "#FFF", fontWeight: "700", fontSize: 15 },
+  enablePermBtnText: { color: SATIN_INK, fontWeight: "700", fontSize: 15 },
   pickGalleryBtn: { marginTop: 14, paddingVertical: 10 },
   pickGalleryText: { color: "#94A3B8", fontWeight: "600", fontSize: 14 },
   cameraTopBar: {
@@ -157,7 +157,7 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  storyAddPlus: { color: "#FFF", fontSize: 10, fontWeight: "800" },
+  storyAddPlus: { color: SATIN_INK, fontSize: 10, fontWeight: "800" },
   yourStoryLabel: { color: "#FFF", fontSize: 12, fontWeight: "700" },
   closeFriendsBtn: {
     flexDirection: "row",

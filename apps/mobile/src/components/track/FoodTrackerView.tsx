@@ -11,7 +11,7 @@ import { MealEstimateCard } from "./MealEstimateCard";
 import type { ManualMealInput } from "sodia-core";
 import { styles } from "./FoodTrackerView.styles";
 import { showAlert } from "../../lib/alerts";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 import { refreshTrackingHistory } from "../../services/trackingHistory";
 import { Refreshable } from "../common/Refreshable";
 
@@ -179,7 +179,11 @@ export function FoodTrackerView() {
               onSubmitEditing={handleAskOracle}
             />
             <TouchableOpacity onPress={handleAskOracle} disabled={isAnalyzing} style={styles.askOracleBtn}>
-              {isAnalyzing ? <ActivityIndicator size="small" color="#FFF" /> : <Sparkles size={18} color="#FFF" />}
+              {isAnalyzing ? (
+                <ActivityIndicator size="small" color={SATIN_INK} />
+              ) : (
+                <Sparkles size={18} color={SATIN_INK} />
+              )}
             </TouchableOpacity>
           </View>
 

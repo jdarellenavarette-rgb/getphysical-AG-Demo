@@ -62,7 +62,9 @@ export function ChallengeBanner({ title, meta, joined, onToggle }: ChallengeBann
         accessibilityRole="button"
         accessibilityState={{ selected: joined }}
       >
-        <Text style={styles.challengeJoinBtnText}>{joined ? "Joined ✓" : "Join Challenge"}</Text>
+        <Text style={[styles.challengeJoinBtnText, joined && { color: "#FFFFFF" }]}>
+          {joined ? "Joined ✓" : "Join Challenge"}
+        </Text>
       </TouchableOpacity>
     </View>
   );

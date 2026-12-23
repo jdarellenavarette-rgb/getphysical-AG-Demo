@@ -16,7 +16,7 @@ import {
   passVenueName,
 } from "../../lib/passDisplay";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 interface StatementOfAccountModalProps {
   visible: boolean;
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
   filterPill: { borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1 },
   filterPillActive: { ...satin, borderColor: "transparent" },
   filterText: { fontSize: 11, fontWeight: "600" },
-  filterTextActive: { color: "#FAFAFA" },
+  filterTextActive: { color: SATIN_INK },
   emptyCard: { borderRadius: 14, padding: 32, alignItems: "center", borderWidth: 1 },
   emptyTitle: { fontSize: 14, fontWeight: "600", marginTop: 10 },
   emptySub: { fontSize: 11, textAlign: "center", marginTop: 4, maxWidth: 260 },

@@ -1,5 +1,5 @@
-import type { ViewStyle } from "react-native";
-import { METAL_THEME } from "./savedTheme";
+import { Platform, type ViewStyle } from "react-native";
+import { METAL_THEME, PEARL_ACTIVE } from "./savedTheme";
 
 /** The GetPhysical brand colours, as on the website and the business card. */
 export const BRAND = {
@@ -42,32 +42,19 @@ const prismGradient: ViewStyle = {
 };
 
 /**
- * Prism's filled buttons: a deep prism metal (violet, teal, rose and gold, darkened) under a polished
- * top light, so white bold text reads on every part of it.
+ * Prism's and Pearl's filled buttons: a still frame of the same liquid metal as the Lift | Move pill
+ * (rendered from its shader into /metal/*.jpg), chrome or pearl glass. Lettering on them uses
+ * SATIN_INK. On the web the picture fills the button; a phone build gets the matching colour.
  */
-const prismSatin: ViewStyle = {
-  backgroundColor: "#3B3560",
-  backgroundImage:
-    "linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.02) 48%, rgba(0, 0, 0, 0.18) 100%), " +
-    "linear-gradient(110deg, #5B45C9 0%, #1F7E78 38%, #8A6A28 66%, #A23E6C 100%)",
-  boxShadow:
-    "inset 0px 1px 0px rgba(255, 255, 255, 0.45), inset 0px -2px 0px rgba(0, 0, 0, 0.35), " +
-    "0px 1px 1px rgba(0, 0, 0, 0.4), 0px 4px 14px rgba(110, 90, 220, 0.28)",
-};
-
-/**
- * Pearl's filled buttons: iridescent pewter (lilac, sea-glass, champagne and rose, deep enough for
- * white bold text) under a soft pearly top light.
- */
-const pearlSatin: ViewStyle = {
-  backgroundColor: "#6C6790",
-  backgroundImage:
-    "linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.1) 100%), " +
-    "linear-gradient(110deg, #6E66A6 0%, #4E8794 36%, #8C7656 66%, #94607E 100%)",
-  boxShadow:
-    "inset 0px 1px 0px rgba(255, 255, 255, 0.6), inset 0px -2px 0px rgba(40, 30, 70, 0.2), " +
-    "0px 1px 1px rgba(40, 30, 70, 0.12), 0px 4px 12px rgba(120, 100, 180, 0.22)",
-};
+const metalFill = (file: string, base: string, glow: string): ViewStyle => ({
+  backgroundColor: base,
+  ...(Platform.OS === "web"
+    ? ({ backgroundImage: `url(/metal/${file})`, backgroundSize: "cover", backgroundPosition: "center" } as ViewStyle)
+    : null),
+  boxShadow: `inset 0px 1px 0px rgba(255, 255, 255, 0.45), 0px 1px 1px rgba(0, 0, 0, 0.25), 0px 4px 12px ${glow}`,
+});
+const prismSatin = metalFill("prism.jpg", "#2A2C34", "rgba(110, 90, 220, 0.22)");
+const pearlSatin = metalFill("pearl.jpg", "#E9E8EF", "rgba(120, 100, 180, 0.18)");
 
 /** Pearl's rings: soft pastel iridescence. */
 const pearlGradient: ViewStyle = {
@@ -81,3 +68,9 @@ export const brandGradient: ViewStyle =
 /** Filled buttons, active tabs and chips with white bold text: coral-pink satin, or prism/pearl metal. */
 export const satin: ViewStyle =
   METAL_THEME === "prism" ? prismSatin : METAL_THEME === "pearl" ? pearlSatin : coralSatin;
+
+/**
+ * Text and icons on a `satin` fill: white on coral-pink and on Prism's chrome, graphite on Pearl's
+ * white pearl glass (as on the Lift | Move pill).
+ */
+export const SATIN_INK = PEARL_ACTIVE ? "#1C1D24" : "#FFFFFF";

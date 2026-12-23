@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Bell, X, Tag } from "../../theme/icons";
 import { useCrmMessagingStore } from "../../store/crmMessagingStore";
 import { useThemeStore } from "../../theme/theme";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 interface CrmToastBannerProps {
   onPressToast: (threadId: string) => void;
@@ -50,7 +50,7 @@ export function CrmToastBanner({ onPressToast }: CrmToastBannerProps) {
         <View style={styles.contentWrap}>
           <View style={styles.topRow}>
             <View style={styles.badgePill}>
-              <Bell size={10} color="#FFFFFF" />
+              <Bell size={10} color={SATIN_INK} />
               <Text style={styles.badgeText}>CRM broadcast</Text>
             </View>
             <Text style={[styles.timeText, { color: colors.textMuted }]}>{activeToast.timestamp}</Text>
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   badgeText: {
-    color: "#FFFFFF",
+    color: SATIN_INK,
     fontSize: 9,
     fontWeight: "800",
   },

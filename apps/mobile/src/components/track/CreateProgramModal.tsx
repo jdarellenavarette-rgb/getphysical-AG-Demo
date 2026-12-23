@@ -4,6 +4,7 @@ import { Modal } from "../common/Modal";
 import { X, Plus, Trash2, Dumbbell, Calendar, Check } from "../../theme/icons";
 import * as Crypto from "expo-crypto";
 import { useThemeStore } from "../../theme/theme";
+import { SATIN_INK } from "../../theme/brand";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { useTrackingStore, type TrainingProgram } from "../../store/trackingStore";
 import { useProgramDraft } from "../../hooks/useProgramDraft";
@@ -56,7 +57,7 @@ export function CreateProgramModal({ visible, onClose }: CreateProgramModalProps
             <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Create Program</Text>
           </View>
           <TouchableOpacity onPress={handleSave} style={styles.saveHeaderBtn}>
-            <Check size={16} color="#FFFFFF" strokeWidth={3} />
+            <Check size={16} color={SATIN_INK} strokeWidth={3} />
             <Text style={styles.saveHeaderText}>Save</Text>
           </TouchableOpacity>
         </View>

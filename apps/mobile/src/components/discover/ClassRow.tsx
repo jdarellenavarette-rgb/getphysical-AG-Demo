@@ -6,7 +6,7 @@ import { useThemeStore } from "../../theme/theme";
 import { formatDayTime, formatTime } from "../../lib/manilaTime";
 import { formatPhp } from "../../lib/passDisplay";
 import { haptics } from "../../lib/haptics";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 interface ClassRowProps {
   session: FacilityClassRow;
@@ -69,9 +69,9 @@ export function ClassRow({ session, mine, onBook, onCancel, requireAccount }: Cl
           accessibilityState={{ disabled: busy, busy }}
         >
           {busy ? (
-            <ActivityIndicator color={mine ? colors.textPrimary : "#FFFFFF"} />
+            <ActivityIndicator color={mine ? colors.textPrimary : SATIN_INK} />
           ) : (
-            <Text style={[styles.btnText, { color: mine ? colors.textPrimary : "#FFFFFF" }]}>{label}</Text>
+            <Text style={[styles.btnText, { color: mine ? colors.textPrimary : SATIN_INK }]}>{label}</Text>
           )}
         </TouchableOpacity>
       </View>

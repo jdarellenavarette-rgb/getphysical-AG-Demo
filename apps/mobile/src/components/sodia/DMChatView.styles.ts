@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 export const chatStyles = StyleSheet.create({
   container: { flex: 1 },
@@ -78,7 +78,7 @@ export const chatStyles = StyleSheet.create({
     borderRadius: 6,
     gap: 4,
   },
-  broadcastTagText: { color: "#FFFFFF", fontSize: 9, fontWeight: "800" },
+  broadcastTagText: { color: SATIN_INK, fontSize: 9, fontWeight: "800" },
   broadcastTime: { fontSize: 10 },
   broadcastTitle: { fontSize: 14, fontWeight: "700", marginBottom: 6 },
   broadcastBody: { fontSize: 12, lineHeight: 18 },

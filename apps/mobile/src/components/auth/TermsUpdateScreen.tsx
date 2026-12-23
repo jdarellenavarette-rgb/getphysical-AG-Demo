@@ -3,6 +3,7 @@ import { ActivityIndicator, ScrollView, Text, TouchableOpacity } from "react-nat
 import { LEGAL_UPDATED } from "sodia-core";
 import { acceptCurrentTerms, signOut } from "../../services/authService";
 import { TermsCheckbox } from "./TermsCheckbox";
+import { SATIN_INK } from "../../theme/brand";
 import { authStyles as s } from "./auth.styles";
 
 /**
@@ -48,7 +49,7 @@ export function TermsUpdateScreen({ onDone }: { onDone: () => void }) {
         accessibilityRole="button"
         accessibilityState={{ disabled: busy, busy }}
       >
-        {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={s.buttonText}>Continue</Text>}
+        {busy ? <ActivityIndicator color={SATIN_INK} /> : <Text style={s.buttonText}>Continue</Text>}
       </TouchableOpacity>
       <TouchableOpacity onPress={() => void signOut()} accessibilityRole="button">
         <Text style={s.link}>Sign out</Text>

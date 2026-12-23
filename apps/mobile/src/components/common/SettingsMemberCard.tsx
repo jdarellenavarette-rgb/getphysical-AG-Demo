@@ -6,7 +6,7 @@ import { useMemberStore } from "../../store/memberStore";
 import { useThemeStore } from "../../theme/theme";
 import { canCopyDirectly, copyText } from "../../lib/clipboard";
 import { haptics } from "../../lib/haptics";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 interface SettingsMemberCardProps {
   onOpenMyVenues: () => void;
@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
   },
   linkRowNext: { marginTop: 0 },
   badge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
-  badgeText: { color: "#FFFFFF", fontSize: 11, fontWeight: "700" },
+  badgeText: { color: SATIN_INK, fontSize: 11, fontWeight: "700" },
   linkLeft: { flexDirection: "row", alignItems: "center", gap: 10 },
   linkTitle: { fontSize: 14, fontWeight: "600" },
 });

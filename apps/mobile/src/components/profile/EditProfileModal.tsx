@@ -14,7 +14,7 @@ import { isUsernameAvailable } from "../../services/authService";
 import { haptics } from "../../lib/haptics";
 import { ProfileImagesEditor } from "./ProfileImagesEditor";
 import { SportsPicker } from "./SportsPicker";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 type TextField = Exclude<FieldPath<ProfileEditInput>, "sports" | `sports.${number}`>;
 const FIELDS: { name: TextField; label: string; multiline?: boolean; max: number; hint?: string }[] = [
@@ -151,7 +151,7 @@ export function EditProfileModal({ visible, onClose }: { visible: boolean; onClo
               accessibilityRole="button"
               accessibilityState={{ disabled: isSubmitting, busy: isSubmitting }}
             >
-              {isSubmitting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.saveText}>Save</Text>}
+              {isSubmitting ? <ActivityIndicator color={SATIN_INK} /> : <Text style={styles.saveText}>Save</Text>}
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -180,6 +180,6 @@ const styles = StyleSheet.create({
   invalid: { borderColor: "#F87171" },
   error: { color: "#F87171", fontSize: 12, lineHeight: 17, minHeight: 17, marginTop: 2 },
   save: { minHeight: 50, borderRadius: 14, alignItems: "center", justifyContent: "center", marginTop: 12 },
-  saveText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
+  saveText: { color: SATIN_INK, fontSize: 15, fontWeight: "700" },
   dim: { opacity: 0.6 },
 });

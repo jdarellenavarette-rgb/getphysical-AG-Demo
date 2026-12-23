@@ -15,7 +15,7 @@ import { VenueCourtsSection } from "./VenueCourtsSection";
 import { formatPhp } from "../../lib/passDisplay";
 import { Avatar } from "../common/Avatar";
 import { VenueContactRow } from "./VenueContactRow";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 export type { FacilityPassOption };
 
@@ -148,7 +148,7 @@ export function FacilityDetailSheet({ facility, visible, onClose, onSelectPass }
                 style={styles.checkoutBtn}
               >
                 <Text style={styles.checkoutBtnText}>Proceed to Checkout</Text>
-                <ChevronRight size={16} color="#FFFFFF" />
+                <ChevronRight size={16} color={SATIN_INK} />
               </TouchableOpacity>
             </View>
           )}
@@ -238,5 +238,5 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
   },
-  checkoutBtnText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
+  checkoutBtnText: { color: SATIN_INK, fontSize: 13, fontWeight: "700" },
 });

@@ -8,7 +8,7 @@ import { useEcosystemStore } from "../../store/ecosystemStore";
 import { formatPhp, isComplimentaryPass, passCharge, passTitle, passVenueName } from "../../lib/passDisplay";
 import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
 import { useSwipeDownToClose } from "../../hooks/useDismissGestures";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 interface ReceiptModalProps {
   visible: boolean;
@@ -174,5 +174,5 @@ const styles = StyleSheet.create({
     marginTop: 4,
     marginBottom: 20,
   },
-  closeFullText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
+  closeFullText: { color: SATIN_INK, fontSize: 14, fontWeight: "600" },
 });

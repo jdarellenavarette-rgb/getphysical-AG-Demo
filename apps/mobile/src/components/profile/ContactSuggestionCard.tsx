@@ -5,7 +5,7 @@ import type { ContactSuggestionRow } from "sodia-core";
 import { useMemberStore } from "../../store/memberStore";
 import { useThemeStore } from "../../theme/theme";
 import { haptics } from "../../lib/haptics";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 /**
  * "Is this you?" for one record a business holds. Saying yes links it at once when it is under the
@@ -56,9 +56,9 @@ export function ContactSuggestionCard({
       accessibilityState={{ disabled: busy !== null, busy: busy === (isMe ? "yes" : "no") }}
     >
       {busy === (isMe ? "yes" : "no") ? (
-        <ActivityIndicator color={isMe ? "#FFFFFF" : colors.textPrimary} />
+        <ActivityIndicator color={isMe ? SATIN_INK : colors.textPrimary} />
       ) : (
-        <Text style={[styles.btnText, { color: isMe ? "#FFFFFF" : colors.textPrimary }]}>{label}</Text>
+        <Text style={[styles.btnText, { color: isMe ? SATIN_INK : colors.textPrimary }]}>{label}</Text>
       )}
     </TouchableOpacity>
   );

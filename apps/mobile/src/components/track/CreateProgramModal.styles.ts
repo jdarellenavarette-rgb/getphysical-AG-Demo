@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   container: { flex: 1 },
@@ -24,7 +24,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     gap: 4,
   },
-  saveHeaderText: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
+  saveHeaderText: { color: SATIN_INK, fontWeight: "700", fontSize: 13 },
   content: { flex: 1, padding: 16 },
   scrollInner: { paddingBottom: 60 },
   label: { fontSize: 11, fontWeight: "700", marginBottom: 6 },

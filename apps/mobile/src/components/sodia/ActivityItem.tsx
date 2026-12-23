@@ -4,7 +4,7 @@ import { activityText, groupNames, type ActivityGroup, type ActivityRow } from "
 import { useThemeStore } from "../../theme/theme";
 import { Avatar } from "../common/Avatar";
 import { formatTimeAgo } from "../../services/messagingService";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 interface ActivityItemProps {
   /** One entry: likes of one post and new followers come grouped. */
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   name: { fontWeight: "700" },
   actions: { flexDirection: "row", gap: 8 },
   button: { paddingHorizontal: 16, paddingVertical: 7, borderRadius: 8 },
-  buttonText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
+  buttonText: { color: SATIN_INK, fontSize: 12, fontWeight: "700" },
   disabled: { opacity: 0.5 },
   error: { color: "#D0007A", fontSize: 12 },
   thumb: { width: 44, height: 44, borderRadius: 6 },

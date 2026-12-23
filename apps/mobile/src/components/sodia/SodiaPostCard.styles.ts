@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   postCard: { borderTopWidth: 1, borderBottomWidth: 1 },
@@ -102,7 +102,7 @@ export const styles = StyleSheet.create({
   },
   venueFloatingName: { color: "#FAFAFA", fontSize: 12, fontWeight: "700", flex: 1, marginLeft: 6 },
   venuePillCta: { ...satin, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6 },
-  venuePillCtaText: { color: "#FFFFFF", fontSize: 10, fontWeight: "700" },
+  venuePillCtaText: { color: SATIN_INK, fontSize: 10, fontWeight: "700" },
   statusPostCard: {
     backgroundColor: "#6E0046",
     padding: 26,
@@ -124,7 +124,7 @@ export const styles = StyleSheet.create({
   challengeBannerTitle: { fontSize: 13, fontWeight: "700" },
   challengeBannerMeta: { fontSize: 11, marginTop: 2 },
   challengeJoinBtn: { ...satin, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8 },
-  challengeJoinBtnText: { color: "#FFF", fontSize: 11, fontWeight: "700" },
+  challengeJoinBtnText: { color: SATIN_INK, fontSize: 11, fontWeight: "700" },
   adCtaBanner: {
     flexDirection: "row",
     alignItems: "center",

@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.65)", justifyContent: "flex-end" },
@@ -27,7 +27,7 @@ export const styles = StyleSheet.create({
   genderBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, borderWidth: 1, alignItems: "center" },
   genderBtnActive: { ...satin, borderColor: "transparent" },
   genderBtnText: { fontSize: 12, fontWeight: "700" },
-  genderBtnTextActive: { color: "#FFF" },
+  genderBtnTextActive: { color: SATIN_INK },
   optionsWrap: { gap: 6, marginBottom: 6 },
   optionPill: { paddingVertical: 9, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1 },
   optionPillActive: { ...satin, borderColor: "transparent" },

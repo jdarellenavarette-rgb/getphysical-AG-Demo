@@ -8,7 +8,7 @@ import { useEcosystemStore } from "../../store/ecosystemStore";
 import type { CheckoutRequest } from "../discover/DiscoverView";
 import { SheetBackdrop, SheetGrabber } from "./SheetParts";
 import { useSwipeDownToClose } from "../../hooks/useDismissGestures";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 interface UniversalCheckoutModalProps {
   item: CheckoutRequest | null;
@@ -114,10 +114,10 @@ export function UniversalCheckoutModal({ item, visible, onClose, onConfirm, erro
             accessibilityState={{ disabled: submitting, busy: submitting }}
           >
             {submitting ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color={SATIN_INK} />
             ) : (
               <>
-                <Shield size={16} color="#FFFFFF" style={{ marginRight: 6 }} />
+                <Shield size={16} color={SATIN_INK} style={{ marginRight: 6 }} />
                 <Text style={styles.payButtonText}>
                   {isGuest ? "Sign In to Buy" : fee.totalChargePhp === 0 ? "Confirm" : "Continue to Payment"}
                 </Text>
@@ -168,5 +168,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  payButtonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
+  payButtonText: { color: SATIN_INK, fontSize: 14, fontWeight: "600" },
 });

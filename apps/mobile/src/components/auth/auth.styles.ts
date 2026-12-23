@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native";
 import { displayFont } from "../../theme/fonts";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 export const authStyles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#09090B" },
@@ -38,7 +38,7 @@ export const authStyles = StyleSheet.create({
   },
   button: { ...satin, borderRadius: 14, paddingVertical: 15, alignItems: "center", marginTop: 20 },
   buttonDisabled: { opacity: 0.55 },
-  buttonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
+  buttonText: { color: SATIN_INK, fontSize: 16, fontWeight: "700" },
   link: { color: "#A1A1AA", fontSize: 14, textAlign: "center", marginTop: 18, textDecorationLine: "underline" },
   row: { flexDirection: "row", gap: 12 },
   half: { flex: 1 },

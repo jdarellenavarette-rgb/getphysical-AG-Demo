@@ -10,7 +10,7 @@ import { StravaRouteMap } from "./StravaRouteMap";
 import { RecordingLockHint } from "./RecordingLockHint";
 import { SPORTS_LIST } from "./trackConstants";
 import { haptics } from "../../lib/haptics";
-import { styles } from "./MoveTrackerView.styles";
+import { SATIN_INK, styles } from "./MoveTrackerView.styles";
 import { showAlert } from "../../lib/alerts";
 import { refreshTrackingHistory } from "../../services/trackingHistory";
 import { Refreshable } from "../common/Refreshable";
@@ -161,7 +161,7 @@ export function MoveTrackerView() {
                 style={styles.startBtn}
                 accessibilityRole="button"
               >
-                <Play size={20} color="#FFFFFF" fill="#FFFFFF" style={{ marginRight: 8 }} />
+                <Play size={20} color={SATIN_INK} fill={SATIN_INK} style={{ marginRight: 8 }} />
                 <Text style={styles.startBtnText}>Start {activeSportObj.label.toLowerCase()}</Text>
               </TouchableOpacity>
             ) : (
@@ -173,8 +173,8 @@ export function MoveTrackerView() {
                     accessibilityRole="button"
                     accessibilityLabel="Pause"
                   >
-                    <Pause size={28} color="#FFFFFF" fill="#FFFFFF" />
-                    <Text style={styles.circleBtnLabel}>Pause</Text>
+                    <Pause size={28} color={SATIN_INK} fill={SATIN_INK} />
+                    <Text style={styles.circleBtnLabelSatin}>Pause</Text>
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity
@@ -229,7 +229,7 @@ export function MoveTrackerView() {
                 }}
                 style={styles.shareFeedBtn}
               >
-                <Send size={14} color="#FFF" style={{ marginRight: 6 }} />
+                <Send size={14} color={SATIN_INK} style={{ marginRight: 6 }} />
                 <Text style={styles.shareFeedText}>Share to Feed</Text>
               </TouchableOpacity>
             ) : (

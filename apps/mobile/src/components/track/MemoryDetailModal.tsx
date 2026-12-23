@@ -7,7 +7,7 @@ import { useFeedStore } from "../../store/feedStore";
 import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
 import { useSwipeDownToClose } from "../../hooks/useDismissGestures";
 import { showAlert } from "../../lib/alerts";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 import { showToast } from "../../lib/toast";
 
 export interface JourneyMemoryItem {
@@ -100,7 +100,7 @@ export function MemoryDetailModal({ visible, item, onClose }: MemoryDetailModalP
 
             {/* ACTIONS */}
             <TouchableOpacity onPress={handleShareToFeed} style={styles.shareBtn}>
-              <Send size={16} color="#FFF" style={{ marginRight: 8 }} />
+              <Send size={16} color={SATIN_INK} style={{ marginRight: 8 }} />
               <Text style={styles.shareBtnText}>Share to Feed</Text>
             </TouchableOpacity>
           </ScrollView>
@@ -144,5 +144,5 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 14,
   },
-  shareBtnText: { color: "#FFF", fontSize: 14, fontWeight: "700" },
+  shareBtnText: { color: SATIN_INK, fontSize: 14, fontWeight: "700" },
 });

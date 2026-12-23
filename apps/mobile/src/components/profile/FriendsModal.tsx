@@ -8,7 +8,7 @@ import { useThemeStore } from "../../theme/theme";
 import { Modal } from "../common/Modal";
 import { Avatar } from "../common/Avatar";
 import { friendAction, loadFriendRequests, loadFriends } from "../../services/profileService";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 import { Refreshable } from "../common/Refreshable";
 
 interface FriendsModalProps {
@@ -182,6 +182,6 @@ const styles = StyleSheet.create({
   sub: { fontSize: 13, marginTop: 2 },
   actions: { flexDirection: "row", gap: 6 },
   small: { borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
-  smallSolid: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
+  smallSolid: { color: SATIN_INK, fontSize: 13, fontWeight: "600" },
   smallText: { fontSize: 13, fontWeight: "600" },
 });

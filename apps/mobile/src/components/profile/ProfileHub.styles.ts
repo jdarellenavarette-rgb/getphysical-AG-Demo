@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native";
 import { displayFont } from "../../theme/fonts";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   container: { flex: 1 },
@@ -67,7 +67,7 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
   },
   followingActive: { backgroundColor: "#71717A" },
-  primaryActionText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
+  primaryActionText: { color: SATIN_INK, fontSize: 13, fontWeight: "700" },
   iconActionBtn: {
     width: 44,
     height: 40,

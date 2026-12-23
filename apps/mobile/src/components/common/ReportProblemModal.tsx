@@ -13,7 +13,7 @@ import { sendProblemReport } from "../../services/supportService";
 import { haptics } from "../../lib/haptics";
 import { ChoiceChips } from "./ChoiceChips";
 import { EmptyState } from "./EmptyState";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 const MAX = 2000;
 
@@ -161,7 +161,7 @@ export function ReportProblemModal({ visible, onClose }: { visible: boolean; onC
               accessibilityState={{ disabled: isSubmitting, busy: isSubmitting }}
             >
               {isSubmitting ? (
-                <ActivityIndicator color="#FFFFFF" />
+                <ActivityIndicator color={SATIN_INK} />
               ) : (
                 <Text style={styles.sendText}>Send to GetPhysical</Text>
               )}
@@ -203,6 +203,6 @@ const styles = StyleSheet.create({
   hint: { fontSize: 12, marginTop: 4 },
   error: { color: "#F87171", fontSize: 12, lineHeight: 17, flex: 1 },
   send: { minHeight: 50, borderRadius: 14, alignItems: "center", justifyContent: "center", marginTop: 16 },
-  sendText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
+  sendText: { color: SATIN_INK, fontSize: 15, fontWeight: "700" },
   dim: { opacity: 0.6 },
 });

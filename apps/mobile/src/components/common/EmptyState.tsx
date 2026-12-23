@@ -3,7 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import type { AppIcon } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { displayFont } from "../../theme/fonts";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 interface EmptyStateProps {
   icon: AppIcon;
@@ -56,5 +56,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  actionText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
+  actionText: { color: SATIN_INK, fontSize: 15, fontWeight: "700" },
 });

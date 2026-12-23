@@ -11,7 +11,7 @@ import { formatTimeAgo } from "../../services/messagingService";
 import { QrScannerModal } from "../cards/QrScannerModal";
 import { LoadedList } from "./LoadedList";
 import { WorkspaceRow } from "./WorkspaceRow";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 function ListHeading({ children }: { children: string }) {
   const { colors } = useThemeStore();
@@ -31,7 +31,7 @@ export function GymDeskTools() {
           Scan a member's pass to check them in. The result shows right after each scan.
         </Text>
         <TouchableOpacity onPress={() => setScanning(true)} style={[styles.primary, satin]} accessibilityRole="button">
-          <QrCode size={16} color="#FFFFFF" />
+          <QrCode size={16} color={SATIN_INK} />
           <Text style={styles.primaryText}>Scan a pass</Text>
         </TouchableOpacity>
       </View>
@@ -131,5 +131,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
-  primaryText: { color: "#FFFFFF", fontWeight: "700" },
+  primaryText: { color: SATIN_INK, fontWeight: "700" },
 });

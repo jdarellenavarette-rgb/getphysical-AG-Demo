@@ -5,7 +5,7 @@ import type { PersonResult } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { useFeedStore } from "../../store/feedStore";
 import { Avatar } from "./Avatar";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 interface PersonRowProps {
   person: PersonResult;
@@ -51,7 +51,7 @@ export function PersonRow({ person, onOpen }: PersonRowProps) {
         accessibilityRole="button"
         accessibilityLabel={`${label} ${person.name}`}
       >
-        <Text style={[styles.followText, { color: following ? colors.textPrimary : "#FFFFFF" }]}>{label}</Text>
+        <Text style={[styles.followText, { color: following ? colors.textPrimary : SATIN_INK }]}>{label}</Text>
       </TouchableOpacity>
     </TouchableOpacity>
   );

@@ -4,7 +4,7 @@ import { AlertCircle, WifiOff, Clock, Search, ShieldAlert, RefreshCw, Inbox } fr
 import type { TenStateEnvelope } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { EmptyState } from "./EmptyState";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 interface TenStateViewProps<T> {
   state: TenStateEnvelope<T>;
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: SATIN_INK,
     fontSize: 14,
     fontWeight: "600",
   },

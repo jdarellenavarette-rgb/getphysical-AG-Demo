@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity, TextInput } from "react-native";
 import { useThemeStore } from "../../theme/theme";
+import { SATIN_INK } from "../../theme/brand";
 import { styles } from "./NasmBiometricsModal.styles";
 
 /** One labelled number box: age, height or weight. */
@@ -56,7 +57,7 @@ export function OptionPills<K extends string>({
           accessibilityRole="button"
           accessibilityState={{ selected: selected === k }}
         >
-          <Text style={[styles.optionText, { color: colors.textPrimary }, selected === k && { color: "#FFF" }]}>
+          <Text style={[styles.optionText, { color: colors.textPrimary }, selected === k && { color: SATIN_INK }]}>
             {options[k].label}
           </Text>
         </TouchableOpacity>

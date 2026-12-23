@@ -5,7 +5,7 @@ import { useThemeStore } from "../../theme/theme";
 import type { FacilityRow } from "sodia-core";
 import type { UserCoordinates } from "../../services/locationService";
 import { venueDistanceLabel, venueOccupancyLabel, venuePriceLabel } from "../../lib/venueDisplay";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 import { Refreshable } from "../common/Refreshable";
 
 interface DiscoverListSectionProps {
@@ -105,5 +105,5 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 18, fontWeight: "700", marginBottom: 6 },
   emptySubtitle: { fontSize: 13, textAlign: "center", lineHeight: 18, marginBottom: 18 },
   emptyResetBtn: { ...satin, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10 },
-  emptyResetText: { color: "#FFF", fontSize: 13, fontWeight: "700" },
+  emptyResetText: { color: SATIN_INK, fontSize: 13, fontWeight: "700" },
 });

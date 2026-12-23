@@ -2,7 +2,7 @@ import React from "react";
 import { Animated, View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { Modal } from "../common/Modal";
 import { X, Check, SlidersHorizontal, RotateCcw } from "../../theme/icons";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 import { useThemeStore } from "../../theme/theme";
 import type { DiscoverCategory, DiscoverFilterState } from "../../data/discoverData";
 import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
@@ -126,7 +126,7 @@ export function DiscoverFilterModal({
                         : { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor },
                     ]}
                   >
-                    <Text style={[styles.chipText, { color: active ? "#FFF" : colors.textPrimary }]}>{sp}</Text>
+                    <Text style={[styles.chipText, { color: active ? SATIN_INK : colors.textPrimary }]}>{sp}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -148,7 +148,9 @@ export function DiscoverFilterModal({
                         : { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor },
                     ]}
                   >
-                    <Text style={[styles.chipText, { color: active ? "#FFF" : colors.textPrimary }]}>{tier.label}</Text>
+                    <Text style={[styles.chipText, { color: active ? SATIN_INK : colors.textPrimary }]}>
+                      {tier.label}
+                    </Text>
                   </TouchableOpacity>
                 );
               })}

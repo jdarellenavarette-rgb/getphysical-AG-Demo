@@ -16,7 +16,7 @@ import { haptics } from "../../lib/haptics";
 import type { PassRow } from "sodia-core";
 import { isPassUsable, passVenueName } from "../../lib/passDisplay";
 import { displayFont } from "../../theme/fonts";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 import { Refreshable } from "../common/Refreshable";
 
 interface CardsHubProps {
@@ -132,8 +132,8 @@ export function CardsHub({ onBrowseVenues }: CardsHubProps) {
                 style={[styles.actionPill, styles.actionPillShape, styles.actionPillPrimary]}
                 accessibilityRole="button"
               >
-                <QrCode size={16} color="#FFFFFF" />
-                <Text style={[styles.actionPillText, { color: "#FFFFFF" }]}>Show Entry QR</Text>
+                <QrCode size={16} color={SATIN_INK} />
+                <Text style={[styles.actionPillText, { color: SATIN_INK }]}>Show Entry QR</Text>
               </TouchableOpacity>
             </View>
 

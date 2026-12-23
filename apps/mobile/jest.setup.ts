@@ -34,3 +34,8 @@ jest.mock("@solar-icons/react-native/linear", () => require("./__tests__/helpers
 jest.mock("@solar-icons/react-native/bold", () => require("./__tests__/helpers/solarStandIn").icons, {
   virtual: true,
 });
+
+// Skia draws on the phone's graphics chip, which tests don't have: the liquid-metal canvas draws nothing here.
+jest.mock("./src/components/prism/LiquidMetalCanvas", () => ({ __esModule: true, default: () => null }));
+// Reanimated runs on the phone's UI thread; in tests a small stand-in jumps animations to their end.
+jest.mock("react-native-reanimated", () => require("./__tests__/helpers/reanimatedStandIn").reanimated);

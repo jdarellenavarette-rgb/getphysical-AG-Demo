@@ -1,6 +1,9 @@
 import { create } from "zustand";
 import { Appearance } from "react-native";
 import * as SecureStore from "../lib/secureStorage";
+import { PRISM_ACTIVE, THEME_KEY, restartForTheme, savedPreference, type ThemePreference } from "./savedTheme";
+
+export type { ThemePreference } from "./savedTheme";
 
 export type ThemeMode = "dark" | "light";
 
@@ -26,6 +29,8 @@ export interface ColorPalette {
   /** Brand coral for energy: calories, the daily goal and streaks. Readable on this theme's background. */
   energy: string;
   statusBarStyle: "light-content" | "dark-content";
+  /** Prism: silver text and liquid-metal accents instead of the coral-pink brand. */
+  prism?: boolean;
 }
 
 export const darkTheme: ColorPalette = {
@@ -70,14 +75,36 @@ export const lightTheme: ColorPalette = {
   statusBarStyle: "dark-content",
 };
 
-/** "system" follows the phone's light/dark setting; the others are a manual choice. */
-export type ThemePreference = "system" | ThemeMode;
-
-const THEME_KEY = "sodia.theme";
+/** Prism: near-black, soft-white text, silver for links and figures; colour comes only from the liquid metal. */
+export const prismTheme: ColorPalette = {
+  mode: "dark",
+  bgScreen: "#0B0B0F",
+  bgHeader: "#0B0B0F",
+  bgCard: "#15161B",
+  bgCardSecondary: "#1B1C22",
+  bgDock: "#15161B",
+  bgInput: "#1B1C22",
+  borderColor: "#24262D",
+  borderLight: "#1D1F25",
+  textPrimary: "#ECEEF2",
+  textSecondary: "#9BA1AC",
+  textMuted: "#7C828D",
+  accent: "#C9CED6",
+  accentSolid: "#3A3E48",
+  accentMuted: "rgba(201, 206, 214, 0.12)",
+  accentGreen: "#4FD1C5",
+  energy: "#C9CED6",
+  statusBarStyle: "light-content",
+  prism: true,
+};
 
 const systemMode = (): ThemeMode => (Appearance.getColorScheme() === "dark" ? "dark" : "light");
-const paletteFor = (mode: ThemeMode): ColorPalette => (mode === "light" ? lightTheme : darkTheme);
-const resolve = (preference: ThemePreference): ThemeMode => (preference === "system" ? systemMode() : preference);
+const resolve = (preference: ThemePreference): ThemeMode =>
+  preference === "system" ? systemMode() : preference === "light" ? "light" : "dark";
+// Prism is set when the app starts (its buttons and rings are drawn from it), so it holds for the session.
+const paletteFor = (mode: ThemeMode): ColorPalette =>
+  PRISM_ACTIVE ? prismTheme : mode === "light" ? lightTheme : darkTheme;
+const startPreference = savedPreference();
 
 interface ThemeState {
   /** What the person chose. */
@@ -89,10 +116,18 @@ interface ThemeState {
 }
 
 export const useThemeStore = create<ThemeState>((set) => ({
-  preference: "system",
-  themeMode: systemMode(),
-  colors: paletteFor(systemMode()),
+  preference: startPreference,
+  themeMode: resolve(startPreference),
+  colors: paletteFor(resolve(startPreference)),
   setPreference: (preference) => {
+    // Into or out of Prism: save, then start the app again so every screen takes it.
+    if ((preference === "prism") !== PRISM_ACTIVE) {
+      set({ preference });
+      SecureStore.setItemAsync(THEME_KEY, preference)
+        .catch(() => undefined)
+        .finally(restartForTheme);
+      return;
+    }
     const themeMode = resolve(preference);
     set({ preference, themeMode, colors: paletteFor(themeMode) });
     SecureStore.setItemAsync(THEME_KEY, preference).catch(() => undefined);
@@ -103,7 +138,7 @@ export const useThemeStore = create<ThemeState>((set) => ({
 export function initTheme(): () => void {
   SecureStore.getItemAsync(THEME_KEY)
     .then((saved) => {
-      if (saved === "light" || saved === "dark" || saved === "system") {
+      if ((saved === "light" || saved === "dark" || saved === "system") && !PRISM_ACTIVE) {
         const themeMode = resolve(saved);
         useThemeStore.setState({ preference: saved, themeMode, colors: paletteFor(themeMode) });
       }

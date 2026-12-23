@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from "react";
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 import { Plus } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
@@ -9,6 +9,8 @@ import { isStoryUp, useStoriesStore } from "../../store/storiesStore";
 import { useStorySocial } from "../../store/storySocialStore";
 import { Avatar } from "../common/Avatar";
 import { styles } from "./SodiaFeed.styles";
+import { PRISM_ACTIVE } from "../../theme/savedTheme";
+import { FlowingRing } from "../prism/FlowingRing";
 
 interface Bubble {
   id: string;
@@ -100,11 +102,14 @@ export function StoryTray({
               style={[
                 styles.storyRing,
                 { borderColor: colors.borderColor },
-                st.hasStory && !st.seen && [styles.storyRingActive, brandGradient],
+                st.hasStory && !st.seen && [styles.storyRingActive, !PRISM_ACTIVE && brandGradient],
                 st.hasStory && st.seen && { borderWidth: 2, borderColor: colors.borderLight, padding: 2 },
                 st.isMe && !st.hasStory && { borderColor: colors.borderLight },
               ]}
             >
+              {PRISM_ACTIVE && st.hasStory && !st.seen ? (
+                <FlowingRing size={64} style={StyleSheet.absoluteFill} />
+              ) : null}
               <Avatar
                 uri={st.image}
                 name={st.isMe ? me.name : st.name}

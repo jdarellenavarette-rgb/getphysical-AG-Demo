@@ -1,16 +1,28 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, type ViewStyle } from "react-native";
 import { QrCode, RotateCw, Zap, Radio } from "../../theme/icons";
 import type { PassRow } from "sodia-core";
 import { usePassTotp } from "../../hooks/usePassTotp";
 import { QrCodeView } from "../common/QrCodeView";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { passTitle } from "../../lib/passDisplay";
+import { PRISM_ACTIVE } from "../../theme/savedTheme";
+import { LiquidMetal } from "../prism/LiquidMetal";
 
 interface ExactVIPCardProps {
   pass: PassRow;
   facilityName: string;
 }
+
+/** In Prism the card's face is liquid metal; otherwise the usual dark face. */
+const Face = ({ style, children }: { style: ViewStyle; children: React.ReactNode }) =>
+  PRISM_ACTIVE ? (
+    <LiquidMetal style={[style, { backgroundColor: undefined }]} tint={1}>
+      {children}
+    </LiquidMetal>
+  ) : (
+    <View style={style}>{children}</View>
+  );
 
 export function ExactVIPCard({ pass, facilityName }: ExactVIPCardProps) {
   const { profile } = useEcosystemStore();
@@ -32,8 +44,9 @@ export function ExactVIPCard({ pass, facilityName }: ExactVIPCardProps) {
   return (
     <TouchableOpacity activeOpacity={0.92} onPress={() => setIsFlipped((prev) => !prev)} style={styles.cardContainer}>
       {!isFlipped ? (
-        // FRONT FACE: HOLOGRAPHIC VIP CARD (PHOTO 2 STYLE)
-        <View style={styles.frontFace}>
+        // FRONT FACE: HOLOGRAPHIC VIP CARD (in Prism, liquid metal under a dark veil so the words read)
+        <Face style={styles.frontFace}>
+          {PRISM_ACTIVE ? <View style={styles.prismVeil} pointerEvents="none" /> : null}
           {/* TOP ROW: CHIP + NFC + REGISTRY BADGE */}
           <View style={styles.topRow}>
             <View style={styles.chipRow}>
@@ -67,7 +80,7 @@ export function ExactVIPCard({ pass, facilityName }: ExactVIPCardProps) {
               <Text style={styles.flipPillText}>Show QR</Text>
             </View>
           </View>
-        </View>
+        </Face>
       ) : (
         // BACK FACE: 60S DYNAMIC TOTP SCANNER PASS
         <View style={styles.backFace}>
@@ -103,12 +116,22 @@ export function ExactVIPCard({ pass, facilityName }: ExactVIPCardProps) {
 }
 
 const styles = StyleSheet.create({
+  prismVeil: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundImage:
+      "linear-gradient(90deg, rgba(8,8,12,0.45) 0%, rgba(8,8,12,0.12) 50%, rgba(8,8,12,0) 100%), " +
+      "linear-gradient(180deg, rgba(8,8,12,0) 55%, rgba(8,8,12,0.4) 100%)",
+  },
   cardContainer: {
     height: 224,
     borderRadius: 24,
     backgroundColor: "#16161A",
     borderWidth: 1.5,
-    borderColor: "rgba(208, 0, 122, 0.4)",
+    borderColor: PRISM_ACTIVE ? "rgba(201, 206, 214, 0.55)" : "rgba(208, 0, 122, 0.4)",
     overflow: "hidden",
     marginHorizontal: 4,
     marginVertical: 10,

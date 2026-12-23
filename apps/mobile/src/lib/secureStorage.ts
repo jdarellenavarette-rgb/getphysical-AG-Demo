@@ -6,6 +6,7 @@
 export {
   AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
   deleteItemAsync,
+  getItem,
   getItemAsync,
   setItemAsync,
   type SecureStoreOptions,

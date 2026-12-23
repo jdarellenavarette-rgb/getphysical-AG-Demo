@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator } from "react-native";
-import { Sparkles, Trash2 } from "../../theme/icons";
+import { Send, Trash2 } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { haptics } from "../../lib/haptics";
 import { useTrackingStore } from "../../store/trackingStore";
@@ -159,7 +159,6 @@ export function FoodTrackerView() {
         <View style={[styles.oracleBox, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
           <View style={styles.oracleTop}>
             <View style={[styles.oracleBadge, { backgroundColor: colors.accentMuted }]}>
-              <Sparkles size={13} color={colors.accent} fill={colors.accent} />
               <Text style={[styles.oracleBadgeText, { color: colors.accent }]}>AI estimate</Text>
             </View>
           </View>
@@ -184,7 +183,7 @@ export function FoodTrackerView() {
               {isAnalyzing ? (
                 <ActivityIndicator size="small" color={SATIN_INK} />
               ) : (
-                <Sparkles size={18} color={SATIN_INK} />
+                <Send size={18} color={SATIN_INK} />
               )}
             </TouchableOpacity>
           </View>

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { View, Text, TouchableOpacity, ScrollView, TextInput } from "react-native";
 import { Dumbbell, Flame, Plus, ChevronRight, BookOpen } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
-import { SATIN_INK } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 import { useTrackingStore, type LiftSession, type ProgramDay, type ProgramExercise } from "../../store/trackingStore";
 import { CreateProgramModal } from "./CreateProgramModal";
 import { styles } from "./LiftLaunchpadView.styles";
@@ -82,7 +82,7 @@ export function LiftLaunchpadView({
         </View>
 
         <View style={[styles.launchpadCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-          <Dumbbell size={28} color="#D0007A" style={{ marginBottom: 6 }} />
+          <Dumbbell size={28} color={colors.accent} style={{ marginBottom: 6 }} />
           <Text style={[styles.launchpadTitle, { color: colors.textPrimary }]}>Quick workout</Text>
           <TextInput
             style={[
@@ -103,12 +103,15 @@ export function LiftLaunchpadView({
         {/* Training Programs Vault */}
         <View style={styles.programsSectionHeader}>
           <View style={styles.headerLeft}>
-            <BookOpen size={16} color="#D0007A" />
+            <BookOpen size={16} color={colors.accent} />
             <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Programs</Text>
           </View>
-          <TouchableOpacity onPress={() => setIsCreateOpen(true)} style={styles.createProgBtn}>
-            <Plus size={13} color="#D0007A" />
-            <Text style={styles.createProgText}>New Program</Text>
+          <TouchableOpacity
+            onPress={() => setIsCreateOpen(true)}
+            style={[styles.createProgBtn, { backgroundColor: colors.accentMuted }]}
+          >
+            <Plus size={13} color={colors.accent} />
+            <Text style={[styles.createProgText, { color: colors.accent }]}>New Program</Text>
           </TouchableOpacity>
         </View>
 
@@ -133,13 +136,12 @@ export function LiftLaunchpadView({
                 onPress={() => setSelectedProgId(prog.id)}
                 style={[
                   styles.progTabPill,
-                  {
-                    backgroundColor: isSelected ? "#D0007A" : colors.bgCard,
-                    borderColor: isSelected ? "#D0007A" : colors.borderColor,
-                  },
+                  isSelected
+                    ? [satin, { borderColor: "transparent" }]
+                    : { backgroundColor: colors.bgCard, borderColor: colors.borderColor },
                 ]}
               >
-                <Text style={[styles.progTabTitle, { color: isSelected ? "#FFFFFF" : colors.textPrimary }]}>
+                <Text style={[styles.progTabTitle, { color: isSelected ? SATIN_INK : colors.textPrimary }]}>
                   {prog.title}
                 </Text>
               </TouchableOpacity>
@@ -168,8 +170,8 @@ export function LiftLaunchpadView({
                     </Text>
                   </View>
                   <View style={styles.launchDayBtn}>
-                    <Text style={styles.launchDayText}>Start Day</Text>
-                    <ChevronRight size={14} color="#D0007A" />
+                    <Text style={[styles.launchDayText, { color: colors.accent }]}>Start Day</Text>
+                    <ChevronRight size={14} color={colors.accent} />
                   </View>
                 </TouchableOpacity>
               ))}

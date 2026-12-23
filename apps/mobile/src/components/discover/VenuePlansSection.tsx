@@ -3,6 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Check, CloudOff, Ticket } from "../../theme/icons";
 import { calculateHybridServiceFee } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
+import { SATIN_INK, satin } from "../../theme/brand";
 import { formatPhp } from "../../lib/passDisplay";
 import type { FacilityPassOption, VenuePlansState } from "../../hooks/useVenuePlans";
 
@@ -36,12 +37,12 @@ export function VenuePlansSection({ plans, selectedId, onSelect, onRetry }: Venu
         </View>
       ) : plans.status === "error" ? (
         <View style={[styles.messageBox, box]}>
-          <CloudOff size={20} color="#F59E0B" />
+          <CloudOff size={20} color={colors.textMuted} />
           <Text style={[styles.messageText, { color: colors.textSecondary }]}>
             Couldn't load this venue's plans. {plans.message}
           </Text>
           <TouchableOpacity onPress={onRetry} style={styles.retryBtn} accessibilityRole="button">
-            <Text style={styles.retryText}>Retry</Text>
+            <Text style={[styles.retryText, { color: colors.accent }]}>Retry</Text>
           </TouchableOpacity>
         </View>
       ) : plans.options.length === 0 ? (
@@ -60,7 +61,11 @@ export function VenuePlansSection({ plans, selectedId, onSelect, onRetry }: Venu
                 key={option.id}
                 onPress={() => onSelect(option.id)}
                 disabled={payAtDesk}
-                style={[styles.card, box, isSelected && styles.cardSelected]}
+                style={[
+                  styles.card,
+                  box,
+                  isSelected && { borderColor: colors.accent, backgroundColor: colors.accentMuted },
+                ]}
                 accessibilityRole={payAtDesk ? "text" : "radio"}
                 accessibilityState={payAtDesk ? undefined : { selected: isSelected }}
               >
@@ -72,12 +77,16 @@ export function VenuePlansSection({ plans, selectedId, onSelect, onRetry }: Venu
                   )}
                 </View>
                 <View style={styles.priceCol}>
-                  <Text style={[styles.price, { color: colors.accentGreen }]}>{formatPhp(option.pricePhp)}</Text>
+                  <Text style={[styles.price, { color: colors.accent }]}>{formatPhp(option.pricePhp)}</Text>
                   {payAtDesk ? null : (
                     <View
-                      style={[styles.radio, { borderColor: colors.borderColor }, isSelected && styles.radioSelected]}
+                      style={[
+                        styles.radio,
+                        { borderColor: colors.borderColor },
+                        isSelected && { ...satin, borderColor: "transparent" },
+                      ]}
                     >
-                      {isSelected && <Check size={10} color="#FFFFFF" strokeWidth={3} />}
+                      {isSelected && <Check size={10} color={SATIN_INK} strokeWidth={3} />}
                     </View>
                   )}
                 </View>
@@ -107,17 +116,15 @@ const styles = StyleSheet.create({
     padding: 14,
     borderWidth: 1.5,
   },
-  cardSelected: { borderColor: "#D0007A", backgroundColor: "rgba(208, 0, 122,0.06)" },
   skeleton: { height: 68, opacity: 0.6 },
   title: { fontSize: 13, fontWeight: "700" },
   subtitle: { fontSize: 11, marginTop: 3 },
   priceCol: { alignItems: "flex-end", gap: 6, marginLeft: 12 },
   price: { fontSize: 15, fontWeight: "700" },
   radio: { width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
-  radioSelected: { borderColor: "#D0007A", backgroundColor: "#D0007A" },
   deskNote: { fontSize: 12, lineHeight: 17 },
   messageBox: { alignItems: "center", gap: 8, borderRadius: 14, borderWidth: 1, padding: 18 },
   messageText: { fontSize: 13, lineHeight: 18, textAlign: "center" },
   retryBtn: { minHeight: 44, justifyContent: "center", paddingHorizontal: 20 },
-  retryText: { color: "#D0007A", fontSize: 13, fontWeight: "700" },
+  retryText: { fontSize: 13, fontWeight: "700" },
 });

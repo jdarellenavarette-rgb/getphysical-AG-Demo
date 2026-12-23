@@ -73,17 +73,17 @@ export function VenueCourtsSection({ facilityId, visible }: { facilityId: string
             style={styles.retryBtn}
             accessibilityRole="button"
           >
-            <Text style={styles.retryText}>Sign in</Text>
+            <Text style={[styles.retryText, { color: colors.accent }]}>Sign in</Text>
           </TouchableOpacity>
         </View>
       ) : state.status === "error" ? (
         <View style={[styles.messageBox, box]}>
-          <CloudOff size={20} color="#F59E0B" />
+          <CloudOff size={20} color={colors.textMuted} />
           <Text style={[styles.messageText, { color: colors.textSecondary }]}>
             Couldn't load free times. {state.message}
           </Text>
           <TouchableOpacity onPress={retry} style={styles.retryBtn} accessibilityRole="button">
-            <Text style={styles.retryText}>Retry</Text>
+            <Text style={[styles.retryText, { color: colors.accent }]}>Retry</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -155,7 +155,7 @@ export function VenueCourtsSection({ facilityId, visible }: { facilityId: string
               ) : null}
               {message ? (
                 <Text
-                  style={[styles.note, { color: message.ok ? colors.accentGreen : "#F87171" }]}
+                  style={[styles.note, { color: message.ok ? colors.textSecondary : "#F87171" }]}
                   accessibilityRole="alert"
                 >
                   {message.text}
@@ -189,5 +189,5 @@ const styles = StyleSheet.create({
   messageBox: { alignItems: "center", gap: 8, borderRadius: 14, borderWidth: 1, padding: 18 },
   messageText: { fontSize: 13, lineHeight: 18, textAlign: "center" },
   retryBtn: { minHeight: 44, justifyContent: "center", paddingHorizontal: 20 },
-  retryText: { color: "#D0007A", fontSize: 13, fontWeight: "700" },
+  retryText: { fontSize: 13, fontWeight: "700" },
 });

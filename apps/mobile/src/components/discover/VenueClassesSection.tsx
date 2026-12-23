@@ -31,12 +31,12 @@ export function VenueClassesSection({ facilityId, visible }: { facilityId: strin
         </View>
       ) : state.status === "error" ? (
         <View style={[styles.messageBox, { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor }]}>
-          <CloudOff size={20} color="#F59E0B" />
+          <CloudOff size={20} color={colors.textMuted} />
           <Text style={[styles.messageText, { color: colors.textSecondary }]}>
             Couldn't load the classes. {state.message}
           </Text>
           <TouchableOpacity onPress={retry} style={styles.retryBtn} accessibilityRole="button">
-            <Text style={styles.retryText}>Retry</Text>
+            <Text style={[styles.retryText, { color: colors.accent }]}>Retry</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -65,5 +65,5 @@ const styles = StyleSheet.create({
   messageBox: { alignItems: "center", gap: 8, borderRadius: 14, borderWidth: 1, padding: 18 },
   messageText: { fontSize: 13, lineHeight: 18, textAlign: "center" },
   retryBtn: { minHeight: 44, justifyContent: "center", paddingHorizontal: 20 },
-  retryText: { color: "#D0007A", fontSize: 13, fontWeight: "700" },
+  retryText: { fontSize: 13, fontWeight: "700" },
 });

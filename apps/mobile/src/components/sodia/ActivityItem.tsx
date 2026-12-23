@@ -89,6 +89,6 @@ const styles = StyleSheet.create({
   button: { paddingHorizontal: 16, paddingVertical: 7, borderRadius: 8 },
   buttonText: { color: SATIN_INK, fontSize: 12, fontWeight: "700" },
   disabled: { opacity: 0.5 },
-  error: { color: "#D0007A", fontSize: 12 },
+  error: { color: "#F87171", fontSize: 12 },
   thumb: { width: 44, height: 44, borderRadius: 6 },
 });

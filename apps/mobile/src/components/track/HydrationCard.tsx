@@ -19,13 +19,19 @@ export function HydrationCard() {
     <View style={[styles.hydrationCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
       <View style={styles.hydrationHeader}>
         <Text style={[styles.hydrationTitle, { color: colors.textPrimary }]}>Water</Text>
-        <Text style={styles.hydrationVal}>
+        <Text style={[styles.hydrationVal, { color: colors.accent }]}>
           {hydrationLiters}L / {dailyTargets.hydration}L
         </Text>
       </View>
       <View style={[styles.waterTrack, { backgroundColor: colors.borderColor }]}>
         <View
-          style={[styles.waterFill, { width: `${Math.min(100, (hydrationLiters / dailyTargets.hydration) * 100)}%` }]}
+          style={[
+            styles.waterFill,
+            {
+              backgroundColor: colors.accent,
+              width: `${Math.min(100, (hydrationLiters / dailyTargets.hydration) * 100)}%`,
+            },
+          ]}
         />
       </View>
       <View style={styles.hydrationActions}>
@@ -35,7 +41,7 @@ export function HydrationCard() {
             onPress={() => addHydration(amount.liters)}
             style={[styles.hydroPill, { backgroundColor: colors.bgCardSecondary }]}
           >
-            <Text style={styles.hydroPillText}>{amount.label}</Text>
+            <Text style={[styles.hydroPillText, { color: colors.accent }]}>{amount.label}</Text>
           </TouchableOpacity>
         ))}
       </View>

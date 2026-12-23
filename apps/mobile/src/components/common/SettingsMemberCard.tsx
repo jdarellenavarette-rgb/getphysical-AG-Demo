@@ -68,8 +68,8 @@ export function SettingsMemberCard({ onOpenMyVenues, onOpenMyCoaches }: Settings
                 accessibilityRole="button"
                 accessibilityLabel={canCopyDirectly ? "Copy username" : "Copy or share username"}
               >
-                <CopyIcon size={14} color={copied ? "#10B981" : colors.accent} />
-                <Text style={[styles.copyText, { color: copied ? "#10B981" : colors.accent }]}>
+                <CopyIcon size={14} color={copied ? colors.textMuted : colors.accent} />
+                <Text style={[styles.copyText, { color: copied ? colors.textMuted : colors.accent }]}>
                   {copied ? "Copied" : canCopyDirectly ? "Copy" : "Copy or share"}
                 </Text>
               </TouchableOpacity>

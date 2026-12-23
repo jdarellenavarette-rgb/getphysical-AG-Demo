@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { Heart, MessageCircle, Send, Play } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
+import { SATIN_INK, satin } from "../../theme/brand";
 import { PlayableVideoView } from "./PlayableVideoView";
 import { styles } from "./SodiaPostCard.styles";
 
@@ -58,11 +59,11 @@ export function ChallengeBanner({ title, meta, joined, onToggle }: ChallengeBann
       </View>
       <TouchableOpacity
         onPress={onToggle}
-        style={[styles.challengeJoinBtn, joined && { backgroundColor: colors.accentGreen }]}
+        style={[styles.challengeJoinBtn, joined ? { borderWidth: 1, borderColor: colors.borderColor } : satin]}
         accessibilityRole="button"
         accessibilityState={{ selected: joined }}
       >
-        <Text style={[styles.challengeJoinBtnText, joined && { color: "#FFFFFF" }]}>
+        <Text style={[styles.challengeJoinBtnText, { color: joined ? colors.textMuted : SATIN_INK }]}>
           {joined ? "Joined ✓" : "Join Challenge"}
         </Text>
       </TouchableOpacity>
@@ -79,8 +80,8 @@ export function AdBanner({ name, onOpen }: { name: string; onOpen: () => void })
         <Text style={[styles.adCtaTitle, { color: colors.textPrimary }]}>{name}</Text>
         <Text style={[styles.adCtaSub, { color: colors.textMuted }]}>Sponsored</Text>
       </View>
-      <TouchableOpacity onPress={onOpen} style={styles.adClaimBtn}>
-        <Text style={styles.adClaimBtnText}>See Venue</Text>
+      <TouchableOpacity onPress={onOpen} style={[styles.adClaimBtn, satin]}>
+        <Text style={[styles.adClaimBtnText, { color: SATIN_INK }]}>See Venue</Text>
       </TouchableOpacity>
     </View>
   );
@@ -105,7 +106,7 @@ export function PostActions({ liked, onLike, onComments, onShare }: PostActionsP
           accessibilityRole="button"
           accessibilityLabel={liked ? "Unlike" : "Like"}
         >
-          <Heart size={22} color={liked ? "#D0007A" : colors.textPrimary} fill={liked ? "#D0007A" : "none"} />
+          <Heart size={22} color={liked ? colors.accent : colors.textPrimary} fill={liked ? colors.accent : "none"} />
         </TouchableOpacity>
         <TouchableOpacity
           onPress={onComments}

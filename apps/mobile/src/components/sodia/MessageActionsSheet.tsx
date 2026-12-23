@@ -109,7 +109,7 @@ function Option({
   onPress: () => void;
 }) {
   const { colors } = useThemeStore();
-  const color = danger ? "#D0007A" : colors.textPrimary;
+  const color = danger ? "#F87171" : colors.textPrimary;
   return (
     <TouchableOpacity onPress={onPress} style={styles.option} accessibilityRole="button">
       {Icon ? <Icon size={20} color={color} /> : null}

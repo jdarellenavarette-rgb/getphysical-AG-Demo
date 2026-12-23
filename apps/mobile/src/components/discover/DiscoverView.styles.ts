@@ -62,7 +62,6 @@ export const styles = StyleSheet.create({
   },
   carouselScroll: { paddingHorizontal: 16, gap: 12 },
   grabCard: { width: 260, borderRadius: 16, overflow: "hidden", borderWidth: 1.5 },
-  grabCardActive: { borderColor: "#D0007A" },
   grabCover: { width: "100%", height: 95 },
   grabBody: { padding: 12 },
   grabTopRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
@@ -71,12 +70,11 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 3,
-    backgroundColor: "rgba(16, 185, 129, 0.15)",
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
   },
-  capacityPillText: { color: "#10B981", fontSize: 9, fontWeight: "700" },
+  capacityPillText: { fontSize: 9, fontWeight: "700" },
   grabLocationRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
   grabDistanceText: { fontSize: 10 },
   grabFooter: {
@@ -94,5 +92,4 @@ export const styles = StyleSheet.create({
   listImage: { width: 70, height: 70, borderRadius: 10 },
   listName: { fontSize: 14, fontWeight: "700" },
   listMeta: { fontSize: 11, marginTop: 3 },
-  listPrice: { color: "#10B981", fontSize: 13, fontWeight: "700", marginTop: 4 },
 });

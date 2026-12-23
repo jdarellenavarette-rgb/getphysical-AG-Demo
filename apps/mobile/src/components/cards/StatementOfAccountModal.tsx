@@ -70,7 +70,7 @@ export function StatementOfAccountModal({ visible, passes, onClose, onSelectPass
             <Text style={[styles.summaryLabel, { color: colors.textMuted }]}>Total spent</Text>
             <Text style={[styles.summaryAmount, { color: colors.textPrimary }]}>{formatPhp(totalSpent)}</Text>
             <View style={styles.summaryMetaRow}>
-              <Text style={styles.summaryMeta}>
+              <Text style={[styles.summaryMeta, { color: colors.textMuted }]}>
                 {passes.length} {passes.length === 1 ? "pass" : "passes"}
               </Text>
             </View>
@@ -116,8 +116,8 @@ export function StatementOfAccountModal({ visible, passes, onClose, onSelectPass
                   onPress={() => onSelectPass(p)}
                   style={[styles.txRow, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
                 >
-                  <View style={styles.txIconWrap}>
-                    <FileText size={16} color="#D0007A" />
+                  <View style={[styles.txIconWrap, { backgroundColor: colors.accentMuted }]}>
+                    <FileText size={16} color={colors.accent} />
                   </View>
                   <View style={styles.txDetails}>
                     <Text style={[styles.txTitle, { color: colors.textPrimary }]}>
@@ -132,7 +132,7 @@ export function StatementOfAccountModal({ visible, passes, onClose, onSelectPass
                     <Text style={[styles.txPrice, { color: colors.textPrimary }]}>
                       {passChargeLabel(p, purchases[p.id])}
                     </Text>
-                    <Text style={styles.txStatus}>{passStatusLabel(p)}</Text>
+                    <Text style={[styles.txStatus, { color: colors.textMuted }]}>{passStatusLabel(p)}</Text>
                   </View>
                 </TouchableOpacity>
               ))}
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   summaryLabel: { fontSize: 10, fontWeight: "700" },
   summaryAmount: { fontSize: 28, fontWeight: "800", marginTop: 6 },
   summaryMetaRow: { flexDirection: "row", gap: 6, marginTop: 6 },
-  summaryMeta: { color: "#10B981", fontSize: 11, fontWeight: "600" },
+  summaryMeta: { fontSize: 11, fontWeight: "600" },
   filterRow: { flexDirection: "row", gap: 8, marginBottom: 14 },
   filterPill: { borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1 },
   filterPillActive: { ...satin, borderColor: "transparent" },
@@ -182,7 +182,6 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 8,
-    backgroundColor: "rgba(208, 0, 122, 0.15)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -191,7 +190,7 @@ const styles = StyleSheet.create({
   txDate: { fontSize: 11, marginTop: 2 },
   txRight: { alignItems: "flex-end" },
   txPrice: { fontSize: 13, fontWeight: "700" },
-  txStatus: { color: "#10B981", fontSize: 10, fontWeight: "700", marginTop: 2 },
+  txStatus: { fontSize: 10, fontWeight: "700", marginTop: 2 },
   footerBackBtn: { borderRadius: 10, paddingVertical: 12, alignItems: "center", marginTop: 8, marginBottom: 24 },
   footerBackText: { fontSize: 13, fontWeight: "600" },
 });

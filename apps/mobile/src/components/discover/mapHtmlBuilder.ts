@@ -6,6 +6,8 @@ interface BuildMapHtmlOptions {
   selectedId: string | null;
   userCoords: UserCoordinates;
   isLight: boolean;
+  /** The theme's solid accent for the selected pin (white lettering on it). */
+  activeColor?: string;
   apiKey?: string;
 }
 
@@ -14,6 +16,7 @@ export function buildLeafletMapHtml({
   selectedId,
   userCoords,
   isLight,
+  activeColor = "#D0007A",
   apiKey,
 }: BuildMapHtmlOptions): string {
   const effectiveKey = apiKey || process.env.EXPO_PUBLIC_MAPS_API_KEY || "";
@@ -58,7 +61,7 @@ export function buildLeafletMapHtml({
       color:${isLight ? "#0F172A" : "#FFFFFF"}; border:1.5px solid ${isLight ? "#CBD5E1" : "rgba(255,255,255,0.2)"};
       box-shadow:0 3px 8px rgba(0,0,0,0.3); cursor:pointer; white-space:nowrap;
     }
-    .price-pin.active { background:#D0007A; color:#FFFFFF; border-color:#FFFFFF; transform:scale(1.12); z-index:999 !important; }
+    .price-pin.active { background:${activeColor}; color:#FFFFFF; border-color:#FFFFFF; transform:scale(1.12); z-index:999 !important; }
     .dot { width:6px; height:6px; border-radius:3px; background:#10B981; }
     .gps-halo { width:24px; height:24px; border-radius:12px; background:rgba(59,130,246,0.3); display:flex; align-items:center; justify-content:center; animation:pulse 2s infinite; }
     .gps-dot { width:12px; height:12px; border-radius:6px; background:#3B82F6; border:2px solid #FFF; }

@@ -70,11 +70,11 @@ export function UniversalCheckoutModal({ item, visible, onClose, onConfirm, erro
           >
             <Text style={[styles.invTitle, { color: colors.textPrimary }]}>{item.title}</Text>
             <Text style={[styles.invSubtitle, { color: colors.textSecondary }]}>{item.subtitle}</Text>
-            <Text style={styles.invPrice}>₱{item.baseAmountPhp.toFixed(2)}</Text>
+            <Text style={[styles.invPrice, { color: colors.accent }]}>₱{item.baseAmountPhp.toFixed(2)}</Text>
             {item.splitNote && (
-              <View style={styles.splitRow}>
-                <Shield size={11} color="#10B981" />
-                <Text style={styles.splitText}>{item.splitNote}</Text>
+              <View style={[styles.splitRow, { backgroundColor: colors.bgCard }]}>
+                <Shield size={11} color={colors.textMuted} />
+                <Text style={[styles.splitText, { color: colors.textMuted }]}>{item.splitNote}</Text>
               </View>
             )}
           </View>
@@ -141,18 +141,17 @@ const styles = StyleSheet.create({
   inventoryItem: { borderRadius: 12, padding: 14, marginBottom: 16 },
   invTitle: { fontSize: 15, fontWeight: "600" },
   invSubtitle: { fontSize: 12, marginTop: 2 },
-  invPrice: { color: "#10B981", fontSize: 16, fontWeight: "700", marginTop: 4 },
+  invPrice: { fontSize: 16, fontWeight: "700", marginTop: 4 },
   splitRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
     marginTop: 8,
-    backgroundColor: "rgba(16, 185, 129, 0.12)",
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
   },
-  splitText: { color: "#10B981", fontSize: 11, fontWeight: "600" },
+  splitText: { fontSize: 11, fontWeight: "600" },
   feeBreakdown: { borderTopWidth: 1, paddingTop: 12, marginBottom: 16 },
   feeRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 6 },
   feeLabel: { fontSize: 12 },

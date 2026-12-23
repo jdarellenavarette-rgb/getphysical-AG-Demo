@@ -19,7 +19,7 @@ export function TenStateView<T>({ state, onRetry, children }: TenStateViewProps<
     case "loading":
       return (
         <View style={[styles.centerContainer, { backgroundColor: colors.bgScreen }]}>
-          <ActivityIndicator size="large" color="#D0007A" />
+          <ActivityIndicator size="large" color={colors.accent} />
           <Text style={[styles.loadingText, { color: colors.textMuted }]}>Loading…</Text>
         </View>
       );
@@ -123,7 +123,7 @@ export function TenStateView<T>({ state, onRetry, children }: TenStateViewProps<
     case "session_expired":
       return (
         <View style={[styles.centerContainer, { backgroundColor: colors.bgScreen }]}>
-          <ShieldAlert size={44} color="#D0007A" />
+          <ShieldAlert size={44} color={colors.accent} />
           <Text style={[styles.stateTitle, { color: colors.textPrimary }]}>Session Stale</Text>
           <Text style={[styles.stateSubtitle, { color: colors.textSecondary }]}>
             Authenticate with biometrics or PIN to resume.

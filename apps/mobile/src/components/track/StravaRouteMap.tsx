@@ -11,7 +11,7 @@ interface StravaRouteMapProps {
 }
 
 export function StravaRouteMap({ routeCoords, currentPos }: StravaRouteMapProps) {
-  const { themeMode } = useThemeStore();
+  const { themeMode, colors } = useThemeStore();
   const webViewRef = useRef<WebViewHandle>(null);
   const isLight = themeMode === "light";
   const initialPosRef = useRef(currentPos);
@@ -44,8 +44,8 @@ export function StravaRouteMap({ routeCoords, currentPos }: StravaRouteMapProps)
     * { margin:0; padding:0; box-sizing:border-box; }
     html, body, #map { width:100%; height:100%; background:${isLight ? "#F4F4F5" : "#09090B"}; }
     .live-beacon {
-      width: 18px; height: 18px; border-radius: 9px; background: #D0007A;
-      border: 3px solid #FFFFFF; box-shadow: 0 0 16px rgba(208, 0, 122,0.9);
+      width: 18px; height: 18px; border-radius: 9px; background: ${colors.accent};
+      border: 3px solid #FFFFFF; box-shadow: 0 0 16px ${colors.accent};
       animation: pulse 1.6s infinite ease-in-out;
     }
     .start-beacon {
@@ -84,7 +84,7 @@ export function StravaRouteMap({ routeCoords, currentPos }: StravaRouteMapProps)
     }
 
     var polyline = L.polyline(initialCoords, {
-      color: '#D0007A',
+      color: '${colors.accent}',
       weight: 5.5,
       opacity: 0.95,
       lineCap: 'round',
@@ -115,7 +115,7 @@ export function StravaRouteMap({ routeCoords, currentPos }: StravaRouteMapProps)
 </html>`;
 
   return (
-    <View style={styles.mapContainer}>
+    <View style={[styles.mapContainer, { borderColor: colors.accentMuted }]}>
       <WebView
         ref={webViewRef}
         originWhitelist={["*"]}
@@ -132,17 +132,17 @@ export function StravaRouteMap({ routeCoords, currentPos }: StravaRouteMapProps)
       <View style={styles.mapFloatingBar}>
         <TouchableOpacity
           onPress={() => webViewRef.current?.injectJavaScript("window.fitRoute && window.fitRoute(); true;")}
-          style={styles.mapBtn}
+          style={[styles.mapBtn, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
           accessibilityLabel="Fit Route"
         >
-          <Maximize2 size={15} color="#D0007A" />
+          <Maximize2 size={15} color={colors.accent} />
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => webViewRef.current?.injectJavaScript("window.recenter && window.recenter(); true;")}
-          style={styles.mapBtn}
+          style={[styles.mapBtn, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
           accessibilityLabel="Recenter GPS"
         >
-          <Navigation size={15} color="#D0007A" />
+          <Navigation size={15} color={colors.accent} />
         </TouchableOpacity>
       </View>
     </View>
@@ -155,7 +155,6 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     overflow: "hidden",
     borderWidth: 1.5,
-    borderColor: "rgba(208, 0, 122,0.35)",
     position: "relative",
   },
   webView: { flex: 1, backgroundColor: "transparent" },
@@ -164,10 +163,8 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "rgba(9,9,11,0.85)",
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.18)",
   },
 });

@@ -7,10 +7,11 @@ import { useThemeStore } from "../../theme/theme";
 import { Avatar } from "../common/Avatar";
 import { haptics } from "../../lib/haptics";
 
-const TONE_COLOR: Record<StandingLabel["tone"], string> = {
-  success: "#10B981",
+/** Only warnings and problems are coloured; "Active" and the like stay in the theme's grays. */
+const TONE_COLOR: Record<StandingLabel["tone"], string | null> = {
+  success: null,
   warning: "#F59E0B",
-  neutral: "#A1A1AA",
+  neutral: null,
   danger: "#F87171",
 };
 
@@ -30,7 +31,7 @@ export function MyVenueRow({ membership }: { membership: MyMembershipRow }) {
   const [error, setError] = useRecyclingState<string | null>(null, [venueId]);
 
   const standing = describeStanding(membership.standing);
-  const tone = TONE_COLOR[standing.tone];
+  const tone = TONE_COLOR[standing.tone] ?? (standing.tone === "success" ? colors.textSecondary : colors.textMuted);
 
   const handleMute = async (muted: boolean) => {
     haptics.tap();

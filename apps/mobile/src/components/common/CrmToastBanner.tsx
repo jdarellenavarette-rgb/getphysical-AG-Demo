@@ -32,7 +32,7 @@ export function CrmToastBanner({ onPressToast }: CrmToastBannerProps) {
         {
           top: insets.top + 6,
           backgroundColor: colors.bgCard,
-          borderColor: "#D0007A",
+          borderColor: colors.accent,
         },
       ]}
     >
@@ -65,9 +65,9 @@ export function CrmToastBanner({ onPressToast }: CrmToastBannerProps) {
           </Text>
 
           {activeToast.promoCode ? (
-            <View style={styles.promoPill}>
-              <Tag size={10} color="#D0007A" />
-              <Text style={styles.promoCodeText}>PROMO: {activeToast.promoCode}</Text>
+            <View style={[styles.promoPill, { backgroundColor: colors.accentMuted }]}>
+              <Tag size={10} color={colors.accent} />
+              <Text style={[styles.promoCodeText, { color: colors.accent }]}>PROMO: {activeToast.promoCode}</Text>
             </View>
           ) : null}
         </View>
@@ -109,8 +109,6 @@ const styles = StyleSheet.create({
     height: 42,
     borderRadius: 21,
     marginTop: 2,
-    borderWidth: 1,
-    borderColor: "#D0007A",
   },
   contentWrap: {
     flex: 1,
@@ -153,7 +151,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     alignSelf: "flex-start",
-    backgroundColor: "rgba(208, 0, 122, 0.12)",
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
@@ -161,7 +158,6 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   promoCodeText: {
-    color: "#D0007A",
     fontSize: 10,
     fontWeight: "800",
   },

@@ -78,7 +78,7 @@ export function DiscoverFilterModal({
           {/* HEADER */}
           <View style={[styles.header, { borderBottomColor: colors.borderColor }]}>
             <View style={styles.headerLeft}>
-              <SlidersHorizontal size={18} color="#D0007A" />
+              <SlidersHorizontal size={18} color={colors.accent} />
               <Text style={[styles.title, { color: colors.textPrimary }]}>Filters</Text>
             </View>
             <TouchableOpacity onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
@@ -98,13 +98,12 @@ export function DiscoverFilterModal({
                     onPress={() => setDraft((d) => ({ ...d, category: cat }))}
                     style={[
                       styles.chip,
-                      {
-                        backgroundColor: active ? "#D0007A" : colors.bgCardSecondary,
-                        borderColor: active ? "#D0007A" : colors.borderColor,
-                      },
+                      active
+                        ? { ...satin, borderColor: "transparent" }
+                        : { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor },
                     ]}
                   >
-                    <Text style={[styles.chipText, { color: active ? "#FFF" : colors.textPrimary }]}>{cat}</Text>
+                    <Text style={[styles.chipText, { color: active ? SATIN_INK : colors.textPrimary }]}>{cat}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -162,10 +161,8 @@ export function DiscoverFilterModal({
               style={[styles.toggleRow, { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor }]}
             >
               <Text style={[styles.toggleText, { color: colors.textPrimary }]}>Open Now Only</Text>
-              <View
-                style={[styles.checkbox, draft.openNowOnly && { backgroundColor: "#10B981", borderColor: "#10B981" }]}
-              >
-                {draft.openNowOnly && <Check size={14} color="#FFF" />}
+              <View style={[styles.checkbox, draft.openNowOnly && { ...satin, borderColor: "transparent" }]}>
+                {draft.openNowOnly && <Check size={14} color={SATIN_INK} />}
               </View>
             </TouchableOpacity>
           </ScrollView>

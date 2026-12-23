@@ -80,6 +80,7 @@ function DialogHost() {
 }
 
 function ToastHost() {
+  const { colors } = useThemeStore();
   const toast = usePopupStore((state) => state.toast);
   const hide = usePopupStore((state) => state.hideToast);
   useEffect(() => {
@@ -100,7 +101,10 @@ function ToastHost() {
             }}
             accessibilityRole="button"
           >
-            <Text style={styles.toastAction}>{toast.action.text}</Text>
+            {/* The toast is always dark: the theme's accent where it reads on dark, else white. */}
+            <Text style={[styles.toastAction, { color: colors.mode === "dark" ? colors.accent : "#FFFFFF" }]}>
+              {toast.action.text}
+            </Text>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -152,5 +156,5 @@ const styles = StyleSheet.create({
     backgroundColor: "#262628",
   },
   toastText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", flexShrink: 1 },
-  toastAction: { color: "#FC8364", fontSize: 14, fontWeight: "700" },
+  toastAction: { fontSize: 14, fontWeight: "700" },
 });

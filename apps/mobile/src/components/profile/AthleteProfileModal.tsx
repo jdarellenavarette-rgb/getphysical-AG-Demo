@@ -72,6 +72,7 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
   const isSelf = athlete.userId === profile.id;
   const owner = { id: athlete.userId, name: athlete.name, username: athlete.username, avatar: athlete.avatar };
   const blocked = safety.isBlocked(athlete.userId);
+  const tabLine = { borderBottomColor: colors.accent };
 
   return (
     <Modal visible={visible} animationType="slide" transparent={false} onRequestClose={onClose}>
@@ -124,7 +125,7 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
             <View style={styles.nameRow}>
               <View style={styles.fullNameRow}>
                 <Text style={[styles.fullName, { color: colors.textPrimary }]}>{athlete.name}</Text>
-                {athlete.isVerified && <CheckCircle2 size={16} color="#38BDF8" fill="#38BDF8" />}
+                {athlete.isVerified && <CheckCircle2 size={16} color={colors.accent} fill={colors.accent} />}
               </View>
               <Text style={[styles.username, { color: colors.textSecondary }]}>
                 @{summary?.username ?? athlete.username}
@@ -179,15 +180,15 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
             <View style={[styles.tabsHeader, { borderBottomColor: colors.borderColor }]}>
               <TouchableOpacity
                 onPress={() => setActiveTab("grid")}
-                style={[styles.tabItem, activeTab === "grid" && styles.tabItemActive]}
+                style={[styles.tabItem, activeTab === "grid" && styles.tabItemActive, tabLine]}
               >
-                <Grid size={16} color={activeTab === "grid" ? "#D0007A" : "#71717A"} />
+                <Grid size={16} color={activeTab === "grid" ? colors.accent : colors.textMuted} />
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => setActiveTab("pr")}
-                style={[styles.tabItem, activeTab === "pr" && styles.tabItemActive]}
+                style={[styles.tabItem, activeTab === "pr" && styles.tabItemActive, tabLine]}
               >
-                <Award size={16} color={activeTab === "pr" ? "#D0007A" : "#71717A"} />
+                <Award size={16} color={activeTab === "pr" ? colors.accent : colors.textMuted} />
               </TouchableOpacity>
             </View>
 
@@ -209,7 +210,6 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
               </View>
             )}
 
-            {/* TAB 2: VERIFIED PR STAMP */}
             {activeTab === "pr" && (
               <View style={styles.prContainer}>
                 {athlete.prStamp ? (
@@ -217,8 +217,8 @@ export function AthleteProfileModal({ visible, athlete, onClose, onMessageAthlet
                     style={[styles.prStampCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
                   >
                     <View style={styles.prStampHeader}>
-                      <Text style={styles.prStampBadge}>Lift stamp • verified PR</Text>
-                      <Award size={14} color="#10B981" />
+                      <Text style={[styles.prStampBadge, { color: colors.textMuted }]}>Lift stamp • verified PR</Text>
+                      <Award size={14} color={colors.textMuted} />
                     </View>
                     <Text style={[styles.prMetric, { color: colors.textPrimary }]}>{athlete.prStamp.metric}</Text>
                     <Text style={[styles.prTitle, { color: colors.textSecondary }]}>

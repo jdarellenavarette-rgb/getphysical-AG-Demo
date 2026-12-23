@@ -53,7 +53,7 @@ export function CreateProgramModal({ visible, onClose }: CreateProgramModalProps
             <X size={22} color={colors.textPrimary} />
           </TouchableOpacity>
           <View style={styles.headerTitleWrap}>
-            <Dumbbell size={18} color="#D0007A" />
+            <Dumbbell size={18} color={colors.accent} />
             <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Create Program</Text>
           </View>
           <TouchableOpacity onPress={handleSave} style={styles.saveHeaderBtn}>
@@ -94,9 +94,9 @@ export function CreateProgramModal({ visible, onClose }: CreateProgramModalProps
 
           <View style={styles.daysHeaderRow}>
             <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Training Days ({days.length})</Text>
-            <TouchableOpacity onPress={addDay} style={styles.addDayBtn}>
-              <Plus size={14} color="#D0007A" />
-              <Text style={styles.addDayText}>Add Day</Text>
+            <TouchableOpacity onPress={addDay} style={[styles.addDayBtn, { backgroundColor: colors.accentMuted }]}>
+              <Plus size={14} color={colors.accent} />
+              <Text style={[styles.addDayText, { color: colors.accent }]}>Add Day</Text>
             </TouchableOpacity>
           </View>
 
@@ -107,7 +107,7 @@ export function CreateProgramModal({ visible, onClose }: CreateProgramModalProps
             >
               <View style={styles.dayCardHeader}>
                 <View style={styles.dayTitleRow}>
-                  <Calendar size={15} color="#D0007A" />
+                  <Calendar size={15} color={colors.accent} />
                   <TextInput
                     style={[styles.dayNameInput, { color: colors.textPrimary }]}
                     value={day.dayName}
@@ -164,8 +164,10 @@ export function CreateProgramModal({ visible, onClose }: CreateProgramModalProps
               ))}
 
               <TouchableOpacity onPress={() => addExercise(dIdx)} style={styles.addExRowBtn}>
-                <Plus size={14} color="#10B981" />
-                <Text style={styles.addExRowText}>Add Exercise to {day.dayName.split(":")[0]}</Text>
+                <Plus size={14} color={colors.accent} />
+                <Text style={[styles.addExRowText, { color: colors.accent }]}>
+                  Add Exercise to {day.dayName.split(":")[0]}
+                </Text>
               </TouchableOpacity>
             </View>
           ))}

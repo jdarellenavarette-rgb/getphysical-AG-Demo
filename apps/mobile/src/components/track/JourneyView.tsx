@@ -162,7 +162,9 @@ export function JourneyView() {
               hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
               accessibilityRole="button"
             >
-              <Text style={styles.viewAllText}>{showAllActivities ? "Show less" : "View all"}</Text>
+              <Text style={[styles.viewAllText, { color: colors.accent }]}>
+                {showAllActivities ? "Show less" : "View all"}
+              </Text>
             </TouchableOpacity>
           )}
         </View>
@@ -192,9 +194,9 @@ export function JourneyView() {
                 <Text style={[styles.actVenue, { color: colors.textSecondary }]}>{act.venue}</Text>
               </View>
               <View style={styles.actRight}>
-                <Text style={styles.actDuration}>{act.duration}</Text>
+                <Text style={[styles.actDuration, { color: colors.textSecondary }]}>{act.duration}</Text>
                 <Text style={[styles.actTime, { color: colors.textMuted }]}>{act.time}</Text>
-                <Text style={styles.actCals}>{act.cals}</Text>
+                <Text style={[styles.actCals, { color: colors.energy }]}>{act.cals}</Text>
               </View>
             </TouchableOpacity>
           ))}

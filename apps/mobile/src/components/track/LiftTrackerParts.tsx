@@ -20,9 +20,9 @@ export function RestTimerCard({ seconds, onChange }: { seconds: number; onChange
         >
           <Text style={[styles.timerAdjustText, { color: colors.textPrimary }]}>-15s</Text>
         </TouchableOpacity>
-        <View style={styles.circularClock}>
+        <View style={[styles.circularClock, { borderColor: colors.accent, backgroundColor: colors.accentMuted }]}>
           <Text style={[styles.secondsBig, { color: colors.textPrimary }]}>{seconds}</Text>
-          <Text style={styles.secondsLabel}>sec</Text>
+          <Text style={[styles.secondsLabel, { color: colors.textMuted }]}>sec</Text>
         </View>
         <TouchableOpacity
           onPress={() => onChange(seconds + 15)}
@@ -63,7 +63,7 @@ export function FinishWorkoutModal({
         {/* Tapping outside is the same as "Keep Training": nothing is lost. */}
         <SheetBackdrop onPress={onKeepTraining} />
         <View style={[styles.finishSummaryCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-          <Award size={44} color="#10B981" />
+          <Award size={44} color={colors.accent} />
           <Text style={[styles.finishModalTitle, { color: colors.textPrimary }]}>Finish Workout</Text>
           <Text style={[styles.finishModalSubtitle, { color: colors.textMuted }]}>
             {completedSets === 0
@@ -85,7 +85,7 @@ export function FinishWorkoutModal({
             <Text style={[styles.saveQuietlyText, { color: colors.textMuted }]}>Keep Training</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={onDiscard} style={styles.saveQuietlyBtn} accessibilityRole="button">
-            <Text style={[styles.saveQuietlyText, { color: "#D0007A" }]}>Discard Workout</Text>
+            <Text style={[styles.saveQuietlyText, { color: "#F87171" }]}>Discard Workout</Text>
           </TouchableOpacity>
         </View>
       </View>

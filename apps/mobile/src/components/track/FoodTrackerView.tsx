@@ -93,7 +93,9 @@ export function FoodTrackerView() {
         <View style={[styles.macroCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
           <View style={styles.macroHeader}>
             <Text style={[styles.macroTitle, { color: colors.textPrimary }]}>Daily Targets</Text>
-            <Text style={styles.macroRemaining}>{Math.max(0, dailyTargets.calories - totalCalories)} kcal left</Text>
+            <Text style={[styles.macroRemaining, { color: colors.energy }]}>
+              {Math.max(0, dailyTargets.calories - totalCalories)} kcal left
+            </Text>
           </View>
           <View style={styles.ringsRow}>
             <View style={styles.macroCol}>
@@ -156,9 +158,9 @@ export function FoodTrackerView() {
         {/* 2. ORACLE */}
         <View style={[styles.oracleBox, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
           <View style={styles.oracleTop}>
-            <View style={styles.oracleBadge}>
-              <Sparkles size={13} color="#F59E0B" fill="#F59E0B" />
-              <Text style={styles.oracleBadgeText}>AI estimate</Text>
+            <View style={[styles.oracleBadge, { backgroundColor: colors.accentMuted }]}>
+              <Sparkles size={13} color={colors.accent} fill={colors.accent} />
+              <Text style={[styles.oracleBadgeText, { color: colors.accent }]}>AI estimate</Text>
             </View>
           </View>
 

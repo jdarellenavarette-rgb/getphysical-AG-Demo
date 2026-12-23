@@ -65,7 +65,7 @@ export function TurnstileQRModal({ visible, onClose, facilityName, passId, onSig
           </View>
 
           {/* QR CODE DISPLAY BOX */}
-          <View style={styles.qrCard}>
+          <View style={[styles.qrCard, { shadowColor: colors.accent }]}>
             {totp ? (
               <QrCodeView value={totp.qrPayload} size={190} accessibilityLabel="Membership entry QR code" />
             ) : (
@@ -73,27 +73,27 @@ export function TurnstileQRModal({ visible, onClose, facilityName, passId, onSig
             )}
             <Text style={styles.tokenText}>{totp ? `${totp.code.slice(0, 3)} ${totp.code.slice(3)}` : "––– –––"}</Text>
             <View style={styles.timerRow}>
-              <RefreshCw size={12} color="#10B981" />
+              <RefreshCw size={12} color="#71717A" />
               <Text style={styles.timerText}>{statusText}</Text>
             </View>
           </View>
 
           {/* SECURITY NOTICE */}
-          <View style={styles.securityBox}>
-            <ShieldCheck size={16} color="#10B981" />
-            <Text style={styles.securityText}>
+          <View style={[styles.securityBox, { backgroundColor: colors.bgCardSecondary }]}>
+            <ShieldCheck size={16} color={colors.textMuted} />
+            <Text style={[styles.securityText, { color: colors.textSecondary }]}>
               This code changes every 60 seconds, so a screenshot will not work at the gate.
             </Text>
           </View>
 
           {totpState.status === "signed_out" && onSignIn ? (
             <TouchableOpacity onPress={onSignIn} style={styles.doneBtn} accessibilityRole="button">
-              <Text style={styles.doneBtnText}>Sign In to Activate</Text>
+              <Text style={[styles.doneBtnText, { color: colors.accent }]}>Sign In to Activate</Text>
             </TouchableOpacity>
           ) : null}
 
           <TouchableOpacity onPress={onClose} style={styles.doneBtn} accessibilityRole="button">
-            <Text style={styles.doneBtnText}>Close</Text>
+            <Text style={[styles.doneBtnText, { color: colors.accent }]}>Close</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -123,7 +123,6 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 24,
     alignItems: "center",
-    shadowColor: "#D0007A",
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.25,
     shadowRadius: 16,
@@ -131,18 +130,17 @@ const styles = StyleSheet.create({
   },
   tokenText: { color: "#09090B", fontSize: 22, fontWeight: "800", marginTop: 14 },
   timerRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 },
-  timerText: { color: "#10B981", fontSize: 11, fontWeight: "600" },
+  timerText: { color: "#71717A", fontSize: 11, fontWeight: "600" },
   securityBox: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    backgroundColor: "rgba(16, 185, 129, 0.1)",
     borderRadius: 12,
     padding: 14,
     marginTop: 24,
     maxWidth: 300,
   },
-  securityText: { color: "#10B981", fontSize: 11, flex: 1, lineHeight: 16 },
+  securityText: { fontSize: 11, flex: 1, lineHeight: 16 },
   doneBtn: { marginTop: 24, paddingVertical: 12, paddingHorizontal: 20 },
-  doneBtnText: { color: "#D0007A", fontSize: 13, fontWeight: "600" },
+  doneBtnText: { fontSize: 13, fontWeight: "600" },
 });

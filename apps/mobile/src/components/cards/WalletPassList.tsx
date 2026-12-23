@@ -48,7 +48,9 @@ export function WalletPassList({ passes, activePassId, onOpenReceipt, onShowQr }
                   {venue} • {passExpiryLabel(pass)}
                 </Text>
               </View>
-              <Text style={[styles.status, !usable && { color: colors.textMuted }]}>{passStatusLabel(pass)}</Text>
+              <Text style={[styles.status, { color: usable ? colors.textSecondary : colors.textMuted }]}>
+                {passStatusLabel(pass)}
+              </Text>
               <ChevronRight size={16} color={colors.textMuted} />
             </TouchableOpacity>
             {usable ? (
@@ -74,6 +76,6 @@ const styles = StyleSheet.create({
   rowMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 6, padding: 12, minHeight: 56 },
   name: { fontSize: 14, fontWeight: "700" },
   meta: { fontSize: 11, marginTop: 2 },
-  status: { fontSize: 11, fontWeight: "700", color: "#10B981" },
+  status: { fontSize: 11, fontWeight: "700" },
   qrBtn: { width: 48, alignItems: "center", justifyContent: "center", borderLeftWidth: 1 },
 });

@@ -141,7 +141,7 @@ export function CardsHub({ onBrowseVenues }: CardsHubProps) {
               <View style={styles.historyHeader}>
                 <Text style={[styles.historyTitle, { color: colors.textPrimary }]}>Your Passes</Text>
                 <TouchableOpacity onPress={() => setIsSoaOpen(true)} accessibilityRole="button">
-                  <Text style={styles.viewAllText}>Statement</Text>
+                  <Text style={[styles.viewAllText, { color: colors.accent }]}>Statement</Text>
                 </TouchableOpacity>
               </View>
               <WalletPassList
@@ -237,5 +237,5 @@ const styles = StyleSheet.create({
   },
   historyHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 14 },
   historyTitle: { fontSize: 17, fontWeight: "800" },
-  viewAllText: { color: "#D0007A", fontSize: 12, fontWeight: "600" },
+  viewAllText: { fontSize: 12, fontWeight: "600" },
 });

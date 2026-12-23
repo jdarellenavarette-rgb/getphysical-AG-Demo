@@ -188,7 +188,7 @@ export function CommentsBottomSheet({ visible, onClose, postId }: CommentsBottom
                 />
                 {commentText.trim().length > 0 && (
                   <TouchableOpacity onPress={handlePost} style={styles.postBtn}>
-                    <Text style={styles.postBtnText}>Post</Text>
+                    <Text style={[styles.postBtnText, { color: colors.accent }]}>Post</Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -234,5 +234,5 @@ const styles = StyleSheet.create({
   inputAvatar: { width: 32, height: 32, borderRadius: 16 },
   textInput: { flex: 1, height: 38, borderRadius: 19, paddingHorizontal: 14, fontSize: 13 },
   postBtn: { paddingHorizontal: 10, paddingVertical: 6 },
-  postBtnText: { color: "#D0007A", fontSize: 13, fontWeight: "700" },
+  postBtnText: { fontSize: 13, fontWeight: "700" },
 });

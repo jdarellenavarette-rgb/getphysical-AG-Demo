@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     height: 42,
   },
   input: { flex: 1, fontSize: 15 },
-  error: { color: "#D0007A", fontSize: 13, marginHorizontal: 16, marginBottom: 6 },
+  error: { color: "#F87171", fontSize: 13, marginHorizontal: 16, marginBottom: 6 },
   empty: { fontSize: 14, lineHeight: 20, textAlign: "center", padding: 32 },
   section: { fontSize: 13, fontWeight: "600", paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 8 },

@@ -18,7 +18,6 @@ export const styles = StyleSheet.create({
   heroTopRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   heroTitle: { fontSize: 20, fontWeight: "800" },
   progressSubtitleRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 },
-  progressSubtitle: { color: "#D0007A", fontSize: 12, fontWeight: "600" },
   streakBadge: {
     flexDirection: "row",
     alignItems: "center",
@@ -43,9 +42,7 @@ export const styles = StyleSheet.create({
   barColumn: { alignItems: "center", width: 34 },
   barTrack: { width: 28, height: 96, borderRadius: 14, overflow: "hidden", justifyContent: "flex-end" },
   barFill: { width: "100%", borderRadius: 14 },
-  barFillPeak: { backgroundColor: "#D0007A" },
   barDayText: { fontSize: 11, fontWeight: "600", marginTop: 6 },
-  barDayTextPeak: { color: "#D0007A", fontWeight: "800" },
   pillsRow: { flexDirection: "row", borderRadius: 999, padding: 3 },
   modePill: { flex: 1, paddingVertical: 8, alignItems: "center", borderRadius: 999 },
   modePillActive: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4 },
@@ -53,7 +50,7 @@ export const styles = StyleSheet.create({
   modePillTextActive: { fontWeight: "700" },
   sectionHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
   sectionTitle: { fontSize: 12, fontWeight: "700" },
-  viewAllText: { color: "#D0007A", fontSize: 12, fontWeight: "600" },
+  viewAllText: { fontSize: 12, fontWeight: "600" },
   activitiesList: { gap: 10 },
   activityCard: {
     flexDirection: "row",
@@ -68,7 +65,7 @@ export const styles = StyleSheet.create({
   actTitle: { fontSize: 14, fontWeight: "700" },
   actVenue: { fontSize: 11, marginTop: 2 },
   actRight: { alignItems: "flex-end", justifyContent: "center" },
-  actDuration: { color: "#10B981", fontSize: 12, fontWeight: "700" },
+  actDuration: { fontSize: 12, fontWeight: "700" },
   actTime: { fontSize: 10, marginTop: 2 },
-  actCals: { color: "#D0007A", fontSize: 11, fontWeight: "600", marginTop: 2 },
+  actCals: { fontSize: 11, fontWeight: "600", marginTop: 2 },
 });

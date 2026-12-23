@@ -71,10 +71,10 @@ export function DiscoverListSection({
                   {venueDistanceLabel(fac, userCoords) ?? fac.address}
                 </Text>
                 <View style={styles.bottomRow}>
-                  <Text style={styles.price}>{venuePriceLabel(fac)}</Text>
+                  <Text style={[styles.price, { color: colors.textPrimary }]}>{venuePriceLabel(fac)}</Text>
                   {occupancy ? (
-                    <View style={styles.badge}>
-                      <Text style={styles.badgeText}>{occupancy} Inside</Text>
+                    <View style={[styles.badge, { backgroundColor: colors.bgCardSecondary }]}>
+                      <Text style={[styles.badgeText, { color: colors.textMuted }]}>{occupancy} Inside</Text>
                     </View>
                   ) : null}
                 </View>
@@ -98,9 +98,9 @@ const styles = StyleSheet.create({
   category: { fontSize: 11, marginTop: 1 },
   meta: { fontSize: 11 },
   bottomRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 4 },
-  price: { color: "#10B981", fontSize: 12, fontWeight: "700" },
-  badge: { backgroundColor: "rgba(16,185,129,0.15)", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
-  badgeText: { color: "#10B981", fontSize: 9, fontWeight: "700" },
+  price: { fontSize: 12, fontWeight: "700" },
+  badge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
+  badgeText: { fontSize: 9, fontWeight: "700" },
   emptyContainer: { flex: 1, justifyContent: "center", alignItems: "center", padding: 32 },
   emptyTitle: { fontSize: 18, fontWeight: "700", marginBottom: 6 },
   emptySubtitle: { fontSize: 13, textAlign: "center", lineHeight: 18, marginBottom: 18 },

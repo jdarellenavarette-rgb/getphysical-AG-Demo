@@ -78,11 +78,11 @@ export function ClassRow({ session, mine, onBook, onCancel, requireAccount }: Cl
       {mine ? (
         <View style={styles.mineRow}>
           {mine.status === "BOOKED" ? (
-            <CircleCheck size={14} color={colors.accentGreen} />
+            <CircleCheck size={14} color={colors.textSecondary} />
           ) : (
-            <Clock size={14} color="#F59E0B" />
+            <Clock size={14} color={colors.textSecondary} />
           )}
-          <Text style={[styles.mineText, { color: mine.status === "BOOKED" ? colors.accentGreen : "#F59E0B" }]}>
+          <Text style={[styles.mineText, { color: colors.textSecondary }]}>
             {mine.status === "BOOKED"
               ? "You're booked in"
               : "You're on the waitlist. You'll get the place if someone cancels."}

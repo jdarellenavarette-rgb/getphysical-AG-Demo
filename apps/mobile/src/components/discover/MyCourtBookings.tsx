@@ -35,7 +35,7 @@ export function MyCourtBookings({ bookings, courtNames, onCancel }: MyCourtBooki
         const started = Date.parse(booking.starts_at) <= Date.now();
         return (
           <View key={booking.id} style={[styles.row, { borderColor: colors.borderColor }]}>
-            <CircleCheck size={15} color={colors.accentGreen} />
+            <CircleCheck size={15} color={colors.textSecondary} />
             <View style={{ flex: 1 }}>
               <Text style={[styles.title, { color: colors.textPrimary }]}>
                 {courtNames[booking.space_id] ?? "Court"} · {formatDayTime(booking.starts_at)} –{" "}

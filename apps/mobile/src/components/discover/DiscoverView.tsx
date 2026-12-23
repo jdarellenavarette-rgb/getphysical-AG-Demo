@@ -151,10 +151,10 @@ export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
             onPress={() => setIsFilterModalOpen(true)}
             style={[
               styles.filterTriggerBtn,
-              { backgroundColor: colors.bgCard, borderColor: hasActiveFilters ? "#D0007A" : colors.borderColor },
+              { backgroundColor: colors.bgCard, borderColor: hasActiveFilters ? colors.accent : colors.borderColor },
             ]}
           >
-            <SlidersHorizontal size={18} color={hasActiveFilters ? "#D0007A" : colors.textPrimary} />
+            <SlidersHorizontal size={18} color={hasActiveFilters ? colors.accent : colors.textPrimary} />
             {hasActiveFilters && <View style={styles.filterBadgeDot} />}
           </TouchableOpacity>
 

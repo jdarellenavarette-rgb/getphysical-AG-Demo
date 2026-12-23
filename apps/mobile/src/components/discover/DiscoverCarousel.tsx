@@ -35,7 +35,7 @@ export function DiscoverCarousel({ facilities, selectedId, userCoords, onSelect 
               style={[
                 styles.grabCard,
                 { backgroundColor: colors.bgCard, borderColor: colors.borderColor },
-                fac.id === selectedId && styles.grabCardActive,
+                fac.id === selectedId && { borderColor: colors.accent },
               ]}
               accessibilityRole="button"
               accessibilityLabel={`${fac.name}. See plans`}
@@ -51,9 +51,9 @@ export function DiscoverCarousel({ facilities, selectedId, userCoords, onSelect 
                     {fac.name}
                   </Text>
                   {occupancy ? (
-                    <View style={styles.capacityPill}>
-                      <Users size={11} color="#10B981" />
-                      <Text style={styles.capacityPillText}>{occupancy}</Text>
+                    <View style={[styles.capacityPill, { backgroundColor: colors.bgCardSecondary }]}>
+                      <Users size={11} color={colors.textMuted} />
+                      <Text style={[styles.capacityPillText, { color: colors.textMuted }]}>{occupancy}</Text>
                     </View>
                   ) : null}
                 </View>

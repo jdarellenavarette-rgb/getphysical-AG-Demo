@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   help: { fontSize: 13, lineHeight: 19, borderWidth: 1, borderRadius: 10, padding: 10, marginVertical: 6 },
   details: { minHeight: 64, borderRadius: 10, padding: 10, fontSize: 14, marginTop: 8, textAlignVertical: "top" },
   blockRow: { flexDirection: "row", alignItems: "center", paddingVertical: 10 },
-  error: { color: "#D0007A", fontSize: 13, marginTop: 6 },
+  error: { color: "#F87171", fontSize: 13, marginTop: 6 },
   primary: { borderRadius: 12, paddingVertical: 14, alignItems: "center", marginTop: 12, alignSelf: "stretch" },
   primaryText: { color: SATIN_INK, fontSize: 15, fontWeight: "700" },
   dim: { opacity: 0.5 },

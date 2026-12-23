@@ -108,8 +108,8 @@ export function EventRow({ event, onSignUp, onCancel, requireAccount }: EventRow
       {signedUp ? (
         <>
           <View style={styles.signedUpRow}>
-            <CircleCheck size={15} color={colors.accentGreen} />
-            <Text style={[styles.signedUpText, { color: colors.accentGreen }]}>
+            <CircleCheck size={15} color={colors.textSecondary} />
+            <Text style={[styles.signedUpText, { color: colors.textSecondary }]}>
               You're signed up{event.my_category ? ` · ${event.my_category}` : ""}
             </Text>
           </View>

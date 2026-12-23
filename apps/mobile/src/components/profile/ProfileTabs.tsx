@@ -36,7 +36,7 @@ export function PersonalBestsTab({ sessions }: { sessions: readonly LiftSession[
             key={session.id}
             style={[styles.stampCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
           >
-            <Text style={styles.stampType}>{top.name.toUpperCase()}</Text>
+            <Text style={[styles.stampType, { color: colors.accent }]}>{top.name.toUpperCase()}</Text>
             <Text style={[styles.stampMetric, { color: colors.textPrimary }]}>
               {top.weight} KG × {top.reps}
             </Text>
@@ -64,7 +64,7 @@ export function PassesTab({ passes }: { passes: readonly PassRow[] }) {
             style={[styles.lockerRow, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
           >
             <Text style={[styles.lockerPassType, { color: colors.textPrimary }]}>{p.pass_type}</Text>
-            <Text style={styles.lockerStatus}>{passStatusLabel(p)}</Text>
+            <Text style={[styles.lockerStatus, { color: colors.textMuted }]}>{passStatusLabel(p)}</Text>
           </View>
         ))
       )}

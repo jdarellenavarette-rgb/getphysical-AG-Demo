@@ -78,9 +78,9 @@ export function TargetSummary(props: {
 }) {
   const { colors } = useThemeStore();
   const macros = [
-    { value: props.protein, label: "Protein", color: "#3B82F6" },
-    { value: props.carbs, label: "Carbs", color: "#10B981" },
-    { value: props.fat, label: "Fats", color: "#F59E0B" },
+    { value: props.protein, label: "Protein" },
+    { value: props.carbs, label: "Carbs" },
+    { value: props.fat, label: "Fats" },
   ];
   return (
     <View style={[styles.targetHud, { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor }]}>
@@ -91,8 +91,8 @@ export function TargetSummary(props: {
       <View style={styles.macrosSplitRow}>
         {macros.map((m) => (
           <View key={m.label} style={styles.macroPill}>
-            <Text style={[styles.macroPillVal, { color: m.color }]}>{m.value}g</Text>
-            <Text style={styles.macroPillLabel}>{m.label}</Text>
+            <Text style={[styles.macroPillVal, { color: colors.textPrimary }]}>{m.value}g</Text>
+            <Text style={[styles.macroPillLabel, { color: colors.textMuted }]}>{m.label}</Text>
           </View>
         ))}
       </View>

@@ -183,8 +183,8 @@ export function LiftTracker() {
             accessibilityLabel="Workout name"
           />
           <View style={styles.timerRow}>
-            <Timer size={14} color={colors.accentGreen} />
-            <Text style={[styles.timerText, { color: colors.accentGreen }]}>{formatClock(elapsedSeconds)}</Text>
+            <Timer size={14} color={colors.textSecondary} />
+            <Text style={[styles.timerText, { color: colors.textSecondary }]}>{formatClock(elapsedSeconds)}</Text>
           </View>
         </View>
         <TouchableOpacity

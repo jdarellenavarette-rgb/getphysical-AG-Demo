@@ -149,7 +149,7 @@ export function CreatePostModal({ visible, onClose, onOpenStoryCamera, defaultMo
                 }}
                 style={styles.modeTab}
               >
-                <Text style={[styles.modeTabText, { color: "#D0007A" }]}>Story 📷</Text>
+                <Text style={[styles.modeTabText, { color: colors.accent }]}>Story 📷</Text>
               </TouchableOpacity>
             </View>
             <TouchableOpacity
@@ -174,7 +174,7 @@ export function CreatePostModal({ visible, onClose, onOpenStoryCamera, defaultMo
                 <Text style={[styles.authorName, { color: colors.textPrimary }]}>
                   {profile.first_name} {profile.last_name}
                 </Text>
-                <Text style={styles.privacyPill}>Public</Text>
+                <Text style={[styles.privacyPill, { color: colors.textMuted }]}>Public</Text>
               </View>
             </View>
 
@@ -189,7 +189,7 @@ export function CreatePostModal({ visible, onClose, onOpenStoryCamera, defaultMo
                   onChangeText={setCaption}
                   maxLength={SODIA_FIELD_LIMITS.POST_CAPTION_MAX_CHARS}
                 />
-                <Text style={[styles.charCount, { color: remainingChars < 20 ? "#D0007A" : colors.textMuted }]}>
+                <Text style={[styles.charCount, { color: remainingChars < 20 ? "#F87171" : colors.textMuted }]}>
                   {remainingChars}
                 </Text>
                 {media && <MediaPreview media={media} onRemove={clearMedia} extra={morePhotos.length} />}

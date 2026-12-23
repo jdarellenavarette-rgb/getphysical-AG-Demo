@@ -14,6 +14,15 @@ export const AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY = 0;
 const PREFIX = "gp.";
 const memory = new Map<string, string>();
 
+/** Read at once, for settings needed before the first screen is drawn (the theme). */
+export function getItem(key: string, _options?: SecureStoreOptions): string | null {
+  try {
+    return window.localStorage.getItem(PREFIX + key);
+  } catch {
+    return memory.get(key) ?? null;
+  }
+}
+
 export async function getItemAsync(key: string, _options?: SecureStoreOptions): Promise<string | null> {
   try {
     return window.localStorage.getItem(PREFIX + key);

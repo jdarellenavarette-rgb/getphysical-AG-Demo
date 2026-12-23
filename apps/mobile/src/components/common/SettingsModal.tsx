@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
 import { Modal } from "./Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowLeft, Moon, Sun, Smartphone, type AppIcon } from "../../theme/icons";
+import { ArrowLeft, Moon, Sun, Smartphone, Sparkles, type AppIcon } from "../../theme/icons";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useThemeStore, type ThemePreference } from "../../theme/theme";
 import { haptics } from "../../lib/haptics";
@@ -19,6 +19,7 @@ const THEME_OPTIONS: { value: ThemePreference; label: string; Icon: AppIcon }[] 
   { value: "system", label: "System", Icon: Smartphone },
   { value: "light", label: "Light", Icon: Sun },
   { value: "dark", label: "Dark", Icon: Moon },
+  { value: "prism", label: "Prism", Icon: Sparkles },
 ];
 
 interface SettingsModalProps {
@@ -94,6 +95,9 @@ export function SettingsModal({
                 );
               })}
             </View>
+            <Text style={[styles.themeNote, { color: colors.textMuted }]}>
+              Prism: dark, with silver text and liquid-metal accents. The app restarts to switch into or out of it.
+            </Text>
           </View>
 
           {/* ATHLETE PROFILE */}
@@ -172,6 +176,7 @@ const styles = StyleSheet.create({
     gap: 4,
     marginTop: 4,
   },
+  themeNote: { fontSize: 12, lineHeight: 17, marginTop: 10 },
   themeOptionBtn: {
     flex: 1,
     flexDirection: "row",

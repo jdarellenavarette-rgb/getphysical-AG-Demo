@@ -6,6 +6,8 @@ import { useThemeStore } from "../../theme/theme";
 import { brandGradient } from "../../theme/brand";
 import { haptics } from "../../lib/haptics";
 import { useTabReselect } from "../../store/tabReselectStore";
+import { PRISM_ACTIVE } from "../../theme/savedTheme";
+import { LiquidMetal } from "../prism/LiquidMetal";
 
 export type MobileTab = "sodia" | "discover" | "track" | "cards" | "profile";
 
@@ -95,10 +97,13 @@ export function BottomBar({ currentTab, onSelectTab, onPressCreate }: BottomBarP
             accessibilityRole="button"
             accessibilityLabel="Create post"
             activeOpacity={0.85}
-            style={[styles.createBtn, brandGradient, { borderColor: colors.bgDock }]}
+            style={[styles.createBtn, !PRISM_ACTIVE && brandGradient, { borderColor: colors.bgDock }]}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
-            <Plus size={24} color="#FFFFFF" strokeWidth={2.5} />
+            {PRISM_ACTIVE ? <LiquidMetal style={[StyleSheet.absoluteFill, { borderRadius: 24 }]} tint={0.7} /> : null}
+            <View style={styles.plusMark}>
+              <Plus size={24} color="#FFFFFF" strokeWidth={2.5} />
+            </View>
           </TouchableOpacity>
         </View>
         {RIGHT.map(tab)}
@@ -130,13 +135,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginTop: -16,
-    shadowColor: "#FB437F",
+    shadowColor: PRISM_ACTIVE ? "#9D7CFF" : "#FB437F",
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.4,
     shadowRadius: 10,
     elevation: 10,
     borderWidth: 3,
   },
+  // Above the liquid metal.
+  plusMark: { zIndex: 2 },
   label: { fontSize: 10, fontWeight: "500", marginTop: 3 },
   labelActive: { fontWeight: "700" },
 });

@@ -9,6 +9,7 @@ import { EmptyState } from "../common/EmptyState";
 import { styles } from "./JourneyView.styles";
 import { refreshTrackingHistory } from "../../services/trackingHistory";
 import { Refreshable } from "../common/Refreshable";
+import { MetalText } from "../prism/MetalText";
 
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -108,7 +109,13 @@ export function JourneyView() {
             ) : null}
           </View>
           <View style={styles.calHeroBlock}>
-            <Text style={[styles.calValue, { color: colors.energy }]}>{weekBurned.toLocaleString()}</Text>
+            {colors.prism ? (
+              <MetalText style={styles.calValue} fontSize={40}>
+                {weekBurned.toLocaleString()}
+              </MetalText>
+            ) : (
+              <Text style={[styles.calValue, { color: colors.energy }]}>{weekBurned.toLocaleString()}</Text>
+            )}
             <Text style={[styles.calUnit, { color: colors.textSecondary }]}> kcal burned</Text>
           </View>
           <Text style={[styles.calSublabel, { color: colors.textSecondary }]}>

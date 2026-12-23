@@ -16,7 +16,7 @@ Do not install unapproved dependencies. Use `pnpm` exclusively.
 *   **State & Fetching:** TanStack Query (Server/Async state), Zustand (Ephemeral client state).
 *   **Forms:** `react-hook-form` paired with `zod`.
 *   **Icons:** Mobile uses Solar icons (`@solar-icons/react-native`, linear style; bold for filled states), imported only through `apps/mobile/src/theme/icons.ts`. Web uses Lucide Icons (`lucide-react`). **STRICTLY FORBIDDEN:** Do not generate inline `<svg>` blobs.
-*   **Mobile UI/UX Primitives:** `@gorhom/bottom-sheet` (mandatory for all facility/coach CTAs). `react-native-reanimated` and `react-native-gesture-handler`. `@shopify/flash-list` (mandatory for all lists).
+*   **Mobile UI/UX Primitives:** `@gorhom/bottom-sheet` (mandatory for all facility/coach CTAs). `react-native-reanimated` and `react-native-gesture-handler`. `@shopify/flash-list` (mandatory for all lists). `@shopify/react-native-skia` for GPU drawing (the Prism theme's liquid metal), only on a few hero surfaces, paused off-screen and for Reduce motion; on the web its engine (`canvaskit.wasm`) is copied in by `build:web` and loaded only when needed.
 *   **Sensors & APIs:** `@rnmapbox/maps`, `expo-location`, `expo-camera`, `react-native-health` / `react-native-health-connect`.
 *   **Gateways:** Xendit xenPlatform (B2C/GymDash split routing), Stripe Connect (Clubdash/CoachDash split ledgers), Nutritionix (NLP food logging).
 

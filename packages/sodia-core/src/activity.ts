@@ -10,6 +10,9 @@ export const ACTIVITY_KINDS = [
   "COACH_INVITE",
   "FRIEND_REQUEST",
   "FRIEND_ACCEPTED",
+  "COMMENT_REPLY",
+  "COMMENT_LIKE",
+  "MENTION",
 ] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 
@@ -48,5 +51,11 @@ export function activityText(row: Pick<ActivityRow, "kind" | "excerpt"> & { requ
       return row.request_open === false ? "is now your friend." : "sent you a friend request.";
     case "FRIEND_ACCEPTED":
       return "accepted your friend request.";
+    case "COMMENT_REPLY":
+      return row.excerpt ? `replied: ${row.excerpt}` : "replied to your comment.";
+    case "COMMENT_LIKE":
+      return "liked your comment.";
+    case "MENTION":
+      return row.excerpt ? `mentioned you: ${row.excerpt}` : "mentioned you.";
   }
 }

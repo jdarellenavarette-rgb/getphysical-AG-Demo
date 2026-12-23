@@ -1,11 +1,26 @@
 import { useState } from "react";
+import { Share } from "react-native";
 import type { SodiaPostRow } from "sodia-core";
-import { Copy, EyeOff, Pencil, Send, Trash2, UserMinus, UserPlus } from "../theme/icons";
+import {
+  Bookmark,
+  Copy,
+  EyeOff,
+  Link2,
+  MessageCircle,
+  MessageCircleOff,
+  Pencil,
+  Send,
+  Trash2,
+  UserMinus,
+  UserPlus,
+} from "../theme/icons";
 import type { MenuAction } from "../components/safety/ActionMenu";
 import { useFeedStore } from "../store/feedStore";
 import { useSafetyActions } from "./useSafetyActions";
 import { useRequireAccount } from "./useRequireAccount";
 import { copyText } from "../lib/clipboard";
+import { postLink } from "../lib/appLinks";
+import { useSavedStore } from "../store/savedStore";
 import { showAlert } from "../lib/alerts";
 import { haptics } from "../lib/haptics";
 
@@ -16,12 +31,26 @@ import { haptics } from "../lib/haptics";
 export function usePostMenu(post: SodiaPostRow, isOwn: boolean, onDelete: (id: string) => void, onShare: () => void) {
   const safety = useSafetyActions("feed");
   const requireAccount = useRequireAccount();
-  const { followedUserIds, toggleFollow, hidePost, unhidePost } = useFeedStore();
+  const { followedUserIds, toggleFollow, hidePost, unhidePost, setCommentsOff } = useFeedStore();
+  const savedIds = useSavedStore((state) => state.ids);
+  const toggleSaved = useSavedStore((state) => state.toggle);
+  const isSaved = savedIds.includes(post.id);
   const [editing, setEditing] = useState(false);
   const name = post.author_name || "this person";
 
   const shared: MenuAction[] = [
+    {
+      label: isSaved ? "Remove from saved" : "Save post",
+      Icon: Bookmark,
+      onPress: () => requireAccount("save posts") && toggleSaved(post.id),
+    },
     { label: "Share", Icon: Send, onPress: onShare },
+    {
+      label: "Copy link",
+      Icon: Link2,
+      onPress: () =>
+        void copyText(postLink(post.id)).then((r) => r === "copied" && showAlert("Link copied", postLink(post.id))),
+    },
     ...(post.content
       ? [
           {
@@ -41,6 +70,9 @@ export function usePostMenu(post: SodiaPostRow, isOwn: boolean, onDelete: (id: s
       return [
         { label: "Edit caption", Icon: Pencil, onPress: () => setEditing(true) },
         ...shared,
+        post.comments_off
+          ? { label: "Turn on commenting", Icon: MessageCircle, onPress: () => void setCommentsOff(post.id, false) }
+          : { label: "Turn off commenting", Icon: MessageCircleOff, onPress: () => void setCommentsOff(post.id, true) },
         {
           label: "Delete post",
           Icon: Trash2,
@@ -80,4 +112,10 @@ export function usePostMenu(post: SodiaPostRow, isOwn: boolean, onDelete: (id: s
   };
 
   return { actions, editing, closeEditor: () => setEditing(false) };
+}
+
+/** Opens the share sheet with the post's words and its link. */
+export function sharePostLink(post: SodiaPostRow): void {
+  const words = `${post.author_name || "Someone"} on GetPhysical: ${post.content ?? ""}`.trim();
+  void Share.share({ message: `${words}\n${postLink(post.id)}` });
 }

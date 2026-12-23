@@ -145,3 +145,18 @@ export async function loadPeopleList(list: PeopleList, id: string): Promise<Serv
   const rows = z.array(listedPersonSchema).safeParse(data ?? []);
   return rows.success ? { ok: true, data: rows.data } : { ok: false, reason: "error", message: "Please retry." };
 }
+
+/** The person with this @username, for opening a mention; null when there is none. */
+export async function findByUsername(
+  handle: string,
+): Promise<ServiceResult<{ id: string; name: string; avatar_url: string | null } | null>> {
+  const c = await client();
+  if (!c) return SIGNED_OUT;
+  const { data, error } = await c.supabase
+    .from("profiles")
+    .select("id, name, avatar_url")
+    .eq("username", handle.replace(/^@/, ""))
+    .maybeSingle();
+  if (error) return failure(error);
+  return { ok: true, data: data ?? null };
+}

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, Image, Share } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
 import { MapPin, MoreHorizontal, Trophy, Tag } from "../../theme/icons";
 import type { SodiaPostRow } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
@@ -9,9 +9,11 @@ import { formatTimeAgo } from "../../services/messagingService";
 import { styles } from "./SodiaPostCard.styles";
 import { AdBanner, ChallengeBanner, PostActions, ReelBody } from "./PostCardParts";
 import { ActionMenu, type MenuAction } from "../safety/ActionMenu";
-import { usePostMenu } from "../../hooks/usePostMenu";
+import { sharePostLink, usePostMenu } from "../../hooks/usePostMenu";
 import { EditCaptionModal } from "./EditCaptionModal";
 import { PhotoViewer } from "../profile/PhotoViewer";
+import { PhotoCarousel } from "./PhotoCarousel";
+import { MentionText } from "./MentionText";
 import { PeopleListModal } from "../profile/PeopleListModal";
 
 interface SodiaPostCardProps {
@@ -49,6 +51,8 @@ export function SodiaPostCard({
   const { colors } = useThemeStore();
   const [menu, setMenu] = useState<MenuAction[] | null>(null);
   const [viewing, setViewing] = useState(false);
+  const photos = post.media_urls?.length ? post.media_urls : post.media_url ? [post.media_url] : [];
+  const [photoIndex, setPhotoIndex] = useState(0);
   const [likersOpen, setLikersOpen] = useState(false);
 
   const facTag =
@@ -76,9 +80,7 @@ export function SodiaPostCard({
     .filter((part): part is string => part !== null)
     .join(" • ");
 
-  const sharePost = () => {
-    void Share.share({ message: `${post.author_name ?? "Someone"} on GetPhysical: ${post.content ?? ""}`.trim() });
-  };
+  const sharePost = () => sharePostLink(post);
 
   const postMenu = usePostMenu(post, isOwn, onDelete, sharePost);
   const openOptions = () => setMenu(postMenu.actions());
@@ -146,7 +148,7 @@ export function SodiaPostCard({
           onSingleTap={() => setViewing(true)}
           style={styles.mediaContainer}
         >
-          <Image source={{ uri: post.media_url ?? "" }} style={styles.mediaPhoto} resizeMode="cover" />
+          <PhotoCarousel urls={photos} height={310} onIndexChange={setPhotoIndex} />
 
           {/* PR CHALLENGE FLOATING BADGE */}
           {isChallenge && (
@@ -216,7 +218,7 @@ export function SodiaPostCard({
         {!isStatus && (
           <Text style={[styles.captionBody, { color: colors.textPrimary }]}>
             <Text style={[styles.captionAuthor, { color: colors.textPrimary }]}>{post.author_name} </Text>
-            {post.content}
+            <MentionText text={post.content ?? ""} />
           </Text>
         )}
         <TouchableOpacity onPress={() => onOpenComments?.(post.id)} style={styles.commentTeaserRow}>
@@ -230,7 +232,7 @@ export function SodiaPostCard({
         </TouchableOpacity>
       </View>
       <ActionMenu actions={menu} onClose={() => setMenu(null)} />
-      <PhotoViewer uri={viewing ? post.media_url : null} onClose={() => setViewing(false)} />
+      <PhotoViewer uri={viewing ? (photos[photoIndex] ?? null) : null} onClose={() => setViewing(false)} />
       <PeopleListModal list={likersOpen ? "likers" : null} id={post.id} onClose={() => setLikersOpen(false)} />
       {isOwn && (
         <EditCaptionModal

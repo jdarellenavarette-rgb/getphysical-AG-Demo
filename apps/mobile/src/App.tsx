@@ -37,6 +37,7 @@ import { useCheckoutFlow } from "./hooks/useCheckoutFlow";
 import { useRequireAccount } from "./hooks/useRequireAccount";
 import { useNotificationTaps } from "./services/pushService";
 import { useActivityFeed } from "./hooks/useActivityFeed";
+import { PostScreensHost } from "./components/sodia/PostScreensHost";
 
 export default function App() {
   const insets = useSafeAreaInsets();
@@ -132,6 +133,7 @@ export default function App() {
         }}
       />
 
+      <PostScreensHost onOpenComments={setCommentsPostId} />
       <CommentsBottomSheet
         visible={commentsPostId !== null}
         postId={commentsPostId}

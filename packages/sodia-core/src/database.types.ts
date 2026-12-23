@@ -2753,11 +2753,80 @@ export type Database = {
           },
         ]
       }
+      saved_posts: {
+        Row: {
+          created_at: string
+          post_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          post_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_posts_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "sodia_posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "saved_posts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sodia_comment_likes: {
+        Row: {
+          comment_id: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          comment_id: string
+          created_at?: string
+          user_id?: string
+        }
+        Update: {
+          comment_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sodia_comment_likes_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "sodia_post_comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sodia_comment_likes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sodia_post_comments: {
         Row: {
           body: string
           created_at: string | null
           id: string
+          parent_id: string | null
           post_id: string
           user_id: string
         }
@@ -2766,6 +2835,7 @@ export type Database = {
           body: string
           created_at?: string | null
           id?: string
+          parent_id?: string | null
           post_id: string
           user_id?: string
         }
@@ -2773,6 +2843,7 @@ export type Database = {
           body?: string
           created_at?: string | null
           id?: string
+          parent_id?: string | null
           post_id?: string
           user_id?: string
         }
@@ -2833,12 +2904,14 @@ export type Database = {
           author_name: string
           author_role: string | null
           comments_count: number | null
+          comments_off: boolean
           content: string
           created_at: string | null
           facility_tag: Json | null
           id: string
           likes_count: number | null
           media_url: string | null
+          media_urls: string[] | null
           stamp: Json | null
           user_id: string | null
         }
@@ -2848,12 +2921,14 @@ export type Database = {
           author_name?: string
           author_role?: string | null
           comments_count?: number | null
+          comments_off?: boolean
           content: string
           created_at?: string | null
           facility_tag?: Json | null
           id?: string
           likes_count?: number | null
           media_url?: string | null
+          media_urls?: string[] | null
           stamp?: Json | null
           user_id?: string | null
         }
@@ -2862,12 +2937,14 @@ export type Database = {
           author_name?: string
           author_role?: string | null
           comments_count?: number | null
+          comments_off?: boolean
           content?: string
           created_at?: string | null
           facility_tag?: Json | null
           id?: string
           likes_count?: number | null
           media_url?: string | null
+          media_urls?: string[] | null
           stamp?: Json | null
           user_id?: string | null
         }

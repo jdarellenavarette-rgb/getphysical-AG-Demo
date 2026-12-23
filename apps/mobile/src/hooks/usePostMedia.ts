@@ -35,6 +35,8 @@ function toMedia(asset: ImagePicker.ImagePickerAsset): PostMedia {
 /** Camera / library attachment for the composer, with permission handling. */
 export function usePostMedia() {
   const [media, setMedia] = useState<PostMedia | null>(null);
+  // Photos after the first, for a post you swipe through (up to 10 in all).
+  const [morePhotos, setMorePhotos] = useState<string[]>([]);
 
   const capture = useCallback(async (mediaTypes: ImagePicker.MediaType[]) => {
     try {
@@ -45,7 +47,10 @@ export function usePostMedia() {
       }
       const result = await ImagePicker.launchCameraAsync({ mediaTypes, quality: 0.8 });
       const asset = result.canceled ? undefined : result.assets[0];
-      if (asset) setMedia(toMedia(asset));
+      if (asset) {
+        setMedia(toMedia(asset));
+        setMorePhotos([]);
+      }
     } catch {
       explainFailure("Camera unavailable", "The camera could not be opened on this device. Try your library.", false);
     }
@@ -56,17 +61,36 @@ export function usePostMedia() {
 
   const pickFromLibrary = useCallback(async () => {
     try {
-      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images", "videos"], quality: 0.8 });
-      const asset = result.canceled ? undefined : result.assets[0];
-      if (asset) setMedia(toMedia(asset));
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images", "videos"],
+        quality: 0.8,
+        allowsMultipleSelection: true,
+        selectionLimit: 10,
+      });
+      const picked = result.canceled ? [] : result.assets.map(toMedia);
+      const first = picked[0];
+      if (!first) return;
+      setMedia(first);
+      // A video goes alone; several photos make one post you swipe through.
+      setMorePhotos(
+        first.kind === "photo"
+          ? picked
+              .slice(1)
+              .filter((m) => m.kind === "photo")
+              .map((m) => m.uri)
+          : [],
+      );
     } catch {
       explainFailure("Library unavailable", "Your photo library could not be opened. Check photo access.", true);
     }
   }, []);
 
-  const clear = useCallback(() => setMedia(null), []);
+  const clear = useCallback(() => {
+    setMedia(null);
+    setMorePhotos([]);
+  }, []);
 
-  return { media, takePhoto, recordVideo, pickFromLibrary, clear };
+  return { media, morePhotos, takePhoto, recordVideo, pickFromLibrary, clear };
 }
 
 export function formatClipDuration(seconds: number | null): string {

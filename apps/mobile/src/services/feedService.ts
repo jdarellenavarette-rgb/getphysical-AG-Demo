@@ -3,7 +3,7 @@ import { EXPLICIT_COLUMNS, type Json, type SodiaPostRow } from "sodia-core";
 import { getSessionUserId, getSupabase } from "../lib/supabase";
 import { failure, type ServiceResult } from "./serviceResult";
 
-/** Members' posts, likes, comments and follows, in their account. */
+/** Members' posts, likes and follows, in their account. Comments live in commentService. */
 
 /** Posts per page of the feed; older ones load as the member scrolls. */
 export const FEED_LIMIT = 50;
@@ -16,21 +16,14 @@ export interface FeedSnapshot {
   followedUserIds: Record<string, boolean>;
 }
 
-export interface PostComment {
-  id: string;
-  userId: string;
-  author: string;
-  avatar: string;
-  text: string;
-  createdAt: string;
-}
-
 export interface NewPost {
   content: string;
   facilityTag: Json | null;
   stamp: { [key: string]: Json | undefined } | null;
   /** A photo or video on this phone, uploaded before the post is saved. */
   media: { uri: string; kind: "photo" | "video" } | null;
+  /** More photos after the first, for a post you swipe through (up to 10 in all). */
+  morePhotos?: readonly string[];
 }
 
 async function session() {
@@ -123,25 +116,42 @@ export async function createPost(post: NewPost): Promise<ServiceResult<SodiaPost
     }
     if (stamp && post.media.kind === "video") stamp = { ...stamp, videoUrl: mediaUrl };
   }
+  const extra: string[] = [];
+  try {
+    for (const uri of post.morePhotos ?? []) extra.push(await upload(s.userId, { uri, kind: "photo" }));
+  } catch {
+    await Promise.all([mediaUrl, ...extra].map(removeUpload));
+    return { ok: false, reason: "offline", message: "A photo couldn't be uploaded. Check your connection and retry." };
+  }
+  const mediaUrls = mediaUrl && extra.length > 0 ? [mediaUrl, ...extra] : null;
   const { data, error } = await s.supabase
     .from("sodia_posts")
-    .insert({ content: post.content, facility_tag: post.facilityTag, stamp, media_url: mediaUrl })
+    .insert({
+      content: post.content,
+      facility_tag: post.facilityTag,
+      stamp,
+      media_url: mediaUrl,
+      media_urls: mediaUrls,
+    })
     .select(EXPLICIT_COLUMNS.SODIA_POSTS)
     .single();
   if (error) {
-    await removeUpload(mediaUrl);
+    await Promise.all([mediaUrl, ...extra].map(removeUpload));
     return limited(error, "posted");
   }
   return { ok: true, data };
 }
 
-/** Deletes the post, then its photo or video. */
-export async function deletePost(postId: string, mediaUrl?: string | null): Promise<ServiceResult<null>> {
+/** Deletes the post, then its photos or video. */
+export async function deletePost(
+  postId: string,
+  mediaUrls: readonly (string | null | undefined)[] = [],
+): Promise<ServiceResult<null>> {
   const s = await session();
   if (!s) return signedOut;
   const { error } = await s.supabase.from("sodia_posts").delete().eq("id", postId);
   if (error) return failure(error);
-  await removeUpload(mediaUrl);
+  await Promise.all([...new Set(mediaUrls)].map(removeUpload));
   return { ok: true, data: null };
 }
 
@@ -173,6 +183,22 @@ export async function editPost(postId: string, content: string): Promise<Service
   return { ok: true, data: null };
 }
 
+/** Turns comments on the member's own post off or back on. */
+export async function setCommentsOff(postId: string, off: boolean): Promise<ServiceResult<null>> {
+  const s = await session();
+  if (!s) return signedOut;
+  const { data, error } = await s.supabase
+    .from("sodia_posts")
+    .update({ comments_off: off })
+    .eq("id", postId)
+    .eq("user_id", s.userId)
+    .select("id");
+  if (error) return failure(error);
+  return data?.length
+    ? { ok: true, data: null }
+    : { ok: false, reason: "forbidden", message: "Only the author can do this." };
+}
+
 export async function setLike(postId: string, liked: boolean): Promise<ServiceResult<null>> {
   const s = await session();
   if (!s) return signedOut;
@@ -198,49 +224,4 @@ export async function setFollow(userId: string, following: boolean): Promise<Ser
     .insert({ follower_id: s.userId, followee_id: userId, status: target?.is_private ? "PENDING" : "ACCEPTED" });
   if (!error || error.code === "23505") return { ok: true, data: null };
   return limited(error, "followed people");
-}
-
-export async function loadComments(postId: string): Promise<ServiceResult<PostComment[]>> {
-  const s = await session();
-  if (!s) return signedOut;
-  const { data, error } = await s.supabase
-    .from("sodia_post_comments")
-    .select("id, user_id, body, created_at, profiles(name, username, avatar_url)")
-    .eq("post_id", postId)
-    .order("created_at", { ascending: true })
-    .limit(200);
-  if (error) return failure(error);
-  return {
-    ok: true,
-    data: data.map((row) => ({
-      id: row.id,
-      userId: row.user_id,
-      author: row.profiles?.name || row.profiles?.username || "Athlete",
-      avatar: row.profiles?.avatar_url ?? "",
-      text: row.body,
-      createdAt: row.created_at ?? new Date().toISOString(),
-    })),
-  };
-}
-
-export async function addComment(
-  postId: string,
-  body: string,
-): Promise<ServiceResult<{ id: string; createdAt: string }>> {
-  const s = await session();
-  if (!s) return signedOut;
-  const { data, error } = await s.supabase
-    .from("sodia_post_comments")
-    .insert({ post_id: postId, body })
-    .select("id, created_at")
-    .single();
-  if (error) return limited(error, "commented");
-  return { ok: true, data: { id: data.id, createdAt: data.created_at ?? new Date().toISOString() } };
-}
-
-export async function deleteComment(commentId: string): Promise<ServiceResult<null>> {
-  const s = await session();
-  if (!s) return signedOut;
-  const { error } = await s.supabase.from("sodia_post_comments").delete().eq("id", commentId);
-  return error ? failure(error) : { ok: true, data: null };
 }

@@ -9,6 +9,7 @@ import {
   LifeBuoy,
   LogIn,
   LogOut,
+  Bookmark,
   type AppIcon,
 } from "../../theme/icons";
 import { useEcosystemStore } from "../../store/ecosystemStore";
@@ -17,6 +18,7 @@ import { signOut } from "../../services/authService";
 import { Avatar } from "./Avatar";
 import { SheetBackdrop } from "./SheetParts";
 import { styles } from "./MenuDrawerModal.styles";
+import { usePostScreens } from "../../store/postScreensStore";
 
 interface MenuDrawerModalProps {
   visible: boolean;
@@ -99,6 +101,7 @@ export function MenuDrawerModal({
             </TouchableOpacity>
 
             <View style={[styles.divider, { backgroundColor: colors.borderColor }]} />
+            {!isGuest && item("Saved", Bookmark, usePostScreens.getState().openSaved)}
             {item("Settings", SettingsIcon, onOpenSettings)}
             {item("Help and report a problem", LifeBuoy, onReportProblem)}
             <View style={[styles.divider, { backgroundColor: colors.borderColor }]} />

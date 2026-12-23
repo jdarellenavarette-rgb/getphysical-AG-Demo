@@ -58,6 +58,8 @@ export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
   const [filters, setFilters] = useState<DiscoverFilterState>(INITIAL_DISCOVER_FILTERS);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [viewMode, setViewMode] = useState<"map" | "list">("map");
+  // How tall the search bar and chips are where they float over the full-screen map.
+  const [overlayHeight, setOverlayHeight] = useState(0);
   const [isEventsOpen, setIsEventsOpen] = useState(false);
   const [selectedFacilityId, setSelectedFacilityId] = useState<string | null>(null);
   const [selectedDetailFacility, setSelectedDetailFacility] = useState<FacilityRow | null>(null);
@@ -92,76 +94,12 @@ export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
     setSelectedDetailFacility(fac);
   };
 
+  const showMap = filters.category !== "People" && status === "ready" && viewMode === "map";
+
   return (
     <View style={[styles.container, { backgroundColor: colors.bgScreen }]}>
-      {/* 1. FLOATING SEARCH HEADER */}
-      <View style={styles.searchHeader}>
-        <View style={[styles.searchBox, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-          <Search size={16} color={colors.textMuted} />
-          <TextInput
-            style={[styles.searchInput, { color: colors.textPrimary }]}
-            placeholder={
-              filters.category === "People"
-                ? "Search people by name or @username"
-                : "Search Gyms, Pilates, Courts, Clubs..."
-            }
-            placeholderTextColor={colors.textMuted}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-          />
-          {searchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => setSearchQuery("")}>
-              <X size={16} color={colors.textMuted} />
-            </TouchableOpacity>
-          )}
-        </View>
-
-        <TouchableOpacity
-          onPress={() => setIsFilterModalOpen(true)}
-          style={[
-            styles.filterTriggerBtn,
-            { backgroundColor: colors.bgCard, borderColor: hasActiveFilters ? "#D0007A" : colors.borderColor },
-          ]}
-        >
-          <SlidersHorizontal size={18} color={hasActiveFilters ? "#D0007A" : colors.textPrimary} />
-          {hasActiveFilters && <View style={styles.filterBadgeDot} />}
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => setIsEventsOpen(true)}
-          style={[styles.viewToggleBtn, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
-          accessibilityRole="button"
-          accessibilityLabel="Events"
-        >
-          <CalendarDays size={18} color={colors.textPrimary} />
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => setViewMode(viewMode === "map" ? "list" : "map")}
-          style={[styles.viewToggleBtn, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
-        >
-          {viewMode === "map" ? (
-            <List size={18} color={colors.textPrimary} />
-          ) : (
-            <MapIcon size={18} color={colors.textPrimary} />
-          )}
-        </TouchableOpacity>
-      </View>
-
-      {/* 2. CATEGORY & SPORT FILTER BAR */}
-      <DiscoverFilterBar
-        selectedCategory={filters.category}
-        onSelectCategory={(cat) => setFilters((prev) => ({ ...prev, category: cat, sport: "All" }))}
-        selectedSport={filters.sport}
-        onSelectSport={(sp) => setFilters((prev) => ({ ...prev, sport: sp }))}
-      />
-
-      {/* 3. PEOPLE; OR LOADING / ERROR / NO VENUES, THEN MAP OR LIST */}
-      {filters.category === "People" ? (
-        <DiscoverPeopleList query={searchQuery} />
-      ) : status !== "ready" ? (
-        <DiscoverLoadState status={status} error={error} onRetry={retry} />
-      ) : viewMode === "map" ? (
+      {/* Grab-style: the map fills the screen, with the search bar and chips floating over it. */}
+      {showMap && (
         <View style={styles.mapViewport}>
           <DiscoverMapCanvas
             facilities={mappedFacilities}
@@ -172,6 +110,7 @@ export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
               if (fac) openVenue(fac);
             }}
             onRefreshLocation={() => requestAndFetchUserLocation().then(setUserCoords)}
+            topInset={overlayHeight}
           />
           <DiscoverCarousel
             facilities={filteredFacilities}
@@ -180,7 +119,81 @@ export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
             onSelect={openVenue}
           />
         </View>
-      ) : (
+      )}
+
+      <View
+        style={showMap ? styles.overlayHeader : undefined}
+        onLayout={(event) => setOverlayHeight(event.nativeEvent.layout.height)}
+      >
+        {/* 1. FLOATING SEARCH HEADER */}
+        <View style={styles.searchHeader}>
+          <View style={[styles.searchBox, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
+            <Search size={16} color={colors.textMuted} />
+            <TextInput
+              style={[styles.searchInput, { color: colors.textPrimary }]}
+              placeholder={
+                filters.category === "People"
+                  ? "Search people by name or @username"
+                  : "Search Gyms, Pilates, Courts, Clubs..."
+              }
+              placeholderTextColor={colors.textMuted}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+            />
+            {searchQuery.length > 0 && (
+              <TouchableOpacity onPress={() => setSearchQuery("")}>
+                <X size={16} color={colors.textMuted} />
+              </TouchableOpacity>
+            )}
+          </View>
+
+          <TouchableOpacity
+            onPress={() => setIsFilterModalOpen(true)}
+            style={[
+              styles.filterTriggerBtn,
+              { backgroundColor: colors.bgCard, borderColor: hasActiveFilters ? "#D0007A" : colors.borderColor },
+            ]}
+          >
+            <SlidersHorizontal size={18} color={hasActiveFilters ? "#D0007A" : colors.textPrimary} />
+            {hasActiveFilters && <View style={styles.filterBadgeDot} />}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => setIsEventsOpen(true)}
+            style={[styles.viewToggleBtn, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
+            accessibilityRole="button"
+            accessibilityLabel="Events"
+          >
+            <CalendarDays size={18} color={colors.textPrimary} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => setViewMode(viewMode === "map" ? "list" : "map")}
+            style={[styles.viewToggleBtn, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
+          >
+            {viewMode === "map" ? (
+              <List size={18} color={colors.textPrimary} />
+            ) : (
+              <MapIcon size={18} color={colors.textPrimary} />
+            )}
+          </TouchableOpacity>
+        </View>
+
+        {/* 2. CATEGORY & SPORT FILTER BAR */}
+        <DiscoverFilterBar
+          selectedCategory={filters.category}
+          onSelectCategory={(cat) => setFilters((prev) => ({ ...prev, category: cat, sport: "All" }))}
+          selectedSport={filters.sport}
+          onSelectSport={(sp) => setFilters((prev) => ({ ...prev, sport: sp }))}
+        />
+      </View>
+
+      {/* 3. PEOPLE; OR LOADING / ERROR / NO VENUES, THEN MAP OR LIST */}
+      {filters.category === "People" ? (
+        <DiscoverPeopleList query={searchQuery} />
+      ) : status !== "ready" ? (
+        <DiscoverLoadState status={status} error={error} onRetry={retry} />
+      ) : showMap ? null : (
         <DiscoverListSection
           facilities={filteredFacilities}
           userCoords={userCoords}

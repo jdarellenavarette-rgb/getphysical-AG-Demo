@@ -13,6 +13,8 @@ interface DiscoverMapCanvasProps {
   userCoords: UserCoordinates;
   onSelectPin: (id: string) => void;
   onRefreshLocation?: () => void;
+  /** Space taken at the top by the search bar floating over the map, so the map's own buttons sit below it. */
+  topInset?: number;
 }
 
 export function DiscoverMapCanvas({
@@ -21,6 +23,7 @@ export function DiscoverMapCanvas({
   userCoords,
   onSelectPin,
   onRefreshLocation,
+  topInset = 0,
 }: DiscoverMapCanvasProps) {
   const { colors, themeMode } = useThemeStore();
   const webViewRef = useRef<WebViewHandle>(null);
@@ -79,7 +82,12 @@ export function DiscoverMapCanvas({
       />
 
       {/* TOP FLOATING GPS STATUS PILL */}
-      <View style={[styles.gpsStatusPill, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
+      <View
+        style={[
+          styles.gpsStatusPill,
+          { top: topInset + 12, backgroundColor: colors.bgCard, borderColor: colors.borderColor },
+        ]}
+      >
         <View style={styles.pulseDot} />
         <Text style={[styles.gpsStatusText, { color: colors.textPrimary }]}>
           {userCoords.isSimulated ? "Location off · distances hidden" : (userCoords.addressLabel ?? "Your location")}
@@ -87,7 +95,7 @@ export function DiscoverMapCanvas({
       </View>
 
       {/* FLOATING MAP NAVIGATION HUD CONTROLS */}
-      <View style={styles.hudControls}>
+      <View style={[styles.hudControls, { top: topInset + 12 }]}>
         <TouchableOpacity
           onPress={recenterMap}
           style={[styles.hudButton, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
@@ -118,7 +126,7 @@ export function DiscoverMapCanvas({
 
 const styles = StyleSheet.create({
   mapContainer: {
-    height: 340,
+    flex: 1,
     position: "relative",
     overflow: "hidden",
   },

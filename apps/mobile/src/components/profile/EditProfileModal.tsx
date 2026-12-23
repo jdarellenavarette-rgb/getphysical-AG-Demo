@@ -1,26 +1,31 @@
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Modal } from "../common/Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Controller, useForm, type FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft } from "lucide-react-native";
-import { profileEditSchema, type ProfileEditInput } from "sodia-core";
+import { profileEditSchema, withScheme, type ProfileEditInput } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { updateMyProfile } from "../../services/accountService";
 import { isUsernameAvailable } from "../../services/authService";
 import { haptics } from "../../lib/haptics";
+import { ProfileImagesEditor } from "./ProfileImagesEditor";
+import { SportsPicker } from "./SportsPicker";
 
-const FIELDS: { name: FieldPath<ProfileEditInput>; label: string; multiline?: boolean; max: number }[] = [
+type TextField = Exclude<FieldPath<ProfileEditInput>, "sports" | `sports.${number}`>;
+const FIELDS: { name: TextField; label: string; multiline?: boolean; max: number; hint?: string }[] = [
   { name: "firstName", label: "First name", max: 40 },
   { name: "lastName", label: "Last name", max: 40 },
   { name: "username", label: "Username", max: 24 },
   { name: "bio", label: "Bio", multiline: true, max: 150 },
+  { name: "city", label: "City", max: 60, hint: "e.g. Quezon City" },
+  { name: "website", label: "Website", max: 200, hint: "e.g. yourname.com" },
 ];
 
-/** Change your name, username and bio. The date of birth stays as set. */
+/** Your profile and cover photos, name, username, bio, city, website and sports. The date of birth stays as set. */
 export function EditProfileModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const insets = useSafeAreaInsets();
   const edgeBack = useEdgeSwipeBack(() => onClose());
@@ -39,6 +44,9 @@ export function EditProfileModal({ visible, onClose }: { visible: boolean; onClo
       lastName: profile.last_name ?? "",
       username: profile.username ?? "",
       bio: profile.bio ?? "",
+      city: profile.city ?? "",
+      website: profile.website_url ?? "",
+      sports: profile.sports ?? [],
     });
   }, [visible, profile, form]);
 
@@ -59,6 +67,9 @@ export function EditProfileModal({ visible, onClose }: { visible: boolean; onClo
         name: `${values.firstName} ${values.lastName}`,
         username: values.username,
         bio: values.bio || null,
+        city: values.city || null,
+        website_url: withScheme(values.website) || null,
+        sports: values.sports.length ? values.sports : null,
       });
       onClose();
       return;
@@ -86,49 +97,63 @@ export function EditProfileModal({ visible, onClose }: { visible: boolean; onClo
           <View style={{ width: 60 }} />
         </View>
 
-        <View style={styles.body}>
-          {FIELDS.map((f) => (
-            <View key={f.name}>
-              <Text style={[styles.label, { color: colors.textSecondary }]}>{f.label}</Text>
-              <Controller
-                control={form.control}
-                name={f.name}
-                render={({ field }) => (
-                  <TextInput
-                    value={field.value ?? ""}
-                    onChangeText={field.onChange}
-                    onBlur={() => {
-                      field.onBlur();
-                      if (f.name === "username") void checkUsername(field.value ?? "");
-                    }}
-                    multiline={f.multiline}
-                    maxLength={f.max}
-                    autoCapitalize={f.name === "username" ? "none" : "words"}
-                    autoCorrect={false}
-                    style={[styles.input, f.multiline && styles.multiline, input, errors[f.name] && styles.invalid]}
-                    accessibilityLabel={f.label}
-                  />
-                )}
-              />
-              <Text style={styles.error}>{errors[f.name]?.message ?? ""}</Text>
-            </View>
-          ))}
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
+          <ProfileImagesEditor />
+          <View style={styles.body}>
+            {FIELDS.map((f) => (
+              <View key={f.name}>
+                <Text style={[styles.label, { color: colors.textSecondary }]}>{f.label}</Text>
+                <Controller
+                  control={form.control}
+                  name={f.name}
+                  render={({ field }) => (
+                    <TextInput
+                      value={field.value ?? ""}
+                      onChangeText={field.onChange}
+                      onBlur={() => {
+                        field.onBlur();
+                        if (f.name === "username") void checkUsername(field.value ?? "");
+                      }}
+                      multiline={f.multiline}
+                      maxLength={f.max}
+                      autoCapitalize={f.name === "username" || f.name === "website" ? "none" : "words"}
+                      placeholder={f.hint}
+                      placeholderTextColor={colors.textMuted}
+                      keyboardType={f.name === "website" ? "url" : "default"}
+                      autoCorrect={false}
+                      style={[styles.input, f.multiline && styles.multiline, input, errors[f.name] && styles.invalid]}
+                      accessibilityLabel={f.label}
+                    />
+                  )}
+                />
+                <Text style={styles.error}>{errors[f.name]?.message ?? ""}</Text>
+              </View>
+            ))}
 
-          {failure ? (
-            <Text style={styles.error} accessibilityRole="alert">
-              {failure}
-            </Text>
-          ) : null}
-          <TouchableOpacity
-            onPress={() => void submit()}
-            disabled={isSubmitting}
-            style={[styles.save, { backgroundColor: colors.accentSolid }, isSubmitting && styles.dim]}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: isSubmitting, busy: isSubmitting }}
-          >
-            {isSubmitting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.saveText}>Save</Text>}
-          </TouchableOpacity>
-        </View>
+            <Text style={[styles.label, { color: colors.textSecondary }]}>Sports</Text>
+            <Controller
+              control={form.control}
+              name="sports"
+              render={({ field }) => <SportsPicker value={field.value ?? []} onChange={field.onChange} />}
+            />
+            <Text style={styles.error}>{errors.sports?.message ?? ""}</Text>
+
+            {failure ? (
+              <Text style={styles.error} accessibilityRole="alert">
+                {failure}
+              </Text>
+            ) : null}
+            <TouchableOpacity
+              onPress={() => void submit()}
+              disabled={isSubmitting}
+              style={[styles.save, { backgroundColor: colors.accentSolid }, isSubmitting && styles.dim]}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: isSubmitting, busy: isSubmitting }}
+            >
+              {isSubmitting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.saveText}>Save</Text>}
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
       </View>
     </Modal>
   );

@@ -9,7 +9,7 @@ interface ActivityItemProps {
   row: ActivityRow;
   onOpen: (row: ActivityRow) => void;
   onOpenPerson: (row: ActivityRow) => void;
-  /** Accepts or declines a follow request; resolves to an error message, or null when done. */
+  /** Answers a follow or friend request; resolves to an error message, or null when done. */
   onAnswer: (row: ActivityRow, accept: boolean) => Promise<string | null>;
 }
 
@@ -55,7 +55,7 @@ export function ActivityItem({ row, onOpen, onOpenPerson, onAnswer }: ActivityIt
               style={[styles.button, { backgroundColor: colors.accentSolid }, busy && styles.disabled]}
               accessibilityRole="button"
             >
-              <Text style={styles.buttonText}>Accept</Text>
+              <Text style={styles.buttonText}>{row.kind === "FRIEND_REQUEST" ? "Confirm" : "Accept"}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => void answer(false)}
@@ -63,7 +63,9 @@ export function ActivityItem({ row, onOpen, onOpenPerson, onAnswer }: ActivityIt
               style={[styles.button, { backgroundColor: colors.bgCardSecondary }, busy && styles.disabled]}
               accessibilityRole="button"
             >
-              <Text style={[styles.buttonText, { color: colors.textPrimary }]}>Decline</Text>
+              <Text style={[styles.buttonText, { color: colors.textPrimary }]}>
+                {row.kind === "FRIEND_REQUEST" ? "Delete" : "Decline"}
+              </Text>
             </TouchableOpacity>
           </View>
         )}

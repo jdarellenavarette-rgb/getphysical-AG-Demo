@@ -105,6 +105,44 @@ export function VenueProfileForm({
           />
           <FieldError id="venue-about-error">{errors.about}</FieldError>
         </Label>
+        <Label>
+          Phone
+          <Input
+            name="contactPhone"
+            type="tel"
+            defaultValue={venue.contactPhone}
+            maxLength={30}
+            placeholder="+63 917 123 4567"
+            aria-invalid={Boolean(errors.contactPhone)}
+            aria-describedby="venue-phone-error"
+          />
+          <FieldError id="venue-phone-error">{errors.contactPhone}</FieldError>
+        </Label>
+        <Label>
+          Email
+          <Input
+            name="contactEmail"
+            type="email"
+            defaultValue={venue.contactEmail}
+            maxLength={120}
+            placeholder="hello@yourgym.ph"
+            aria-invalid={Boolean(errors.contactEmail)}
+            aria-describedby="venue-email-error"
+          />
+          <FieldError id="venue-email-error">{errors.contactEmail}</FieldError>
+        </Label>
+        <Label className="sm:col-span-2">
+          Website
+          <Input
+            name="website"
+            defaultValue={venue.websiteUrl}
+            maxLength={200}
+            placeholder="yourgym.ph"
+            aria-invalid={Boolean(errors.website)}
+            aria-describedby="venue-website-error"
+          />
+          <FieldError id="venue-website-error">{errors.website}</FieldError>
+        </Label>
         <Label className="sm:col-span-2">
           Amenities, separated by commas
           <Input

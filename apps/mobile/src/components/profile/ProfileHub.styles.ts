@@ -67,6 +67,14 @@ export const styles = StyleSheet.create({
   },
   followingActive: { backgroundColor: "#71717A" },
   primaryActionText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
+  iconActionBtn: {
+    width: 44,
+    height: 40,
+    borderRadius: 10,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   secondaryActionBtn: {
     flex: 1,
     borderRadius: 12,

@@ -118,11 +118,28 @@ export const profileSetupSchema = z.object({
 });
 export type ProfileSetupInput = z.infer<typeof profileSetupSchema>;
 
-/** Editing your profile later: names, username and a short bio (the date of birth stays as set). */
+/** Editing your profile later: names, username, bio and details (the date of birth stays as set). */
 export const profileEditSchema = z.object({
   firstName: z.string().trim().min(1, "First name is required").max(40),
   lastName: z.string().trim().min(1, "Last name is required").max(40),
   username: usernameSchema,
   bio: z.string().trim().max(150, "Keep your bio under 150 characters"),
+  city: z.string().trim().max(60, "Keep the city under 60 characters").default(""),
+  website: z
+    .string()
+    .trim()
+    .max(200, "That link is too long")
+    .refine(
+      (v) => v === "" || /^https?:\/\/[^\s.]+\.[^\s]+$/i.test(withScheme(v)),
+      "Enter a web address, like getphysical.fitness",
+    )
+    .default(""),
+  sports: z.array(z.string().trim().min(1).max(30)).max(8, "Pick up to 8 sports").default([]),
 });
+
+/** A web address as typed, with https:// added when it was left out. */
+export function withScheme(url: string): string {
+  const trimmed = url.trim();
+  return trimmed === "" || /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
 export type ProfileEditInput = z.infer<typeof profileEditSchema>;

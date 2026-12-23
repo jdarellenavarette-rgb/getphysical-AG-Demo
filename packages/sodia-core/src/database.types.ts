@@ -1197,6 +1197,8 @@ export type Database = {
           category: string
           challenge_title: string | null
           closed_at: string | null
+          contact_email: string | null
+          contact_phone: string | null
           coords: NonNullable<Json>
           court_hourly_price: number | null
           court_hourly_price_php: number | null
@@ -1238,6 +1240,7 @@ export type Database = {
           terms_accepted_at: string | null
           terms_version: string | null
           updated_at: string | null
+          website_url: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1249,6 +1252,8 @@ export type Database = {
           category?: string
           challenge_title?: string | null
           closed_at?: string | null
+          contact_email?: string | null
+          contact_phone?: string | null
           coords?: NonNullable<Json>
           court_hourly_price?: number | null
           court_hourly_price_php?: number | null
@@ -1290,6 +1295,7 @@ export type Database = {
           terms_accepted_at?: string | null
           terms_version?: string | null
           updated_at?: string | null
+          website_url?: string | null
         }
         Update: {
           about?: string | null
@@ -1300,6 +1306,8 @@ export type Database = {
           category?: string
           challenge_title?: string | null
           closed_at?: string | null
+          contact_email?: string | null
+          contact_phone?: string | null
           coords?: NonNullable<Json>
           court_hourly_price?: number | null
           court_hourly_price_php?: number | null
@@ -1341,6 +1349,7 @@ export type Database = {
           terms_accepted_at?: string | null
           terms_version?: string | null
           updated_at?: string | null
+          website_url?: string | null
         }
         Relationships: [
           {
@@ -1944,6 +1953,56 @@ export type Database = {
           },
         ]
       }
+      friendships: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          requested_by: string
+          status: string
+          user_a: string
+          user_b: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          requested_by: string
+          status?: string
+          user_a: string
+          user_b: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          requested_by?: string
+          status?: string
+          user_a?: string
+          user_b?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friendships_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendships_user_a_fkey"
+            columns: ["user_a"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendships_user_b_fkey"
+            columns: ["user_b"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hydration_logs: {
         Row: {
           created_at: string | null
@@ -2520,6 +2579,7 @@ export type Database = {
           avatar: string | null
           avatar_url: string | null
           bio: string | null
+          city: string | null
           coach_plan: Database["public"]["Enums"]["subscription_plan"]
           cover_url: string | null
           created_at: string | null
@@ -2535,6 +2595,7 @@ export type Database = {
           phone_hash: string | null
           roles: string[] | null
           soft_deleted_at: string | null
+          sports: string[] | null
           streak_freeze_available: boolean | null
           streak_goal: number | null
           streak_goal_per_week: number | null
@@ -2542,6 +2603,7 @@ export type Database = {
           updated_at: string | null
           user_roles: string[] | null
           username: string | null
+          website_url: string | null
           weights: Json | null
         }
         ComputedFields: never
@@ -2550,6 +2612,7 @@ export type Database = {
           avatar?: string | null
           avatar_url?: string | null
           bio?: string | null
+          city?: string | null
           coach_plan?: Database["public"]["Enums"]["subscription_plan"]
           cover_url?: string | null
           created_at?: string | null
@@ -2565,6 +2628,7 @@ export type Database = {
           phone_hash?: string | null
           roles?: string[] | null
           soft_deleted_at?: string | null
+          sports?: string[] | null
           streak_freeze_available?: boolean | null
           streak_goal?: number | null
           streak_goal_per_week?: number | null
@@ -2572,6 +2636,7 @@ export type Database = {
           updated_at?: string | null
           user_roles?: string[] | null
           username?: string | null
+          website_url?: string | null
           weights?: Json | null
         }
         Update: {
@@ -2579,6 +2644,7 @@ export type Database = {
           avatar?: string | null
           avatar_url?: string | null
           bio?: string | null
+          city?: string | null
           coach_plan?: Database["public"]["Enums"]["subscription_plan"]
           cover_url?: string | null
           created_at?: string | null
@@ -2594,6 +2660,7 @@ export type Database = {
           phone_hash?: string | null
           roles?: string[] | null
           soft_deleted_at?: string | null
+          sports?: string[] | null
           streak_freeze_available?: boolean | null
           streak_goal?: number | null
           streak_goal_per_week?: number | null
@@ -2601,6 +2668,7 @@ export type Database = {
           updated_at?: string | null
           user_roles?: string[] | null
           username?: string | null
+          website_url?: string | null
           weights?: Json | null
         }
         Relationships: []
@@ -3813,6 +3881,17 @@ export type Database = {
         Args: { p_token: string }
         Returns: undefined
       }
+      friends_of: {
+        Args: { p_user: string }
+        Returns: {
+          avatar_url: string
+          id: string
+          mutual: boolean
+          name: string
+          username: string
+        }[]
+      }
+      friendship_status: { Args: { p_user: string }; Returns: string }
       get_my_profile: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -3820,6 +3899,7 @@ export type Database = {
           avatar: string | null
           avatar_url: string | null
           bio: string | null
+          city: string | null
           coach_plan: Database["public"]["Enums"]["subscription_plan"]
           cover_url: string | null
           created_at: string | null
@@ -3835,6 +3915,7 @@ export type Database = {
           phone_hash: string | null
           roles: string[] | null
           soft_deleted_at: string | null
+          sports: string[] | null
           streak_freeze_available: boolean | null
           streak_goal: number | null
           streak_goal_per_week: number | null
@@ -3842,6 +3923,7 @@ export type Database = {
           updated_at: string | null
           user_roles: string[] | null
           username: string | null
+          website_url: string | null
           weights: Json | null
         }
         SetofOptions: {
@@ -3952,6 +4034,17 @@ export type Database = {
           media_url: string
         }[]
       }
+      my_friend_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_url: string
+          id: string
+          mutual_count: number
+          name: string
+          requested_at: string
+          username: string
+        }[]
+      }
       my_message_files_to_remove: {
         Args: never
         Returns: {
@@ -4039,6 +4132,29 @@ export type Database = {
         Returns: string
       }
       payments_mode: { Args: Record<PropertyKey, never>; Returns: string }
+      profile_summary: {
+        Args: { p_user: string }
+        Returns: {
+          avatar_url: string
+          bio: string
+          can_view: boolean
+          city: string
+          cover_url: string
+          follow_status: string
+          followers: number
+          following: number
+          friends: number
+          friendship: string
+          id: string
+          is_private: boolean
+          mutual_friends: number
+          name: string
+          posts: number
+          sports: string[]
+          username: string
+          website_url: string
+        }[]
+      }
       react_to_message: {
         Args: { p_emoji: string | null; p_message_id: string }
         Returns: undefined
@@ -4094,6 +4210,7 @@ export type Database = {
         Args: { p_facility_id: string; p_user_id: string }
         Returns: undefined
       }
+      remove_friend: { Args: { p_user: string }; Returns: undefined }
       reopen_facility: { Args: { p_facility_id: string }; Returns: undefined }
       report_content: {
         Args: {
@@ -4139,6 +4256,10 @@ export type Database = {
       respond_coach_invite: {
         Args: { p_accept: boolean; p_coach_id: string }
         Returns: Database["public"]["Enums"]["membership_status"]
+      }
+      respond_friend_request: {
+        Args: { p_accept: boolean; p_user: string }
+        Returns: string
       }
       reverse_desk_payment: { Args: { p_payment_id: string }; Returns: string }
       rotate_qr_code: {
@@ -4194,6 +4315,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      send_friend_request: { Args: { p_user: string }; Returns: string }
       set_class_attendance: {
         Args: { p_booking_id: string; p_present: boolean }
         Returns: undefined

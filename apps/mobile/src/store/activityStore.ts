@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { ActivityRow } from "sodia-core";
 import * as activity from "../services/activityService";
+import { friendAction } from "../services/profileService";
 
 interface ActivityState {
   items: readonly ActivityRow[];
@@ -43,11 +44,16 @@ export const useActivityStore = create<ActivityState>((set, get) => ({
   },
 
   answerRequest: async (row, accept) => {
-    const result = await activity.answerFollowRequest(row.actor_id, accept);
+    const friend = row.kind === "FRIEND_REQUEST";
+    const result = friend
+      ? await friendAction(row.actor_id, accept ? "confirm" : "delete")
+      : await activity.answerFollowRequest(row.actor_id, accept);
     if (!result.ok) return result.message;
     set((state) => ({
       items: accept
-        ? state.items.map((item) => (item.id === row.id ? { ...item, kind: "FOLLOW", request_open: false } : item))
+        ? state.items.map((item) =>
+            item.id === row.id ? { ...item, kind: friend ? "FRIEND_REQUEST" : "FOLLOW", request_open: false } : item,
+          )
         : state.items.filter((item) => item.id !== row.id),
     }));
     return null;

@@ -13,6 +13,8 @@ import { VenueProfileSection } from "./VenueProfileSection";
 import { VenueBusyMeter } from "./VenueBusyMeter";
 import { VenueCourtsSection } from "./VenueCourtsSection";
 import { formatPhp } from "../../lib/passDisplay";
+import { Avatar } from "../common/Avatar";
+import { VenueContactRow } from "./VenueContactRow";
 
 export type { FacilityPassOption };
 
@@ -56,7 +58,7 @@ export function FacilityDetailSheet({ facility, visible, onClose, onSelectPass }
           <SheetGrabber panHandlers={swipe.panHandlers} />
           {/* HEADER IMAGE & CLOSE */}
           <View style={styles.heroContainer}>
-            <Image source={{ uri: facility.cover_image ?? facility.cover_url ?? "" }} style={styles.heroCover} />
+            <Image source={{ uri: facility.cover_url ?? facility.cover_image ?? "" }} style={styles.heroCover} />
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
               <X size={18} color="#FAFAFA" />
             </TouchableOpacity>
@@ -71,6 +73,7 @@ export function FacilityDetailSheet({ facility, visible, onClose, onSelectPass }
             {/* FACILITY TITLE & OCCUPANCY */}
             <View style={styles.titleSection}>
               <View style={styles.nameRow}>
+                {facility.logo_url ? <Avatar uri={facility.logo_url} name={facility.name} size={40} /> : null}
                 <Text style={[styles.facName, { color: colors.textPrimary }]}>{facility.name}</Text>
                 {facility.rating != null && (
                   <View style={styles.ratingBadge}>
@@ -91,6 +94,7 @@ export function FacilityDetailSheet({ facility, visible, onClose, onSelectPass }
                 </Text>
               </View>
 
+              <VenueContactRow facility={facility} />
               {/* A coach has no door or opening hours to show. */}
               {facility.business_kind !== "COACH" && <VenueBusyMeter facility={facility} />}
             </View>
@@ -189,7 +193,7 @@ const styles = StyleSheet.create({
   registryTagText: { color: "#FAFAFA", fontSize: 10, fontWeight: "700" },
   content: { padding: 18, paddingBottom: 24 },
   titleSection: { marginBottom: 18 },
-  nameRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  nameRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   facName: { fontSize: 20, fontWeight: "800", flex: 1, marginRight: 8 },
   ratingBadge: {
     flexDirection: "row",

@@ -1,29 +1,37 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, Image, ScrollView } from "react-native";
-import { Modal } from "../common/Modal";
-import { Award, Shield, MessageSquare, QrCode, ArrowLeft, Grid, X, Activity, ChevronRight } from "lucide-react-native";
+import {
+  Award,
+  Shield,
+  MessageSquare,
+  QrCode,
+  ArrowLeft,
+  Grid,
+  Activity,
+  ChevronRight,
+  Pencil,
+} from "lucide-react-native";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useThemeStore } from "../../theme/theme";
 import { useTrackingStore } from "../../store/trackingStore";
 import { useFeedStore } from "../../store/feedStore";
 import { Avatar } from "../common/Avatar";
-import { SheetBackdrop } from "../common/SheetParts";
-import { useSwipeDownAnywhere } from "../../hooks/useDismissGestures";
 import { NasmBiometricsModal } from "./NasmBiometricsModal";
 import { MyQrModal } from "./MyQrModal";
 import { styles } from "./ProfileHub.styles";
 import { PassesTab, PersonalBestsTab } from "./ProfileTabs";
 import { useBreakpoint } from "../../hooks/useBreakpoint";
+import { useProfileSummary } from "../../hooks/useProfileSummary";
+import { ProfileDetails } from "./ProfileDetails";
+import { FriendsModal } from "./FriendsModal";
+import { EditProfileModal } from "./EditProfileModal";
+import { PhotoViewer } from "./PhotoViewer";
+import { usePersonSheet } from "../../store/personSheetStore";
+import { athleteProfileFromPost } from "../../lib/athleteProfile";
 
 interface ProfileHubProps {
   onBack?: () => void;
   onOpenMessages?: () => void;
-}
-
-/** Follower counts stored on the profile row; zero until the server fills them in. */
-function metric(metrics: unknown, key: string): number {
-  const value = metrics && typeof metrics === "object" ? (metrics as Record<string, unknown>)[key] : undefined;
-  return typeof value === "number" ? value : 0;
 }
 
 /** The signed-in person's own profile. Everything shown comes from their account. */
@@ -31,28 +39,25 @@ export function ProfileHub({ onBack, onOpenMessages }: ProfileHubProps) {
   const { profile, passes } = useEcosystemStore();
   const { colors } = useThemeStore();
   const { userBiometrics, hasSetBiometrics, liftSessions, moveActivities } = useTrackingStore();
-  const { followedUserIds, posts } = useFeedStore();
+  const { posts } = useFeedStore();
   const [activeTab, setActiveTab] = useState<"grid" | "trophy" | "locker">("grid");
   const [isMyQrOpen, setIsMyQrOpen] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
   const [isNasmOpen, setIsNasmOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isFriendsOpen, setIsFriendsOpen] = useState(false);
+  const { summary, reload } = useProfileSummary(profile.id);
+  const openPerson = usePersonSheet((state) => state.show);
   // Beside the sidebar on a tablet or computer, there is no need for a way back to the feed.
   const wide = useBreakpoint() !== "phone";
-  const photoSwipe = useSwipeDownAnywhere(() => setSelectedPhoto(null));
 
   const fullName = `${profile.first_name ?? ""} ${profile.last_name ?? ""}`.trim() || "Guest";
   const myPhotos = posts
     .filter((p) => p.user_id === profile.id && p.media_url && (p.stamp as { type?: string } | null)?.type !== "reel")
     .map((p) => p.media_url as string);
   const personalBests = liftSessions.filter((session) => session.isPR);
-  const followingCount = Math.max(
-    metric(profile.metrics, "following"),
-    Object.values(followedUserIds).filter(Boolean).length,
-  );
-
   const stats = [
-    { label: "Followers", value: metric(profile.metrics, "followers") },
-    { label: "Following", value: followingCount },
+    { label: "Posts", value: summary?.posts ?? myPhotos.length },
     { label: "Workouts", value: liftSessions.length + moveActivities.length },
     { label: "Personal bests", value: personalBests.length },
   ];
@@ -91,7 +96,18 @@ export function ProfileHub({ onBack, onOpenMessages }: ProfileHubProps) {
         <View style={styles.nameRow}>
           <Text style={[styles.fullName, { color: colors.textPrimary }]}>{fullName}</Text>
           <Text style={[styles.username, { color: colors.textSecondary }]}>@{profile.username}</Text>
-          {profile.bio ? <Text style={[styles.bioText, { color: colors.textPrimary }]}>{profile.bio}</Text> : null}
+          <ProfileDetails
+            summary={{
+              bio: profile.bio,
+              city: profile.city,
+              website_url: profile.website_url,
+              sports: profile.sports,
+              friends: summary?.friends,
+              followers: summary?.followers,
+              following: summary?.following,
+            }}
+            onOpenFriends={() => setIsFriendsOpen(true)}
+          />
         </View>
 
         <View style={styles.actionBtnRow}>
@@ -105,12 +121,20 @@ export function ProfileHub({ onBack, onOpenMessages }: ProfileHubProps) {
             <Text style={styles.primaryActionText}>My QR</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            onPress={onOpenMessages}
+            onPress={() => setIsEditOpen(true)}
             style={[styles.secondaryActionBtn, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
             accessibilityRole="button"
           >
-            <MessageSquare size={15} color={colors.textPrimary} style={{ marginRight: 6 }} />
-            <Text style={[styles.secondaryActionText, { color: colors.textPrimary }]}>Messages</Text>
+            <Pencil size={15} color={colors.textPrimary} style={{ marginRight: 6 }} />
+            <Text style={[styles.secondaryActionText, { color: colors.textPrimary }]}>Edit profile</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={onOpenMessages}
+            style={[styles.iconActionBtn, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
+            accessibilityRole="button"
+            accessibilityLabel="Messages"
+          >
+            <MessageSquare size={17} color={colors.textPrimary} />
           </TouchableOpacity>
         </View>
 
@@ -193,22 +217,29 @@ export function ProfileHub({ onBack, onOpenMessages }: ProfileHubProps) {
         {activeTab === "locker" && <PassesTab passes={passes} />}
       </View>
 
-      <Modal visible={!!selectedPhoto} transparent animationType="fade" onRequestClose={() => setSelectedPhoto(null)}>
-        <View style={styles.photoModalOverlay} {...photoSwipe}>
-          <SheetBackdrop onPress={() => setSelectedPhoto(null)} />
-          <TouchableOpacity
-            onPress={() => setSelectedPhoto(null)}
-            style={styles.closePhotoBtn}
-            accessibilityRole="button"
-            accessibilityLabel="Close photo"
-          >
-            <X size={22} color="#FFF" />
-          </TouchableOpacity>
-          {selectedPhoto && <Image source={{ uri: selectedPhoto }} style={styles.fullPhoto} resizeMode="contain" />}
-        </View>
-      </Modal>
+      <PhotoViewer uri={selectedPhoto} onClose={() => setSelectedPhoto(null)} />
       <NasmBiometricsModal visible={isNasmOpen} onClose={() => setIsNasmOpen(false)} />
       <MyQrModal visible={isMyQrOpen} onClose={() => setIsMyQrOpen(false)} />
+      <EditProfileModal
+        visible={isEditOpen}
+        onClose={() => {
+          setIsEditOpen(false);
+          void reload();
+        }}
+      />
+      <FriendsModal
+        userId={isFriendsOpen ? profile.id : null}
+        name={fullName}
+        own
+        onClose={() => {
+          setIsFriendsOpen(false);
+          void reload();
+        }}
+        onOpenPerson={(person) => {
+          setIsFriendsOpen(false);
+          openPerson(athleteProfileFromPost(person.id, person.name, person.avatar_url));
+        }}
+      />
     </ScrollView>
   );
 }

@@ -51,9 +51,9 @@ export function buildMapboxHtml({
     map.addControl(new mapboxgl.AttributionControl({ compact: true }), 'bottom-left');
     map.touchZoomRotate.disableRotation();
 
+    // Mapbox moves the outer element; the pulsing halo animates inside it.
     const here = document.createElement('div');
-    here.className = 'gps-halo';
-    here.innerHTML = '<div class="gps-dot"></div>';
+    here.innerHTML = '<div class="pin-wrap"><div class="gps-halo"><div class="gps-dot"></div></div></div>';
     new mapboxgl.Marker({ element: here }).setLngLat([userLng, userLat]).addTo(map);
 
     ${venuePinsJson(facilities, selectedId)}.forEach((v) => {

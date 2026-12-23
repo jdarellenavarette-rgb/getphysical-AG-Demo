@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native";
+import { satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   emptyNote: { fontSize: 13, lineHeight: 19, paddingVertical: 12 },
@@ -42,7 +43,7 @@ export const styles = StyleSheet.create({
     textAlign: "center",
   },
   startWorkoutButton: {
-    backgroundColor: "#D0007A",
+    ...satin,
     borderRadius: 10,
     paddingVertical: 10,
     paddingHorizontal: 20,

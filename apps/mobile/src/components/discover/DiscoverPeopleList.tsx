@@ -7,6 +7,7 @@ import { usePeopleSearch } from "../../hooks/usePeopleSearch";
 import { usePersonSheet } from "../../store/personSheetStore";
 import { athleteProfileFromPost } from "../../lib/athleteProfile";
 import { PersonRow } from "../common/PersonRow";
+import { satin } from "../../theme/brand";
 
 /** Discover's "People" filter: the search box finds people by name or @username. */
 export function DiscoverPeopleList({ query }: { query: string }) {
@@ -18,11 +19,7 @@ export function DiscoverPeopleList({ query }: { query: string }) {
       <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
       <Text style={[styles.body, { color: colors.textMuted }]}>{body}</Text>
       {retry && (
-        <TouchableOpacity
-          onPress={retry}
-          style={[styles.retry, { backgroundColor: colors.accentSolid }]}
-          accessibilityRole="button"
-        >
+        <TouchableOpacity onPress={retry} style={[styles.retry, satin]} accessibilityRole="button">
           <Text style={styles.retryText}>Retry</Text>
         </TouchableOpacity>
       )}

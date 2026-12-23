@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native";
+import { satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" },
@@ -61,7 +62,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     minHeight: 48,
     borderRadius: 14,
-    backgroundColor: "#D0007A",
+    ...satin,
   },
   applyText: { fontSize: 14, fontWeight: "700", color: "#FFF" },
 });

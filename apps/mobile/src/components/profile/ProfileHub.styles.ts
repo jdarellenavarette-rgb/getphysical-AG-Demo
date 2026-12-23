@@ -1,5 +1,6 @@
 import { StyleSheet } from "react-native";
 import { displayFont } from "../../theme/fonts";
+import { satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   container: { flex: 1 },
@@ -58,7 +59,7 @@ export const styles = StyleSheet.create({
   actionBtnRow: { flexDirection: "row", gap: 10, marginTop: 14 },
   primaryActionBtn: {
     flex: 1,
-    backgroundColor: "#D0007A",
+    ...satin,
     borderRadius: 12,
     paddingVertical: 12,
     flexDirection: "row",

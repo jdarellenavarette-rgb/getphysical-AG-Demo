@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from "react-nati
 import { X } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import type { DiscoverCategory } from "../../data/discoverData";
+import { satin } from "../../theme/brand";
 
 interface DiscoverFilterBarProps {
   selectedCategory: DiscoverCategory;
@@ -39,7 +40,7 @@ export function DiscoverFilterBar({
           <TouchableOpacity
             onPress={() => onSelectSport("All")}
             activeOpacity={0.7}
-            style={[styles.activeSportChip, { backgroundColor: colors.accentSolid, borderColor: colors.accent }]}
+            style={[styles.activeSportChip, { ...satin, borderColor: "transparent" }]}
           >
             <Text style={styles.activeSportText}>{selectedSport}</Text>
             <X size={13} color="#FFFFFF" />

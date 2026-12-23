@@ -13,6 +13,7 @@ import { SettingsBusinessCard } from "./SettingsBusinessCard";
 import { SettingsAccountCard } from "./SettingsAccountCard";
 import { EditProfileModal } from "../profile/EditProfileModal";
 import type { Workplace } from "sodia-core";
+import { satin } from "../../theme/brand";
 
 const THEME_OPTIONS: { value: ThemePreference; label: string; Icon: LucideIcon }[] = [
   { value: "system", label: "System", Icon: Smartphone },
@@ -83,7 +84,7 @@ export function SettingsModal({
                       haptics.tap();
                       setPreference(value);
                     }}
-                    style={[styles.themeOptionBtn, selected && { backgroundColor: colors.accentSolid }]}
+                    style={[styles.themeOptionBtn, selected && satin]}
                     accessibilityRole="radio"
                     accessibilityState={{ selected }}
                   >

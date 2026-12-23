@@ -10,6 +10,7 @@ import { useThemeStore } from "../../theme/theme";
 import { useTrackingStore } from "../../store/trackingStore";
 import { manilaDate } from "../../lib/manilaTime";
 import { UnsavedNotice } from "./UnsavedNotice";
+import { satin } from "../../theme/brand";
 
 type TrackSegment = "lift" | "move" | "food" | "journey";
 
@@ -158,7 +159,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 10,
   },
-  togglePillActive: { backgroundColor: "#D0007A" },
+  togglePillActive: { ...satin },
   toggleText: { fontSize: 11, fontWeight: "600" },
   toggleTextActive: { color: "#FFFFFF" },
 });

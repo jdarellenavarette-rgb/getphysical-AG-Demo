@@ -3,6 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { displayFont } from "../../theme/fonts";
+import { satin } from "../../theme/brand";
 
 interface EmptyStateProps {
   icon: LucideIcon;
@@ -26,11 +27,7 @@ export function EmptyState({ icon: Icon, title, body, actionLabel, onAction, com
       <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
       <Text style={[styles.body, { color: colors.textSecondary }]}>{body}</Text>
       {actionLabel && onAction ? (
-        <TouchableOpacity
-          onPress={onAction}
-          style={[styles.action, { backgroundColor: colors.accentSolid }]}
-          accessibilityRole="button"
-        >
+        <TouchableOpacity onPress={onAction} style={[styles.action, satin]} accessibilityRole="button">
           <Text style={styles.actionText}>{actionLabel}</Text>
         </TouchableOpacity>
       ) : null}

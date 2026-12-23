@@ -3,6 +3,7 @@ import { View, Image, TouchableOpacity, StyleSheet } from "react-native";
 import { Menu, MessageCircle, Bell, Settings, Search } from "lucide-react-native";
 import { useThemeStore } from "../../theme/theme";
 import { useCrmMessagingStore } from "../../store/crmMessagingStore";
+import { satin } from "../../theme/brand";
 
 interface HeaderBarProps {
   onOpenMenu?: () => void;
@@ -135,7 +136,7 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: "#D0007A",
+    ...satin,
     borderWidth: 1.5,
   },
 });

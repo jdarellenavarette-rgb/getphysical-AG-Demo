@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native";
+import { satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.65)", justifyContent: "flex-end" },
@@ -24,12 +25,12 @@ export const styles = StyleSheet.create({
   inputBox: { height: 42, borderRadius: 10, borderWidth: 1, textAlign: "center", fontSize: 14, fontWeight: "700" },
   genderRow: { flexDirection: "row", gap: 10, marginBottom: 10 },
   genderBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, borderWidth: 1, alignItems: "center" },
-  genderBtnActive: { backgroundColor: "#D0007A", borderColor: "#D0007A" },
+  genderBtnActive: { ...satin, borderColor: "transparent" },
   genderBtnText: { fontSize: 12, fontWeight: "700" },
   genderBtnTextActive: { color: "#FFF" },
   optionsWrap: { gap: 6, marginBottom: 6 },
   optionPill: { paddingVertical: 9, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1 },
-  optionPillActive: { backgroundColor: "#D0007A", borderColor: "#D0007A" },
+  optionPillActive: { ...satin, borderColor: "transparent" },
   optionText: { fontSize: 12, fontWeight: "600" },
   saveCtaBtn: {
     backgroundColor: "#10B981",

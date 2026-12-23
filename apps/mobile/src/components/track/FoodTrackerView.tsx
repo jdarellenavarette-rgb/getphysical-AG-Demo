@@ -11,6 +11,7 @@ import { MealEstimateCard } from "./MealEstimateCard";
 import type { ManualMealInput } from "sodia-core";
 import { styles } from "./FoodTrackerView.styles";
 import { showAlert } from "../../lib/alerts";
+import { satin } from "../../theme/brand";
 
 export function FoodTrackerView() {
   const { colors } = useThemeStore();
@@ -100,7 +101,7 @@ export function FoodTrackerView() {
                   styles.progBarFill,
                   {
                     width: `${Math.min(100, (totalCalories / dailyTargets.calories) * 100)}%`,
-                    backgroundColor: "#D0007A",
+                    ...satin,
                   },
                 ]}
               />

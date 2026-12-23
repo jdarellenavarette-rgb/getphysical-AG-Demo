@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native";
+import { satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   container: { flex: 1 },
@@ -15,7 +16,7 @@ export const styles = StyleSheet.create({
   headerTitleWrap: { flexDirection: "row", alignItems: "center", gap: 6 },
   headerTitle: { fontSize: 16, fontWeight: "700" },
   saveHeaderBtn: {
-    backgroundColor: "#D0007A",
+    ...satin,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,

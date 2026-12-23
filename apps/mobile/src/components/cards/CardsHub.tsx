@@ -16,6 +16,7 @@ import { haptics } from "../../lib/haptics";
 import type { PassRow } from "sodia-core";
 import { isPassUsable, passVenueName } from "../../lib/passDisplay";
 import { displayFont } from "../../theme/fonts";
+import { satin } from "../../theme/brand";
 
 interface CardsHubProps {
   onBrowseVenues?: () => void;
@@ -120,7 +121,11 @@ export function CardsHub({ onBrowseVenues }: CardsHubProps) {
           <View style={styles.actionPillsRow}>
             <TouchableOpacity
               onPress={() => setIsAddMembershipChoiceOpen(true)}
-              style={[styles.actionPill, { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor }]}
+              style={[
+                styles.actionPill,
+                styles.actionPillShape,
+                { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor },
+              ]}
               accessibilityRole="button"
             >
               <Plus size={16} color={colors.accent} />
@@ -131,7 +136,7 @@ export function CardsHub({ onBrowseVenues }: CardsHubProps) {
                 haptics.tap();
                 setIsQrOpen(true);
               }}
-              style={[styles.actionPill, styles.actionPillPrimary]}
+              style={[styles.actionPill, styles.actionPillShape, styles.actionPillPrimary]}
               accessibilityRole="button"
             >
               <QrCode size={16} color="#FFFFFF" />
@@ -224,17 +229,9 @@ const styles = StyleSheet.create({
     marginBottom: 18,
     gap: 10,
   },
-  actionPill: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    borderWidth: 1,
-    paddingVertical: 11,
-    borderRadius: 12,
-  },
-  actionPillPrimary: { backgroundColor: "#D0007A", borderColor: "#D0007A" },
+  actionPill: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
+  actionPillShape: { borderWidth: 1, paddingVertical: 11, borderRadius: 12 },
+  actionPillPrimary: { ...satin, borderColor: "transparent" },
   actionPillText: { fontSize: 12, fontWeight: "700" },
   historySheet: {
     borderTopLeftRadius: 36,

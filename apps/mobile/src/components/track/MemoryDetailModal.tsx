@@ -7,6 +7,7 @@ import { useFeedStore } from "../../store/feedStore";
 import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
 import { useSwipeDownToClose } from "../../hooks/useDismissGestures";
 import { showAlert } from "../../lib/alerts";
+import { satin } from "../../theme/brand";
 
 export interface JourneyMemoryItem {
   id: string;
@@ -135,7 +136,7 @@ const styles = StyleSheet.create({
   telemetryCard: { borderRadius: 12, padding: 14, borderWidth: 1, gap: 8, marginBottom: 20 },
   telemetryLine: { fontSize: 12, lineHeight: 18 },
   shareBtn: {
-    backgroundColor: "#D0007A",
+    ...satin,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",

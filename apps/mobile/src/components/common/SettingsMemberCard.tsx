@@ -6,6 +6,7 @@ import { useMemberStore } from "../../store/memberStore";
 import { useThemeStore } from "../../theme/theme";
 import { canCopyDirectly, copyText } from "../../lib/clipboard";
 import { haptics } from "../../lib/haptics";
+import { satin } from "../../theme/brand";
 
 interface SettingsMemberCardProps {
   onOpenMyVenues: () => void;
@@ -91,7 +92,7 @@ export function SettingsMemberCard({ onOpenMyVenues, onOpenMyCoaches }: Settings
         </View>
         <View style={styles.linkLeft}>
           {toCheck > 0 ? (
-            <View style={[styles.badge, { backgroundColor: colors.accentSolid }]}>
+            <View style={[styles.badge, satin]}>
               <Text style={styles.badgeText}>{toCheck} to check</Text>
             </View>
           ) : null}
@@ -115,7 +116,7 @@ export function SettingsMemberCard({ onOpenMyVenues, onOpenMyCoaches }: Settings
         </View>
         <View style={styles.linkLeft}>
           {invitations > 0 ? (
-            <View style={[styles.badge, { backgroundColor: colors.accentSolid }]}>
+            <View style={[styles.badge, satin]}>
               <Text style={styles.badgeText}>
                 {invitations} invitation{invitations === 1 ? "" : "s"}
               </Text>

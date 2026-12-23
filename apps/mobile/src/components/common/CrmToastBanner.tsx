@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Bell, X, Tag } from "lucide-react-native";
 import { useCrmMessagingStore } from "../../store/crmMessagingStore";
 import { useThemeStore } from "../../theme/theme";
+import { satin } from "../../theme/brand";
 
 interface CrmToastBannerProps {
   onPressToast: (threadId: string) => void;
@@ -123,7 +124,7 @@ const styles = StyleSheet.create({
   badgePill: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#D0007A",
+    ...satin,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,

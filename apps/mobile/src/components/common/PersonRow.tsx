@@ -5,6 +5,7 @@ import type { PersonResult } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { useFeedStore } from "../../store/feedStore";
 import { Avatar } from "./Avatar";
+import { satin } from "../../theme/brand";
 
 interface PersonRowProps {
   person: PersonResult;
@@ -46,10 +47,7 @@ export function PersonRow({ person, onOpen }: PersonRowProps) {
       </View>
       <TouchableOpacity
         onPress={() => toggleFollow(person.id)}
-        style={[
-          styles.follow,
-          following ? { backgroundColor: colors.bgCardSecondary } : { backgroundColor: colors.accentSolid },
-        ]}
+        style={[styles.follow, following ? { backgroundColor: colors.bgCardSecondary } : satin]}
         accessibilityRole="button"
         accessibilityLabel={`${label} ${person.name}`}
       >

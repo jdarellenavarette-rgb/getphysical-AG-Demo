@@ -4,6 +4,7 @@ import { activityText, type ActivityRow } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { Avatar } from "../common/Avatar";
 import { formatTimeAgo } from "../../services/messagingService";
+import { satin } from "../../theme/brand";
 
 interface ActivityItemProps {
   row: ActivityRow;
@@ -52,7 +53,7 @@ export function ActivityItem({ row, onOpen, onOpenPerson, onAnswer }: ActivityIt
             <TouchableOpacity
               onPress={() => void answer(true)}
               disabled={busy}
-              style={[styles.button, { backgroundColor: colors.accentSolid }, busy && styles.disabled]}
+              style={[styles.button, satin, busy && styles.disabled]}
               accessibilityRole="button"
             >
               <Text style={styles.buttonText}>{row.kind === "FRIEND_REQUEST" ? "Confirm" : "Accept"}</Text>

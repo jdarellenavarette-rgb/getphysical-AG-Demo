@@ -7,6 +7,7 @@ import { useCrmMessagingStore } from "../../store/crmMessagingStore";
 import { Avatar } from "../common/Avatar";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { NewChatButton } from "./NewChatButton";
+import { satin } from "../../theme/brand";
 
 export interface DMThread {
   id: string;
@@ -156,7 +157,7 @@ export function InboxView({ onBack, onSelectThread }: InboxViewProps) {
 
 const styles = StyleSheet.create({
   syncNote: { alignItems: "center", gap: 10, paddingVertical: 24 },
-  retryBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, backgroundColor: "#D0007A" },
+  retryBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, ...satin },
   retryText: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
   emptyText: { textAlign: "center", fontSize: 13, lineHeight: 19, paddingVertical: 40, paddingHorizontal: 32 },
   container: { flex: 1 },
@@ -195,7 +196,7 @@ const styles = StyleSheet.create({
     width: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: "#D0007A",
+    ...satin,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1.5,

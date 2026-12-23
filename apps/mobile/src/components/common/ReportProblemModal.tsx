@@ -13,6 +13,7 @@ import { sendProblemReport } from "../../services/supportService";
 import { haptics } from "../../lib/haptics";
 import { ChoiceChips } from "./ChoiceChips";
 import { EmptyState } from "./EmptyState";
+import { satin } from "../../theme/brand";
 
 const MAX = 2000;
 
@@ -155,7 +156,7 @@ export function ReportProblemModal({ visible, onClose }: { visible: boolean; onC
             <TouchableOpacity
               onPress={() => void submit()}
               disabled={isSubmitting}
-              style={[styles.send, { backgroundColor: colors.accentSolid }, isSubmitting && styles.dim]}
+              style={[styles.send, satin, isSubmitting && styles.dim]}
               accessibilityRole="button"
               accessibilityState={{ disabled: isSubmitting, busy: isSubmitting }}
             >

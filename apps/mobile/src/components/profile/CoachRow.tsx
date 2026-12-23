@@ -6,6 +6,7 @@ import { useMemberStore } from "../../store/memberStore";
 import { useThemeStore } from "../../theme/theme";
 import { Avatar } from "../common/Avatar";
 import { haptics } from "../../lib/haptics";
+import { satin } from "../../theme/brand";
 
 type Busy = "accept" | "decline" | "end" | null;
 
@@ -47,7 +48,7 @@ export function CoachRow({ coach }: { coach: MyCoachRow }) {
       style={[
         styles.btn,
         { borderColor: primary ? colors.accent : colors.borderColor },
-        primary && { backgroundColor: colors.accentSolid },
+        primary && satin,
         busy !== null && { opacity: 0.6 },
       ]}
       accessibilityRole="button"

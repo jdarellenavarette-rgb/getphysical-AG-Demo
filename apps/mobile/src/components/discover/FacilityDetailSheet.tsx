@@ -15,6 +15,7 @@ import { VenueCourtsSection } from "./VenueCourtsSection";
 import { formatPhp } from "../../lib/passDisplay";
 import { Avatar } from "../common/Avatar";
 import { VenueContactRow } from "./VenueContactRow";
+import { satin } from "../../theme/brand";
 
 export type { FacilityPassOption };
 
@@ -232,7 +233,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "#D0007A",
+    ...satin,
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 12,

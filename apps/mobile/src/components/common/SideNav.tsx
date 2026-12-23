@@ -16,6 +16,7 @@ import {
 import { useThemeStore } from "../../theme/theme";
 import { useCrmMessagingStore } from "../../store/crmMessagingStore";
 import type { MobileTab } from "./BottomBar";
+import { satin } from "../../theme/brand";
 
 export interface SideNavProps {
   currentTab: MobileTab;
@@ -138,7 +139,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: "#D0007A",
+    ...satin,
     borderWidth: 2,
   },
 });

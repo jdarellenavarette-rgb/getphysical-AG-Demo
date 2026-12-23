@@ -2,6 +2,7 @@ import React from "react";
 import { Animated, View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { Modal } from "../common/Modal";
 import { X, Check, SlidersHorizontal, RotateCcw } from "lucide-react-native";
+import { satin } from "../../theme/brand";
 import { useThemeStore } from "../../theme/theme";
 import type { DiscoverCategory, DiscoverFilterState } from "../../data/discoverData";
 import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
@@ -120,10 +121,9 @@ export function DiscoverFilterModal({
                     onPress={() => setDraft((d) => ({ ...d, sport: sp }))}
                     style={[
                       styles.chip,
-                      {
-                        backgroundColor: active ? colors.accentSolid : colors.bgCardSecondary,
-                        borderColor: active ? colors.accent : colors.borderColor,
-                      },
+                      active
+                        ? { ...satin, borderColor: "transparent" }
+                        : { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor },
                     ]}
                   >
                     <Text style={[styles.chipText, { color: active ? "#FFF" : colors.textPrimary }]}>{sp}</Text>
@@ -143,10 +143,9 @@ export function DiscoverFilterModal({
                     onPress={() => setDraft((d) => ({ ...d, priceRange: tier.id }))}
                     style={[
                       styles.chip,
-                      {
-                        backgroundColor: active ? colors.accentSolid : colors.bgCardSecondary,
-                        borderColor: active ? colors.accent : colors.borderColor,
-                      },
+                      active
+                        ? { ...satin, borderColor: "transparent" }
+                        : { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor },
                     ]}
                   >
                     <Text style={[styles.chipText, { color: active ? "#FFF" : colors.textPrimary }]}>{tier.label}</Text>

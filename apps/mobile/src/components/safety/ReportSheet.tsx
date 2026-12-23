@@ -8,6 +8,7 @@ import { reportContent } from "../../services/safetyService";
 import { useBlockStore } from "../../store/blockStore";
 import { useReportStore, type ReportScope } from "../../store/reportStore";
 import { haptics } from "../../lib/haptics";
+import { satin } from "../../theme/brand";
 
 /** The report form for one screen: why, optional details, and whether to block them too. */
 export function ReportSheetHost({ scope }: { scope: ReportScope }) {
@@ -67,7 +68,7 @@ export function ReportSheetHost({ scope }: { scope: ReportScope }) {
                 The GetPhysical team will review it. The person isn't told who reported them.
                 {alsoBlock && owner ? ` You've blocked ${owner.name}.` : ""}
               </Text>
-              <TouchableOpacity onPress={close} style={[styles.primary, { backgroundColor: colors.accentSolid }]}>
+              <TouchableOpacity onPress={close} style={[styles.primary, satin]}>
                 <Text style={styles.primaryText}>Done</Text>
               </TouchableOpacity>
             </View>
@@ -123,11 +124,7 @@ export function ReportSheetHost({ scope }: { scope: ReportScope }) {
               <TouchableOpacity
                 onPress={() => void send()}
                 disabled={!reason || state.status === "sending"}
-                style={[
-                  styles.primary,
-                  { backgroundColor: colors.accentSolid },
-                  (!reason || state.status === "sending") && styles.dim,
-                ]}
+                style={[styles.primary, satin, (!reason || state.status === "sending") && styles.dim]}
                 accessibilityRole="button"
                 accessibilityState={{ disabled: !reason, busy: state.status === "sending" }}
               >

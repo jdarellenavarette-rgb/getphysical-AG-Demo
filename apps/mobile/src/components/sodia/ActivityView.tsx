@@ -9,6 +9,7 @@ import { useThemeStore } from "../../theme/theme";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { useActivityStore } from "../../store/activityStore";
 import { ActivityItem } from "./ActivityItem";
+import { satin } from "../../theme/brand";
 
 interface ActivityViewProps {
   visible: boolean;
@@ -88,11 +89,7 @@ export function ActivityView({ visible, onBack, onOpenPost, onOpenPerson, onOpen
           <View style={styles.emptyState}>
             <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>Activity didn&apos;t load</Text>
             <Text style={[styles.emptyBody, { color: colors.textMuted }]}>{error}</Text>
-            <TouchableOpacity
-              onPress={() => void refresh()}
-              style={[styles.retry, { backgroundColor: colors.accentSolid }]}
-              accessibilityRole="button"
-            >
+            <TouchableOpacity onPress={() => void refresh()} style={[styles.retry, satin]} accessibilityRole="button">
               <Text style={styles.retryText}>Retry</Text>
             </TouchableOpacity>
           </View>

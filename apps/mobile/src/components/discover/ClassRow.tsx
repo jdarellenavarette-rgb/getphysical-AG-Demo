@@ -6,6 +6,7 @@ import { useThemeStore } from "../../theme/theme";
 import { formatDayTime, formatTime } from "../../lib/manilaTime";
 import { formatPhp } from "../../lib/passDisplay";
 import { haptics } from "../../lib/haptics";
+import { satin } from "../../theme/brand";
 
 interface ClassRowProps {
   session: FacilityClassRow;
@@ -60,9 +61,7 @@ export function ClassRow({ session, mine, onBook, onCancel, requireAccount }: Cl
           disabled={busy}
           style={[
             styles.btn,
-            mine
-              ? { borderColor: colors.borderColor }
-              : { backgroundColor: colors.accentSolid, borderColor: colors.accent },
+            mine ? { borderColor: colors.borderColor } : { ...satin, borderColor: "transparent" },
             busy && styles.dim,
           ]}
           accessibilityRole="button"

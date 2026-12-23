@@ -14,6 +14,7 @@ import { isUsernameAvailable } from "../../services/authService";
 import { haptics } from "../../lib/haptics";
 import { ProfileImagesEditor } from "./ProfileImagesEditor";
 import { SportsPicker } from "./SportsPicker";
+import { satin } from "../../theme/brand";
 
 type TextField = Exclude<FieldPath<ProfileEditInput>, "sports" | `sports.${number}`>;
 const FIELDS: { name: TextField; label: string; multiline?: boolean; max: number; hint?: string }[] = [
@@ -146,7 +147,7 @@ export function EditProfileModal({ visible, onClose }: { visible: boolean; onClo
             <TouchableOpacity
               onPress={() => void submit()}
               disabled={isSubmitting}
-              style={[styles.save, { backgroundColor: colors.accentSolid }, isSubmitting && styles.dim]}
+              style={[styles.save, satin, isSubmitting && styles.dim]}
               accessibilityRole="button"
               accessibilityState={{ disabled: isSubmitting, busy: isSubmitting }}
             >

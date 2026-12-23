@@ -6,6 +6,7 @@ import { useBusinessPage } from "../../hooks/useBusinessPage";
 import { useRequireAccount } from "../../hooks/useRequireAccount";
 import { formatTimeAgo } from "../../services/messagingService";
 import { haptics } from "../../lib/haptics";
+import { satin } from "../../theme/brand";
 
 /**
  * Who the business is and what it has posted lately, with a Follow button that
@@ -55,9 +56,7 @@ export function VenueProfileSection({ facilityId, visible }: { facilityId: strin
           disabled={busy}
           style={[
             styles.followBtn,
-            following
-              ? { borderColor: colors.borderColor }
-              : { backgroundColor: colors.accentSolid, borderColor: colors.accent },
+            following ? { borderColor: colors.borderColor } : { ...satin, borderColor: "transparent" },
           ]}
           accessibilityRole="button"
           accessibilityLabel={

@@ -6,7 +6,7 @@ import { useThemeStore } from "../../theme/theme";
 import { brandGradient } from "../../theme/brand";
 import { haptics } from "../../lib/haptics";
 import { useTabReselect } from "../../store/tabReselectStore";
-import { PRISM_ACTIVE } from "../../theme/savedTheme";
+import { METAL_ACTIVE, PEARL_ACTIVE } from "../../theme/savedTheme";
 import { LiquidMetal } from "../prism/LiquidMetal";
 
 export type MobileTab = "sodia" | "discover" | "track" | "cards" | "profile";
@@ -97,12 +97,12 @@ export function BottomBar({ currentTab, onSelectTab, onPressCreate }: BottomBarP
             accessibilityRole="button"
             accessibilityLabel="Create post"
             activeOpacity={0.85}
-            style={[styles.createBtn, !PRISM_ACTIVE && brandGradient, { borderColor: colors.bgDock }]}
+            style={[styles.createBtn, !METAL_ACTIVE && brandGradient, { borderColor: colors.bgDock }]}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
-            {PRISM_ACTIVE ? <LiquidMetal style={[StyleSheet.absoluteFill, { borderRadius: 24 }]} tint={0.7} /> : null}
+            {METAL_ACTIVE ? <LiquidMetal style={[StyleSheet.absoluteFill, { borderRadius: 24 }]} tint={0.7} /> : null}
             <View style={styles.plusMark}>
-              <Plus size={24} color="#FFFFFF" strokeWidth={2.5} />
+              <Plus size={24} color={PEARL_ACTIVE ? "#1C1D24" : "#FFFFFF"} strokeWidth={2.5} />
             </View>
           </TouchableOpacity>
         </View>
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginTop: -16,
-    shadowColor: PRISM_ACTIVE ? "#9D7CFF" : "#FB437F",
+    shadowColor: PEARL_ACTIVE ? "#B9A8FF" : METAL_ACTIVE ? "#9D7CFF" : "#FB437F",
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.4,
     shadowRadius: 10,

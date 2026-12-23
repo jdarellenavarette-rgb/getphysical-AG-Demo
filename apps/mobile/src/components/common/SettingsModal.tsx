@@ -20,6 +20,7 @@ const THEME_OPTIONS: { value: ThemePreference; label: string; Icon: AppIcon }[] 
   { value: "light", label: "Light", Icon: Sun },
   { value: "dark", label: "Dark", Icon: Moon },
   { value: "prism", label: "Prism", Icon: Sparkles },
+  { value: "pearl", label: "Pearl", Icon: Sparkles },
 ];
 
 interface SettingsModalProps {
@@ -96,7 +97,8 @@ export function SettingsModal({
               })}
             </View>
             <Text style={[styles.themeNote, { color: colors.textMuted }]}>
-              Prism: dark, with silver text and liquid-metal accents. The app restarts to switch into or out of it.
+              Prism: dark, with silver lettering and liquid chrome. Pearl: light, with pearl glass. The app restarts to
+              switch into or out of them.
             </Text>
           </View>
 

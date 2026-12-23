@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { PRISM } from "../../theme/brand";
 import { useMotionAllowed } from "./useMotionAllowed";
+import { PEARL_ACTIVE } from "../../theme/savedTheme";
 
 export interface LiquidMetalProps {
   style?: StyleProp<ViewStyle>;
@@ -10,15 +11,26 @@ export interface LiquidMetalProps {
   tint?: number;
   /** Set false when the surface is off-screen (another tab), so it stops drawing. */
   active?: boolean;
+  /** Only an arc of metal (a progress ring), on a clear background. */
+  arc?: { stroke: number; sweep: number };
 }
 
 /** The still look, used before the metal loads, with motion off, or on a phone too slow for it. */
-export const stillMetal: ViewStyle = {
+const stillChrome: ViewStyle = {
   backgroundColor: "#2A2840",
   backgroundImage:
     "linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,0.25) 100%), " +
     `linear-gradient(115deg, ${PRISM[0]} 0%, ${PRISM[1]} 30%, #3A3F4C 50%, ${PRISM[3]} 72%, ${PRISM[4]} 100%)`,
 };
+
+/** Pearl's still look: white glass with a faint pastel sheen. */
+const stillPearl: ViewStyle = {
+  backgroundColor: "#ECEBF2",
+  backgroundImage:
+    "linear-gradient(180deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0) 50%, rgba(120,115,140,0.12) 100%), " +
+    "linear-gradient(115deg, #E9E3FF 0%, #E3F4F8 30%, #F7F6FA 50%, #F6ECDC 72%, #F7E4EF 100%)",
+};
+export const stillMetal: ViewStyle = PEARL_ACTIVE ? stillPearl : stillChrome;
 
 export type CanvasRenderer = (props: {
   width: number;
@@ -26,6 +38,7 @@ export type CanvasRenderer = (props: {
   tint: number;
   still: boolean;
   onSlow: () => void;
+  arc?: { stroke: number; sweep: number };
 }) => React.ReactNode;
 
 /** A surface of liquid metal behind its children. The canvas is drawn by `renderCanvas` once sized. */
@@ -34,6 +47,7 @@ export function LiquidMetalFrame({
   children,
   tint = 0.85,
   active = true,
+  arc,
   renderCanvas,
 }: LiquidMetalProps & { renderCanvas: CanvasRenderer }) {
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
@@ -41,12 +55,12 @@ export function LiquidMetalFrame({
   const motion = useMotionAllowed();
   return (
     <View
-      style={[style, stillMetal, { overflow: "hidden" }]}
+      style={[style, !arc && stillMetal, { overflow: "hidden" }]}
       onLayout={(e) => setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
     >
       <View style={styles.canvas} pointerEvents="none">
         {size && !slow && size.width > 0
-          ? renderCanvas({ ...size, tint, still: !motion || !active, onSlow: () => setSlow(true) })
+          ? renderCanvas({ ...size, tint, arc, still: !motion || !active, onSlow: () => setSlow(true) })
           : null}
       </View>
       {children}

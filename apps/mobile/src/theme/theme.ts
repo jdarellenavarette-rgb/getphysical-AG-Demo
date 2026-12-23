@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { Appearance } from "react-native";
 import * as SecureStore from "../lib/secureStorage";
-import { PRISM_ACTIVE, THEME_KEY, restartForTheme, savedPreference, type ThemePreference } from "./savedTheme";
+import { METAL_THEME, THEME_KEY, restartForTheme, savedPreference, type ThemePreference } from "./savedTheme";
 
 export type { ThemePreference } from "./savedTheme";
 
@@ -31,6 +31,8 @@ export interface ColorPalette {
   statusBarStyle: "light-content" | "dark-content";
   /** Prism: silver text and liquid-metal accents instead of the coral-pink brand. */
   prism?: boolean;
+  /** Pearl: Prism's light twin, with pearl glass and graphite lettering. */
+  pearl?: boolean;
 }
 
 export const darkTheme: ColorPalette = {
@@ -99,11 +101,40 @@ export const prismTheme: ColorPalette = {
 };
 
 const systemMode = (): ThemeMode => (Appearance.getColorScheme() === "dark" ? "dark" : "light");
+/** Pearl: pearl white with a hint of lilac, graphite text; colour comes only from the pearl glass. */
+export const pearlTheme: ColorPalette = {
+  mode: "light",
+  bgScreen: "#F4F3F7",
+  bgHeader: "#FAF9FC",
+  bgCard: "#FFFFFF",
+  bgCardSecondary: "#F1F0F5",
+  bgDock: "#FFFFFF",
+  bgInput: "#ECEBF1",
+  borderColor: "#E3E1EA",
+  borderLight: "#EFEEF4",
+  textPrimary: "#1C1D24",
+  textSecondary: "#5C5F6B",
+  textMuted: "#8A8D99",
+  accent: "#4A4F5C",
+  accentSolid: "#4A4F5C",
+  accentMuted: "rgba(91, 98, 112, 0.1)",
+  accentGreen: "#2E9E94",
+  energy: "#4A4F5C",
+  statusBarStyle: "dark-content",
+  pearl: true,
+};
+
 const resolve = (preference: ThemePreference): ThemeMode =>
   preference === "system" ? systemMode() : preference === "light" ? "light" : "dark";
-// Prism is set when the app starts (its buttons and rings are drawn from it), so it holds for the session.
+// Prism and Pearl are set when the app starts (their buttons and rings are drawn from it), so they hold for the session.
 const paletteFor = (mode: ThemeMode): ColorPalette =>
-  PRISM_ACTIVE ? prismTheme : mode === "light" ? lightTheme : darkTheme;
+  METAL_THEME === "prism"
+    ? prismTheme
+    : METAL_THEME === "pearl"
+      ? pearlTheme
+      : mode === "light"
+        ? lightTheme
+        : darkTheme;
 const startPreference = savedPreference();
 
 interface ThemeState {
@@ -120,8 +151,9 @@ export const useThemeStore = create<ThemeState>((set) => ({
   themeMode: resolve(startPreference),
   colors: paletteFor(resolve(startPreference)),
   setPreference: (preference) => {
-    // Into or out of Prism: save, then start the app again so every screen takes it.
-    if ((preference === "prism") !== PRISM_ACTIVE) {
+    // Into or out of Prism or Pearl: save, then start the app again so every screen takes it.
+    const metal = preference === "prism" || preference === "pearl" ? preference : null;
+    if (metal !== METAL_THEME) {
       set({ preference });
       SecureStore.setItemAsync(THEME_KEY, preference)
         .catch(() => undefined)
@@ -138,7 +170,7 @@ export const useThemeStore = create<ThemeState>((set) => ({
 export function initTheme(): () => void {
   SecureStore.getItemAsync(THEME_KEY)
     .then((saved) => {
-      if ((saved === "light" || saved === "dark" || saved === "system") && !PRISM_ACTIVE) {
+      if ((saved === "light" || saved === "dark" || saved === "system") && METAL_THEME === null) {
         const themeMode = resolve(saved);
         useThemeStore.setState({ preference: saved, themeMode, colors: paletteFor(themeMode) });
       }

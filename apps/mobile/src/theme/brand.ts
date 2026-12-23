@@ -1,5 +1,5 @@
 import type { ViewStyle } from "react-native";
-import { PRISM_ACTIVE } from "./savedTheme";
+import { METAL_THEME } from "./savedTheme";
 
 /** The GetPhysical brand colours, as on the website and the business card. */
 export const BRAND = {
@@ -55,7 +55,29 @@ const prismSatin: ViewStyle = {
     "0px 1px 1px rgba(0, 0, 0, 0.4), 0px 4px 14px rgba(110, 90, 220, 0.28)",
 };
 
-/** Brand moments (story rings, the create button), not behind small text: coral-pink, or prism in Prism. */
-export const brandGradient: ViewStyle = PRISM_ACTIVE ? prismGradient : coralGradient;
-/** Filled buttons, active tabs and chips with white bold text: coral-pink satin, or prism metal in Prism. */
-export const satin: ViewStyle = PRISM_ACTIVE ? prismSatin : coralSatin;
+/**
+ * Pearl's filled buttons: iridescent pewter (lilac, sea-glass, champagne and rose, deep enough for
+ * white bold text) under a soft pearly top light.
+ */
+const pearlSatin: ViewStyle = {
+  backgroundColor: "#6C6790",
+  backgroundImage:
+    "linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.1) 100%), " +
+    "linear-gradient(110deg, #6E66A6 0%, #4E8794 36%, #8C7656 66%, #94607E 100%)",
+  boxShadow:
+    "inset 0px 1px 0px rgba(255, 255, 255, 0.6), inset 0px -2px 0px rgba(40, 30, 70, 0.2), " +
+    "0px 1px 1px rgba(40, 30, 70, 0.12), 0px 4px 12px rgba(120, 100, 180, 0.22)",
+};
+
+/** Pearl's rings: soft pastel iridescence. */
+const pearlGradient: ViewStyle = {
+  backgroundColor: "#C9C2EC",
+  backgroundImage: "linear-gradient(110deg, #B9A8FF, #9FDCE6, #F3F0FA, #F2D9A6, #F4B6D2)",
+};
+
+/** Brand moments (story rings, the create button), not behind small text: coral-pink, or prism/pearl. */
+export const brandGradient: ViewStyle =
+  METAL_THEME === "prism" ? prismGradient : METAL_THEME === "pearl" ? pearlGradient : coralGradient;
+/** Filled buttons, active tabs and chips with white bold text: coral-pink satin, or prism/pearl metal. */
+export const satin: ViewStyle =
+  METAL_THEME === "prism" ? prismSatin : METAL_THEME === "pearl" ? pearlSatin : coralSatin;

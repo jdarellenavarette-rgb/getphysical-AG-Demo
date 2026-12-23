@@ -7,12 +7,15 @@
  *   split slightly at the bright edges, as light does in glass.
  * - Depth: creases between ribbons fall into shadow; edges turning away catch a bright rim.
  * - A holographic sheen in the prism colours (violet, teal, silver, gold, rose) turns with the angle.
- * Uniforms: size in points, time in seconds, and how much colour (0 = plain chrome).
+ * - Pearl (light = 1): the same surface as white pearl glass, soft grey in the creases and pastel
+ *   iridescence (lilac, sky, champagne, rose) on the slopes.
+ * Uniforms: size in points, time in seconds, how much colour (0 = plain), and light (1 = Pearl).
  */
 export const LIQUID_METAL_SKSL = `
 uniform float2 size;
 uniform float time;
 uniform float tint;
+uniform float light;
 
 // The surface: a few smooth, slow waves layered at different angles. No noise, so every curve is clean.
 float height(float2 p, float t) {
@@ -71,6 +74,17 @@ half4 main(float2 xy) {
   float3 film = prismAt((1.0 - n.z) * 1.5 + h * 0.5 + t * 0.02);
   col *= mix(float3(1.0), 0.35 + 0.95 * film, 0.7 * tint);
 
+  if (light > 0.5) {
+    // Pearl: white glass. Soft grey in the creases, bright where it faces the lights, and pastel
+    // iridescence (lilac, sky, champagne, rose) on the slopes.
+    float glow = clamp(refl.g * 0.45, 0.0, 1.0);
+    float3 pearl = float3(0.9, 0.895, 0.92) * (0.72 + 0.28 * crease) + glow * 0.26;
+    float3 pastel = mix(float3(1.0), film, 0.42);
+    float sheen = smoothstep(0.18, 0.6, 1.0 - n.z);
+    pearl = mix(pearl, pearl * pastel * 1.08, 0.7 * tint * sheen);
+    pearl -= float3(0.13, 0.13, 0.1) * rim * (1.0 - glow);
+    return half4(half3(clamp(pearl, 0.0, 1.0)), 1.0);
+  }
   col = col / (1.0 + col * 0.55);
   col = pow(col, float3(1.08));
   return half4(half3(col), 1.0);

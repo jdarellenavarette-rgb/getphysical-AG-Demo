@@ -3,7 +3,7 @@ import React from "react";
 import { Text } from "react-native";
 import { act, render, screen } from "@testing-library/react-native";
 import * as SecureStore from "../src/lib/secureStorage";
-import { prismTheme, useThemeStore } from "../src/theme/theme";
+import { pearlTheme, prismTheme, useThemeStore } from "../src/theme/theme";
 import { restartForTheme } from "../src/theme/savedTheme";
 import { LiquidMetalFrame, type CanvasRenderer } from "../src/components/prism/LiquidMetalFrame";
 import { MetalText } from "../src/components/prism/MetalText";
@@ -25,6 +25,13 @@ it("choosing Prism saves it and restarts the app so every screen takes it", asyn
   await act(async () => useThemeStore.getState().setPreference("prism"));
   expect(SecureStore.setItemAsync).toHaveBeenCalledWith("sodia.theme", "prism");
   expect(restartForTheme).toHaveBeenCalledTimes(1);
+});
+
+it("choosing Pearl, Prism's light twin, also saves it and restarts", async () => {
+  await act(async () => useThemeStore.getState().setPreference("pearl"));
+  expect(SecureStore.setItemAsync).toHaveBeenCalledWith("sodia.theme", "pearl");
+  expect(restartForTheme).toHaveBeenCalledTimes(1);
+  expect(pearlTheme).toEqual(expect.objectContaining({ mode: "light", pearl: true, textPrimary: "#1C1D24" }));
 });
 
 it("switching between Light and Dark needs no restart", async () => {

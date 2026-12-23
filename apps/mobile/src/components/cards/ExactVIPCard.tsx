@@ -6,7 +6,11 @@ import { usePassTotp } from "../../hooks/usePassTotp";
 import { QrCodeView } from "../common/QrCodeView";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { passTitle } from "../../lib/passDisplay";
-import { PRISM_ACTIVE } from "../../theme/savedTheme";
+import { METAL_ACTIVE, PEARL_ACTIVE } from "../../theme/savedTheme";
+
+/** Words on the card: white on chrome and the usual dark face; graphite on Pearl's white glass. */
+const INK = PEARL_ACTIVE ? "#1C1D24" : "#FAFAFA";
+const MARK = PEARL_ACTIVE ? "#4A4F5C" : "#D0007A";
 import { LiquidMetal } from "../prism/LiquidMetal";
 
 interface ExactVIPCardProps {
@@ -16,7 +20,7 @@ interface ExactVIPCardProps {
 
 /** In Prism the card's face is liquid metal; otherwise the usual dark face. */
 const Face = ({ style, children }: { style: ViewStyle; children: React.ReactNode }) =>
-  PRISM_ACTIVE ? (
+  METAL_ACTIVE ? (
     <LiquidMetal style={[style, { backgroundColor: undefined }]} tint={1}>
       {children}
     </LiquidMetal>
@@ -46,14 +50,14 @@ export function ExactVIPCard({ pass, facilityName }: ExactVIPCardProps) {
       {!isFlipped ? (
         // FRONT FACE: HOLOGRAPHIC VIP CARD (in Prism, liquid metal under a dark veil so the words read)
         <Face style={styles.frontFace}>
-          {PRISM_ACTIVE ? <View style={styles.prismVeil} pointerEvents="none" /> : null}
+          {METAL_ACTIVE ? <View style={styles.prismVeil} pointerEvents="none" /> : null}
           {/* TOP ROW: CHIP + NFC + REGISTRY BADGE */}
           <View style={styles.topRow}>
             <View style={styles.chipRow}>
               <View style={styles.metallicChip}>
                 <View style={styles.chipInnerGrid} />
               </View>
-              <Radio size={16} color="rgba(255,255,255,0.7)" style={{ marginLeft: 8 }} />
+              <Radio size={16} color={PEARL_ACTIVE ? "#4A4F5C" : "rgba(255,255,255,0.7)"} style={{ marginLeft: 8 }} />
             </View>
             <View style={styles.gpLogoWrap}>
               <Text style={styles.gpLogoText}>GP</Text>
@@ -76,7 +80,7 @@ export function ExactVIPCard({ pass, facilityName }: ExactVIPCardProps) {
               </Text>
             </View>
             <View style={styles.flipPill}>
-              <RotateCw size={11} color="#FFFFFF" style={{ marginRight: 4 }} />
+              <RotateCw size={11} color={INK} style={{ marginRight: 4 }} />
               <Text style={styles.flipPillText}>Show QR</Text>
             </View>
           </View>
@@ -122,16 +126,18 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundImage:
-      "linear-gradient(90deg, rgba(8,8,12,0.45) 0%, rgba(8,8,12,0.12) 50%, rgba(8,8,12,0) 100%), " +
-      "linear-gradient(180deg, rgba(8,8,12,0) 55%, rgba(8,8,12,0.4) 100%)",
+    // A soft wash on the text side: dark on chrome, white on pearl, so the words stay readable.
+    backgroundImage: PEARL_ACTIVE
+      ? "linear-gradient(90deg, rgba(250,249,252,0.7) 0%, rgba(250,249,252,0.25) 50%, rgba(250,249,252,0) 100%)"
+      : "linear-gradient(90deg, rgba(8,8,12,0.45) 0%, rgba(8,8,12,0.12) 50%, rgba(8,8,12,0) 100%), " +
+        "linear-gradient(180deg, rgba(8,8,12,0) 55%, rgba(8,8,12,0.4) 100%)",
   },
   cardContainer: {
     height: 224,
     borderRadius: 24,
     backgroundColor: "#16161A",
     borderWidth: 1.5,
-    borderColor: PRISM_ACTIVE ? "rgba(201, 206, 214, 0.55)" : "rgba(208, 0, 122, 0.4)",
+    borderColor: METAL_ACTIVE ? "rgba(201, 206, 214, 0.55)" : "rgba(208, 0, 122, 0.4)",
     overflow: "hidden",
     marginHorizontal: 4,
     marginVertical: 10,
@@ -183,12 +189,12 @@ const styles = StyleSheet.create({
     borderColor: "#D0007A",
   },
   gpLogoText: {
-    color: "#FAFAFA",
+    color: INK,
     fontSize: 14,
     fontWeight: "800",
   },
   vipTag: {
-    color: "#D0007A",
+    color: MARK,
     fontSize: 10,
     fontWeight: "800",
   },
@@ -196,13 +202,13 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   facilityName: {
-    color: "#FAFAFA",
+    color: INK,
     fontSize: 22,
     fontWeight: "800",
     letterSpacing: -0.5,
   },
   passType: {
-    color: "#D0007A",
+    color: MARK,
     fontSize: 12,
     marginTop: 4,
     fontWeight: "700",
@@ -213,22 +219,22 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
   },
   labelMuted: {
-    color: "#71717A",
+    color: PEARL_ACTIVE ? "#5C5F6B" : "#71717A",
     fontSize: 9,
     fontWeight: "700",
   },
-  memberName: { color: "#FAFAFA", fontSize: 15, fontWeight: "700", marginTop: 2 },
+  memberName: { color: INK, fontSize: 15, fontWeight: "700", marginTop: 2 },
   flipPill: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#27272A",
+    backgroundColor: PEARL_ACTIVE ? "rgba(255,255,255,0.6)" : "#27272A",
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 999,
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.15)",
   },
-  flipPillText: { color: "#FAFAFA", fontSize: 11, fontWeight: "600" },
+  flipPillText: { color: INK, fontSize: 11, fontWeight: "600" },
   backFace: { flex: 1, padding: 16, alignItems: "center", justifyContent: "center", backgroundColor: "#0C0C0E" },
   qrHeader: { alignItems: "center", marginBottom: 6 },
   qrTickingRow: { flexDirection: "row", alignItems: "center" },

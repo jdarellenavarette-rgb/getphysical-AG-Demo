@@ -109,7 +109,7 @@ export function JourneyView() {
             ) : null}
           </View>
           <View style={styles.calHeroBlock}>
-            {colors.prism ? (
+            {colors.prism || colors.pearl ? (
               <MetalText style={styles.calValue} fontSize={40}>
                 {weekBurned.toLocaleString()}
               </MetalText>

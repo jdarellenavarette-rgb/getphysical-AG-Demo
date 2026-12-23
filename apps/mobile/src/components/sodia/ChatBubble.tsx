@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, Pressable, TouchableOpacity } from "react-native";
 import { Ban, Radio, Tag, Timer } from "../../theme/icons";
 import { groupReactions, type CrmChatMessage } from "sodia-core";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 import { useThemeStore } from "../../theme/theme";
 import { isOwnMessage } from "../../store/crmMessagingStore";
 import { chatStyles as styles } from "./DMChatView.styles";
@@ -27,10 +27,10 @@ export function ChatBubble({ msg, myId, quoted, onLongPress, onToggleReaction }:
   const { colors } = useThemeStore();
   if (msg.isCrmBroadcast && msg.broadcastData) {
     return (
-      <View style={[styles.broadcastCard, { backgroundColor: colors.bgCard, borderColor: "#D0007A" }]}>
+      <View style={[styles.broadcastCard, { backgroundColor: colors.bgCard, borderColor: colors.accent }]}>
         <View style={styles.broadcastHeader}>
           <View style={styles.broadcastTag}>
-            <Radio size={10} color="#FFFFFF" />
+            <Radio size={10} color={SATIN_INK} />
             <Text style={styles.broadcastTagText}>Official facility broadcast</Text>
           </View>
           <Text style={[styles.broadcastTime, { color: colors.textMuted }]}>{msg.time}</Text>
@@ -38,12 +38,12 @@ export function ChatBubble({ msg, myId, quoted, onLongPress, onToggleReaction }:
         <Text style={[styles.broadcastTitle, { color: colors.textPrimary }]}>{msg.broadcastData.title}</Text>
         <Text style={[styles.broadcastBody, { color: colors.textSecondary }]}>{msg.broadcastData.body}</Text>
         {msg.broadcastData.promoCode ? (
-          <View style={styles.promoCodePill}>
+          <View style={[styles.promoCodePill, { backgroundColor: colors.accentMuted }]}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-              <Tag size={12} color="#D0007A" />
-              <Text style={styles.promoCodeLabel}>Voucher credit code:</Text>
+              <Tag size={12} color={colors.accent} />
+              <Text style={[styles.promoCodeLabel, { color: colors.accent }]}>Voucher credit code:</Text>
             </View>
-            <Text style={styles.promoCodeVal}>{msg.broadcastData.promoCode}</Text>
+            <Text style={[styles.promoCodeVal, { color: colors.accent }]}>{msg.broadcastData.promoCode}</Text>
           </View>
         ) : null}
       </View>
@@ -51,7 +51,9 @@ export function ChatBubble({ msg, myId, quoted, onLongPress, onToggleReaction }:
   }
 
   const isOutgoing = isOwnMessage(msg.senderId);
-  const muted = isOutgoing ? "rgba(255,255,255,0.7)" : colors.textMuted;
+  // White ink on the satin bubble (every theme but Pearl, whose light satin takes dark ink).
+  const lightInk = isOutgoing && SATIN_INK === "#FFFFFF";
+  const muted = lightInk ? "rgba(255,255,255,0.7)" : colors.textMuted;
   const reactions = groupReactions(msg.reactions ?? [], myId);
   if (msg.unsent) {
     return (
@@ -80,18 +82,18 @@ export function ChatBubble({ msg, myId, quoted, onLongPress, onToggleReaction }:
         !isOutgoing && { borderColor: colors.borderColor, borderWidth: 1 },
       ]}
     >
-      {quoted && <QuotedReply name={quoted.name} text={quoted.text} light={isOutgoing} />}
+      {quoted && <QuotedReply name={quoted.name} text={quoted.text} light={lightInk} />}
       {msg.attachment && (
-        <MessageAttachment attachment={msg.attachment} sending={msg.id.startsWith("pending_")} light={isOutgoing} />
+        <MessageAttachment attachment={msg.attachment} sending={msg.id.startsWith("pending_")} light={lightInk} />
       )}
       {msg.text ? (
         <LinkedText
           text={msg.text}
-          style={[styles.bubbleText, { color: isOutgoing ? "#FFFFFF" : colors.textPrimary }]}
-          linkColor={isOutgoing ? "#FFFFFF" : "#2563EB"}
+          style={[styles.bubbleText, { color: isOutgoing ? SATIN_INK : colors.textPrimary }]}
+          linkColor={isOutgoing ? SATIN_INK : colors.accent}
         />
       ) : null}
-      {msg.text && !msg.attachment ? <LinkCard text={msg.text} light={isOutgoing} /> : null}
+      {msg.text && !msg.attachment ? <LinkCard text={msg.text} light={lightInk} /> : null}
       <View style={{ flexDirection: "row", alignItems: "center", alignSelf: "flex-end", gap: 4 }}>
         {msg.expiresAt ? <Timer size={10} color={muted} accessibilityLabel="Disappearing message" /> : null}
         {msg.editedAt ? <Text style={[styles.bubbleTime, { color: muted }]}>edited</Text> : null}

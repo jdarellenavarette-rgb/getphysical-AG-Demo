@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { LogIn, LogOut, Pencil, Trash2 } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
+import { SATIN_INK, satin } from "../../theme/brand";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { signOut } from "../../services/authService";
 import { deleteMyAccount } from "../../services/accountService";
@@ -41,12 +42,10 @@ export function SettingsAccountCard({ onClose, onEditProfile }: { onClose: () =>
 
   return (
     <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-      <Text style={styles.cardHeader}>Account</Text>
+      <Text style={[styles.cardHeader, { color: colors.textMuted }]}>Account</Text>
       <View style={[styles.row, { borderBottomColor: colors.borderLight }]}>
         <Text style={[styles.label, { color: colors.textSecondary }]}>Status</Text>
-        <Text style={[styles.value, { color: isGuest ? "#F59E0B" : "#10B981" }]}>
-          {isGuest ? "Guest preview" : "Signed in"}
-        </Text>
+        <Text style={[styles.value, { color: colors.textSecondary }]}>{isGuest ? "Guest preview" : "Signed in"}</Text>
       </View>
       {!isGuest && (
         <TouchableOpacity onPress={onEditProfile} style={styles.linkRow} accessibilityRole="button">
@@ -60,11 +59,11 @@ export function SettingsAccountCard({ onClose, onEditProfile }: { onClose: () =>
           if (!isGuest) await signOut();
           setIsGuest(false);
         }}
-        style={[styles.authActionBtn, { backgroundColor: isGuest ? "#D0007A" : "#27272A" }]}
+        style={[styles.authActionBtn, isGuest ? satin : { backgroundColor: colors.bgCardSecondary }]}
         accessibilityRole="button"
       >
-        {isGuest ? <LogIn size={15} color="#FFFFFF" /> : <LogOut size={15} color="#F87171" />}
-        <Text style={[styles.authActionBtnText, { color: isGuest ? "#FFFFFF" : "#F87171" }]}>
+        {isGuest ? <LogIn size={15} color={SATIN_INK} /> : <LogOut size={15} color="#F87171" />}
+        <Text style={[styles.authActionBtnText, { color: isGuest ? SATIN_INK : "#F87171" }]}>
           {isGuest ? "Sign In or Create Account" : "Sign Out"}
         </Text>
       </TouchableOpacity>
@@ -86,7 +85,7 @@ export function SettingsAccountCard({ onClose, onEditProfile }: { onClose: () =>
 
 const styles = StyleSheet.create({
   card: { borderRadius: 16, padding: 16, borderWidth: 1 },
-  cardHeader: { color: "#71717A", fontSize: 10, fontWeight: "700" },
+  cardHeader: { fontSize: 10, fontWeight: "700" },
   row: {
     flexDirection: "row",
     justifyContent: "space-between",

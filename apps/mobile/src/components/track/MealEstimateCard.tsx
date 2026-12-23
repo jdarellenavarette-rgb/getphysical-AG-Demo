@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity } from "react-native";
 import { Check } from "../../theme/icons";
 import type { ManualMealInput } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
+import { SATIN_INK } from "../../theme/brand";
 import type { OracleAnalysisResult } from "../../services/oracleNutritionService";
 import { ManualMealForm } from "./ManualMealForm";
 import { styles } from "./FoodTrackerView.styles";
@@ -66,7 +67,7 @@ export function MealEstimateCard({
       ) : (
         <>
           <TouchableOpacity onPress={onLog} style={styles.commitMealBtn} accessibilityRole="button">
-            <Check size={16} color="#FFF" style={{ marginRight: 6 }} />
+            <Check size={16} color={SATIN_INK} style={{ marginRight: 6 }} />
             <Text style={styles.commitMealBtnText}>Log this meal</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => setManual(true)} style={styles.discardDraftBtn} accessibilityRole="button">

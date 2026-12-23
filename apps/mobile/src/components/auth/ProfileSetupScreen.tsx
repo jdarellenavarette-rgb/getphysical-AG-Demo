@@ -14,6 +14,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 import { acceptTermsSchema, profileSetupSchema } from "sodia-core";
 import { completeProfile, getProfileDraft, isUsernameAvailable, signOut } from "../../services/authService";
+import { SATIN_INK } from "../../theme/brand";
 import { authStyles as s } from "./auth.styles";
 import { TermsCheckbox } from "./TermsCheckbox";
 
@@ -151,7 +152,7 @@ export function ProfileSetupScreen({ onDone }: { onDone: () => void }) {
           style={[s.button, busy && s.buttonDisabled]}
           accessibilityRole="button"
         >
-          {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={s.buttonText}>Continue</Text>}
+          {busy ? <ActivityIndicator color={SATIN_INK} /> : <Text style={s.buttonText}>Continue</Text>}
         </TouchableOpacity>
         <TouchableOpacity onPress={() => void signOut()}>
           <Text style={s.link}>Sign out</Text>

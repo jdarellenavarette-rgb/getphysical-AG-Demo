@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   moreBadge: {
@@ -29,13 +29,13 @@ export const styles = StyleSheet.create({
   modeTabText: { fontSize: 12, fontWeight: "600" },
   publishBtn: { ...satin, paddingHorizontal: 16, paddingVertical: 7, borderRadius: 8 },
   publishBtnDisabled: { opacity: 0.5 },
-  publishText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
+  publishText: { color: SATIN_INK, fontSize: 13, fontWeight: "700" },
   formContent: { flex: 1, marginTop: 14 },
   authorRow: { flexDirection: "row", alignItems: "center", marginBottom: 14 },
   avatar: { width: 42, height: 42, borderRadius: 21 },
   authorMeta: { marginLeft: 12 },
   authorName: { fontSize: 14, fontWeight: "700" },
-  privacyPill: { color: "#10B981", fontSize: 11, marginTop: 2, fontWeight: "600" },
+  privacyPill: { fontSize: 11, marginTop: 2, fontWeight: "600" },
   captionInput: { fontSize: 15, minHeight: 65, textAlignVertical: "top", lineHeight: 22 },
   mediaPreviewCard: {
     width: "100%",
@@ -76,15 +76,13 @@ export const styles = StyleSheet.create({
   venueCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(208, 0, 122, 0.1)",
     borderWidth: 1,
-    borderColor: "rgba(208, 0, 122, 0.25)",
     borderRadius: 12,
     padding: 12,
     marginVertical: 6,
   },
   venueName: { fontSize: 13, fontWeight: "700" },
-  venueSub: { color: "#D0007A", fontSize: 11, marginTop: 2 },
+  venueSub: { fontSize: 11, marginTop: 2 },
   statusBox: { alignItems: "center", marginVertical: 12 },
   statusCanvas: {
     width: "100%",

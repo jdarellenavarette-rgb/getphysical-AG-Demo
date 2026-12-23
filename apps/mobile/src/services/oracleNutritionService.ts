@@ -132,7 +132,7 @@ export async function askOracleAiFoodGuru(userPrompt: string): Promise<OracleAna
 
   const proteinPct = Math.round(((totalP * 4) / Math.max(1, totalCal)) * 100);
 
-  const source = "Estimated on your phone from common foods, because the AI estimate wasn't available.";
+  const source = "Estimated on your phone from common foods, because the Oracle Estimate wasn't available.";
   return {
     headline:
       matchedItems.length === 0

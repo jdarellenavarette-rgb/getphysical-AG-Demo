@@ -9,7 +9,7 @@ import { useThemeStore } from "../../theme/theme";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { useActivityStore } from "../../store/activityStore";
 import { ActivityItem } from "./ActivityItem";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 import { Refreshable } from "../common/Refreshable";
 import { PostModal } from "./PostModal";
 
@@ -135,5 +135,5 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 16, fontWeight: "700" },
   emptyBody: { fontSize: 13, textAlign: "center", lineHeight: 19 },
   retry: { marginTop: 6, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10 },
-  retryText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
+  retryText: { color: SATIN_INK, fontSize: 13, fontWeight: "700" },
 });

@@ -2,7 +2,7 @@ import React from "react";
 import { Animated, View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { Modal } from "../common/Modal";
 import { X, Check, SlidersHorizontal, RotateCcw } from "../../theme/icons";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 import { useThemeStore } from "../../theme/theme";
 import type { DiscoverCategory, DiscoverFilterState } from "../../data/discoverData";
 import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
@@ -78,7 +78,7 @@ export function DiscoverFilterModal({
           {/* HEADER */}
           <View style={[styles.header, { borderBottomColor: colors.borderColor }]}>
             <View style={styles.headerLeft}>
-              <SlidersHorizontal size={18} color="#D0007A" />
+              <SlidersHorizontal size={18} color={colors.accent} />
               <Text style={[styles.title, { color: colors.textPrimary }]}>Filters</Text>
             </View>
             <TouchableOpacity onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
@@ -98,13 +98,12 @@ export function DiscoverFilterModal({
                     onPress={() => setDraft((d) => ({ ...d, category: cat }))}
                     style={[
                       styles.chip,
-                      {
-                        backgroundColor: active ? "#D0007A" : colors.bgCardSecondary,
-                        borderColor: active ? "#D0007A" : colors.borderColor,
-                      },
+                      active
+                        ? { ...satin, borderColor: "transparent" }
+                        : { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor },
                     ]}
                   >
-                    <Text style={[styles.chipText, { color: active ? "#FFF" : colors.textPrimary }]}>{cat}</Text>
+                    <Text style={[styles.chipText, { color: active ? SATIN_INK : colors.textPrimary }]}>{cat}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -126,7 +125,7 @@ export function DiscoverFilterModal({
                         : { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor },
                     ]}
                   >
-                    <Text style={[styles.chipText, { color: active ? "#FFF" : colors.textPrimary }]}>{sp}</Text>
+                    <Text style={[styles.chipText, { color: active ? SATIN_INK : colors.textPrimary }]}>{sp}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -148,7 +147,9 @@ export function DiscoverFilterModal({
                         : { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor },
                     ]}
                   >
-                    <Text style={[styles.chipText, { color: active ? "#FFF" : colors.textPrimary }]}>{tier.label}</Text>
+                    <Text style={[styles.chipText, { color: active ? SATIN_INK : colors.textPrimary }]}>
+                      {tier.label}
+                    </Text>
                   </TouchableOpacity>
                 );
               })}
@@ -160,10 +161,8 @@ export function DiscoverFilterModal({
               style={[styles.toggleRow, { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor }]}
             >
               <Text style={[styles.toggleText, { color: colors.textPrimary }]}>Open Now Only</Text>
-              <View
-                style={[styles.checkbox, draft.openNowOnly && { backgroundColor: "#10B981", borderColor: "#10B981" }]}
-              >
-                {draft.openNowOnly && <Check size={14} color="#FFF" />}
+              <View style={[styles.checkbox, draft.openNowOnly && { ...satin, borderColor: "transparent" }]}>
+                {draft.openNowOnly && <Check size={14} color={SATIN_INK} />}
               </View>
             </TouchableOpacity>
           </ScrollView>

@@ -18,6 +18,7 @@ import { useMemberStore } from "../../store/memberStore";
 import { useStoriesStore } from "../../store/storiesStore";
 import { useActivityStore } from "../../store/activityStore";
 import { OpeningLoadingScreen } from "../common/OpeningLoadingScreen";
+import { AUTH_ACCENT } from "./auth.styles";
 import { TermsUpdateScreen } from "./TermsUpdateScreen";
 import { ProfileSetupScreen } from "./ProfileSetupScreen";
 import { SignInScreen } from "./SignInScreen";
@@ -118,7 +119,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   if (state === "loading" && !isGuest) {
     return (
       <View style={{ flex: 1, backgroundColor: "#09090B", alignItems: "center", justifyContent: "center" }}>
-        <ActivityIndicator color="#D0007A" />
+        <ActivityIndicator color={AUTH_ACCENT} />
       </View>
     );
   }

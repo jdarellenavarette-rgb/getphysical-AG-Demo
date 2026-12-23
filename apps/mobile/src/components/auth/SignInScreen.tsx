@@ -15,6 +15,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { emailOtpSchema, emailSchema } from "sodia-core";
 import { sendEmailCode, verifyEmailCode } from "../../services/authService";
+import { SATIN_INK } from "../../theme/brand";
 import { authStyles as s } from "./auth.styles";
 import { GoogleSignInButton } from "./SocialSignInButtons";
 
@@ -165,7 +166,7 @@ export function SignInScreen({ onContinueAsGuest }: SignInScreenProps) {
           accessibilityState={{ disabled: busy, busy }}
         >
           {busy ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <ActivityIndicator color={SATIN_INK} />
           ) : (
             <Text style={s.buttonText}>{email ? "Verify" : "Email me a code"}</Text>
           )}

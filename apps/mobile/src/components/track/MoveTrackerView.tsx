@@ -10,7 +10,7 @@ import { StravaRouteMap } from "./StravaRouteMap";
 import { RecordingLockHint } from "./RecordingLockHint";
 import { SPORTS_LIST } from "./trackConstants";
 import { haptics } from "../../lib/haptics";
-import { styles } from "./MoveTrackerView.styles";
+import { SATIN_INK, styles } from "./MoveTrackerView.styles";
 import { showAlert } from "../../lib/alerts";
 import { refreshTrackingHistory } from "../../services/trackingHistory";
 import { Refreshable } from "../common/Refreshable";
@@ -38,6 +38,7 @@ export function MoveTrackerView() {
 
   // The sport is fixed once recording starts, so a saved activity cannot change type.
   const canChangeSport = !isActive && seconds === 0 && !isFinished;
+  const statusLabel = isActive ? "Recording" : seconds > 0 ? "Paused" : "Ready";
 
   const handleFinish = () => {
     // Nothing worth keeping yet: offer to discard instead of saving an empty activity.
@@ -79,8 +80,7 @@ export function MoveTrackerView() {
   };
 
   const setRunning = (running: boolean, starting = false) => {
-    if (starting) haptics.impact();
-    else haptics.tap();
+    (starting ? haptics.impact : haptics.tap)();
     setIsActive(running);
   };
 
@@ -126,9 +126,9 @@ export function MoveTrackerView() {
         </ScrollView>
 
         <View style={styles.statusRow}>
-          <View style={styles.livePill}>
-            <View style={styles.livePulse} />
-            <Text style={styles.liveText}>{isActive ? "Recording" : seconds > 0 ? "Paused" : "Ready"}</Text>
+          <View style={[styles.livePill, { backgroundColor: colors.accentMuted }]}>
+            <View style={[styles.livePulse, { backgroundColor: colors.accent }]} />
+            <Text style={[styles.liveText, { color: colors.accent }]}>{statusLabel}</Text>
           </View>
         </View>
         {isActive && background === "off" && <RecordingLockHint />}
@@ -161,7 +161,7 @@ export function MoveTrackerView() {
                 style={styles.startBtn}
                 accessibilityRole="button"
               >
-                <Play size={20} color="#FFFFFF" fill="#FFFFFF" style={{ marginRight: 8 }} />
+                <Play size={20} color={SATIN_INK} fill={SATIN_INK} style={{ marginRight: 8 }} />
                 <Text style={styles.startBtnText}>Start {activeSportObj.label.toLowerCase()}</Text>
               </TouchableOpacity>
             ) : (
@@ -173,8 +173,8 @@ export function MoveTrackerView() {
                     accessibilityRole="button"
                     accessibilityLabel="Pause"
                   >
-                    <Pause size={28} color="#FFFFFF" fill="#FFFFFF" />
-                    <Text style={styles.circleBtnLabel}>Pause</Text>
+                    <Pause size={28} color={SATIN_INK} fill={SATIN_INK} />
+                    <Text style={styles.circleBtnLabelSatin}>Pause</Text>
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity
@@ -183,7 +183,7 @@ export function MoveTrackerView() {
                     accessibilityRole="button"
                     accessibilityLabel="Resume"
                   >
-                    <Play size={28} color="#FFFFFF" fill="#FFFFFF" />
+                    <Play size={28} color={SATIN_INK} fill={SATIN_INK} />
                     <Text style={styles.circleBtnLabel}>Resume</Text>
                   </TouchableOpacity>
                 )}
@@ -206,7 +206,7 @@ export function MoveTrackerView() {
           </View>
         ) : (
           <View style={[styles.finishedCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-            <CheckCircle2 size={36} color="#059669" />
+            <CheckCircle2 size={36} color={colors.accent} />
             <Text style={[styles.finishedTitle, { color: colors.textPrimary }]}>{activeSportObj.label} saved</Text>
             <Text style={[styles.finishedDesc, { color: colors.textMuted }]}>
               {distanceKm.toFixed(2)} km in {formatTime(seconds)} • {calBurned} kcal
@@ -229,11 +229,11 @@ export function MoveTrackerView() {
                 }}
                 style={styles.shareFeedBtn}
               >
-                <Send size={14} color="#FFF" style={{ marginRight: 6 }} />
+                <Send size={14} color={SATIN_INK} style={{ marginRight: 6 }} />
                 <Text style={styles.shareFeedText}>Share to Feed</Text>
               </TouchableOpacity>
             ) : (
-              <Text style={{ color: "#059669", fontSize: 12, fontWeight: "600", marginTop: 12 }}>✓ Shared to Feed</Text>
+              <Text style={[styles.sharedText, { color: colors.textMuted }]}>✓ Shared to Feed</Text>
             )}
             <TouchableOpacity onPress={handleReset} style={styles.resetBtn}>
               <RotateCcw size={14} color={colors.textMuted} style={{ marginRight: 6 }} />

@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   postCard: { borderTopWidth: 1, borderBottomWidth: 1 },
@@ -8,12 +8,11 @@ export const styles = StyleSheet.create({
   postAuthorName: { fontSize: 13, fontWeight: "700" },
   postSubtitle: { fontSize: 11, marginTop: 1 },
   sponsoredBadge: {
-    backgroundColor: "rgba(245,158,11,0.15)",
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
   },
-  sponsoredText: { color: "#F59E0B", fontSize: 9, fontWeight: "800" },
+  sponsoredText: { fontSize: 9, fontWeight: "800" },
   moreBtn: { minWidth: 36, minHeight: 36, alignItems: "center", justifyContent: "center" },
   mediaContainer: { position: "relative", width: "100%", height: 310 },
   reelMediaContainer: { height: 380 },
@@ -67,9 +66,9 @@ export const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: "#F59E0B",
+    borderColor: "rgba(255, 255, 255, 0.15)",
   },
-  challengeFloatingText: { color: "#FBBF24", fontSize: 10, fontWeight: "800" },
+  challengeFloatingText: { color: "#FAFAFA", fontSize: 10, fontWeight: "800" },
   adFloatingPill: {
     position: "absolute",
     top: 12,
@@ -82,9 +81,9 @@ export const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: "#10B981",
+    borderColor: "rgba(255, 255, 255, 0.15)",
   },
-  adPromoText: { color: "#10B981", fontSize: 10, fontWeight: "700" },
+  adPromoText: { color: "#FAFAFA", fontSize: 10, fontWeight: "700" },
   venueFloatingPill: {
     position: "absolute",
     bottom: 12,
@@ -102,7 +101,7 @@ export const styles = StyleSheet.create({
   },
   venueFloatingName: { color: "#FAFAFA", fontSize: 12, fontWeight: "700", flex: 1, marginLeft: 6 },
   venuePillCta: { ...satin, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6 },
-  venuePillCtaText: { color: "#FFFFFF", fontSize: 10, fontWeight: "700" },
+  venuePillCtaText: { color: SATIN_INK, fontSize: 10, fontWeight: "700" },
   statusPostCard: {
     backgroundColor: "#6E0046",
     padding: 26,
@@ -123,8 +122,8 @@ export const styles = StyleSheet.create({
   },
   challengeBannerTitle: { fontSize: 13, fontWeight: "700" },
   challengeBannerMeta: { fontSize: 11, marginTop: 2 },
-  challengeJoinBtn: { ...satin, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8 },
-  challengeJoinBtnText: { color: "#FFF", fontSize: 11, fontWeight: "700" },
+  challengeJoinBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8 },
+  challengeJoinBtnText: { fontSize: 11, fontWeight: "700" },
   adCtaBanner: {
     flexDirection: "row",
     alignItems: "center",
@@ -135,8 +134,8 @@ export const styles = StyleSheet.create({
   },
   adCtaTitle: { fontSize: 13, fontWeight: "700" },
   adCtaSub: { fontSize: 11, marginTop: 2 },
-  adClaimBtn: { backgroundColor: "#10B981", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8 },
-  adClaimBtnText: { color: "#FFF", fontSize: 11, fontWeight: "700" },
+  adClaimBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8 },
+  adClaimBtnText: { fontSize: 11, fontWeight: "700" },
   postFooter: { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 14 },
   interactionRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
   likesCountText: { fontSize: 13, fontWeight: "700", marginBottom: 6 },

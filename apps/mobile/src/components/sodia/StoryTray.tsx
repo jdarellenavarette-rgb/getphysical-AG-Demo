@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 import { Plus } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
-import { brandGradient } from "../../theme/brand";
+import { SATIN_INK, brandGradient } from "../../theme/brand";
 import { OWN_STORY_ID } from "../../lib/stories";
 import { isStoryUp, useStoriesStore } from "../../store/storiesStore";
 import { useStorySocial } from "../../store/storySocialStore";
@@ -154,7 +154,7 @@ export function StoryTray({
                   accessibilityRole="button"
                   accessibilityLabel="Add to your story"
                 >
-                  <Plus size={11} color="#FFFFFF" strokeWidth={3.5} />
+                  <Plus size={11} color={SATIN_INK} strokeWidth={3.5} />
                 </TouchableOpacity>
               )}
             </View>

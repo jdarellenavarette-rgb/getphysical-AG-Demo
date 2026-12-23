@@ -66,7 +66,7 @@ export function QrScannerModal({ visible, onClose, title = "Scan QR" }: QrScanne
           />
         ) : (
           <View style={styles.permissionFallback}>
-            <QrCode size={64} color="#D0007A" />
+            <QrCode size={64} color="#A1A1AA" />
             <Text style={styles.fallbackTitle}>Camera access needed</Text>
             <Text style={styles.fallbackSubtitle}>Allow camera access to scan GetPhysical QR codes.</Text>
             <TouchableOpacity
@@ -88,7 +88,7 @@ export function QrScannerModal({ visible, onClose, title = "Scan QR" }: QrScanne
             <X size={20} color="#FFFFFF" />
           </TouchableOpacity>
           <View style={styles.headerTitleWrap}>
-            <QrCode size={16} color="#10B981" />
+            <QrCode size={16} color="#FFFFFF" />
             <Text style={styles.headerTitle}>{title}</Text>
           </View>
           <TouchableOpacity
@@ -169,14 +169,14 @@ function ScanPanel({
             <Text style={styles.btnText}>Cancel</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={onConfirm} style={styles.primaryBtn}>
-            <Text style={styles.btnText}>{KIND_ACTION[kind]}</Text>
+            <Text style={styles.primaryBtnText}>{KIND_ACTION[kind]}</Text>
           </TouchableOpacity>
         </View>
       </View>
     );
   }
   const Icon = state.tone === "success" ? CheckCircle2 : state.tone === "info" ? Info : XCircle;
-  const color = state.tone === "success" ? "#10B981" : state.tone === "info" ? "#60A5FA" : "#F87171";
+  const color = state.tone === "error" ? "#F87171" : "#A1A1AA";
   return (
     <View>
       <View style={styles.panelRow}>
@@ -195,11 +195,11 @@ function ScanPanel({
             onPress={() => void Linking.openURL(facilityLink(state.facilitySlug!))}
             style={styles.primaryBtn}
           >
-            <Text style={styles.btnText}>View passes</Text>
+            <Text style={styles.primaryBtnText}>View passes</Text>
           </TouchableOpacity>
         ) : (
           <TouchableOpacity onPress={onClose} style={styles.primaryBtn}>
-            <Text style={styles.btnText}>Done</Text>
+            <Text style={styles.primaryBtnText}>Done</Text>
           </TouchableOpacity>
         )}
       </View>

@@ -1,11 +1,16 @@
 import { StyleSheet } from "react-native";
 import { displayFont } from "../../theme/fonts";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
+import { METAL_ACTIVE } from "../../theme/savedTheme";
+import { darkTheme, prismTheme } from "../../theme/theme";
+
+/** The sign-in screens are always dark, so they take the dark look's accent: pink in Classic, silver in Prism and Pearl. */
+export const AUTH_ACCENT = METAL_ACTIVE ? prismTheme.accent : darkTheme.accent;
 
 export const authStyles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#09090B" },
   content: { flexGrow: 1, justifyContent: "center", paddingHorizontal: 24, paddingVertical: 48 },
-  brand: { color: "#D0007A", fontSize: 13, fontWeight: "700" },
+  brand: { color: AUTH_ACCENT, fontSize: 13, fontWeight: "700" },
   // The brand leads the screen: centred, and about two thirds of the content width
   // (240 x 39 keeps the logo's own 6.15 : 1 proportions).
   logo: { width: 240, height: 39, alignSelf: "center", marginBottom: 32 },
@@ -38,7 +43,7 @@ export const authStyles = StyleSheet.create({
   },
   button: { ...satin, borderRadius: 14, paddingVertical: 15, alignItems: "center", marginTop: 20 },
   buttonDisabled: { opacity: 0.55 },
-  buttonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
+  buttonText: { color: SATIN_INK, fontSize: 16, fontWeight: "700" },
   link: { color: "#A1A1AA", fontSize: 14, textAlign: "center", marginTop: 18, textDecorationLine: "underline" },
   row: { flexDirection: "row", gap: 12 },
   half: { flex: 1 },

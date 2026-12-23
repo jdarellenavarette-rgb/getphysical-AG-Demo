@@ -7,7 +7,7 @@ import { useThemeStore } from "../../theme/theme";
 import { formatPhp } from "../../lib/passDisplay";
 import { formatDayTime } from "../../lib/manilaTime";
 import { haptics } from "../../lib/haptics";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 interface EventRowProps {
   event: UpcomingEventRow;
@@ -108,8 +108,8 @@ export function EventRow({ event, onSignUp, onCancel, requireAccount }: EventRow
       {signedUp ? (
         <>
           <View style={styles.signedUpRow}>
-            <CircleCheck size={15} color={colors.accentGreen} />
-            <Text style={[styles.signedUpText, { color: colors.accentGreen }]}>
+            <CircleCheck size={15} color={colors.textSecondary} />
+            <Text style={[styles.signedUpText, { color: colors.textSecondary }]}>
               You're signed up{event.my_category ? ` · ${event.my_category}` : ""}
             </Text>
           </View>
@@ -153,9 +153,9 @@ export function EventRow({ event, onSignUp, onCancel, requireAccount }: EventRow
           accessibilityState={{ disabled: busy || full, busy }}
         >
           {busy ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <ActivityIndicator color={SATIN_INK} />
           ) : (
-            <Text style={styles.btnTextLight}>{full ? "Full" : "Sign up"}</Text>
+            <Text style={styles.btnTextSatin}>{full ? "Full" : "Sign up"}</Text>
           )}
         </TouchableOpacity>
       )}
@@ -187,6 +187,7 @@ const styles = StyleSheet.create({
   btnDanger: { backgroundColor: "#DC2626", borderColor: "#DC2626" },
   btnText: { fontSize: 13, fontWeight: "700" },
   btnTextLight: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
+  btnTextSatin: { color: SATIN_INK, fontSize: 14, fontWeight: "700" },
   dim: { opacity: 0.6 },
   linkBtn: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingRight: 16 },
   linkDanger: { color: "#F87171", fontSize: 13, fontWeight: "700" },

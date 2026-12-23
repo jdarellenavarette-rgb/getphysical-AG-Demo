@@ -69,5 +69,5 @@ const styles = StyleSheet.create({
   body: { fontSize: 13, lineHeight: 19, marginTop: 6, marginBottom: 10 },
   option: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 14 },
   optionText: { fontSize: 15, fontWeight: "600" },
-  error: { color: "#D0007A", fontSize: 12, marginTop: 6 },
+  error: { color: "#F87171", fontSize: 12, marginTop: 6 },
 });

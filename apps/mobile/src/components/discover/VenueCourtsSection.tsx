@@ -10,7 +10,7 @@ import { formatPhp } from "../../lib/passDisplay";
 import { haptics } from "../../lib/haptics";
 import { ChoiceChips } from "../common/ChoiceChips";
 import { MyCourtBookings } from "./MyCourtBookings";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 const LENGTHS = [
   { value: 60, label: "1 hour" },
@@ -73,17 +73,17 @@ export function VenueCourtsSection({ facilityId, visible }: { facilityId: string
             style={styles.retryBtn}
             accessibilityRole="button"
           >
-            <Text style={styles.retryText}>Sign in</Text>
+            <Text style={[styles.retryText, { color: colors.accent }]}>Sign in</Text>
           </TouchableOpacity>
         </View>
       ) : state.status === "error" ? (
         <View style={[styles.messageBox, box]}>
-          <CloudOff size={20} color="#F59E0B" />
+          <CloudOff size={20} color={colors.textMuted} />
           <Text style={[styles.messageText, { color: colors.textSecondary }]}>
             Couldn't load free times. {state.message}
           </Text>
           <TouchableOpacity onPress={retry} style={styles.retryBtn} accessibilityRole="button">
-            <Text style={styles.retryText}>Retry</Text>
+            <Text style={[styles.retryText, { color: colors.accent }]}>Retry</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -144,7 +144,7 @@ export function VenueCourtsSection({ facilityId, visible }: { facilityId: string
                   accessibilityState={{ disabled: busy, busy }}
                 >
                   {busy ? (
-                    <ActivityIndicator color="#FFFFFF" />
+                    <ActivityIndicator color={SATIN_INK} />
                   ) : (
                     <Text style={styles.bookText}>
                       Book {formatTime(chosen)}
@@ -155,7 +155,7 @@ export function VenueCourtsSection({ facilityId, visible }: { facilityId: string
               ) : null}
               {message ? (
                 <Text
-                  style={[styles.note, { color: message.ok ? colors.accentGreen : "#F87171" }]}
+                  style={[styles.note, { color: message.ok ? colors.textSecondary : "#F87171" }]}
                   accessibilityRole="alert"
                 >
                   {message.text}
@@ -184,10 +184,10 @@ const styles = StyleSheet.create({
   skeleton: { height: 120, borderRadius: 12, opacity: 0.6 },
   note: { fontSize: 12, lineHeight: 17, marginTop: 4 },
   bookBtn: { minHeight: 48, borderRadius: 12, alignItems: "center", justifyContent: "center", marginTop: 4 },
-  bookText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
+  bookText: { color: SATIN_INK, fontSize: 14, fontWeight: "700" },
   dim: { opacity: 0.6 },
   messageBox: { alignItems: "center", gap: 8, borderRadius: 14, borderWidth: 1, padding: 18 },
   messageText: { fontSize: 13, lineHeight: 18, textAlign: "center" },
   retryBtn: { minHeight: 44, justifyContent: "center", paddingHorizontal: 20 },
-  retryText: { color: "#D0007A", fontSize: 13, fontWeight: "700" },
+  retryText: { fontSize: 13, fontWeight: "700" },
 });

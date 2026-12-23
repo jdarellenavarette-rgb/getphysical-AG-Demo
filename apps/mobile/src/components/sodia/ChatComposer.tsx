@@ -4,6 +4,7 @@ import { Modal } from "../common/Modal";
 import { Send, Paperclip, Camera, Image as ImageIcon, FileText, X, Pencil, Check } from "../../theme/icons";
 import { fileSizeLabel } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
+import { SATIN_INK } from "../../theme/brand";
 import {
   pickDocument,
   pickFromCamera,
@@ -175,7 +176,7 @@ export function ChatComposer({
           accessibilityRole="button"
           accessibilityLabel={editing ? "Save edit" : "Send message"}
         >
-          {editing ? <Check size={18} color="#FAFAFA" /> : <Send size={18} color="#FAFAFA" />}
+          {editing ? <Check size={18} color={SATIN_INK} /> : <Send size={18} color={SATIN_INK} />}
         </TouchableOpacity>
       </View>
 

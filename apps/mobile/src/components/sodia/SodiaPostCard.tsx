@@ -103,8 +103,8 @@ export function SodiaPostCard({
             <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
               <Text style={[styles.postAuthorName, { color: colors.textPrimary }]}>{post.author_name}</Text>
               {isAd && (
-                <View style={styles.sponsoredBadge}>
-                  <Text style={styles.sponsoredText}>Sponsored</Text>
+                <View style={[styles.sponsoredBadge, { backgroundColor: colors.bgCardSecondary }]}>
+                  <Text style={[styles.sponsoredText, { color: colors.textMuted }]}>Sponsored</Text>
                 </View>
               )}
             </View>
@@ -151,7 +151,7 @@ export function SodiaPostCard({
           {/* PR CHALLENGE FLOATING BADGE */}
           {isChallenge && (
             <View style={styles.challengeFloatingStamp}>
-              <Trophy size={13} color="#F59E0B" />
+              <Trophy size={13} color="#FAFAFA" />
               <Text style={styles.challengeFloatingText}>{String(stampObj?.metric ?? "PR challenge")}</Text>
             </View>
           )}
@@ -159,7 +159,7 @@ export function SodiaPostCard({
           {/* GYM AD PROMO PILL */}
           {isAd && stampObj?.promoCode != null && (
             <View style={styles.adFloatingPill}>
-              <Tag size={12} color="#10B981" />
+              <Tag size={12} color="#FAFAFA" />
               <Text style={styles.adPromoText}>Code: {String(stampObj.promoCode)}</Text>
             </View>
           )}
@@ -170,7 +170,7 @@ export function SodiaPostCard({
               onPress={() => onPressFacilityCTA?.(String(facTag.id ?? ""))}
               style={styles.venueFloatingPill}
             >
-              <MapPin size={12} color="#10B981" />
+              <MapPin size={12} color="#FAFAFA" />
               <Text style={styles.venueFloatingName}>@{facTag.name}</Text>
               <View style={styles.venuePillCta}>
                 <Text style={styles.venuePillCtaText}>

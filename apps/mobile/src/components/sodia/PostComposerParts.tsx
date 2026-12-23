@@ -57,11 +57,11 @@ export function VenueTagPicker({ facilities, selected, onSelect, onClear }: Venu
   const { colors } = useThemeStore();
   if (selected) {
     return (
-      <View style={styles.venueCard}>
-        <MapPin size={16} color="#D0007A" />
+      <View style={[styles.venueCard, { backgroundColor: colors.accentMuted, borderColor: colors.accentMuted }]}>
+        <MapPin size={16} color={colors.accent} />
         <View style={{ flex: 1, marginLeft: 8 }}>
           <Text style={[styles.venueName, { color: colors.textPrimary }]}>{selected.name}</Text>
-          <Text style={styles.venueSub}>Tagged venue</Text>
+          <Text style={[styles.venueSub, { color: colors.accent }]}>Tagged venue</Text>
         </View>
         <TouchableOpacity
           onPress={onClear}
@@ -85,7 +85,7 @@ export function VenueTagPicker({ facilities, selected, onSelect, onClear }: Venu
             style={[styles.venueChip, { borderColor: colors.borderColor }]}
             accessibilityRole="button"
           >
-            <MapPin size={12} color="#D0007A" />
+            <MapPin size={12} color={colors.accent} />
             <Text style={[styles.venueChipText, { color: colors.textPrimary }]}>{fac.name}</Text>
           </TouchableOpacity>
         ))}

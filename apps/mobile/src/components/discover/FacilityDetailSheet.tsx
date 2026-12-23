@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Animated, View, Text, TouchableOpacity, StyleSheet, Image, ScrollView } from "react-native";
 import { Modal } from "../common/Modal";
-import { X, MapPin, Star, Sparkles, ChevronRight } from "../../theme/icons";
+import { X, MapPin, Star, ChevronRight } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import type { FacilityRow } from "sodia-core";
 import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
@@ -15,7 +15,7 @@ import { VenueCourtsSection } from "./VenueCourtsSection";
 import { formatPhp } from "../../lib/passDisplay";
 import { Avatar } from "../common/Avatar";
 import { VenueContactRow } from "./VenueContactRow";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 export type { FacilityPassOption };
 
@@ -77,9 +77,9 @@ export function FacilityDetailSheet({ facility, visible, onClose, onSelectPass }
                 {facility.logo_url ? <Avatar uri={facility.logo_url} name={facility.name} size={40} /> : null}
                 <Text style={[styles.facName, { color: colors.textPrimary }]}>{facility.name}</Text>
                 {facility.rating != null && (
-                  <View style={styles.ratingBadge}>
-                    <Star size={11} color="#F59E0B" fill="#F59E0B" />
-                    <Text style={styles.ratingText}>
+                  <View style={[styles.ratingBadge, { backgroundColor: colors.accentMuted }]}>
+                    <Star size={11} color={colors.accent} fill={colors.accent} />
+                    <Text style={[styles.ratingText, { color: colors.accent }]}>
                       {facility.rating}
                       {facility.review_count != null ? ` (${facility.review_count})` : ""}
                     </Text>
@@ -112,7 +112,6 @@ export function FacilityDetailSheet({ facility, visible, onClose, onSelectPass }
                       { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor, borderWidth: 1 },
                     ]}
                   >
-                    <Sparkles size={11} color="#D0007A" />
                     <Text style={[styles.amenityText, { color: colors.textPrimary }]}>{item}</Text>
                   </View>
                 ))}
@@ -148,7 +147,7 @@ export function FacilityDetailSheet({ facility, visible, onClose, onSelectPass }
                 style={styles.checkoutBtn}
               >
                 <Text style={styles.checkoutBtnText}>Proceed to Checkout</Text>
-                <ChevronRight size={16} color="#FFFFFF" />
+                <ChevronRight size={16} color={SATIN_INK} />
               </TouchableOpacity>
             </View>
           )}
@@ -200,12 +199,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "rgba(245,158,11,0.15)",
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
   },
-  ratingText: { color: "#FBBF24", fontSize: 11, fontWeight: "700" },
+  ratingText: { fontSize: 11, fontWeight: "700" },
   locationRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 6 },
   addressText: { fontSize: 12 },
   amenitiesSection: { marginBottom: 20 },
@@ -238,5 +236,5 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
   },
-  checkoutBtnText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
+  checkoutBtnText: { color: SATIN_INK, fontSize: 13, fontWeight: "700" },
 });

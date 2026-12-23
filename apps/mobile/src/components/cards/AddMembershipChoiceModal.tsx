@@ -49,8 +49,8 @@ export function AddMembershipChoiceModal({
               }}
               style={[styles.optionItem, { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor }]}
             >
-              <View style={[styles.iconWrap, { backgroundColor: "rgba(208, 0, 122,0.12)" }]}>
-                <Compass size={22} color="#D0007A" />
+              <View style={[styles.iconWrap, { backgroundColor: colors.accentMuted }]}>
+                <Compass size={22} color={colors.accent} />
               </View>
               <View style={styles.optionTextWrap}>
                 <Text style={[styles.optionTitle, { color: colors.textPrimary }]}>Browse in Venues</Text>
@@ -68,8 +68,8 @@ export function AddMembershipChoiceModal({
               }}
               style={[styles.optionItem, { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor }]}
             >
-              <View style={[styles.iconWrap, { backgroundColor: "rgba(16,185,129,0.12)" }]}>
-                <QrCode size={22} color="#10B981" />
+              <View style={[styles.iconWrap, { backgroundColor: colors.accentMuted }]}>
+                <QrCode size={22} color={colors.accent} />
               </View>
               <View style={styles.optionTextWrap}>
                 <Text style={[styles.optionTitle, { color: colors.textPrimary }]}>Scan QR Code</Text>
@@ -82,8 +82,10 @@ export function AddMembershipChoiceModal({
           </View>
 
           <View style={styles.securityRow}>
-            <ShieldCheck size={14} color="#10B981" />
-            <Text style={styles.securityText}>Your entry code refreshes every 60 seconds</Text>
+            <ShieldCheck size={14} color={colors.textMuted} />
+            <Text style={[styles.securityText, { color: colors.textMuted }]}>
+              Your entry code refreshes every 60 seconds
+            </Text>
           </View>
         </View>
       </View>
@@ -166,7 +168,6 @@ const styles = StyleSheet.create({
   },
   securityText: {
     fontSize: 11,
-    color: "#10B981",
     fontWeight: "600",
   },
 });

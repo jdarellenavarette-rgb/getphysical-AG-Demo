@@ -6,7 +6,7 @@ import { useThemeStore } from "../../theme/theme";
 import { formatDayTime, formatTime } from "../../lib/manilaTime";
 import { formatPhp } from "../../lib/passDisplay";
 import { haptics } from "../../lib/haptics";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 interface ClassRowProps {
   session: FacilityClassRow;
@@ -69,20 +69,20 @@ export function ClassRow({ session, mine, onBook, onCancel, requireAccount }: Cl
           accessibilityState={{ disabled: busy, busy }}
         >
           {busy ? (
-            <ActivityIndicator color={mine ? colors.textPrimary : "#FFFFFF"} />
+            <ActivityIndicator color={mine ? colors.textPrimary : SATIN_INK} />
           ) : (
-            <Text style={[styles.btnText, { color: mine ? colors.textPrimary : "#FFFFFF" }]}>{label}</Text>
+            <Text style={[styles.btnText, { color: mine ? colors.textPrimary : SATIN_INK }]}>{label}</Text>
           )}
         </TouchableOpacity>
       </View>
       {mine ? (
         <View style={styles.mineRow}>
           {mine.status === "BOOKED" ? (
-            <CircleCheck size={14} color={colors.accentGreen} />
+            <CircleCheck size={14} color={colors.textSecondary} />
           ) : (
-            <Clock size={14} color="#F59E0B" />
+            <Clock size={14} color={colors.textSecondary} />
           )}
-          <Text style={[styles.mineText, { color: mine.status === "BOOKED" ? colors.accentGreen : "#F59E0B" }]}>
+          <Text style={[styles.mineText, { color: colors.textSecondary }]}>
             {mine.status === "BOOKED"
               ? "You're booked in"
               : "You're on the waitlist. You'll get the place if someone cancels."}

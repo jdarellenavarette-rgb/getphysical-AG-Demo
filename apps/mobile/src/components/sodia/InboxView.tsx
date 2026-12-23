@@ -7,7 +7,7 @@ import { useCrmMessagingStore } from "../../store/crmMessagingStore";
 import { Avatar } from "../common/Avatar";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { NewChatButton } from "./NewChatButton";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 import { Refreshable } from "../common/Refreshable";
 
 export interface DMThread {
@@ -101,7 +101,7 @@ export function InboxView({ onBack, onSelectThread }: InboxViewProps) {
             </View>
           )}
           {syncState === "loading" && threads.length === 0 && (
-            <ActivityIndicator style={{ marginTop: 32 }} color="#D0007A" />
+            <ActivityIndicator style={{ marginTop: 32 }} color={colors.accent} />
           )}
           {syncState !== "loading" && syncState !== "error" && filteredThreads.length === 0 && (
             <Text style={[styles.emptyText, { color: colors.textMuted }]}>
@@ -130,8 +130,8 @@ export function InboxView({ onBack, onSelectThread }: InboxViewProps) {
                 <View style={styles.topMetaRow}>
                   <Text style={[styles.threadName, { color: colors.textPrimary }]}>{t.name}</Text>
                   {t.badgeText && (
-                    <View style={styles.badgePill}>
-                      <Text style={styles.badgePillText}>{t.badgeText}</Text>
+                    <View style={[styles.badgePill, { backgroundColor: colors.accentMuted }]}>
+                      <Text style={[styles.badgePillText, { color: colors.accent }]}>{t.badgeText}</Text>
                     </View>
                   )}
                   <Text style={[styles.threadTime, { color: colors.textMuted }]}>{t.timeAgo}</Text>
@@ -147,7 +147,7 @@ export function InboxView({ onBack, onSelectThread }: InboxViewProps) {
                   >
                     {t.lastMessage}
                   </Text>
-                  {t.unreadCount > 0 ? <View style={styles.unreadDot} /> : null}
+                  {t.unreadCount > 0 ? <View style={[styles.unreadDot, { backgroundColor: colors.accent }]} /> : null}
                 </View>
               </View>
             </TouchableOpacity>
@@ -161,7 +161,7 @@ export function InboxView({ onBack, onSelectThread }: InboxViewProps) {
 const styles = StyleSheet.create({
   syncNote: { alignItems: "center", gap: 10, paddingVertical: 24 },
   retryBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, ...satin },
-  retryText: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
+  retryText: { color: SATIN_INK, fontWeight: "700", fontSize: 13 },
   emptyText: { textAlign: "center", fontSize: 13, lineHeight: 19, paddingVertical: 40, paddingHorizontal: 32 },
   container: { flex: 1 },
   header: {
@@ -206,10 +206,6 @@ const styles = StyleSheet.create({
   },
   noteName: { fontSize: 10, fontWeight: "600", marginTop: 4, textAlign: "center" },
   tabRow: { flexDirection: "row", paddingHorizontal: 16, marginTop: 10, borderBottomWidth: 1, gap: 16 },
-  tabPill: { paddingBottom: 10 },
-  tabPillActive: { borderBottomWidth: 2, borderBottomColor: "#D0007A" },
-  tabText: { fontSize: 13, fontWeight: "600" },
-  tabTextActive: { fontWeight: "600" },
   threadList: { flex: 1, paddingHorizontal: 16, paddingTop: 4 },
   threadItem: { flexDirection: "row", alignItems: "center", paddingVertical: 12, borderBottomWidth: 1 },
   avatarContainer: { position: "relative" },
@@ -228,15 +224,14 @@ const styles = StyleSheet.create({
   topMetaRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   threadName: { fontSize: 14, fontWeight: "600", flex: 1 },
   badgePill: {
-    backgroundColor: "rgba(208, 0, 122, 0.15)",
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
     marginRight: 6,
   },
-  badgePillText: { color: "#D0007A", fontSize: 9, fontWeight: "700" },
+  badgePillText: { fontSize: 9, fontWeight: "700" },
   threadTime: { fontSize: 11 },
   snippetRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 },
   lastMessage: { fontSize: 12, flex: 1 },
-  unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#D0007A", marginLeft: 8 },
+  unreadDot: { width: 8, height: 8, borderRadius: 4, marginLeft: 8 },
 });

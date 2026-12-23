@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity, TextInput } from "react-native";
 import { useThemeStore } from "../../theme/theme";
+import { SATIN_INK } from "../../theme/brand";
 import { styles } from "./NasmBiometricsModal.styles";
 
 /** One labelled number box: age, height or weight. */
@@ -56,7 +57,7 @@ export function OptionPills<K extends string>({
           accessibilityRole="button"
           accessibilityState={{ selected: selected === k }}
         >
-          <Text style={[styles.optionText, { color: colors.textPrimary }, selected === k && { color: "#FFF" }]}>
+          <Text style={[styles.optionText, { color: colors.textPrimary }, selected === k && { color: SATIN_INK }]}>
             {options[k].label}
           </Text>
         </TouchableOpacity>
@@ -77,9 +78,9 @@ export function TargetSummary(props: {
 }) {
   const { colors } = useThemeStore();
   const macros = [
-    { value: props.protein, label: "Protein", color: "#3B82F6" },
-    { value: props.carbs, label: "Carbs", color: "#10B981" },
-    { value: props.fat, label: "Fats", color: "#F59E0B" },
+    { value: props.protein, label: "Protein" },
+    { value: props.carbs, label: "Carbs" },
+    { value: props.fat, label: "Fats" },
   ];
   return (
     <View style={[styles.targetHud, { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor }]}>
@@ -90,8 +91,8 @@ export function TargetSummary(props: {
       <View style={styles.macrosSplitRow}>
         {macros.map((m) => (
           <View key={m.label} style={styles.macroPill}>
-            <Text style={[styles.macroPillVal, { color: m.color }]}>{m.value}g</Text>
-            <Text style={styles.macroPillLabel}>{m.label}</Text>
+            <Text style={[styles.macroPillVal, { color: colors.textPrimary }]}>{m.value}g</Text>
+            <Text style={[styles.macroPillLabel, { color: colors.textMuted }]}>{m.label}</Text>
           </View>
         ))}
       </View>

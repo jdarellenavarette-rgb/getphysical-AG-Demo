@@ -6,7 +6,7 @@ import { useMemberStore } from "../../store/memberStore";
 import { useThemeStore } from "../../theme/theme";
 import { Avatar } from "../common/Avatar";
 import { haptics } from "../../lib/haptics";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 type Busy = "accept" | "decline" | "end" | null;
 
@@ -55,9 +55,9 @@ export function CoachRow({ coach }: { coach: MyCoachRow }) {
       accessibilityState={{ disabled: busy !== null, busy: busy === kind }}
     >
       {busy === kind ? (
-        <ActivityIndicator color={primary ? "#FFFFFF" : colors.textPrimary} />
+        <ActivityIndicator color={primary ? SATIN_INK : colors.textPrimary} />
       ) : (
-        <Text style={[styles.btnText, { color: primary ? "#FFFFFF" : colors.textPrimary }]}>{label}</Text>
+        <Text style={[styles.btnText, { color: primary ? SATIN_INK : colors.textPrimary }]}>{label}</Text>
       )}
     </TouchableOpacity>
   );

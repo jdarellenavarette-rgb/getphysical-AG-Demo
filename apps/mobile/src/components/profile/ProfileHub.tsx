@@ -13,6 +13,7 @@ import {
 } from "../../theme/icons";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useThemeStore } from "../../theme/theme";
+import { SATIN_INK } from "../../theme/brand";
 import { useTrackingStore } from "../../store/trackingStore";
 import { useFeedStore } from "../../store/feedStore";
 import { Avatar } from "../common/Avatar";
@@ -120,7 +121,7 @@ export function ProfileHub({ onBack, onOpenMessages }: ProfileHubProps) {
               accessibilityRole="button"
               accessibilityLabel="Show my QR code"
             >
-              <QrCode size={15} color="#FFFFFF" style={{ marginRight: 6 }} />
+              <QrCode size={15} color={SATIN_INK} style={{ marginRight: 6 }} />
               <Text style={styles.primaryActionText}>My QR</Text>
             </TouchableOpacity>
             <TouchableOpacity

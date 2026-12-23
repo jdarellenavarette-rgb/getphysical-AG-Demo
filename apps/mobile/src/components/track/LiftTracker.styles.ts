@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   container: { flex: 1, padding: 16 },
@@ -14,7 +14,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  finishText: { color: "#FFFFFF", fontWeight: "700", fontSize: 15 },
+  finishText: { color: SATIN_INK, fontWeight: "700", fontSize: 15 },
   circularTimerCard: { borderRadius: 18, padding: 14, alignItems: "center", borderWidth: 1, marginBottom: 14 },
   restTitle: { fontSize: 11, fontWeight: "600" },
   timerRingRow: { flexDirection: "row", alignItems: "center", gap: 16, marginVertical: 8 },
@@ -25,13 +25,11 @@ export const styles = StyleSheet.create({
     height: 84,
     borderRadius: 42,
     borderWidth: 3,
-    borderColor: "#10B981",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(16,185,129,0.08)",
   },
   secondsBig: { fontSize: 28, fontWeight: "800" },
-  secondsLabel: { color: "#10B981", fontSize: 9, fontWeight: "700", marginTop: -2 },
+  secondsLabel: { fontSize: 9, fontWeight: "700", marginTop: -2 },
   skipBtn: { padding: 4 },
   skipText: { fontSize: 11, fontWeight: "600" },
   exerciseCard: { borderRadius: 18, borderWidth: 1, padding: 14 },
@@ -60,7 +58,7 @@ export const styles = StyleSheet.create({
     width: "100%",
     justifyContent: "center",
   },
-  shareFeedText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
+  shareFeedText: { color: SATIN_INK, fontSize: 13, fontWeight: "700" },
   saveQuietlyBtn: { marginTop: 12, paddingVertical: 8 },
   saveQuietlyText: { fontSize: 12, fontWeight: "600" },
 });

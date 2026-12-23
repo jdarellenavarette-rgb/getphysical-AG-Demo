@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   container: { flex: 1 },
@@ -45,7 +45,7 @@ export const styles = StyleSheet.create({
   filterChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, borderWidth: 1 },
   filterChipActive: { ...satin, borderColor: "transparent" },
   filterText: { fontSize: 12, fontWeight: "600" },
-  filterTextActive: { color: "#FFFFFF", fontWeight: "700" },
+  filterTextActive: { color: SATIN_INK, fontWeight: "700" },
   mapViewport: { ...StyleSheet.absoluteFill },
   overlayHeader: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 10 },
   carouselSection: { position: "absolute", bottom: 100, left: 0, right: 0 },
@@ -62,7 +62,6 @@ export const styles = StyleSheet.create({
   },
   carouselScroll: { paddingHorizontal: 16, gap: 12 },
   grabCard: { width: 260, borderRadius: 16, overflow: "hidden", borderWidth: 1.5 },
-  grabCardActive: { borderColor: "#D0007A" },
   grabCover: { width: "100%", height: 95 },
   grabBody: { padding: 12 },
   grabTopRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
@@ -71,12 +70,11 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 3,
-    backgroundColor: "rgba(16, 185, 129, 0.15)",
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
   },
-  capacityPillText: { color: "#10B981", fontSize: 9, fontWeight: "700" },
+  capacityPillText: { fontSize: 9, fontWeight: "700" },
   grabLocationRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
   grabDistanceText: { fontSize: 10 },
   grabFooter: {
@@ -89,10 +87,9 @@ export const styles = StyleSheet.create({
   },
   grabPrice: { fontSize: 12, fontWeight: "700" },
   grabBookCTA: { ...satin, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 },
-  grabBookText: { color: "#FFFFFF", fontSize: 11, fontWeight: "700" },
+  grabBookText: { color: SATIN_INK, fontSize: 11, fontWeight: "700" },
   listCard: { flexDirection: "row", borderRadius: 14, padding: 12, borderWidth: 1 },
   listImage: { width: 70, height: 70, borderRadius: 10 },
   listName: { fontSize: 14, fontWeight: "700" },
   listMeta: { fontSize: 11, marginTop: 3 },
-  listPrice: { color: "#10B981", fontSize: 13, fontWeight: "700", marginTop: 4 },
 });

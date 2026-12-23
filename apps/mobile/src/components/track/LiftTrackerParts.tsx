@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { Modal } from "../common/Modal";
-import { Award, Flame } from "../../theme/icons";
+import { Award } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { SheetBackdrop } from "../common/SheetParts";
 import { styles } from "./LiftTracker.styles";
@@ -19,9 +19,9 @@ export function RestTimerCard({ seconds, onChange }: { seconds: number; onChange
         >
           <Text style={[styles.timerAdjustText, { color: colors.textPrimary }]}>-15s</Text>
         </TouchableOpacity>
-        <View style={styles.circularClock}>
+        <View style={[styles.circularClock, { borderColor: colors.accent, backgroundColor: colors.accentMuted }]}>
           <Text style={[styles.secondsBig, { color: colors.textPrimary }]}>{seconds}</Text>
-          <Text style={styles.secondsLabel}>sec</Text>
+          <Text style={[styles.secondsLabel, { color: colors.textMuted }]}>sec</Text>
         </View>
         <TouchableOpacity
           onPress={() => onChange(seconds + 15)}
@@ -62,7 +62,7 @@ export function FinishWorkoutModal({
         {/* Tapping outside is the same as "Keep Training": nothing is lost. */}
         <SheetBackdrop onPress={onKeepTraining} />
         <View style={[styles.finishSummaryCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-          <Award size={44} color="#10B981" />
+          <Award size={44} color={colors.accent} />
           <Text style={[styles.finishModalTitle, { color: colors.textPrimary }]}>Finish Workout</Text>
           <Text style={[styles.finishModalSubtitle, { color: colors.textMuted }]}>
             {completedSets === 0
@@ -72,7 +72,6 @@ export function FinishWorkoutModal({
           {completedSets > 0 && (
             <>
               <TouchableOpacity onPress={() => onSave(true)} style={styles.shareFeedBtn} accessibilityRole="button">
-                <Flame size={18} color="#FFFFFF" style={{ marginRight: 8 }} />
                 <Text style={styles.shareFeedText}>Save & Share to Feed</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => onSave(false)} style={styles.saveQuietlyBtn} accessibilityRole="button">
@@ -84,7 +83,7 @@ export function FinishWorkoutModal({
             <Text style={[styles.saveQuietlyText, { color: colors.textMuted }]}>Keep Training</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={onDiscard} style={styles.saveQuietlyBtn} accessibilityRole="button">
-            <Text style={[styles.saveQuietlyText, { color: "#D0007A" }]}>Discard Workout</Text>
+            <Text style={[styles.saveQuietlyText, { color: "#F87171" }]}>Discard Workout</Text>
           </TouchableOpacity>
         </View>
       </View>

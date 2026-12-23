@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Moon, Smartphone, Sparkles, Sun, type AppIcon } from "../../theme/icons";
+import { Moon, Smartphone, Sun, type AppIcon } from "../../theme/icons";
 import { satin } from "../../theme/brand";
 import { haptics } from "../../lib/haptics";
 import { METAL_ACTIVE, PEARL_ACTIVE } from "../../theme/savedTheme";
@@ -17,7 +17,7 @@ const MODES: { value: ThemePreference; label: string; Icon: AppIcon }[] = [
 ];
 const FINISHES: { value: ThemeFinish; label: string; Icon?: AppIcon }[] = [
   { value: "classic", label: "Classic" },
-  { value: "liquid", label: "Liquid", Icon: Sparkles },
+  { value: "liquid", label: "Liquid" },
 ];
 
 /** Settings → Appearance: Light, Dark or System; then Classic, or Liquid (Pearl in Light, Prism in Dark). */

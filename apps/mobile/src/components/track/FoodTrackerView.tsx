@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator } from "react-native";
-import { Sparkles, Trash2 } from "../../theme/icons";
+import { Trash2 } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { haptics } from "../../lib/haptics";
 import { useTrackingStore } from "../../store/trackingStore";
@@ -11,7 +11,7 @@ import { MealEstimateCard } from "./MealEstimateCard";
 import type { ManualMealInput } from "sodia-core";
 import { styles } from "./FoodTrackerView.styles";
 import { showAlert } from "../../lib/alerts";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 import { refreshTrackingHistory } from "../../services/trackingHistory";
 import { Refreshable } from "../common/Refreshable";
 
@@ -93,7 +93,9 @@ export function FoodTrackerView() {
         <View style={[styles.macroCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
           <View style={styles.macroHeader}>
             <Text style={[styles.macroTitle, { color: colors.textPrimary }]}>Daily Targets</Text>
-            <Text style={styles.macroRemaining}>{Math.max(0, dailyTargets.calories - totalCalories)} kcal left</Text>
+            <Text style={[styles.macroRemaining, { color: colors.energy }]}>
+              {Math.max(0, dailyTargets.calories - totalCalories)} kcal left
+            </Text>
           </View>
           <View style={styles.ringsRow}>
             <View style={styles.macroCol}>
@@ -156,9 +158,8 @@ export function FoodTrackerView() {
         {/* 2. ORACLE */}
         <View style={[styles.oracleBox, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
           <View style={styles.oracleTop}>
-            <View style={styles.oracleBadge}>
-              <Sparkles size={13} color="#F59E0B" fill="#F59E0B" />
-              <Text style={styles.oracleBadgeText}>AI estimate</Text>
+            <View style={[styles.oracleBadge, { backgroundColor: colors.accentMuted }]}>
+              <Text style={[styles.oracleBadgeText, { color: colors.accent }]}>Oracle Estimate</Text>
             </View>
           </View>
 
@@ -179,7 +180,11 @@ export function FoodTrackerView() {
               onSubmitEditing={handleAskOracle}
             />
             <TouchableOpacity onPress={handleAskOracle} disabled={isAnalyzing} style={styles.askOracleBtn}>
-              {isAnalyzing ? <ActivityIndicator size="small" color="#FFF" /> : <Sparkles size={18} color="#FFF" />}
+              {isAnalyzing ? (
+                <ActivityIndicator size="small" color={SATIN_INK} />
+              ) : (
+                <Text style={[styles.askOracleText, { color: SATIN_INK }]}>Ask</Text>
+              )}
             </TouchableOpacity>
           </View>
 

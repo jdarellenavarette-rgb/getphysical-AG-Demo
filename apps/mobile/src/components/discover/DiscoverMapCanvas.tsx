@@ -6,6 +6,9 @@ import type { FacilityRow } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import type { UserCoordinates } from "../../services/locationService";
 import { buildLeafletMapHtml } from "./mapHtmlBuilder";
+import { buildMapboxHtml } from "./mapboxHtmlBuilder";
+
+const MAPBOX_TOKEN = process.env.EXPO_PUBLIC_MAPBOX_TOKEN ?? "";
 
 interface DiscoverMapCanvasProps {
   facilities: readonly FacilityRow[];
@@ -29,13 +32,24 @@ export function DiscoverMapCanvas({
   const webViewRef = useRef<WebViewHandle>(null);
   const isLight = themeMode === "light";
 
-  const mapHtml = buildLeafletMapHtml({
-    facilities,
-    selectedId,
-    userCoords,
+  const palette = {
     isLight,
-    apiKey: process.env.EXPO_PUBLIC_MAPS_API_KEY,
-  });
+    card: colors.bgCard,
+    text: colors.textPrimary,
+    border: colors.borderColor,
+    activeColor: colors.accentSolid,
+    accent: colors.accent,
+  };
+  // Mapbox when its public token is set (EXPO_PUBLIC_MAPBOX_TOKEN); otherwise the gray Leaflet map.
+  const mapHtml = MAPBOX_TOKEN
+    ? buildMapboxHtml({ facilities, selectedId, userCoords, palette, token: MAPBOX_TOKEN })
+    : buildLeafletMapHtml({
+        facilities,
+        selectedId,
+        userCoords,
+        palette,
+        apiKey: process.env.EXPO_PUBLIC_MAPS_API_KEY,
+      });
 
   const handleMessage = (event: WebViewMessageEvent) => {
     try {
@@ -74,7 +88,7 @@ export function DiscoverMapCanvas({
         onMessage={handleMessage}
         renderLoading={() => (
           <View style={[styles.loadingBox, { backgroundColor: colors.bgScreen }]}>
-            <ActivityIndicator size="small" color="#D0007A" />
+            <ActivityIndicator size="small" color={colors.accent} />
             <Text style={[styles.loadingText, { color: colors.textMuted }]}>Loading map…</Text>
           </View>
         )}
@@ -88,7 +102,7 @@ export function DiscoverMapCanvas({
           { top: topInset + 12, backgroundColor: colors.bgCard, borderColor: colors.borderColor },
         ]}
       >
-        <View style={styles.pulseDot} />
+        <View style={[styles.pulseDot, { backgroundColor: colors.textMuted }]} />
         <Text style={[styles.gpsStatusText, { color: colors.textPrimary }]}>
           {userCoords.isSimulated ? "Location off · distances hidden" : (userCoords.addressLabel ?? "Your location")}
         </Text>
@@ -101,7 +115,7 @@ export function DiscoverMapCanvas({
           style={[styles.hudButton, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}
           activeOpacity={0.8}
         >
-          <Compass size={18} color="#D0007A" />
+          <Compass size={18} color={colors.accent} />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -165,7 +179,6 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: "#10B981",
   },
   gpsStatusText: {
     fontSize: 11,

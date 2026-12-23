@@ -71,7 +71,13 @@ export function QuotedReply({ name, text, light }: { name: string; text: string;
   const { colors } = useThemeStore();
   return (
     <View
-      style={[styles.quote, { backgroundColor: light ? "rgba(255,255,255,0.18)" : colors.bgScreen }]}
+      style={[
+        styles.quote,
+        {
+          backgroundColor: light ? "rgba(255,255,255,0.18)" : colors.bgScreen,
+          borderLeftColor: light ? "rgba(255,255,255,0.7)" : colors.accent,
+        },
+      ]}
       accessibilityLabel={`Reply to ${name}: ${text}`}
     >
       <Text style={[styles.quoteName, { color: light ? "#FFFFFF" : colors.textPrimary }]}>{name}</Text>
@@ -100,7 +106,7 @@ const styles = StyleSheet.create({
   barMeta: { flex: 1 },
   barName: { fontSize: 13, fontWeight: "600" },
   barText: { fontSize: 12, marginTop: 1 },
-  quote: { borderLeftWidth: 3, borderLeftColor: "#E8306C", borderRadius: 8, padding: 8, marginBottom: 6 },
+  quote: { borderLeftWidth: 3, borderRadius: 8, padding: 8, marginBottom: 6 },
   quoteName: { fontSize: 12, fontWeight: "700" },
   quoteText: { fontSize: 13, marginTop: 1 },
 });

@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native";
 import { displayFont } from "../../theme/fonts";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   container: { flex: 1 },
@@ -25,35 +25,8 @@ export const styles = StyleSheet.create({
   profileHeader: { paddingHorizontal: 16, marginTop: -40 },
   avatarRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end" },
   avatar: { width: 84, height: 84, borderRadius: 42, borderWidth: 3 },
-  liveTrainingBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    backgroundColor: "rgba(16, 185, 129, 0.15)",
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: "rgba(16, 185, 129, 0.3)",
-  },
-  liveGreenDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#10B981" },
-  liveTrainingText: { color: "#10B981", fontSize: 10, fontWeight: "700" },
   nameRow: { marginTop: 12 },
   fullName: { ...displayFont, fontSize: 22, fontWeight: "800" },
-  certBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: "rgba(208, 0, 122, 0.12)",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-    alignSelf: "flex-start",
-    marginTop: 4,
-    borderWidth: 1,
-    borderColor: "rgba(208, 0, 122, 0.3)",
-  },
-  certBadgeText: { color: "#D0007A", fontSize: 11, fontWeight: "800" },
   username: { fontSize: 12, marginTop: 4 },
   bioText: { fontSize: 13, marginTop: 6, lineHeight: 18 },
   actionBtnRow: { flexDirection: "row", gap: 10, marginTop: 14 },
@@ -67,7 +40,7 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
   },
   followingActive: { backgroundColor: "#71717A" },
-  primaryActionText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
+  primaryActionText: { color: SATIN_INK, fontSize: 13, fontWeight: "700" },
   iconActionBtn: {
     width: 44,
     height: 40,
@@ -124,7 +97,7 @@ export const styles = StyleSheet.create({
   trophyGrid: { marginTop: 14, gap: 10 },
   stampCard: { borderRadius: 14, padding: 14, borderWidth: 1 },
   stampHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  stampType: { color: "#10B981", fontSize: 10, fontWeight: "700" },
+  stampType: { fontSize: 10, fontWeight: "700" },
   stampMetric: { fontSize: 24, fontWeight: "800", marginTop: 6 },
   stampSub: { fontSize: 12, marginTop: 2 },
   lockerList: { marginTop: 14, gap: 8 },
@@ -132,7 +105,7 @@ export const styles = StyleSheet.create({
   emptyLockerText: { fontSize: 13 },
   lockerRow: { flexDirection: "row", justifyContent: "space-between", padding: 12, borderRadius: 10, borderWidth: 1 },
   lockerPassType: { fontSize: 13, fontWeight: "600" },
-  lockerStatus: { color: "#10B981", fontSize: 11, fontWeight: "600" },
+  lockerStatus: { fontSize: 11, fontWeight: "600" },
   photoModalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.9)", justifyContent: "center", alignItems: "center" },
   closePhotoBtn: {
     position: "absolute",

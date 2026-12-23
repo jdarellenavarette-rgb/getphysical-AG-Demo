@@ -5,6 +5,7 @@ import { FileText, X } from "../../theme/icons";
 import { fileSizeLabel, type MessageAttachment as Attachment } from "sodia-core";
 import { attachmentUrl } from "../../services/chatAttachmentService";
 import { PlayableVideoView } from "./PlayableVideoView";
+import { useThemeStore } from "../../theme/theme";
 
 /** A photo, video or file inside a chat bubble. A message still sending shows the phone's own copy. */
 export function MessageAttachment({
@@ -16,6 +17,7 @@ export function MessageAttachment({
   sending: boolean;
   light: boolean;
 }) {
+  const { colors } = useThemeStore();
   const [url, setUrl] = useState<string | null>(sending ? attachment.path : null);
   const [failed, setFailed] = useState(false);
   const [fullScreen, setFullScreen] = useState(false);
@@ -47,12 +49,12 @@ export function MessageAttachment({
         accessibilityRole="button"
         accessibilityLabel={`Open ${attachment.name}`}
       >
-        <FileText size={26} color={textColor ?? "#D0007A"} />
+        <FileText size={26} color={textColor ?? colors.accent} />
         <View style={styles.fileMeta}>
-          <Text style={[styles.fileName, textColor ? { color: textColor } : null]} numberOfLines={2}>
+          <Text style={[styles.fileName, { color: textColor ?? colors.textPrimary }]} numberOfLines={2}>
             {attachment.name}
           </Text>
-          <Text style={[styles.fileSize, textColor ? { color: "rgba(255,255,255,0.75)" } : null]}>
+          <Text style={[styles.fileSize, { color: textColor ? "rgba(255,255,255,0.75)" : colors.textMuted }]}>
             {failed ? "No longer available" : sending ? "Uploading…" : fileSizeLabel(attachment.size) || "Open"}
           </Text>
         </View>
@@ -96,8 +98,8 @@ const styles = StyleSheet.create({
   media: { width: 220, height: 220, borderRadius: 12, marginBottom: 6, backgroundColor: "rgba(0,0,0,0.15)" },
   file: { flexDirection: "row", alignItems: "center", gap: 10, minWidth: 200, marginBottom: 6 },
   fileMeta: { flexShrink: 1 },
-  fileName: { fontSize: 13, fontWeight: "600", color: "#18181B" },
-  fileSize: { fontSize: 11, color: "#71717A", marginTop: 2 },
+  fileName: { fontSize: 13, fontWeight: "600" },
+  fileSize: { fontSize: 11, marginTop: 2 },
   viewer: { flex: 1, backgroundColor: "#000000", justifyContent: "center" },
   close: { position: "absolute", top: 50, right: 20, zIndex: 2, padding: 8 },
   full: { width: "100%", height: "80%" },

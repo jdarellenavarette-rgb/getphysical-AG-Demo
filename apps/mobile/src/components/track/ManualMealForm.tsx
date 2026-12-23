@@ -9,6 +9,7 @@ import {
   type ManualMealInput,
 } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 const FIELDS: { name: FieldPath<FormValues>; label: string; numeric: boolean }[] = [
   { name: "name", label: "Meal", numeric: false },
@@ -89,8 +90,8 @@ const styles = StyleSheet.create({
   input: { height: 40, borderRadius: 10, borderWidth: 1, paddingHorizontal: 10, fontSize: 13 },
   invalid: { borderColor: "#F87171" },
   error: { color: "#F87171", fontSize: 12 },
-  save: { minHeight: 44, borderRadius: 12, backgroundColor: "#10B981", alignItems: "center", justifyContent: "center" },
-  saveText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
+  save: { ...satin, minHeight: 44, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  saveText: { color: SATIN_INK, fontSize: 14, fontWeight: "700" },
   cancel: { minHeight: 40, alignItems: "center", justifyContent: "center" },
   cancelText: { fontSize: 13, fontWeight: "600" },
 });

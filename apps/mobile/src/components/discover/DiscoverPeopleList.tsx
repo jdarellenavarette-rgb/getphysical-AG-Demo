@@ -7,7 +7,7 @@ import { usePeopleSearch } from "../../hooks/usePeopleSearch";
 import { usePersonSheet } from "../../store/personSheetStore";
 import { athleteProfileFromPost } from "../../lib/athleteProfile";
 import { PersonRow } from "../common/PersonRow";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 /** Discover's "People" filter: the search box finds people by name or @username. */
 export function DiscoverPeopleList({ query }: { query: string }) {
@@ -65,5 +65,5 @@ const styles = StyleSheet.create({
   title: { fontSize: 16, fontWeight: "700" },
   body: { fontSize: 13, textAlign: "center", lineHeight: 19 },
   retry: { marginTop: 6, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10 },
-  retryText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
+  retryText: { color: SATIN_INK, fontSize: 13, fontWeight: "700" },
 });

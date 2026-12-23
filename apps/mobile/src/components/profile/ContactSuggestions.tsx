@@ -13,7 +13,7 @@ export function ContactSuggestions() {
   return (
     <View style={styles.wrap}>
       {note ? (
-        <Text style={[styles.note, { color: colors.accentGreen }]} accessibilityRole="alert">
+        <Text style={[styles.note, { color: colors.textSecondary }]} accessibilityRole="alert">
           {note}
         </Text>
       ) : null}

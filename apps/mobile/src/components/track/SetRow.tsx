@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Check } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
+import { SATIN_INK, satin } from "../../theme/brand";
 import type { LoggedSet } from "../../store/trackingStore";
 
 interface SetRowProps {
@@ -36,7 +37,7 @@ export function SetRow({ set, onChange, onToggle }: SetRowProps) {
   ];
 
   return (
-    <View style={[styles.row, done && { backgroundColor: "rgba(16,185,129,0.12)" }]}>
+    <View style={[styles.row, done && { backgroundColor: colors.accentMuted }]}>
       <Text style={[styles.setNumber, { color: colors.textMuted }]}>{set.setNumber}</Text>
       <TextInput
         value={weight.text}
@@ -61,13 +62,13 @@ export function SetRow({ set, onChange, onToggle }: SetRowProps) {
         style={[
           styles.check,
           { borderColor: colors.borderColor, backgroundColor: colors.bgInput },
-          done && { backgroundColor: colors.accentGreen, borderColor: colors.accentGreen },
+          done && [satin, { borderColor: "transparent" }],
         ]}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: done }}
         accessibilityLabel={`Set ${set.setNumber} done`}
       >
-        <Check size={20} color={done ? "#FFFFFF" : colors.textMuted} strokeWidth={3} />
+        <Check size={20} color={done ? SATIN_INK : colors.textMuted} strokeWidth={3} />
       </TouchableOpacity>
     </View>
   );

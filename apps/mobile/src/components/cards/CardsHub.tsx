@@ -16,7 +16,7 @@ import { haptics } from "../../lib/haptics";
 import type { PassRow } from "sodia-core";
 import { isPassUsable, passVenueName } from "../../lib/passDisplay";
 import { displayFont } from "../../theme/fonts";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 import { Refreshable } from "../common/Refreshable";
 
 interface CardsHubProps {
@@ -132,8 +132,8 @@ export function CardsHub({ onBrowseVenues }: CardsHubProps) {
                 style={[styles.actionPill, styles.actionPillShape, styles.actionPillPrimary]}
                 accessibilityRole="button"
               >
-                <QrCode size={16} color="#FFFFFF" />
-                <Text style={[styles.actionPillText, { color: "#FFFFFF" }]}>Show Entry QR</Text>
+                <QrCode size={16} color={SATIN_INK} />
+                <Text style={[styles.actionPillText, { color: SATIN_INK }]}>Show Entry QR</Text>
               </TouchableOpacity>
             </View>
 
@@ -141,7 +141,7 @@ export function CardsHub({ onBrowseVenues }: CardsHubProps) {
               <View style={styles.historyHeader}>
                 <Text style={[styles.historyTitle, { color: colors.textPrimary }]}>Your Passes</Text>
                 <TouchableOpacity onPress={() => setIsSoaOpen(true)} accessibilityRole="button">
-                  <Text style={styles.viewAllText}>Statement</Text>
+                  <Text style={[styles.viewAllText, { color: colors.accent }]}>Statement</Text>
                 </TouchableOpacity>
               </View>
               <WalletPassList
@@ -237,5 +237,5 @@ const styles = StyleSheet.create({
   },
   historyHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 14 },
   historyTitle: { fontSize: 17, fontWeight: "800" },
-  viewAllText: { color: "#D0007A", fontSize: 12, fontWeight: "600" },
+  viewAllText: { fontSize: 12, fontWeight: "600" },
 });

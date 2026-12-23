@@ -7,7 +7,7 @@ import { useFeedStore } from "../../store/feedStore";
 import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
 import { useSwipeDownToClose } from "../../hooks/useDismissGestures";
 import { showAlert } from "../../lib/alerts";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 import { showToast } from "../../lib/toast";
 
 export interface JourneyMemoryItem {
@@ -69,8 +69,8 @@ export function MemoryDetailModal({ visible, item, onClose }: MemoryDetailModalP
           <SheetGrabber panHandlers={swipe.panHandlers} />
           {/* HEADER */}
           <View style={styles.header}>
-            <View style={styles.badgePill}>
-              <Text style={styles.badgePillText}>{item.badge}</Text>
+            <View style={[styles.badgePill, { backgroundColor: colors.accentMuted }]}>
+              <Text style={[styles.badgePillText, { color: colors.accent }]}>{item.badge}</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
               <X size={20} color={colors.textMuted} />
@@ -88,7 +88,7 @@ export function MemoryDetailModal({ visible, item, onClose }: MemoryDetailModalP
               style={[styles.metricsGrid, { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor }]}
             >
               <View style={styles.metricCol}>
-                <Text style={styles.metricValHighlight}>{item.cals}</Text>
+                <Text style={[styles.metricValHighlight, { color: colors.energy }]}>{item.cals}</Text>
                 <Text style={[styles.metricLabel, { color: colors.textMuted }]}>Energy</Text>
               </View>
               <View style={[styles.divider, { backgroundColor: colors.borderColor }]} />
@@ -100,7 +100,7 @@ export function MemoryDetailModal({ visible, item, onClose }: MemoryDetailModalP
 
             {/* ACTIONS */}
             <TouchableOpacity onPress={handleShareToFeed} style={styles.shareBtn}>
-              <Send size={16} color="#FFF" style={{ marginRight: 8 }} />
+              <Send size={16} color={SATIN_INK} style={{ marginRight: 8 }} />
               <Text style={styles.shareBtnText}>Share to Feed</Text>
             </TouchableOpacity>
           </ScrollView>
@@ -114,8 +114,8 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.65)", justifyContent: "flex-end" },
   sheetCard: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, maxHeight: "85%", borderWidth: 1 },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  badgePill: { backgroundColor: "rgba(208, 0, 122, 0.15)", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  badgePillText: { color: "#D0007A", fontSize: 11, fontWeight: "800" },
+  badgePill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
+  badgePillText: { fontSize: 11, fontWeight: "800" },
   closeBtn: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
   content: { paddingBottom: 24 },
   memoryTitle: { fontSize: 20, fontWeight: "800", marginBottom: 4 },
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-around",
   },
   metricCol: { alignItems: "center" },
-  metricValHighlight: { fontSize: 24, fontWeight: "800", color: "#D0007A" },
+  metricValHighlight: { fontSize: 24, fontWeight: "800" },
   metricVal: { fontSize: 24, fontWeight: "800" },
   metricLabel: { fontSize: 10, fontWeight: "600", marginTop: 4 },
   divider: { width: 1, height: 40 },
@@ -144,5 +144,5 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 14,
   },
-  shareBtnText: { color: "#FFF", fontSize: 14, fontWeight: "700" },
+  shareBtnText: { color: SATIN_INK, fontSize: 14, fontWeight: "700" },
 });

@@ -8,7 +8,7 @@ import { useEcosystemStore } from "../../store/ecosystemStore";
 import { formatPhp, isComplimentaryPass, passCharge, passTitle, passVenueName } from "../../lib/passDisplay";
 import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
 import { useSwipeDownToClose } from "../../hooks/useDismissGestures";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 interface ReceiptModalProps {
   visible: boolean;
@@ -53,7 +53,7 @@ export function ReceiptModal({ visible, pass, onClose }: ReceiptModalProps) {
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
             {/* SUCCESS BANNER */}
             <View style={styles.successBanner}>
-              <CheckCircle2 size={36} color="#10B981" />
+              <CheckCircle2 size={36} color={colors.accent} />
               <Text style={[styles.bannerTitle, { color: colors.textPrimary }]}>Pass issued</Text>
               <Text style={[styles.bannerSub, { color: colors.textMuted }]}>
                 {isGift ? `${venue} gave you this pass. Nothing was charged.` : "Thank you for your purchase."}
@@ -74,7 +74,9 @@ export function ReceiptModal({ visible, pass, onClose }: ReceiptModalProps) {
               </View>
               <View style={styles.row}>
                 <Text style={[styles.label, { color: colors.textMuted }]}>Reference</Text>
-                <Text style={styles.monoValue}>TX-{pass.id.toUpperCase().slice(0, 12)}</Text>
+                <Text style={[styles.monoValue, { color: colors.textSecondary }]}>
+                  TX-{pass.id.toUpperCase().slice(0, 12)}
+                </Text>
               </View>
               <View style={styles.row}>
                 <Text style={[styles.label, { color: colors.textMuted }]}>Issued Date</Text>
@@ -159,13 +161,11 @@ const styles = StyleSheet.create({
   label: { fontSize: 12 },
   value: { fontSize: 12, fontWeight: "600" },
   valueBold: { fontSize: 13, fontWeight: "700" },
-  monoValue: { color: "#10B981", fontSize: 11, fontWeight: "600" },
+  monoValue: { fontSize: 11, fontWeight: "600" },
   divider: { height: 1, marginVertical: 8 },
   totalRow: { paddingTop: 6 },
   totalLabel: { fontSize: 14, fontWeight: "700" },
   totalValue: { fontSize: 18, fontWeight: "800" },
-  securityRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginVertical: 14 },
-  securityText: { color: "#10B981", fontSize: 11, fontWeight: "600" },
   closeFullBtn: {
     ...satin,
     borderRadius: 12,
@@ -174,5 +174,5 @@ const styles = StyleSheet.create({
     marginTop: 4,
     marginBottom: 20,
   },
-  closeFullText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
+  closeFullText: { color: SATIN_INK, fontSize: 14, fontWeight: "600" },
 });

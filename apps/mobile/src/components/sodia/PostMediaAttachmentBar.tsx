@@ -17,15 +17,15 @@ export function PostMediaAttachmentBar({ onTakePhoto, onRecordVideo, onPickLibra
       <Text style={[styles.attachTitle, { color: colors.textMuted }]}>Attach multimedia:</Text>
       <View style={styles.attachBtnRow}>
         <TouchableOpacity onPress={onTakePhoto} style={styles.attachBtn}>
-          <Camera size={18} color="#D0007A" />
+          <Camera size={18} color={colors.accent} />
           <Text style={[styles.attachBtnText, { color: colors.textPrimary }]}>Take Photo</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={onRecordVideo} style={styles.attachBtn}>
-          <Video size={18} color="#3B82F6" />
+          <Video size={18} color={colors.accent} />
           <Text style={[styles.attachBtnText, { color: colors.textPrimary }]}>Record Video</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={onPickLibrary} style={styles.attachBtn}>
-          <ImageIcon size={18} color="#10B981" />
+          <ImageIcon size={18} color={colors.accent} />
           <Text style={[styles.attachBtnText, { color: colors.textPrimary }]}>Library</Text>
         </TouchableOpacity>
       </View>

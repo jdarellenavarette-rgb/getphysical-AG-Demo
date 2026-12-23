@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from "react-nati
 import { X } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import type { DiscoverCategory } from "../../data/discoverData";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 interface DiscoverFilterBarProps {
   selectedCategory: DiscoverCategory;
@@ -43,7 +43,7 @@ export function DiscoverFilterBar({
             style={[styles.activeSportChip, { ...satin, borderColor: "transparent" }]}
           >
             <Text style={styles.activeSportText}>{selectedSport}</Text>
-            <X size={13} color="#FFFFFF" />
+            <X size={13} color={SATIN_INK} />
           </TouchableOpacity>
         )}
 
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   activeSportText: {
-    color: "#FFFFFF",
+    color: SATIN_INK,
     fontSize: 13,
     fontWeight: "700",
   },

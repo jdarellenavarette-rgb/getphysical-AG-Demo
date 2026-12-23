@@ -1,6 +1,9 @@
 import { StyleSheet } from "react-native";
 import { displayFont } from "../../theme/fonts";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
+
+/** Ink for text and icons on the satin buttons below (re-exported so the view stays in its line budget). */
+export { SATIN_INK };
 
 export const styles = StyleSheet.create({
   container: { flex: 1 },
@@ -18,19 +21,18 @@ export const styles = StyleSheet.create({
   sportPillActive: { ...satin, borderColor: "transparent" },
   sportEmoji: { fontSize: 13 },
   sportLabel: { fontSize: 12, fontWeight: "600" },
-  sportLabelActive: { color: "#FFFFFF" },
+  sportLabelActive: { color: SATIN_INK },
   statusRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
   livePill: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "rgba(208, 0, 122, 0.12)",
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
   },
-  livePulse: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: "#D0007A" },
-  liveText: { color: "#D0007A", fontSize: 12, fontWeight: "600" },
+  livePulse: { width: 7, height: 7, borderRadius: 3.5 },
+  liveText: { fontSize: 12, fontWeight: "600" },
   activityTag: { fontSize: 10, fontWeight: "600" },
   hudContainer: { alignItems: "center", marginVertical: 10 },
   hudTimer: { ...displayFont, fontSize: 56, fontWeight: "800", letterSpacing: -2 },
@@ -56,7 +58,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  startBtnText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
+  startBtnText: { color: SATIN_INK, fontSize: 15, fontWeight: "700" },
   circularControlsRow: { flexDirection: "row", justifyContent: "center", gap: 32, marginTop: 14 },
   pauseCircleBtn: {
     width: 74,
@@ -70,13 +72,15 @@ export const styles = StyleSheet.create({
     width: 74,
     height: 74,
     borderRadius: 37,
-    backgroundColor: "#059669",
+    ...satin,
     alignItems: "center",
     justifyContent: "center",
   },
   stopCircleBtn: { width: 74, height: 74, borderRadius: 37, alignItems: "center", justifyContent: "center" },
-  circleBtnLabel: { color: "#FAFAFA", fontSize: 9, fontWeight: "700", marginTop: 3 },
+  circleBtnLabel: { color: SATIN_INK, fontSize: 9, fontWeight: "700", marginTop: 3 },
+  circleBtnLabelSatin: { color: SATIN_INK, fontSize: 9, fontWeight: "700", marginTop: 3 },
   circleBtnLabelDark: { fontSize: 9, fontWeight: "700", marginTop: 3 },
+  sharedText: { fontSize: 12, fontWeight: "600", marginTop: 12 },
   finishedCard: { borderRadius: 18, padding: 20, alignItems: "center", borderWidth: 1, marginTop: 16 },
   finishedTitle: { fontSize: 17, fontWeight: "800", marginTop: 10 },
   finishedDesc: { fontSize: 13, textAlign: "center", marginTop: 6 },
@@ -89,7 +93,7 @@ export const styles = StyleSheet.create({
     borderRadius: 999,
     marginTop: 14,
   },
-  shareFeedText: { color: "#FFF", fontSize: 12, fontWeight: "700" },
+  shareFeedText: { color: SATIN_INK, fontSize: 12, fontWeight: "700" },
   resetBtn: { flexDirection: "row", alignItems: "center", marginTop: 12, padding: 6 },
   resetBtnText: { fontSize: 12, fontWeight: "600" },
 });

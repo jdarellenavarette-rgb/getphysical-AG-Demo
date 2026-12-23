@@ -2,6 +2,7 @@ import React from "react";
 import { Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Square, SquareCheck } from "../../theme/icons";
 import { LEGAL_LINKS } from "../../lib/appLinks";
+import { AUTH_ACCENT } from "./auth.styles";
 
 interface TermsCheckboxProps {
   value: boolean;
@@ -22,7 +23,7 @@ export function TermsCheckbox({ value, onChange, error }: TermsCheckboxProps) {
           accessibilityState={{ checked: value }}
           accessibilityLabel="I agree to the Terms of Service and Privacy Notice"
         >
-          <Icon size={22} color={value ? "#D0007A" : error ? "#F87171" : "#A1A1AA"} />
+          <Icon size={22} color={value ? AUTH_ACCENT : error ? "#F87171" : "#A1A1AA"} />
         </TouchableOpacity>
         <Text style={styles.text}>
           I agree to the{" "}

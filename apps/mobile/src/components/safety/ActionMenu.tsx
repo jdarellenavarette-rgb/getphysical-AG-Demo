@@ -29,8 +29,8 @@ export function ActionMenu({ actions, onClose }: { actions: readonly MenuAction[
               style={styles.option}
               accessibilityRole="button"
             >
-              <Icon size={20} color={danger ? "#D0007A" : colors.textPrimary} />
-              <Text style={[styles.optionText, { color: danger ? "#D0007A" : colors.textPrimary }]}>{label}</Text>
+              <Icon size={20} color={danger ? "#F87171" : colors.textPrimary} />
+              <Text style={[styles.optionText, { color: danger ? "#F87171" : colors.textPrimary }]}>{label}</Text>
             </TouchableOpacity>
           ))}
         </View>

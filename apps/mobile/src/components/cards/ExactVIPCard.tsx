@@ -90,7 +90,7 @@ export function ExactVIPCard({ pass, facilityName }: ExactVIPCardProps) {
         <View style={styles.backFace}>
           <View style={styles.qrHeader}>
             <View style={styles.qrTickingRow}>
-              <Zap size={13} color="#10B981" />
+              <Zap size={13} color="#A1A1AA" />
               <Text style={styles.qrTickingText}>ROLLING KEY • {totp ? `${totp.remainingSeconds}s REFRESH` : "—"}</Text>
             </View>
             <Text style={styles.totpFallbackHeader}>Entry code</Text>
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
   backFace: { flex: 1, padding: 16, alignItems: "center", justifyContent: "center", backgroundColor: "#0C0C0E" },
   qrHeader: { alignItems: "center", marginBottom: 6 },
   qrTickingRow: { flexDirection: "row", alignItems: "center" },
-  qrTickingText: { color: "#10B981", fontSize: 10, fontWeight: "700", marginLeft: 4 },
+  qrTickingText: { color: "#A1A1AA", fontSize: 10, fontWeight: "700", marginLeft: 4 },
   totpFallbackHeader: { color: "#71717A", fontSize: 9, fontWeight: "600", marginTop: 1 },
   qrBox: { padding: 10, backgroundColor: "#FFFFFF", borderRadius: 14, marginVertical: 6 },
   totpCodeContainer: { alignItems: "center" },

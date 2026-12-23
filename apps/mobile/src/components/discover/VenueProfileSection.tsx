@@ -6,7 +6,7 @@ import { useBusinessPage } from "../../hooks/useBusinessPage";
 import { useRequireAccount } from "../../hooks/useRequireAccount";
 import { formatTimeAgo } from "../../services/messagingService";
 import { haptics } from "../../lib/haptics";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 /**
  * Who the business is and what it has posted lately, with a Follow button that
@@ -65,11 +65,11 @@ export function VenueProfileSection({ facilityId, visible }: { facilityId: strin
           accessibilityState={{ disabled: busy, busy, selected: following }}
         >
           {busy ? (
-            <ActivityIndicator color={following ? colors.textPrimary : "#FFFFFF"} />
+            <ActivityIndicator color={following ? colors.textPrimary : SATIN_INK} />
           ) : (
             <>
-              {following ? <Check size={14} color={colors.textPrimary} /> : <Plus size={14} color="#FFFFFF" />}
-              <Text style={[styles.followText, { color: following ? colors.textPrimary : "#FFFFFF" }]}>
+              {following ? <Check size={14} color={colors.textPrimary} /> : <Plus size={14} color={SATIN_INK} />}
+              <Text style={[styles.followText, { color: following ? colors.textPrimary : SATIN_INK }]}>
                 {following ? "Following" : "Follow"}
               </Text>
             </>

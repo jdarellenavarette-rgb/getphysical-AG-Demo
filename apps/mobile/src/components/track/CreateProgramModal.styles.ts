@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { satin } from "../../theme/brand";
+import { SATIN_INK, satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   container: { flex: 1 },
@@ -24,7 +24,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     gap: 4,
   },
-  saveHeaderText: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
+  saveHeaderText: { color: SATIN_INK, fontWeight: "700", fontSize: 13 },
   content: { flex: 1, padding: 16 },
   scrollInner: { paddingBottom: 60 },
   label: { fontSize: 11, fontWeight: "700", marginBottom: 6 },
@@ -45,9 +45,8 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 8,
-    backgroundColor: "rgba(208, 0, 122,0.1)",
   },
-  addDayText: { color: "#D0007A", fontSize: 12, fontWeight: "700" },
+  addDayText: { fontSize: 12, fontWeight: "700" },
   dayCard: { borderWidth: 1, borderRadius: 14, padding: 14, marginBottom: 14 },
   dayCardHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 10 },
   dayTitleRow: { flexDirection: "row", alignItems: "center", gap: 6, flex: 1 },
@@ -77,5 +76,5 @@ export const styles = StyleSheet.create({
     paddingVertical: 8,
     marginTop: 4,
   },
-  addExRowText: { color: "#10B981", fontSize: 12, fontWeight: "700" },
+  addExRowText: { fontSize: 12, fontWeight: "700" },
 });

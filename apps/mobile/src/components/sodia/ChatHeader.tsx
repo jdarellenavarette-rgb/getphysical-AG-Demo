@@ -57,7 +57,7 @@ export function ChatHeader({
             Messages disappear after {live.disappearAfterSeconds === 86400 ? "24 hours" : "7 days"}
           </Text>
         ) : status ? (
-          <Text style={styles.headerStatus}>{status}</Text>
+          <Text style={[styles.headerStatus, { color: colors.textMuted }]}>{status}</Text>
         ) : null}
       </View>
       {isMemberChat && (

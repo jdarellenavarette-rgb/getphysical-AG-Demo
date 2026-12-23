@@ -1,3 +1,4 @@
+import { Image as RNImage } from "react-native";
 // Native views that ship inside Expo Go but are not simulated by jest-expo.
 import type * as ReactNative from "react-native";
 
@@ -39,3 +40,10 @@ jest.mock("@solar-icons/react-native/bold", () => require("./__tests__/helpers/s
 jest.mock("./src/components/prism/LiquidMetalCanvas", () => ({ __esModule: true, default: () => null }));
 // Reanimated runs on the phone's UI thread; in tests a small stand-in jumps animations to their end.
 jest.mock("react-native-reanimated", () => require("./__tests__/helpers/reanimatedStandIn").reanimated);
+
+// jest-expo's stand-in for the native image size lookup still uses the old callback shape, which the
+// current React Native no longer passes; answer like the real Image.getSize (promise and callbacks).
+RNImage.getSize = ((_uri: string, success?: (width: number, height: number) => void) => {
+  success?.(320, 240);
+  return Promise.resolve({ width: 320, height: 240 });
+}) as typeof RNImage.getSize;

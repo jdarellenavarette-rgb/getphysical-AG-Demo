@@ -1,6 +1,5 @@
 import { StyleSheet } from "react-native";
 import { displayFont } from "../../theme/fonts";
-import { SATIN_INK, satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   noPhotos: { width: "100%", textAlign: "center", fontSize: 13, paddingVertical: 28 },
@@ -41,18 +40,7 @@ export const styles = StyleSheet.create({
   fullNameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   fullName: { ...displayFont, fontSize: 20, fontWeight: "800" },
   username: { fontSize: 12, marginTop: 2 },
-  bioText: { fontSize: 13, marginTop: 6, lineHeight: 18 },
   actionBtnRow: { flexDirection: "row", gap: 10, marginTop: 14 },
-  followBtn: {
-    flex: 1,
-    ...satin,
-    borderRadius: 12,
-    paddingVertical: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  followBtnText: { color: SATIN_INK, fontSize: 13, fontWeight: "700" },
   msgBtn: {
     flex: 1,
     borderRadius: 12,
@@ -74,16 +62,4 @@ export const styles = StyleSheet.create({
   metricItem: { alignItems: "center" },
   metricVal: { fontSize: 18, fontWeight: "800" },
   metricLabel: { color: "#71717A", fontSize: 10, fontWeight: "600", marginTop: 2 },
-  tabsHeader: { flexDirection: "row", borderBottomWidth: 1, marginTop: 16 },
-  tabItem: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 12 },
-  tabItemActive: { borderBottomWidth: 2 },
-  photoGrid: { flexDirection: "row", flexWrap: "wrap", gap: 2, marginTop: 10 },
-  photoWrap: { width: "32.7%", aspectRatio: 1 },
-  gridImg: { width: "100%", height: "100%" },
-  prContainer: { marginTop: 14 },
-  prStampCard: { borderRadius: 14, padding: 16, borderWidth: 1 },
-  prStampHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  prStampBadge: { fontSize: 10, fontWeight: "700" },
-  prMetric: { fontSize: 26, fontWeight: "800", marginTop: 6 },
-  prTitle: { fontSize: 12, marginTop: 2 },
 });

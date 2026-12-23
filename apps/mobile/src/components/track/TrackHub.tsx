@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { Dumbbell, Footprints, Apple, TrendingUp, Zap } from "lucide-react-native";
+import { Dumbbell, Footprints, Apple, TrendingUp, Zap } from "../../theme/icons";
 import { LiftTracker } from "./LiftTracker";
 import { MoveTrackerView } from "./MoveTrackerView";
 import { FoodTrackerView } from "./FoodTrackerView";

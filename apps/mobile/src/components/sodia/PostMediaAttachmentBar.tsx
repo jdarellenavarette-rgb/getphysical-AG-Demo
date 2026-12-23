@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { Camera, Video, Image as ImageIcon } from "lucide-react-native";
+import { Camera, Video, Image as ImageIcon } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 
 interface PostMediaAttachmentBarProps {

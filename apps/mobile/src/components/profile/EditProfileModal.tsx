@@ -4,7 +4,7 @@ import { Modal } from "../common/Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Controller, useForm, type FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft } from "lucide-react-native";
+import { ArrowLeft } from "../../theme/icons";
 import { profileEditSchema, withScheme, type ProfileEditInput } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { useEcosystemStore } from "../../store/ecosystemStore";

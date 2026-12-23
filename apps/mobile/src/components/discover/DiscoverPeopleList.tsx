@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
-import { Users } from "lucide-react-native";
+import { Users } from "../../theme/icons";
 import { FlashList } from "@shopify/flash-list";
 import { useThemeStore } from "../../theme/theme";
 import { usePeopleSearch } from "../../hooks/usePeopleSearch";

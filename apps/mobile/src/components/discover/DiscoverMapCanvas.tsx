@@ -1,7 +1,7 @@
 import React, { useRef } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from "react-native";
 import { WebView, type WebViewHandle, type WebViewMessageEvent } from "../../lib/webview";
-import { Plus, Minus, Compass } from "lucide-react-native";
+import { Plus, Minus, Compass } from "../../theme/icons";
 import type { FacilityRow } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import type { UserCoordinates } from "../../services/locationService";

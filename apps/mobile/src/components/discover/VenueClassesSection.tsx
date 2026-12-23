@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { CloudOff } from "lucide-react-native";
+import { CloudOff } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { useVenueClasses } from "../../hooks/useVenueClasses";
 import { useRequireAccount } from "../../hooks/useRequireAccount";

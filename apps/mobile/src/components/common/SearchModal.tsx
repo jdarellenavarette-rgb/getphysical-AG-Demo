@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, Image, ActivityIndicator, StyleSheet } from "react-native";
 import { Modal } from "./Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowLeft, Search, X, MapPin } from "lucide-react-native";
+import { ArrowLeft, Search, X, MapPin } from "../../theme/icons";
 import { FlashList } from "@shopify/flash-list";
 import type { FacilityRow, PersonResult } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";

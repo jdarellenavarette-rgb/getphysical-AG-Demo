@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { CalendarDays, QrCode, Users } from "lucide-react-native";
+import { CalendarDays, QrCode, Users } from "../../theme/icons";
 import type { CoachRosterRow, OrganizerEventRow, TodayCourtBooking, Workplace } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { useLoaded } from "../../hooks/useLoaded";

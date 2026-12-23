@@ -1,12 +1,12 @@
 import React from "react";
 import { View, Text, TouchableOpacity, Pressable, StyleSheet } from "react-native";
 import { Modal } from "../common/Modal";
-import type { LucideIcon } from "lucide-react-native";
+import type { AppIcon } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 
 export interface MenuAction {
   label: string;
-  Icon: LucideIcon;
+  Icon: AppIcon;
   danger?: boolean;
   onPress: () => void;
 }

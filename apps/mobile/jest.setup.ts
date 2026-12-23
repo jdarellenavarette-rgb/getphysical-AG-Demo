@@ -25,3 +25,12 @@ jest.mock("expo-notifications", () => ({
   useLastNotificationResponse: () => null,
   clearLastNotificationResponse: jest.fn(),
 }));
+
+// Solar's icon package ships only ES modules, which Jest's CommonJS runtime can't load. In tests each
+// icon is a blank stand-in of the same size; the app and the web build draw the real icons.
+jest.mock("@solar-icons/react-native/linear", () => require("./__tests__/helpers/solarStandIn").icons, {
+  virtual: true,
+});
+jest.mock("@solar-icons/react-native/bold", () => require("./__tests__/helpers/solarStandIn").icons, {
+  virtual: true,
+});

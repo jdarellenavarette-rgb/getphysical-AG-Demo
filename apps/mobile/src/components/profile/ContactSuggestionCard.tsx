@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { HelpCircle } from "lucide-react-native";
+import { HelpCircle } from "../../theme/icons";
 import type { ContactSuggestionRow } from "sodia-core";
 import { useMemberStore } from "../../store/memberStore";
 import { useThemeStore } from "../../theme/theme";

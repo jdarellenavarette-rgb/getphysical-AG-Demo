@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from "react-native";
-import { X } from "lucide-react-native";
+import { X } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import type { DiscoverCategory } from "../../data/discoverData";
 import { satin } from "../../theme/brand";

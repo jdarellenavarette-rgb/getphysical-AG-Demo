@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, Image, TextInput, Linking } f
 import { Modal } from "../common/Modal";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
-import { X, Zap, ZapOff, RefreshCw, ChevronLeft, Send, Camera, Image as ImageIcon } from "lucide-react-native";
+import { X, Zap, ZapOff, RefreshCw, ChevronLeft, Send, Camera, Image as ImageIcon } from "../../theme/icons";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useStoriesStore } from "../../store/storiesStore";
 import { Avatar } from "../common/Avatar";

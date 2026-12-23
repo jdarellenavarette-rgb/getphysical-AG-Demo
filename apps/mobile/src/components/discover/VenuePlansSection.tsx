@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Check, CloudOff, Ticket } from "lucide-react-native";
+import { Check, CloudOff, Ticket } from "../../theme/icons";
 import { calculateHybridServiceFee } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { formatPhp } from "../../lib/passDisplay";

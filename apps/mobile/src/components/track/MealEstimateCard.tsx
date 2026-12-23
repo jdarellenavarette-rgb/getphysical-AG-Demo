@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
-import { Check } from "lucide-react-native";
+import { Check } from "../../theme/icons";
 import type { ManualMealInput } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import type { OracleAnalysisResult } from "../../services/oracleNutritionService";

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView, RefreshControl } from "react-native";
-import { Plus, Wallet, QrCode, CloudOff, Clock } from "lucide-react-native";
+import { Plus, Wallet, QrCode, CloudOff, Clock } from "../../theme/icons";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useMemberStore } from "../../store/memberStore";
 import { ExactVIPCard } from "./ExactVIPCard";

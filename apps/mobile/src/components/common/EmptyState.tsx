@@ -1,12 +1,12 @@
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import type { LucideIcon } from "lucide-react-native";
+import type { AppIcon } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { displayFont } from "../../theme/fonts";
 import { satin } from "../../theme/brand";
 
 interface EmptyStateProps {
-  icon: LucideIcon;
+  icon: AppIcon;
   title: string;
   body: string;
   /** Optional single action that fills the screen. */

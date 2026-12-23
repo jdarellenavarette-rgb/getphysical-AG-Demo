@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { CloudOff, LogIn } from "lucide-react-native";
+import { CloudOff, LogIn } from "../../theme/icons";
 import { courtPrice, freeCourtStarts, manilaDays } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { useCourtDay } from "../../hooks/useCourtDay";

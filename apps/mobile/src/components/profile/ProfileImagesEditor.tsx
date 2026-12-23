@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, Image, StyleSheet, ActivityIndicator } from "react-native";
-import { Camera, ImagePlus, Trash2 } from "lucide-react-native";
+import { Camera, ImagePlus, Trash2 } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { changeProfileImage, removeProfileImage, type ProfileImage } from "../../services/profileService";

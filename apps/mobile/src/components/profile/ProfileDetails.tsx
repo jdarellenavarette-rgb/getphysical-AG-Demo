@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Linking } from "react-native";
-import { Link2, MapPin } from "lucide-react-native";
+import { Link2, MapPin } from "../../theme/icons";
 import { countLabel, displayLink, type ProfileSummary } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 

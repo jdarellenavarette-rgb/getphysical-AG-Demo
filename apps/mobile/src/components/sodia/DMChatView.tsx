@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform, Keyboard } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowLeft } from "lucide-react-native";
+import { ArrowLeft } from "../../theme/icons";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import type { CrmChatMessage } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";

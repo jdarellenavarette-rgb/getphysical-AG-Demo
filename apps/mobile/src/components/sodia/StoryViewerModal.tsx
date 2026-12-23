@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { View, Text, TouchableOpacity, Image, KeyboardAvoidingView, Platform } from "react-native";
 import { Modal } from "../common/Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { X, MapPin, Trash2, MoreHorizontal } from "lucide-react-native";
+import { X, MapPin, Trash2, MoreHorizontal } from "../../theme/icons";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useCrmMessagingStore } from "../../store/crmMessagingStore";
 import type { StoryItem } from "../../lib/stories";

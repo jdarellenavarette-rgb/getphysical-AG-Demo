@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Image, TouchableOpacity, StyleSheet } from "react-native";
-import { Menu, MessageCircle, Bell, Settings, Search } from "lucide-react-native";
+import { Menu, MessageCircle, Bell, Settings, Search } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { useCrmMessagingStore } from "../../store/crmMessagingStore";
 import { satin } from "../../theme/brand";

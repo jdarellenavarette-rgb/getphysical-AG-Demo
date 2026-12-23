@@ -1,6 +1,6 @@
 import React from "react";
 import { Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Square, SquareCheck } from "lucide-react-native";
+import { Square, SquareCheck } from "../../theme/icons";
 import { LEGAL_LINKS } from "../../lib/appLinks";
 
 interface TermsCheckboxProps {

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { View, TextInput, TouchableOpacity } from "react-native";
-import { Search, X, Map as MapIcon, List, SlidersHorizontal, CalendarDays } from "lucide-react-native";
+import { Search, X, Map as MapIcon, List, SlidersHorizontal, CalendarDays } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import type { FacilityRow } from "sodia-core";
 import { styles } from "./DiscoverView.styles";

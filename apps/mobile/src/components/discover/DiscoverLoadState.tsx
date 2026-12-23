@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, View } from "react-native";
-import { CloudOff, MapPin } from "lucide-react-native";
+import { CloudOff, MapPin } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { EmptyState } from "../common/EmptyState";
 

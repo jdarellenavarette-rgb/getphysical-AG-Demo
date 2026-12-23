@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, ScrollView } from "react-native";
-import { Play, Pause, Square, CheckCircle2, RotateCcw, Send } from "lucide-react-native";
+import { Play, Pause, Square, CheckCircle2, RotateCcw, Send } from "../../theme/icons";
 import { useFeedStore } from "../../store/feedStore";
 import { useThemeStore } from "../../theme/theme";
 import { useTrackingStore, type MoveSportType } from "../../store/trackingStore";

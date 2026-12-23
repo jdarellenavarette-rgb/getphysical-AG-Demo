@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Check, Plus } from "lucide-react-native";
+import { Check, Plus } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { useBusinessPage } from "../../hooks/useBusinessPage";
 import { useRequireAccount } from "../../hooks/useRequireAccount";

@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
-import { AlertCircle, WifiOff, Clock, Search, ShieldAlert, RefreshCw, Inbox } from "lucide-react-native";
+import { AlertCircle, WifiOff, Clock, Search, ShieldAlert, RefreshCw, Inbox } from "../../theme/icons";
 import type { TenStateEnvelope } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { EmptyState } from "./EmptyState";

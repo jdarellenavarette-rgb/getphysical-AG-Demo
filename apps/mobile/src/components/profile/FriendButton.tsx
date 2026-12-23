@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from "react-native";
-import { UserCheck, UserPlus, UserX } from "lucide-react-native";
+import { UserCheck, UserPlus, UserX } from "../../theme/icons";
 import type { FriendshipState } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { friendAction, type FriendAction } from "../../services/profileService";

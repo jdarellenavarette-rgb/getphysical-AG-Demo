@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, Pressable, TouchableOpacity } from "react-native";
-import { Ban, Radio, Tag, Timer } from "lucide-react-native";
+import { Ban, Radio, Tag, Timer } from "../../theme/icons";
 import { groupReactions, type CrmChatMessage } from "sodia-core";
 import { satin } from "../../theme/brand";
 import { useThemeStore } from "../../theme/theme";

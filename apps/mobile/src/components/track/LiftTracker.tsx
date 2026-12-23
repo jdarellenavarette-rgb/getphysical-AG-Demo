@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { View, Text, TouchableOpacity, ScrollView, TextInput } from "react-native";
-import { Plus, Minus, Timer } from "lucide-react-native";
+import { Plus, Minus, Timer } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { useFeedStore } from "../../store/feedStore";
 import { useTrackingStore, type LoggedSet, type ProgramExercise } from "../../store/trackingStore";

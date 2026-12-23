@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, Pressable, StyleSheet, Switch } from "react-native";
 import { Modal } from "../common/Modal";
-import { Check, ShieldCheck } from "lucide-react-native";
+import { Check, ShieldCheck } from "../../theme/icons";
 import { REPORT_DETAILS_MAX, REPORT_REASONS, reportKindLabel, type ReportReason } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { reportContent } from "../../services/safetyService";

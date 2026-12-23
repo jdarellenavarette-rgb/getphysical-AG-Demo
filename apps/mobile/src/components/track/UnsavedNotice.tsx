@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from "react-native";
-import { CloudOff } from "lucide-react-native";
+import { CloudOff } from "../../theme/icons";
 import { useTrackingSync } from "../../store/trackingSync";
 
 /** Says plainly when something tracked has not reached the account yet, with a Retry. */

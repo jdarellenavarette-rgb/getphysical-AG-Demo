@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { Modal } from "../common/Modal";
-import { Award, Flame } from "lucide-react-native";
+import { Award, Flame } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { SheetBackdrop } from "../common/SheetParts";
 import { styles } from "./LiftTracker.styles";

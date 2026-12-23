@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { Lock } from "lucide-react-native";
+import { Lock } from "../../theme/icons";
 import type { PersonResult } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { useFeedStore } from "../../store/feedStore";

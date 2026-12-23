@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { CircleCheck } from "lucide-react-native";
+import { CircleCheck } from "../../theme/icons";
 import type { MyCourtBooking } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { formatDayTime, formatTime } from "../../lib/manilaTime";

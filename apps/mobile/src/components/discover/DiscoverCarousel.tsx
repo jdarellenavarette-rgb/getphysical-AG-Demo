@@ -1,6 +1,6 @@
 import React from "react";
 import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
-import { Navigation, Users } from "lucide-react-native";
+import { Navigation, Users } from "../../theme/icons";
 import type { FacilityRow } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { venueDistanceLabel, venueOccupancyLabel, venuePriceLabel } from "../../lib/venueDisplay";

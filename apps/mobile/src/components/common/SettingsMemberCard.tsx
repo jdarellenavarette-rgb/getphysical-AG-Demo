@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Check, ChevronRight, Copy, MapPin, Share2, UserRound } from "lucide-react-native";
+import { Check, ChevronRight, Copy, MapPin, Share2, UserRound } from "../../theme/icons";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useMemberStore } from "../../store/memberStore";
 import { useThemeStore } from "../../theme/theme";

@@ -1,4 +1,4 @@
-import { Ban, Flag, UserCheck } from "lucide-react-native";
+import { Ban, Flag, UserCheck } from "../theme/icons";
 import type { ReportKind } from "sodia-core";
 import type { MenuAction } from "../components/safety/ActionMenu";
 import { showAlert } from "../lib/alerts";

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, Image, Share } from "react-native";
-import { MapPin, MoreHorizontal, Trophy, Tag } from "lucide-react-native";
+import { MapPin, MoreHorizontal, Trophy, Tag } from "../../theme/icons";
 import type { SodiaPostRow } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { Avatar } from "../common/Avatar";

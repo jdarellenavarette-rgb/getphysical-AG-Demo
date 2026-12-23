@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { QrCode, RotateCw, Zap, Radio } from "lucide-react-native";
+import { QrCode, RotateCw, Zap, Radio } from "../../theme/icons";
 import type { PassRow } from "sodia-core";
 import { usePassTotp } from "../../hooks/usePassTotp";
 import { QrCodeView } from "../common/QrCodeView";

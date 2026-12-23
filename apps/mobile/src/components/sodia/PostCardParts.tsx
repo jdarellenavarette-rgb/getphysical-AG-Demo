@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
-import { Heart, MessageCircle, Send, Play } from "lucide-react-native";
+import { Heart, MessageCircle, Send, Play } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { PlayableVideoView } from "./PlayableVideoView";
 import { styles } from "./SodiaPostCard.styles";

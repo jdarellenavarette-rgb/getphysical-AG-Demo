@@ -4,7 +4,7 @@ import { Modal } from "./Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, CircleCheck, LogIn } from "lucide-react-native";
+import { ArrowLeft, CircleCheck, LogIn } from "../../theme/icons";
 import { PROBLEM_TOPICS, problemReportInputSchema, type ProblemReportInput } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { useEcosystemStore } from "../../store/ecosystemStore";

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, ScrollView, TextInput } from "react-native";
-import { Dumbbell, Flame, Plus, ChevronRight, BookOpen } from "lucide-react-native";
+import { Dumbbell, Flame, Plus, ChevronRight, BookOpen } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { useTrackingStore, type LiftSession, type ProgramDay, type ProgramExercise } from "../../store/trackingStore";
 import { CreateProgramModal } from "./CreateProgramModal";

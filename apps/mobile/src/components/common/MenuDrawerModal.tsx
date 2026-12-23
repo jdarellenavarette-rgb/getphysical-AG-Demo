@@ -10,7 +10,7 @@ import {
   RefreshCw,
   Settings as SettingsIcon,
   ChevronRight,
-} from "lucide-react-native";
+} from "../../theme/icons";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useThemeStore } from "../../theme/theme";
 import { Avatar } from "./Avatar";

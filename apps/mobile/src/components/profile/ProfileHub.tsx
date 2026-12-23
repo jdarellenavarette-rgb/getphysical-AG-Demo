@@ -10,7 +10,7 @@ import {
   Activity,
   ChevronRight,
   Pencil,
-} from "lucide-react-native";
+} from "../../theme/icons";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useThemeStore } from "../../theme/theme";
 import { useTrackingStore } from "../../store/trackingStore";

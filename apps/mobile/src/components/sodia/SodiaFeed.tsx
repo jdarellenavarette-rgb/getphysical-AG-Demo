@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { AppState, View, Text, TouchableOpacity, ScrollView } from "react-native";
-import { Plus, Users } from "lucide-react-native";
+import { Plus, Users } from "../../theme/icons";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useThemeStore } from "../../theme/theme";
 import { useFeedStore } from "../../store/feedStore";

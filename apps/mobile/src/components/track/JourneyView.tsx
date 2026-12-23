@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, ScrollView } from "react-native";
-import { TrendingUp } from "lucide-react-native";
+import { TrendingUp } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { useTrackingStore } from "../../store/trackingStore";
 import { MemoryDetailModal, type JourneyMemoryItem } from "./MemoryDetailModal";

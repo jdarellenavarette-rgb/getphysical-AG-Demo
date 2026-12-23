@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, ScrollView, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform } from "react-native";
 import { Modal } from "../common/Modal";
-import { X, Plus, Trash2, Dumbbell, Calendar, Check } from "lucide-react-native";
+import { X, Plus, Trash2, Dumbbell, Calendar, Check } from "../../theme/icons";
 import * as Crypto from "expo-crypto";
 import { useThemeStore } from "../../theme/theme";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";

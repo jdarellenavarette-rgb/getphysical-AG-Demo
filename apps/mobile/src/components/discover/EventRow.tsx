@@ -1,7 +1,7 @@
 import React from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useRecyclingState } from "@shopify/flash-list";
-import { CalendarDays, CircleCheck } from "lucide-react-native";
+import { CalendarDays, CircleCheck } from "../../theme/icons";
 import type { UpcomingEventRow } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { formatPhp } from "../../lib/passDisplay";

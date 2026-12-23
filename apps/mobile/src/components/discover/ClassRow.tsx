@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { CircleCheck, Clock } from "lucide-react-native";
+import { CircleCheck, Clock } from "../../theme/icons";
 import type { FacilityClassRow, MyClassBooking } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { formatDayTime, formatTime } from "../../lib/manilaTime";

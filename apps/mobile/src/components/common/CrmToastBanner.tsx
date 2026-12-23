@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { View, Text, TouchableOpacity, Image, StyleSheet, Animated } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Bell, X, Tag } from "lucide-react-native";
+import { Bell, X, Tag } from "../../theme/icons";
 import { useCrmMessagingStore } from "../../store/crmMessagingStore";
 import { useThemeStore } from "../../theme/theme";
 import { satin } from "../../theme/brand";

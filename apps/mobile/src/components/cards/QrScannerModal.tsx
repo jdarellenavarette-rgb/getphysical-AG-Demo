@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Image, Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Modal } from "../common/Modal";
 import { CameraView, useCameraPermissions } from "expo-camera";
-import { CheckCircle2, Info, QrCode, ShieldCheck, X, XCircle, Zap, ZapOff } from "lucide-react-native";
+import { CheckCircle2, Info, QrCode, ShieldCheck, X, XCircle, Zap, ZapOff } from "../../theme/icons";
 import { useQrScanner, type ScanState } from "../../hooks/useQrScanner";
 import { facilityLink } from "../../lib/appLinks";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";

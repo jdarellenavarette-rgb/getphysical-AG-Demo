@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native";
+import { satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   galleryIconWrap: { alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.15)" },
@@ -14,7 +15,7 @@ export const styles = StyleSheet.create({
   permTitle: { color: "#FFF", fontSize: 20, fontWeight: "800", marginTop: 18, textAlign: "center" },
   permDesc: { color: "#A1A1AA", fontSize: 14, textAlign: "center", marginTop: 8, lineHeight: 20, marginBottom: 24 },
   enablePermBtn: {
-    backgroundColor: "#D0007A",
+    ...satin,
     paddingVertical: 14,
     paddingHorizontal: 32,
     borderRadius: 24,
@@ -143,7 +144,7 @@ export const styles = StyleSheet.create({
     width: 14,
     height: 14,
     borderRadius: 7,
-    backgroundColor: "#D0007A",
+    ...satin,
     justifyContent: "center",
     alignItems: "center",
   },

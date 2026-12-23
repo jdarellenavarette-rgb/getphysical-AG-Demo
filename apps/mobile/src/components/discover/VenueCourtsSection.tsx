@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { CloudOff, LogIn } from "lucide-react-native";
+import { CloudOff, LogIn } from "../../theme/icons";
 import { courtPrice, freeCourtStarts, manilaDays } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { useCourtDay } from "../../hooks/useCourtDay";
@@ -10,6 +10,7 @@ import { formatPhp } from "../../lib/passDisplay";
 import { haptics } from "../../lib/haptics";
 import { ChoiceChips } from "../common/ChoiceChips";
 import { MyCourtBookings } from "./MyCourtBookings";
+import { satin } from "../../theme/brand";
 
 const LENGTHS = [
   { value: 60, label: "1 hour" },
@@ -138,7 +139,7 @@ export function VenueCourtsSection({ facilityId, visible }: { facilityId: string
                 <TouchableOpacity
                   onPress={() => void submit()}
                   disabled={busy}
-                  style={[styles.bookBtn, { backgroundColor: colors.accentSolid }, busy && styles.dim]}
+                  style={[styles.bookBtn, satin, busy && styles.dim]}
                   accessibilityRole="button"
                   accessibilityState={{ disabled: busy, busy }}
                 >

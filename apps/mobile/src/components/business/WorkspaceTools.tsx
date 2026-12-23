@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { CalendarDays, QrCode, Users } from "lucide-react-native";
+import { CalendarDays, QrCode, Users } from "../../theme/icons";
 import type { CoachRosterRow, OrganizerEventRow, TodayCourtBooking, Workplace } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { useLoaded } from "../../hooks/useLoaded";
@@ -11,6 +11,7 @@ import { formatTimeAgo } from "../../services/messagingService";
 import { QrScannerModal } from "../cards/QrScannerModal";
 import { LoadedList } from "./LoadedList";
 import { WorkspaceRow } from "./WorkspaceRow";
+import { satin } from "../../theme/brand";
 
 function ListHeading({ children }: { children: string }) {
   const { colors } = useThemeStore();
@@ -29,11 +30,7 @@ export function GymDeskTools() {
         <Text style={[styles.cardBody, { color: colors.textMuted }]}>
           Scan a member's pass to check them in. The result shows right after each scan.
         </Text>
-        <TouchableOpacity
-          onPress={() => setScanning(true)}
-          style={[styles.primary, { backgroundColor: colors.accentSolid }]}
-          accessibilityRole="button"
-        >
+        <TouchableOpacity onPress={() => setScanning(true)} style={[styles.primary, satin]} accessibilityRole="button">
           <QrCode size={16} color="#FFFFFF" />
           <Text style={styles.primaryText}>Scan a pass</Text>
         </TouchableOpacity>

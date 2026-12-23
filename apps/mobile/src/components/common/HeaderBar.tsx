@@ -1,12 +1,15 @@
 import React from "react";
 import { View, Image, TouchableOpacity, StyleSheet } from "react-native";
-import { Menu, MessageCircle, Bell, Settings, Search } from "lucide-react-native";
+import { MessageCircle, Bell, Search } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { useCrmMessagingStore } from "../../store/crmMessagingStore";
+import { brandGradient, satin } from "../../theme/brand";
+import { useEcosystemStore } from "../../store/ecosystemStore";
+import { Avatar } from "./Avatar";
 
 interface HeaderBarProps {
+  /** Your photo opens the menu: profile, settings, help and signing out. */
   onOpenMenu?: () => void;
-  onOpenSettings?: () => void;
   onOpenActivity?: () => void;
   onOpenInbox?: () => void;
   onOpenSearch?: () => void;
@@ -17,7 +20,6 @@ interface HeaderBarProps {
 
 export function HeaderBar({
   onOpenMenu,
-  onOpenSettings,
   onOpenActivity,
   onOpenInbox,
   onOpenSearch,
@@ -25,21 +27,27 @@ export function HeaderBar({
   hasUnseenActivity = false,
 }: HeaderBarProps) {
   const { colors } = useThemeStore();
+  const profile = useEcosystemStore((state) => state.profile);
   const { threads } = useCrmMessagingStore();
   const unreadCount = threads.reduce((acc, t) => acc + (t.unreadCount || 0), 0);
 
   return (
     <View style={[styles.header, { backgroundColor: colors.bgHeader, borderBottomColor: colors.borderColor }]}>
-      {/* BRAND & DRAWER MENU */}
+      {/* YOUR PHOTO (OPENS THE MENU) AND THE BRAND */}
       <View style={styles.leftGroup}>
         <TouchableOpacity
           onPress={onOpenMenu}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-          style={styles.menuIconBtn}
+          style={[styles.avatarRing, brandGradient]}
           accessibilityRole="button"
           accessibilityLabel="Open menu"
         >
-          <Menu size={24} color={colors.textPrimary} strokeWidth={1.75} />
+          <Avatar
+            uri={profile.avatar_url}
+            name={profile.name}
+            size={28}
+            style={[styles.avatar, { borderColor: colors.bgHeader }]}
+          />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -57,7 +65,7 @@ export function HeaderBar({
         </TouchableOpacity>
       </View>
 
-      {/* QUICK ACTIONS: SEARCH, DM, NOTIFICATIONS, SETTINGS */}
+      {/* QUICK ACTIONS: SEARCH, MESSAGES, ACTIVITY */}
       <View style={styles.rightGroup}>
         <TouchableOpacity
           onPress={onOpenSearch}
@@ -90,16 +98,6 @@ export function HeaderBar({
           <Bell size={23} color={colors.textPrimary} strokeWidth={1.75} />
           {hasUnseenActivity && <View style={[styles.notificationDot, { borderColor: colors.bgHeader }]} />}
         </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={onOpenSettings}
-          hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}
-          style={styles.iconCircle}
-          accessibilityRole="button"
-          accessibilityLabel="Settings"
-        >
-          <Settings size={23} color={colors.textPrimary} strokeWidth={1.75} />
-        </TouchableOpacity>
       </View>
     </View>
   );
@@ -116,10 +114,11 @@ const styles = StyleSheet.create({
     zIndex: 40,
   },
   leftGroup: { flexDirection: "row", alignItems: "center", gap: 10 },
-  menuIconBtn: { minWidth: 40, minHeight: 40, alignItems: "center", justifyContent: "center" },
+  avatarRing: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
+  avatar: { borderWidth: 2 },
   logoTouch: { paddingVertical: 9 },
   wordmark: { width: 135, height: 22 },
-  rightGroup: { flexDirection: "row", alignItems: "center", gap: 4 },
+  rightGroup: { flexDirection: "row", alignItems: "center", gap: 10 },
   iconCircle: {
     width: 38,
     height: 38,
@@ -135,7 +134,7 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: "#D0007A",
+    ...satin,
     borderWidth: 1.5,
   },
 });

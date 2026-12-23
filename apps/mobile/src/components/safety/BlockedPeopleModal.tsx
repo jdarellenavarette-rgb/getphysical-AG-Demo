@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Modal } from "../common/Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FlashList } from "@shopify/flash-list";
-import { ArrowLeft, ShieldCheck } from "lucide-react-native";
+import { ArrowLeft, ShieldCheck } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { useBlockStore } from "../../store/blockStore";
 import { Avatar } from "../common/Avatar";

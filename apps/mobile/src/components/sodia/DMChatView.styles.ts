@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native";
+import { satin } from "../../theme/brand";
 
 export const chatStyles = StyleSheet.create({
   container: { flex: 1 },
@@ -71,7 +72,7 @@ export const chatStyles = StyleSheet.create({
   broadcastTag: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#D0007A",
+    ...satin,
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: 6,
@@ -110,7 +111,7 @@ export const chatStyles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: "#D0007A",
+    ...satin,
     alignItems: "center",
     justifyContent: "center",
   },

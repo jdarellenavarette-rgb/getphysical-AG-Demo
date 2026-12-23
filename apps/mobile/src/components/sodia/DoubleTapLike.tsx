@@ -1,6 +1,6 @@
 import React, { useRef, type ReactNode } from "react";
 import { Animated, Pressable, StyleSheet, type StyleProp, type ViewStyle } from "react-native";
-import { Heart } from "lucide-react-native";
+import { Heart } from "../../theme/icons";
 
 interface DoubleTapLikeProps {
   /** Called on a double tap. A double tap only ever likes; it never removes a like. */

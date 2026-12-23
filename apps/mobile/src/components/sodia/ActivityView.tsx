@@ -2,13 +2,14 @@ import React, { useEffect } from "react";
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
 import { Modal } from "../common/Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowLeft, Bell } from "lucide-react-native";
+import { ArrowLeft, Bell } from "../../theme/icons";
 import { FlashList } from "@shopify/flash-list";
 import type { ActivityRow } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { useActivityStore } from "../../store/activityStore";
 import { ActivityItem } from "./ActivityItem";
+import { satin } from "../../theme/brand";
 
 interface ActivityViewProps {
   visible: boolean;
@@ -88,11 +89,7 @@ export function ActivityView({ visible, onBack, onOpenPost, onOpenPerson, onOpen
           <View style={styles.emptyState}>
             <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>Activity didn&apos;t load</Text>
             <Text style={[styles.emptyBody, { color: colors.textMuted }]}>{error}</Text>
-            <TouchableOpacity
-              onPress={() => void refresh()}
-              style={[styles.retry, { backgroundColor: colors.accentSolid }]}
-              accessibilityRole="button"
-            >
+            <TouchableOpacity onPress={() => void refresh()} style={[styles.retry, satin]} accessibilityRole="button">
               <Text style={styles.retryText}>Retry</Text>
             </TouchableOpacity>
           </View>

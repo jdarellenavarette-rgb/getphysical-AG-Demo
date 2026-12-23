@@ -1,12 +1,13 @@
 import React from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useRecyclingState } from "@shopify/flash-list";
-import { CalendarDays, CircleCheck } from "lucide-react-native";
+import { CalendarDays, CircleCheck } from "../../theme/icons";
 import type { UpcomingEventRow } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { formatPhp } from "../../lib/passDisplay";
 import { formatDayTime } from "../../lib/manilaTime";
 import { haptics } from "../../lib/haptics";
+import { satin } from "../../theme/brand";
 
 interface EventRowProps {
   event: UpcomingEventRow;
@@ -147,12 +148,7 @@ export function EventRow({ event, onSignUp, onCancel, requireAccount }: EventRow
         <TouchableOpacity
           onPress={() => void act("signUp")}
           disabled={busy || full}
-          style={[
-            styles.btn,
-            styles.btnWide,
-            { backgroundColor: colors.accentSolid, borderColor: colors.accent },
-            (busy || full) && styles.dim,
-          ]}
+          style={[styles.btn, styles.btnWide, { ...satin, borderColor: "transparent" }, (busy || full) && styles.dim]}
           accessibilityRole="button"
           accessibilityState={{ disabled: busy || full, busy }}
         >

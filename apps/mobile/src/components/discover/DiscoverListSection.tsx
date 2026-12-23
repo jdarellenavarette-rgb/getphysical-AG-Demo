@@ -5,6 +5,7 @@ import { useThemeStore } from "../../theme/theme";
 import type { FacilityRow } from "sodia-core";
 import type { UserCoordinates } from "../../services/locationService";
 import { venueDistanceLabel, venueOccupancyLabel, venuePriceLabel } from "../../lib/venueDisplay";
+import { satin } from "../../theme/brand";
 
 interface DiscoverListSectionProps {
   facilities: readonly FacilityRow[];
@@ -97,6 +98,6 @@ const styles = StyleSheet.create({
   emptyContainer: { flex: 1, justifyContent: "center", alignItems: "center", padding: 32 },
   emptyTitle: { fontSize: 18, fontWeight: "700", marginBottom: 6 },
   emptySubtitle: { fontSize: 13, textAlign: "center", lineHeight: 18, marginBottom: 18 },
-  emptyResetBtn: { backgroundColor: "#D0007A", paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10 },
+  emptyResetBtn: { ...satin, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10 },
   emptyResetText: { color: "#FFF", fontSize: 13, fontWeight: "700" },
 });

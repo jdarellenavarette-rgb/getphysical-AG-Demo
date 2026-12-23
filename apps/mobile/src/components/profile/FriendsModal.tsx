@@ -2,12 +2,13 @@ import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FlashList } from "@shopify/flash-list";
-import { ArrowLeft, Users } from "lucide-react-native";
+import { ArrowLeft, Users } from "../../theme/icons";
 import { countLabel, type Friend, type FriendRequest } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { Modal } from "../common/Modal";
 import { Avatar } from "../common/Avatar";
 import { friendAction, loadFriendRequests, loadFriends } from "../../services/profileService";
+import { satin } from "../../theme/brand";
 
 interface FriendsModalProps {
   userId: string | null;
@@ -130,7 +131,7 @@ export function FriendsModal({ userId, name, own = false, onClose, onOpenPerson 
                   <View style={styles.actions}>
                     <TouchableOpacity
                       onPress={() => void answer(item.person, true)}
-                      style={[styles.small, { backgroundColor: colors.accentSolid }]}
+                      style={[styles.small, satin]}
                       accessibilityRole="button"
                     >
                       <Text style={styles.smallSolid}>Confirm</Text>

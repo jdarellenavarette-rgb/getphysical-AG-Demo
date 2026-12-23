@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Animated, View, Text, TouchableOpacity, StyleSheet, Image, ScrollView } from "react-native";
 import { Modal } from "../common/Modal";
-import { X, MapPin, Star, Sparkles, ChevronRight } from "lucide-react-native";
+import { X, MapPin, Star, Sparkles, ChevronRight } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import type { FacilityRow } from "sodia-core";
 import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
@@ -15,6 +15,7 @@ import { VenueCourtsSection } from "./VenueCourtsSection";
 import { formatPhp } from "../../lib/passDisplay";
 import { Avatar } from "../common/Avatar";
 import { VenueContactRow } from "./VenueContactRow";
+import { satin } from "../../theme/brand";
 
 export type { FacilityPassOption };
 
@@ -232,7 +233,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "#D0007A",
+    ...satin,
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 12,

@@ -1,12 +1,13 @@
 import React from "react";
 import { Animated, View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
 import { Modal } from "../common/Modal";
-import { X, Send } from "lucide-react-native";
+import { X, Send } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { useFeedStore } from "../../store/feedStore";
 import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
 import { useSwipeDownToClose } from "../../hooks/useDismissGestures";
 import { showAlert } from "../../lib/alerts";
+import { satin } from "../../theme/brand";
 
 export interface JourneyMemoryItem {
   id: string;
@@ -135,7 +136,7 @@ const styles = StyleSheet.create({
   telemetryCard: { borderRadius: 12, padding: 14, borderWidth: 1, gap: 8, marginBottom: 20 },
   telemetryLine: { fontSize: 12, lineHeight: 18 },
   shareBtn: {
-    backgroundColor: "#D0007A",
+    ...satin,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",

@@ -3,7 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Modal } from "../common/Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FlashList } from "@shopify/flash-list";
-import { ArrowLeft, CalendarDays, CloudOff, WifiOff } from "lucide-react-native";
+import { ArrowLeft, CalendarDays, CloudOff, WifiOff } from "../../theme/icons";
 import type { UpcomingEventRow } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";

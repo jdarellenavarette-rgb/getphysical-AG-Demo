@@ -1,13 +1,14 @@
 import React, { useState } from "react";
 import { Animated, View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from "react-native";
 import { Modal } from "./Modal";
-import { Shield } from "lucide-react-native";
+import { Shield } from "../../theme/icons";
 import { calculateHybridServiceFee } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import type { CheckoutRequest } from "../discover/DiscoverView";
 import { SheetBackdrop, SheetGrabber } from "./SheetParts";
 import { useSwipeDownToClose } from "../../hooks/useDismissGestures";
+import { satin } from "../../theme/brand";
 
 interface UniversalCheckoutModalProps {
   item: CheckoutRequest | null;
@@ -160,7 +161,7 @@ const styles = StyleSheet.create({
   totalLabel: { fontSize: 14, fontWeight: "700" },
   totalVal: { fontSize: 18, fontWeight: "800" },
   payButton: {
-    backgroundColor: "#D0007A",
+    ...satin,
     borderRadius: 12,
     paddingVertical: 14,
     flexDirection: "row",

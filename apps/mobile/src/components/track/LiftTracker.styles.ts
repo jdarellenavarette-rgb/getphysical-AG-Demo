@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native";
+import { satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   container: { flex: 1, padding: 16 },
@@ -50,7 +51,7 @@ export const styles = StyleSheet.create({
   finishModalTitle: { fontSize: 18, fontWeight: "800", marginTop: 10 },
   finishModalSubtitle: { fontSize: 13, textAlign: "center", marginTop: 6, marginBottom: 18 },
   shareFeedBtn: {
-    backgroundColor: "#D0007A",
+    ...satin,
     borderRadius: 12,
     paddingVertical: 12,
     paddingHorizontal: 18,

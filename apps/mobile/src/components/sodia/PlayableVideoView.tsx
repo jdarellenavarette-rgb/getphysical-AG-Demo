@@ -1,7 +1,7 @@
 import React, { useState, useRef } from "react";
 import { View, StyleSheet, TouchableOpacity, ActivityIndicator, type StyleProp, type ViewStyle } from "react-native";
 import { WebView, type WebViewHandle, type WebViewMessageEvent } from "../../lib/webview";
-import { Play, Volume2, VolumeX } from "lucide-react-native";
+import { Play, Volume2, VolumeX } from "../../theme/icons";
 
 interface PlayableVideoViewProps {
   videoUrl: string;

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { MoreVertical } from "lucide-react-native";
+import { MoreVertical } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { useSafetyActions } from "../../hooks/useSafetyActions";
 import { ActionMenu, type MenuAction } from "../safety/ActionMenu";

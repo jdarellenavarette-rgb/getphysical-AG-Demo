@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { CalendarDays, Ticket } from "lucide-react-native";
+import { CalendarDays, Ticket } from "../../theme/icons";
 import type { BusinessFeedRow } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { formatTimeAgo } from "../../services/messagingService";

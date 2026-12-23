@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native";
+import { satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#000000" },
@@ -12,7 +13,7 @@ export const styles = StyleSheet.create({
     lineHeight: 18,
     maxWidth: 300,
   },
-  reqBtn: { backgroundColor: "#D0007A", paddingHorizontal: 20, paddingVertical: 12, borderRadius: 12, marginTop: 18 },
+  reqBtn: { ...satin, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 12, marginTop: 18 },
   reqBtnText: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
   topBar: {
     flexDirection: "row",
@@ -50,7 +51,7 @@ export const styles = StyleSheet.create({
   scanLaser: {
     width: "90%",
     height: 2,
-    backgroundColor: "#D0007A",
+    ...satin,
     shadowColor: "#D0007A",
     shadowOpacity: 0.8,
     shadowRadius: 6,
@@ -80,7 +81,7 @@ export const styles = StyleSheet.create({
   panelTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
   panelText: { color: "#A1A1AA", fontSize: 13, marginTop: 4, lineHeight: 18 },
   actions: { flexDirection: "row", gap: 10, marginTop: 16 },
-  primaryBtn: { flex: 1, backgroundColor: "#D0007A", paddingVertical: 12, borderRadius: 12, alignItems: "center" },
+  primaryBtn: { flex: 1, ...satin, paddingVertical: 12, borderRadius: 12, alignItems: "center" },
   secondaryBtn: {
     flex: 1,
     backgroundColor: "rgba(255,255,255,0.08)",

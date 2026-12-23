@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { HelpCircle } from "lucide-react-native";
+import { HelpCircle } from "../../theme/icons";
 import type { ContactSuggestionRow } from "sodia-core";
 import { useMemberStore } from "../../store/memberStore";
 import { useThemeStore } from "../../theme/theme";
 import { haptics } from "../../lib/haptics";
+import { satin } from "../../theme/brand";
 
 /**
  * "Is this you?" for one record a business holds. Saying yes links it at once when it is under the
@@ -48,9 +49,7 @@ export function ContactSuggestionCard({
       disabled={busy !== null}
       style={[
         styles.btn,
-        isMe
-          ? { backgroundColor: colors.accentSolid, borderColor: colors.accent }
-          : { borderColor: colors.borderColor },
+        isMe ? { ...satin, borderColor: "transparent" } : { borderColor: colors.borderColor },
         busy !== null && styles.dim,
       ]}
       accessibilityRole="button"

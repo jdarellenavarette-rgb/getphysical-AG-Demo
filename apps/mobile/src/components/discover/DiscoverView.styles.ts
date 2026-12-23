@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native";
+import { satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   container: { flex: 1 },
@@ -37,12 +38,12 @@ export const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: "#D0007A",
+    ...satin,
   },
   filtersWrapper: { paddingVertical: 8 },
   filtersScroll: { paddingHorizontal: 16, gap: 8 },
   filterChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, borderWidth: 1 },
-  filterChipActive: { backgroundColor: "#D0007A", borderColor: "#D0007A" },
+  filterChipActive: { ...satin, borderColor: "transparent" },
   filterText: { fontSize: 12, fontWeight: "600" },
   filterTextActive: { color: "#FFFFFF", fontWeight: "700" },
   mapViewport: { ...StyleSheet.absoluteFill },
@@ -87,7 +88,7 @@ export const styles = StyleSheet.create({
     borderTopWidth: 1,
   },
   grabPrice: { fontSize: 12, fontWeight: "700" },
-  grabBookCTA: { backgroundColor: "#D0007A", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 },
+  grabBookCTA: { ...satin, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 },
   grabBookText: { color: "#FFFFFF", fontSize: 11, fontWeight: "700" },
   listCard: { flexDirection: "row", borderRadius: 14, padding: 12, borderWidth: 1 },
   listImage: { width: 70, height: 70, borderRadius: 10 },

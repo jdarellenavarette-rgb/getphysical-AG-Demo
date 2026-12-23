@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Modal } from "../common/Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowLeft, QrCode, ShieldCheck, RefreshCw } from "lucide-react-native";
+import { ArrowLeft, QrCode, ShieldCheck, RefreshCw } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { usePassTotp } from "../../hooks/usePassTotp";
 import { QrCodeView } from "../common/QrCodeView";

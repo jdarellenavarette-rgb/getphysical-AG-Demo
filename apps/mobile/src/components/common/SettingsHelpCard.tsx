@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Ban, ChevronRight, FileText, LifeBuoy } from "lucide-react-native";
+import { Ban, ChevronRight, FileText, LifeBuoy } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { LEGAL_LINKS } from "../../lib/appLinks";
 import { BlockedPeopleModal } from "../safety/BlockedPeopleModal";
@@ -30,6 +30,7 @@ export function SettingsHelpCard({ onReportProblem }: { onReportProblem: () => v
       {row("Blocked people", Ban, () => setBlockedOpen(true))}
       {row("Terms of Service", FileText, () => void Linking.openURL(LEGAL_LINKS.terms))}
       {row("Privacy Notice", FileText, () => void Linking.openURL(LEGAL_LINKS.privacy), true)}
+      <Text style={[styles.credit, { color: colors.textMuted }]}>Icons: Solar by 480 Design, CC BY 4.0.</Text>
       <BlockedPeopleModal visible={blockedOpen} onClose={() => setBlockedOpen(false)} />
     </View>
   );
@@ -41,4 +42,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 48 },
   left: { flexDirection: "row", alignItems: "center", gap: 10 },
   label: { fontSize: 14, fontWeight: "600" },
+  credit: { fontSize: 11, marginTop: 10 },
 });

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FlashList } from "@shopify/flash-list";
-import { ArrowLeft, PenSquare, Search, Store } from "lucide-react-native";
+import { ArrowLeft, PenSquare, Search, Store } from "../../theme/icons";
 import { peopleSearchReady, type ChatSuggestion } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { Modal } from "../common/Modal";

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
 import { Modal } from "../common/Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowLeft, Ticket, FileText } from "lucide-react-native";
+import { ArrowLeft, Ticket, FileText } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import type { PassRow } from "sodia-core";
 import { useEcosystemStore } from "../../store/ecosystemStore";
@@ -16,6 +16,7 @@ import {
   passVenueName,
 } from "../../lib/passDisplay";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
+import { satin } from "../../theme/brand";
 
 interface StatementOfAccountModalProps {
   visible: boolean;
@@ -169,7 +170,7 @@ const styles = StyleSheet.create({
   summaryMeta: { color: "#10B981", fontSize: 11, fontWeight: "600" },
   filterRow: { flexDirection: "row", gap: 8, marginBottom: 14 },
   filterPill: { borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1 },
-  filterPillActive: { backgroundColor: "#D0007A", borderColor: "#D0007A" },
+  filterPillActive: { ...satin, borderColor: "transparent" },
   filterText: { fontSize: 11, fontWeight: "600" },
   filterTextActive: { color: "#FAFAFA" },
   emptyCard: { borderRadius: 14, padding: 32, alignItems: "center", borderWidth: 1 },

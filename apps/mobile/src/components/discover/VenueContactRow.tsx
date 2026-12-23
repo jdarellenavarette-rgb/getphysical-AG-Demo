@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Linking } from "react-native";
-import { Globe, Mail, Phone, type LucideIcon } from "lucide-react-native";
+import { Globe, Mail, Phone, type AppIcon } from "../../theme/icons";
 import { displayLink, type FacilityRow } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 
@@ -11,7 +11,7 @@ export function VenueContactRow({
   facility: Pick<FacilityRow, "contact_phone" | "contact_email" | "website_url">;
 }) {
   const { colors } = useThemeStore();
-  const items: { label: string; Icon: LucideIcon; url: string; a11y: string }[] = [
+  const items: { label: string; Icon: AppIcon; url: string; a11y: string }[] = [
     ...(facility.contact_phone
       ? [
           {

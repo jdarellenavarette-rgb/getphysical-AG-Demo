@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Briefcase, ChevronRight } from "lucide-react-native";
+import { Briefcase, ChevronRight } from "../../theme/icons";
 import { WORKSPACES, roleLabel, type Workplace } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { useLoaded } from "../../hooks/useLoaded";

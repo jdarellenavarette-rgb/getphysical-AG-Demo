@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from "react-native";
-import { UserCheck, UserPlus, UserX } from "lucide-react-native";
+import { UserCheck, UserPlus, UserX } from "../../theme/icons";
 import type { FriendshipState } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { friendAction, type FriendAction } from "../../services/profileService";
 import { useRequireAccount } from "../../hooks/useRequireAccount";
 import { showAlert } from "../../lib/alerts";
 import { haptics } from "../../lib/haptics";
+import { satin } from "../../theme/brand";
 
 interface FriendButtonProps {
   userId: string;
@@ -31,7 +32,7 @@ export function FriendButton({ userId, name, state, onChange }: FriendButtonProp
     onChange(result.data);
   };
 
-  const solid = [styles.button, { backgroundColor: colors.accentSolid }];
+  const solid = [styles.button, satin];
   const soft = [styles.button, { backgroundColor: colors.bgCard, borderColor: colors.borderColor, borderWidth: 1 }];
   const label = (text: string, light: boolean) => (
     <Text style={[styles.text, { color: light ? "#FFFFFF" : colors.textPrimary }]}>{text}</Text>

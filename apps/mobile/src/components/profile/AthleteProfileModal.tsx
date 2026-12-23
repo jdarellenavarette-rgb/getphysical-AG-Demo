@@ -10,7 +10,7 @@ import {
   Grid,
   ArrowLeft,
   MoreHorizontal,
-} from "lucide-react-native";
+} from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useFeedStore } from "../../store/feedStore";

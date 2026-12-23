@@ -1,7 +1,7 @@
 import React from "react";
 import { View, TouchableOpacity, StyleSheet, Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Home, Compass, Plus, Dumbbell, CreditCard, type LucideIcon } from "lucide-react-native";
+import { Home, Compass, Plus, Dumbbell, CreditCard, type AppIcon } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { brandGradient } from "../../theme/brand";
 import { haptics } from "../../lib/haptics";
@@ -14,11 +14,11 @@ interface BottomBarProps {
   onPressCreate?: () => void;
 }
 
-const LEFT: [MobileTab, string, LucideIcon][] = [
+const LEFT: [MobileTab, string, AppIcon][] = [
   ["sodia", "Feed", Home],
   ["discover", "Venues", Compass],
 ];
-const RIGHT: [MobileTab, string, LucideIcon][] = [
+const RIGHT: [MobileTab, string, AppIcon][] = [
   ["track", "Track", Dumbbell],
   ["cards", "Wallet", CreditCard],
 ];
@@ -38,7 +38,7 @@ export function BottomBar({ currentTab, onSelectTab, onPressCreate }: BottomBarP
   const { colors, themeMode } = useThemeStore();
   const isLight = themeMode === "light";
 
-  const tab = ([id, label, Icon]: [MobileTab, string, LucideIcon]) => {
+  const tab = ([id, label, Icon]: [MobileTab, string, AppIcon]) => {
     const active = currentTab === id;
     return (
       <TouchableOpacity

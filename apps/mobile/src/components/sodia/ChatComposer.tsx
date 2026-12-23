@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, Pressable, StyleSheet } from "react-native";
 import { Modal } from "../common/Modal";
-import { Send, Paperclip, Camera, Image as ImageIcon, FileText, X, Pencil, Check } from "lucide-react-native";
+import { Send, Paperclip, Camera, Image as ImageIcon, FileText, X, Pencil, Check } from "../../theme/icons";
 import { fileSizeLabel } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import {

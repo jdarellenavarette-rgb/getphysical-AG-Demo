@@ -171,12 +171,9 @@ export default function App() {
       <MenuDrawerModal
         visible={isMenuOpen}
         onClose={() => setIsMenuOpen(false)}
-        onSelectFeed={() => setCurrentTab("sodia")}
-        onSelectDiscover={() => setCurrentTab("discover")}
-        onSelectTrack={() => setCurrentTab("track")}
-        onSelectCards={() => setCurrentTab("cards")}
         onSelectProfile={() => setCurrentTab("profile")}
         onOpenSettings={() => setIsSettingsOpen(true)}
+        onReportProblem={() => setIsReportOpen(true)}
       />
 
       <SettingsModal

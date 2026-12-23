@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native";
+import { satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.65)", justifyContent: "flex-end" },
@@ -15,7 +16,7 @@ export const styles = StyleSheet.create({
   modeTabs: { flexDirection: "row", borderRadius: 10, padding: 3, gap: 4 },
   modeTab: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 8 },
   modeTabText: { fontSize: 12, fontWeight: "600" },
-  publishBtn: { backgroundColor: "#D0007A", paddingHorizontal: 16, paddingVertical: 7, borderRadius: 8 },
+  publishBtn: { ...satin, paddingHorizontal: 16, paddingVertical: 7, borderRadius: 8 },
   publishBtnDisabled: { opacity: 0.5 },
   publishText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   formContent: { flex: 1, marginTop: 14 },

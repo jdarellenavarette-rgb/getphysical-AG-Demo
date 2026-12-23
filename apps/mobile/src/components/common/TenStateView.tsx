@@ -1,9 +1,10 @@
 import React from "react";
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
-import { AlertCircle, WifiOff, Clock, Search, ShieldAlert, RefreshCw, Inbox } from "lucide-react-native";
+import { AlertCircle, WifiOff, Clock, Search, ShieldAlert, RefreshCw, Inbox } from "../../theme/icons";
 import type { TenStateEnvelope } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { EmptyState } from "./EmptyState";
+import { satin } from "../../theme/brand";
 
 interface TenStateViewProps<T> {
   state: TenStateEnvelope<T>;
@@ -179,7 +180,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     marginTop: 20,
-    backgroundColor: "#D0007A",
+    ...satin,
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 999,

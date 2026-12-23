@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, Image, Linking, ActivityIndicator, StyleSheet } from "react-native";
 import { Modal } from "../common/Modal";
-import { FileText, X } from "lucide-react-native";
+import { FileText, X } from "../../theme/icons";
 import { fileSizeLabel, type MessageAttachment as Attachment } from "sodia-core";
 import { attachmentUrl } from "../../services/chatAttachmentService";
 import { PlayableVideoView } from "./PlayableVideoView";

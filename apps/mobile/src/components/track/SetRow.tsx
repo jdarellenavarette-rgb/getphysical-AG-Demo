@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { Check } from "lucide-react-native";
+import { Check } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import type { LoggedSet } from "../../store/trackingStore";
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { View, Text, TouchableOpacity, ScrollView, TextInput } from "react-native";
-import { Plus, Minus, Timer } from "lucide-react-native";
+import { Plus, Minus, Timer } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { useFeedStore } from "../../store/feedStore";
 import { useTrackingStore, type LoggedSet, type ProgramExercise } from "../../store/trackingStore";
@@ -11,6 +11,7 @@ import { haptics } from "../../lib/haptics";
 import { showAlert } from "../../lib/alerts";
 import { styles } from "./LiftTracker.styles";
 import { FinishWorkoutModal, RestTimerCard } from "./LiftTrackerParts";
+import { satin } from "../../theme/brand";
 
 const REST_SECONDS = 90;
 
@@ -187,7 +188,7 @@ export function LiftTracker() {
         </View>
         <TouchableOpacity
           onPress={() => setIsFinishModalOpen(true)}
-          style={[styles.finishButton, { backgroundColor: colors.accentSolid }]}
+          style={[styles.finishButton, satin]}
           accessibilityRole="button"
         >
           <Text style={styles.finishText}>Finish</Text>

@@ -1,12 +1,13 @@
 import React from "react";
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
-import { Users } from "lucide-react-native";
+import { Users } from "../../theme/icons";
 import { FlashList } from "@shopify/flash-list";
 import { useThemeStore } from "../../theme/theme";
 import { usePeopleSearch } from "../../hooks/usePeopleSearch";
 import { usePersonSheet } from "../../store/personSheetStore";
 import { athleteProfileFromPost } from "../../lib/athleteProfile";
 import { PersonRow } from "../common/PersonRow";
+import { satin } from "../../theme/brand";
 
 /** Discover's "People" filter: the search box finds people by name or @username. */
 export function DiscoverPeopleList({ query }: { query: string }) {
@@ -18,11 +19,7 @@ export function DiscoverPeopleList({ query }: { query: string }) {
       <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
       <Text style={[styles.body, { color: colors.textMuted }]}>{body}</Text>
       {retry && (
-        <TouchableOpacity
-          onPress={retry}
-          style={[styles.retry, { backgroundColor: colors.accentSolid }]}
-          accessibilityRole="button"
-        >
+        <TouchableOpacity onPress={retry} style={[styles.retry, satin]} accessibilityRole="button">
           <Text style={styles.retryText}>Retry</Text>
         </TouchableOpacity>
       )}

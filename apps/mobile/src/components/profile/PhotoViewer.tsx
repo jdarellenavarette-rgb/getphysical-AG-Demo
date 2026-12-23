@@ -1,6 +1,6 @@
 import React from "react";
 import { Image, TouchableOpacity, View } from "react-native";
-import { X } from "lucide-react-native";
+import { X } from "../../theme/icons";
 import { Modal } from "../common/Modal";
 import { SheetBackdrop } from "../common/SheetParts";
 import { useSwipeDownAnywhere } from "../../hooks/useDismissGestures";

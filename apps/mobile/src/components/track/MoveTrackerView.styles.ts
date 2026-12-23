@@ -1,5 +1,6 @@
 import { StyleSheet } from "react-native";
 import { displayFont } from "../../theme/fonts";
+import { satin } from "../../theme/brand";
 
 export const styles = StyleSheet.create({
   container: { flex: 1 },
@@ -14,7 +15,7 @@ export const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
   },
-  sportPillActive: { backgroundColor: "#D0007A", borderColor: "#D0007A" },
+  sportPillActive: { ...satin, borderColor: "transparent" },
   sportEmoji: { fontSize: 13 },
   sportLabel: { fontSize: 12, fontWeight: "600" },
   sportLabelActive: { color: "#FFFFFF" },
@@ -48,7 +49,7 @@ export const styles = StyleSheet.create({
   discardBtn: { minHeight: 44, alignItems: "center", justifyContent: "center", marginTop: 8 },
   discardBtnText: { fontSize: 14, fontWeight: "600" },
   startBtn: {
-    backgroundColor: "#D0007A",
+    ...satin,
     borderRadius: 999,
     paddingVertical: 15,
     flexDirection: "row",
@@ -61,7 +62,7 @@ export const styles = StyleSheet.create({
     width: 74,
     height: 74,
     borderRadius: 37,
-    backgroundColor: "#D0007A",
+    ...satin,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -80,7 +81,7 @@ export const styles = StyleSheet.create({
   finishedTitle: { fontSize: 17, fontWeight: "800", marginTop: 10 },
   finishedDesc: { fontSize: 13, textAlign: "center", marginTop: 6 },
   shareFeedBtn: {
-    backgroundColor: "#D0007A",
+    ...satin,
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 18,

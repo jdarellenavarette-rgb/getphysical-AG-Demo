@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { LogIn, LogOut, Pencil, Trash2 } from "lucide-react-native";
+import { LogIn, LogOut, Pencil, Trash2 } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { signOut } from "../../services/authService";

@@ -1,7 +1,8 @@
 import React from "react";
 import { View, Text, Pressable, TouchableOpacity } from "react-native";
-import { Ban, Radio, Tag, Timer } from "lucide-react-native";
+import { Ban, Radio, Tag, Timer } from "../../theme/icons";
 import { groupReactions, type CrmChatMessage } from "sodia-core";
+import { satin } from "../../theme/brand";
 import { useThemeStore } from "../../theme/theme";
 import { isOwnMessage } from "../../store/crmMessagingStore";
 import { chatStyles as styles } from "./DMChatView.styles";
@@ -71,7 +72,7 @@ export function ChatBubble({ msg, myId, onLongPress, onToggleReaction }: ChatBub
       accessibilityHint="Long press to react, edit or delete"
       style={[
         isOutgoing ? styles.outgoingBubble : styles.incomingBubble,
-        { backgroundColor: isOutgoing ? colors.accentSolid : colors.bgCard },
+        isOutgoing ? satin : { backgroundColor: colors.bgCard },
         !isOutgoing && { borderColor: colors.borderColor, borderWidth: 1 },
       ]}
     >

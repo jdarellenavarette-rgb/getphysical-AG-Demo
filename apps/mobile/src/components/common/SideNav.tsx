@@ -11,11 +11,12 @@ import {
   Search,
   Settings,
   User,
-  type LucideIcon,
-} from "lucide-react-native";
+  type AppIcon,
+} from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { useCrmMessagingStore } from "../../store/crmMessagingStore";
 import type { MobileTab } from "./BottomBar";
+import { satin } from "../../theme/brand";
 
 export interface SideNavProps {
   currentTab: MobileTab;
@@ -32,7 +33,7 @@ export interface SideNavProps {
 
 interface Item {
   label: string;
-  Icon: LucideIcon;
+  Icon: AppIcon;
   onPress: () => void;
   active?: boolean;
   dot?: boolean;
@@ -45,7 +46,7 @@ const FILLED = new Set(["Home", "Profile"]);
 export function SideNav(props: SideNavProps) {
   const { colors } = useThemeStore();
   const unread = useCrmMessagingStore((state) => state.threads.some((t) => t.unreadCount > 0));
-  const tab = (label: string, Icon: LucideIcon, id: MobileTab): Item => ({
+  const tab = (label: string, Icon: AppIcon, id: MobileTab): Item => ({
     label,
     Icon,
     onPress: () => props.onSelectTab(id),
@@ -138,7 +139,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: "#D0007A",
+    ...satin,
     borderWidth: 2,
   },
 });

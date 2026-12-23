@@ -4,7 +4,7 @@ import { Modal } from "./Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, CircleCheck, LogIn } from "lucide-react-native";
+import { ArrowLeft, CircleCheck, LogIn } from "../../theme/icons";
 import { PROBLEM_TOPICS, problemReportInputSchema, type ProblemReportInput } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { useEcosystemStore } from "../../store/ecosystemStore";
@@ -13,6 +13,7 @@ import { sendProblemReport } from "../../services/supportService";
 import { haptics } from "../../lib/haptics";
 import { ChoiceChips } from "./ChoiceChips";
 import { EmptyState } from "./EmptyState";
+import { satin } from "../../theme/brand";
 
 const MAX = 2000;
 
@@ -155,7 +156,7 @@ export function ReportProblemModal({ visible, onClose }: { visible: boolean; onC
             <TouchableOpacity
               onPress={() => void submit()}
               disabled={isSubmitting}
-              style={[styles.send, { backgroundColor: colors.accentSolid }, isSubmitting && styles.dim]}
+              style={[styles.send, satin, isSubmitting && styles.dim]}
               accessibilityRole="button"
               accessibilityState={{ disabled: isSubmitting, busy: isSubmitting }}
             >

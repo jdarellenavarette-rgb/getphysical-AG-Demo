@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
 import { Modal } from "./Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowLeft, Moon, Sun, Smartphone, type LucideIcon } from "lucide-react-native";
+import { ArrowLeft, Moon, Sun, Smartphone, type AppIcon } from "../../theme/icons";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useThemeStore, type ThemePreference } from "../../theme/theme";
 import { haptics } from "../../lib/haptics";
@@ -13,8 +13,9 @@ import { SettingsBusinessCard } from "./SettingsBusinessCard";
 import { SettingsAccountCard } from "./SettingsAccountCard";
 import { EditProfileModal } from "../profile/EditProfileModal";
 import type { Workplace } from "sodia-core";
+import { satin } from "../../theme/brand";
 
-const THEME_OPTIONS: { value: ThemePreference; label: string; Icon: LucideIcon }[] = [
+const THEME_OPTIONS: { value: ThemePreference; label: string; Icon: AppIcon }[] = [
   { value: "system", label: "System", Icon: Smartphone },
   { value: "light", label: "Light", Icon: Sun },
   { value: "dark", label: "Dark", Icon: Moon },
@@ -83,7 +84,7 @@ export function SettingsModal({
                       haptics.tap();
                       setPreference(value);
                     }}
-                    style={[styles.themeOptionBtn, selected && { backgroundColor: colors.accentSolid }]}
+                    style={[styles.themeOptionBtn, selected && satin]}
                     accessibilityRole="radio"
                     accessibilityState={{ selected }}
                   >

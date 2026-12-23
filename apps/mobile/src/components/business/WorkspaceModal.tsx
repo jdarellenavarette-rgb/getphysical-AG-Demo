@@ -2,7 +2,7 @@ import React from "react";
 import { Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Modal } from "../common/Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowLeft, ExternalLink } from "lucide-react-native";
+import { ArrowLeft, ExternalLink } from "../../theme/icons";
 import { WORKSPACES, roleLabel, type Workplace } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";

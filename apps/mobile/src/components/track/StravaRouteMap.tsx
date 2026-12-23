@@ -1,7 +1,7 @@
 import React, { useRef, useEffect } from "react";
 import { View, StyleSheet, TouchableOpacity } from "react-native";
 import { WebView, type WebViewHandle } from "../../lib/webview";
-import { Navigation, Maximize2 } from "lucide-react-native";
+import { Navigation, Maximize2 } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 
 interface StravaRouteMapProps {

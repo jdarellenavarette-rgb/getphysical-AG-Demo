@@ -1,7 +1,7 @@
 import React from "react";
 import { StyleSheet, View } from "react-native";
 import { FlashList } from "@shopify/flash-list";
-import { CloudOff, WifiOff, type LucideIcon } from "lucide-react-native";
+import { CloudOff, WifiOff, type AppIcon } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { EmptyState } from "../common/EmptyState";
 import type { Loaded } from "../../hooks/useLoaded";
@@ -11,7 +11,7 @@ interface LoadedListProps<T> {
   onRefresh: () => void;
   keyExtractor: (item: T) => string;
   renderItem: (item: T) => React.ReactElement;
-  empty: { icon: LucideIcon; title: string; body: string };
+  empty: { icon: AppIcon; title: string; body: string };
   /** Shown above the rows, for example a primary action. */
   header?: React.ReactElement;
 }

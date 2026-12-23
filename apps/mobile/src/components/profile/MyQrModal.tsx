@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Modal } from "../common/Modal";
-import { RefreshCw, Share2, X } from "lucide-react-native";
+import { RefreshCw, Share2, X } from "../../theme/icons";
 import { buildIdentityQrUrl } from "sodia-core";
 import { APP_URL } from "../../lib/appLinks";
 import { getMyQrToken } from "../../services/qrService";
 import { QrCodeView } from "../common/QrCodeView";
 import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { showAlert } from "../../lib/alerts";
+import { satin } from "../../theme/brand";
 
 type Kind = "USER" | "COACH" | "ORGANIZER";
 const TABS: { kind: Kind; label: string; hint: string }[] = [
@@ -129,7 +130,7 @@ const styles = StyleSheet.create({
   },
   tabs: { flexDirection: "row", gap: 8, marginTop: 20 },
   tab: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: "#18181B" },
-  tabActive: { backgroundColor: "#D0007A" },
+  tabActive: { ...satin },
   tabText: { color: "#FFFFFF", fontWeight: "600", fontSize: 13 },
   card: { marginTop: 24, alignItems: "center", backgroundColor: "#FFFFFF", borderRadius: 24, padding: 20 },
   placeholder: { width: 240, height: 240, alignItems: "center", justifyContent: "center" },
@@ -142,7 +143,7 @@ const styles = StyleSheet.create({
     gap: 8,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#D0007A",
+    ...satin,
     paddingVertical: 13,
     borderRadius: 14,
     marginTop: 12,

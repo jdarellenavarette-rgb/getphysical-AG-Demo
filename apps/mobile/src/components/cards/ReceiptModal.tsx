@@ -1,13 +1,14 @@
 import React from "react";
 import { Animated, View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
 import { Modal } from "../common/Modal";
-import { ArrowLeft, CheckCircle2 } from "lucide-react-native";
+import { ArrowLeft, CheckCircle2 } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import type { PassRow } from "sodia-core";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { formatPhp, isComplimentaryPass, passCharge, passTitle, passVenueName } from "../../lib/passDisplay";
 import { SheetBackdrop, SheetGrabber } from "../common/SheetParts";
 import { useSwipeDownToClose } from "../../hooks/useDismissGestures";
+import { satin } from "../../theme/brand";
 
 interface ReceiptModalProps {
   visible: boolean;
@@ -166,7 +167,7 @@ const styles = StyleSheet.create({
   securityRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginVertical: 14 },
   securityText: { color: "#10B981", fontSize: 11, fontWeight: "600" },
   closeFullBtn: {
-    backgroundColor: "#D0007A",
+    ...satin,
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: "center",

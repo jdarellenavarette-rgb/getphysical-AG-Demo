@@ -3,7 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Modal } from "../common/Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FlashList } from "@shopify/flash-list";
-import { ArrowLeft, CloudOff, LogIn, UserRound } from "lucide-react-native";
+import { ArrowLeft, CloudOff, LogIn, UserRound } from "../../theme/icons";
 import type { MyCoachRow } from "sodia-core";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useMemberStore } from "../../store/memberStore";

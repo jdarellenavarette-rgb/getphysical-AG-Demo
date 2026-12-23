@@ -15,7 +15,7 @@ Do not install unapproved dependencies. Use `pnpm` exclusively.
 *   **Web (B2B):** Next.js 14+ (React Server Components), Tailwind CSS, Shadcn UI.
 *   **State & Fetching:** TanStack Query (Server/Async state), Zustand (Ephemeral client state).
 *   **Forms:** `react-hook-form` paired with `zod`.
-*   **Icons:** Lucide Icons (`lucide-react-native`, `lucide-react`). **STRICTLY FORBIDDEN:** Do not generate inline `<svg>` blobs.
+*   **Icons:** Mobile uses Solar icons (`@solar-icons/react-native`, linear style; bold for filled states), imported only through `apps/mobile/src/theme/icons.ts`. Web uses Lucide Icons (`lucide-react`). **STRICTLY FORBIDDEN:** Do not generate inline `<svg>` blobs.
 *   **Mobile UI/UX Primitives:** `@gorhom/bottom-sheet` (mandatory for all facility/coach CTAs). `react-native-reanimated` and `react-native-gesture-handler`. `@shopify/flash-list` (mandatory for all lists).
 *   **Sensors & APIs:** `@rnmapbox/maps`, `expo-location`, `expo-camera`, `react-native-health` / `react-native-health-connect`.
 *   **Gateways:** Xendit xenPlatform (B2C/GymDash split routing), Stripe Connect (Clubdash/CoachDash split ledgers), Nutritionix (NLP food logging).
@@ -67,5 +67,5 @@ Before offering a complete solution, silently verify:
 2. Is there a `select('*')` query? (If yes, explicitly name the columns).
 3. Are all mobile lists using FlashList? (If no, rewrite).
 4. Is data fetching using React Query (Mobile) or Server Components (Web)? (If no, rewrite).
-5. Are all SVG icons using Lucide? (If no, remove inline SVGs).
+5. Are all icons from the approved set (Solar through `theme/icons.ts` on mobile, Lucide on web)? (If no, remove inline SVGs).
 6. Are all 10 states accounted for in the flow? (If no, add missing state handlers).

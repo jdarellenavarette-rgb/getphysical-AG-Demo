@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, TextInput, TouchableOpacity, Image } from "react-native";
-import { X, MapPin, Check, Video } from "lucide-react-native";
+import { X, MapPin, Check, Video } from "../../theme/icons";
 import type { FacilityRow } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { formatClipDuration, type PostMedia } from "../../hooks/usePostMedia";

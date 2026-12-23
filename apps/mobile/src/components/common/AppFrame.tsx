@@ -41,7 +41,6 @@ export function AppFrame({ currentTab, onSelectTab, children, ...actions }: AppF
       <>
         <HeaderBar
           onOpenMenu={actions.onOpenMenu}
-          onOpenSettings={actions.onOpenSettings}
           onOpenActivity={actions.onOpenActivity}
           hasUnseenActivity={actions.hasUnseenActivity}
           onOpenInbox={actions.onOpenInbox}

@@ -53,7 +53,7 @@ interface DiscoverViewProps {
 
 export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
   const { colors } = useThemeStore();
-  const { venues, status, error, retry } = useDiscoverVenues();
+  const { venues, status, error, retry, refresh } = useDiscoverVenues();
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState<DiscoverFilterState>(INITIAL_DISCOVER_FILTERS);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
@@ -199,6 +199,7 @@ export function DiscoverView({ onCheckoutItem }: DiscoverViewProps) {
           userCoords={userCoords}
           onSelectFacility={setSelectedDetailFacility}
           onResetFilters={() => setFilters(INITIAL_DISCOVER_FILTERS)}
+          onRefresh={refresh}
         />
       )}
 

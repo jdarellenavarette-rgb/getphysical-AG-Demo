@@ -5,15 +5,18 @@ import { Heart } from "../../theme/icons";
 interface DoubleTapLikeProps {
   /** Called on a double tap. A double tap only ever likes; it never removes a like. */
   onLike: () => void;
+  /** Called on a single tap, once it is clear no second tap follows (to open the photo). */
+  onSingleTap?: () => void;
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
 }
 
 const DOUBLE_TAP_MS = 280;
 
-/** Wraps a photo so a double tap likes it and a heart pops over the image. */
-export function DoubleTapLike({ onLike, style, children }: DoubleTapLikeProps) {
+/** Wraps a photo so a double tap likes it and a heart pops over the image; a single tap opens it. */
+export function DoubleTapLike({ onLike, onSingleTap, style, children }: DoubleTapLikeProps) {
   const lastTap = useRef(0);
+  const single = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scale = useRef(new Animated.Value(0)).current;
   const opacity = useRef(new Animated.Value(0)).current;
 
@@ -21,8 +24,10 @@ export function DoubleTapLike({ onLike, style, children }: DoubleTapLikeProps) {
     const now = Date.now();
     if (now - lastTap.current > DOUBLE_TAP_MS) {
       lastTap.current = now;
+      if (onSingleTap) single.current = setTimeout(onSingleTap, DOUBLE_TAP_MS);
       return;
     }
+    if (single.current) clearTimeout(single.current);
     lastTap.current = 0;
     onLike();
     scale.setValue(0.4);

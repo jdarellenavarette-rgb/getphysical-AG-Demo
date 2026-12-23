@@ -147,6 +147,21 @@ export async function deletePost(postId: string, mediaUrl?: string | null): Prom
   return { ok: true, data: null };
 }
 
+/** Changes the words of the member's own post (the database lets only its author do so). */
+export async function editPost(postId: string, content: string): Promise<ServiceResult<null>> {
+  const s = await session();
+  if (!s) return signedOut;
+  const { data, error } = await s.supabase
+    .from("sodia_posts")
+    .update({ content })
+    .eq("id", postId)
+    .eq("user_id", s.userId)
+    .select("id");
+  if (error) return failure(error);
+  if (!data?.length) return { ok: false, reason: "forbidden", message: "Only the person who posted it can edit it." };
+  return { ok: true, data: null };
+}
+
 export async function setLike(postId: string, liked: boolean): Promise<ServiceResult<null>> {
   const s = await session();
   if (!s) return signedOut;

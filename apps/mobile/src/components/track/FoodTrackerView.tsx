@@ -12,6 +12,8 @@ import type { ManualMealInput } from "sodia-core";
 import { styles } from "./FoodTrackerView.styles";
 import { showAlert } from "../../lib/alerts";
 import { satin } from "../../theme/brand";
+import { refreshTrackingHistory } from "../../services/trackingHistory";
+import { Refreshable } from "../common/Refreshable";
 
 export function FoodTrackerView() {
   const { colors } = useThemeStore();
@@ -79,152 +81,154 @@ export function FoodTrackerView() {
   };
 
   return (
-    <ScrollView
-      style={[styles.container, { backgroundColor: colors.bgScreen }]}
-      contentContainerStyle={[styles.content, { paddingBottom: 60 }]}
-      showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag"
-    >
-      {/* 1. DAILY MACRO TARGETS */}
-      <View style={[styles.macroCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-        <View style={styles.macroHeader}>
-          <Text style={[styles.macroTitle, { color: colors.textPrimary }]}>Daily Targets</Text>
-          <Text style={styles.macroRemaining}>{Math.max(0, dailyTargets.calories - totalCalories)} kcal left</Text>
-        </View>
-        <View style={styles.ringsRow}>
-          <View style={styles.macroCol}>
-            <Text style={[styles.ringVal, { color: colors.energy }]}>{totalCalories}</Text>
-            <View style={[styles.progBarTrack, { backgroundColor: colors.borderColor }]}>
-              <View
-                style={[
-                  styles.progBarFill,
-                  {
-                    width: `${Math.min(100, (totalCalories / dailyTargets.calories) * 100)}%`,
-                    ...satin,
-                  },
-                ]}
-              />
-            </View>
-            <Text style={[styles.ringLabel, { color: colors.textMuted }]}>Calories ({dailyTargets.calories})</Text>
+    <Refreshable onRefresh={refreshTrackingHistory}>
+      <ScrollView
+        style={[styles.container, { backgroundColor: colors.bgScreen }]}
+        contentContainerStyle={[styles.content, { paddingBottom: 60 }]}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
+        {/* 1. DAILY MACRO TARGETS */}
+        <View style={[styles.macroCard, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
+          <View style={styles.macroHeader}>
+            <Text style={[styles.macroTitle, { color: colors.textPrimary }]}>Daily Targets</Text>
+            <Text style={styles.macroRemaining}>{Math.max(0, dailyTargets.calories - totalCalories)} kcal left</Text>
           </View>
-          <View style={styles.macroCol}>
-            <Text style={[styles.ringVal, { color: colors.textPrimary }]}>{totalProtein}g</Text>
-            <View style={[styles.progBarTrack, { backgroundColor: colors.borderColor }]}>
-              <View
-                style={[
-                  styles.progBarFill,
-                  {
-                    width: `${Math.min(100, (totalProtein / dailyTargets.protein) * 100)}%`,
-                    backgroundColor: "#3B82F6",
-                  },
-                ]}
-              />
+          <View style={styles.ringsRow}>
+            <View style={styles.macroCol}>
+              <Text style={[styles.ringVal, { color: colors.energy }]}>{totalCalories}</Text>
+              <View style={[styles.progBarTrack, { backgroundColor: colors.borderColor }]}>
+                <View
+                  style={[
+                    styles.progBarFill,
+                    {
+                      width: `${Math.min(100, (totalCalories / dailyTargets.calories) * 100)}%`,
+                      ...satin,
+                    },
+                  ]}
+                />
+              </View>
+              <Text style={[styles.ringLabel, { color: colors.textMuted }]}>Calories ({dailyTargets.calories})</Text>
             </View>
-            <Text style={[styles.ringLabel, { color: colors.textMuted }]}>Protein ({dailyTargets.protein}g)</Text>
-          </View>
-          <View style={styles.macroCol}>
-            <Text style={[styles.ringVal, { color: colors.textPrimary }]}>{totalCarbs}g</Text>
-            <View style={[styles.progBarTrack, { backgroundColor: colors.borderColor }]}>
-              <View
-                style={[
-                  styles.progBarFill,
-                  { width: `${Math.min(100, (totalCarbs / dailyTargets.carbs) * 100)}%`, backgroundColor: "#10B981" },
-                ]}
-              />
+            <View style={styles.macroCol}>
+              <Text style={[styles.ringVal, { color: colors.textPrimary }]}>{totalProtein}g</Text>
+              <View style={[styles.progBarTrack, { backgroundColor: colors.borderColor }]}>
+                <View
+                  style={[
+                    styles.progBarFill,
+                    {
+                      width: `${Math.min(100, (totalProtein / dailyTargets.protein) * 100)}%`,
+                      backgroundColor: "#3B82F6",
+                    },
+                  ]}
+                />
+              </View>
+              <Text style={[styles.ringLabel, { color: colors.textMuted }]}>Protein ({dailyTargets.protein}g)</Text>
             </View>
-            <Text style={[styles.ringLabel, { color: colors.textMuted }]}>Carbs ({dailyTargets.carbs}g)</Text>
-          </View>
-          <View style={styles.macroCol}>
-            <Text style={[styles.ringVal, { color: colors.textPrimary }]}>{totalFat}g</Text>
-            <View style={[styles.progBarTrack, { backgroundColor: colors.borderColor }]}>
-              <View
-                style={[
-                  styles.progBarFill,
-                  { width: `${Math.min(100, (totalFat / dailyTargets.fat) * 100)}%`, backgroundColor: "#F59E0B" },
-                ]}
-              />
+            <View style={styles.macroCol}>
+              <Text style={[styles.ringVal, { color: colors.textPrimary }]}>{totalCarbs}g</Text>
+              <View style={[styles.progBarTrack, { backgroundColor: colors.borderColor }]}>
+                <View
+                  style={[
+                    styles.progBarFill,
+                    { width: `${Math.min(100, (totalCarbs / dailyTargets.carbs) * 100)}%`, backgroundColor: "#10B981" },
+                  ]}
+                />
+              </View>
+              <Text style={[styles.ringLabel, { color: colors.textMuted }]}>Carbs ({dailyTargets.carbs}g)</Text>
             </View>
-            <Text style={[styles.ringLabel, { color: colors.textMuted }]}>Fat ({dailyTargets.fat}g)</Text>
-          </View>
-        </View>
-      </View>
-
-      {/* 2. ORACLE */}
-      <View style={[styles.oracleBox, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-        <View style={styles.oracleTop}>
-          <View style={styles.oracleBadge}>
-            <Sparkles size={13} color="#F59E0B" fill="#F59E0B" />
-            <Text style={styles.oracleBadgeText}>AI estimate</Text>
+            <View style={styles.macroCol}>
+              <Text style={[styles.ringVal, { color: colors.textPrimary }]}>{totalFat}g</Text>
+              <View style={[styles.progBarTrack, { backgroundColor: colors.borderColor }]}>
+                <View
+                  style={[
+                    styles.progBarFill,
+                    { width: `${Math.min(100, (totalFat / dailyTargets.fat) * 100)}%`, backgroundColor: "#F59E0B" },
+                  ]}
+                />
+              </View>
+              <Text style={[styles.ringLabel, { color: colors.textMuted }]}>Fat ({dailyTargets.fat}g)</Text>
+            </View>
           </View>
         </View>
 
-        <Text style={[styles.oracleInstruct, { color: colors.textPrimary }]}>
-          Describe what you ate and we'll estimate the calories and macros.
-        </Text>
+        {/* 2. ORACLE */}
+        <View style={[styles.oracleBox, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
+          <View style={styles.oracleTop}>
+            <View style={styles.oracleBadge}>
+              <Sparkles size={13} color="#F59E0B" fill="#F59E0B" />
+              <Text style={styles.oracleBadgeText}>AI estimate</Text>
+            </View>
+          </View>
 
-        <View style={styles.oracleInputRow}>
-          <TextInput
-            style={[
-              styles.oracleInput,
-              { backgroundColor: colors.bgCardSecondary, color: colors.textPrimary, borderColor: colors.borderColor },
-            ]}
-            placeholder="e.g. 3 eggs, 2 toast with butter, latte"
-            placeholderTextColor={colors.textMuted}
-            value={nlpInput}
-            onChangeText={setNlpInput}
-            onSubmitEditing={handleAskOracle}
-          />
-          <TouchableOpacity onPress={handleAskOracle} disabled={isAnalyzing} style={styles.askOracleBtn}>
-            {isAnalyzing ? <ActivityIndicator size="small" color="#FFF" /> : <Sparkles size={18} color="#FFF" />}
-          </TouchableOpacity>
-        </View>
+          <Text style={[styles.oracleInstruct, { color: colors.textPrimary }]}>
+            Describe what you ate and we'll estimate the calories and macros.
+          </Text>
 
-        {oracleDraft && (
-          <MealEstimateCard
-            draft={oracleDraft}
-            onLog={handleCommitOracleMeal}
-            onLogManual={handleLogManual}
-            onDiscard={() => setOracleDraft(null)}
-          />
-        )}
-      </View>
-
-      {/* 3. HYDRATION QUICK LOG */}
-      <HydrationCard />
-
-      {/* 4. TODAY'S MEAL DIARY */}
-      <View style={[styles.foodHistoryList, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-        <View style={styles.historyHeader}>
-          <Text style={[styles.historyTitle, { color: colors.textPrimary }]}>Meals ({foodMeals.length})</Text>
-          {foodMeals.length > 0 && (
-            <TouchableOpacity onPress={confirmClear} style={styles.clearLogsBtn}>
-              <Trash2 size={12} color="#EF4444" />
-              <Text style={[styles.clearLogsText, { color: "#EF4444" }]}>Clear</Text>
+          <View style={styles.oracleInputRow}>
+            <TextInput
+              style={[
+                styles.oracleInput,
+                { backgroundColor: colors.bgCardSecondary, color: colors.textPrimary, borderColor: colors.borderColor },
+              ]}
+              placeholder="e.g. 3 eggs, 2 toast with butter, latte"
+              placeholderTextColor={colors.textMuted}
+              value={nlpInput}
+              onChangeText={setNlpInput}
+              onSubmitEditing={handleAskOracle}
+            />
+            <TouchableOpacity onPress={handleAskOracle} disabled={isAnalyzing} style={styles.askOracleBtn}>
+              {isAnalyzing ? <ActivityIndicator size="small" color="#FFF" /> : <Sparkles size={18} color="#FFF" />}
             </TouchableOpacity>
+          </View>
+
+          {oracleDraft && (
+            <MealEstimateCard
+              draft={oracleDraft}
+              onLog={handleCommitOracleMeal}
+              onLogManual={handleLogManual}
+              onDiscard={() => setOracleDraft(null)}
+            />
           )}
         </View>
 
-        {foodMeals.map((item) => (
-          <View key={item.id} style={[styles.foodItemCard, { borderBottomColor: colors.borderLight }]}>
-            <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={[styles.foodName, { color: colors.textPrimary }]}>{item.name}</Text>
-              <Text style={[styles.foodMacros, { color: colors.textSecondary }]}>
-                P: {item.totalP}g • C: {item.totalC}g • F: {item.totalF}g
-              </Text>
-              {item.oracleNotes && (
-                <Text style={[styles.foodNotes, { color: colors.textMuted }]}>{item.oracleNotes}</Text>
-              )}
-            </View>
-            <View style={{ alignItems: "flex-end", gap: 6 }}>
-              <Text style={[styles.foodCals, { color: colors.energy }]}>{item.totalCal} kcal</Text>
-              <TouchableOpacity onPress={() => deleteFoodMeal(item.id)}>
-                <Trash2 size={14} color="#EF4444" />
+        {/* 3. HYDRATION QUICK LOG */}
+        <HydrationCard />
+
+        {/* 4. TODAY'S MEAL DIARY */}
+        <View style={[styles.foodHistoryList, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
+          <View style={styles.historyHeader}>
+            <Text style={[styles.historyTitle, { color: colors.textPrimary }]}>Meals ({foodMeals.length})</Text>
+            {foodMeals.length > 0 && (
+              <TouchableOpacity onPress={confirmClear} style={styles.clearLogsBtn}>
+                <Trash2 size={12} color="#EF4444" />
+                <Text style={[styles.clearLogsText, { color: "#EF4444" }]}>Clear</Text>
               </TouchableOpacity>
-            </View>
+            )}
           </View>
-        ))}
-      </View>
-    </ScrollView>
+
+          {foodMeals.map((item) => (
+            <View key={item.id} style={[styles.foodItemCard, { borderBottomColor: colors.borderLight }]}>
+              <View style={{ flex: 1, paddingRight: 8 }}>
+                <Text style={[styles.foodName, { color: colors.textPrimary }]}>{item.name}</Text>
+                <Text style={[styles.foodMacros, { color: colors.textSecondary }]}>
+                  P: {item.totalP}g • C: {item.totalC}g • F: {item.totalF}g
+                </Text>
+                {item.oracleNotes && (
+                  <Text style={[styles.foodNotes, { color: colors.textMuted }]}>{item.oracleNotes}</Text>
+                )}
+              </View>
+              <View style={{ alignItems: "flex-end", gap: 6 }}>
+                <Text style={[styles.foodCals, { color: colors.energy }]}>{item.totalCal} kcal</Text>
+                <TouchableOpacity onPress={() => deleteFoodMeal(item.id)}>
+                  <Trash2 size={14} color="#EF4444" />
+                </TouchableOpacity>
+              </View>
+            </View>
+          ))}
+        </View>
+      </ScrollView>
+    </Refreshable>
   );
 }

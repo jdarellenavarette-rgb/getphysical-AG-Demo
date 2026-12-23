@@ -147,3 +147,12 @@ export async function loadTrackingHistory(): Promise<ServiceResult<TrackingHisto
     },
   };
 }
+
+/** Sends anything waiting to be saved, then reloads the member's workouts, runs and meals. */
+export async function refreshTrackingHistory(): Promise<void> {
+  const { useTrackingSync } = await import("../store/trackingSync");
+  const { useTrackingStore } = await import("../store/trackingStore");
+  await useTrackingSync.getState().retry();
+  const history = await loadTrackingHistory();
+  if (history.ok) useTrackingStore.getState().loadHistory(history.data);
+}

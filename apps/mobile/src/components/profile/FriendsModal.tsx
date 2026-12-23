@@ -9,6 +9,7 @@ import { Modal } from "../common/Modal";
 import { Avatar } from "../common/Avatar";
 import { friendAction, loadFriendRequests, loadFriends } from "../../services/profileService";
 import { satin } from "../../theme/brand";
+import { Refreshable } from "../common/Refreshable";
 
 interface FriendsModalProps {
   userId: string | null;
@@ -98,56 +99,58 @@ export function FriendsModal({ userId, name, own = false, onClose, onOpenPerson 
             </Text>
           </View>
         ) : (
-          <FlashList
-            data={rows}
-            keyExtractor={(row) => `${row.kind}:${row.person.id}`}
-            renderItem={({ item }) => (
-              <View style={[styles.row, { borderBottomColor: colors.borderColor }]}>
-                <TouchableOpacity
-                  onPress={() => onOpenPerson(item.person)}
-                  style={styles.person}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Open ${item.person.name}'s profile`}
-                >
-                  <Avatar uri={item.person.avatar_url} name={item.person.name} size={48} />
-                  <View style={styles.meta}>
-                    <Text style={[styles.name, { color: colors.textPrimary }]}>{item.person.name}</Text>
-                    <Text style={[styles.sub, { color: colors.textMuted }]}>
-                      {item.kind === "request"
-                        ? item.person.mutual_count
-                          ? countLabel(item.person.mutual_count, "mutual friend")
-                          : item.person.username
-                            ? `@${item.person.username}`
-                            : ""
-                        : item.person.mutual
-                          ? "Your friend too"
-                          : item.person.username
-                            ? `@${item.person.username}`
-                            : ""}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-                {item.kind === "request" && (
-                  <View style={styles.actions}>
-                    <TouchableOpacity
-                      onPress={() => void answer(item.person, true)}
-                      style={[styles.small, satin]}
-                      accessibilityRole="button"
-                    >
-                      <Text style={styles.smallSolid}>Confirm</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => void answer(item.person, false)}
-                      style={[styles.small, { backgroundColor: colors.bgCardSecondary }]}
-                      accessibilityRole="button"
-                    >
-                      <Text style={[styles.smallText, { color: colors.textPrimary }]}>Delete</Text>
-                    </TouchableOpacity>
-                  </View>
-                )}
-              </View>
-            )}
-          />
+          <Refreshable onRefresh={load}>
+            <FlashList
+              data={rows}
+              keyExtractor={(row) => `${row.kind}:${row.person.id}`}
+              renderItem={({ item }) => (
+                <View style={[styles.row, { borderBottomColor: colors.borderColor }]}>
+                  <TouchableOpacity
+                    onPress={() => onOpenPerson(item.person)}
+                    style={styles.person}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Open ${item.person.name}'s profile`}
+                  >
+                    <Avatar uri={item.person.avatar_url} name={item.person.name} size={48} />
+                    <View style={styles.meta}>
+                      <Text style={[styles.name, { color: colors.textPrimary }]}>{item.person.name}</Text>
+                      <Text style={[styles.sub, { color: colors.textMuted }]}>
+                        {item.kind === "request"
+                          ? item.person.mutual_count
+                            ? countLabel(item.person.mutual_count, "mutual friend")
+                            : item.person.username
+                              ? `@${item.person.username}`
+                              : ""
+                          : item.person.mutual
+                            ? "Your friend too"
+                            : item.person.username
+                              ? `@${item.person.username}`
+                              : ""}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                  {item.kind === "request" && (
+                    <View style={styles.actions}>
+                      <TouchableOpacity
+                        onPress={() => void answer(item.person, true)}
+                        style={[styles.small, satin]}
+                        accessibilityRole="button"
+                      >
+                        <Text style={styles.smallSolid}>Confirm</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => void answer(item.person, false)}
+                        style={[styles.small, { backgroundColor: colors.bgCardSecondary }]}
+                        accessibilityRole="button"
+                      >
+                        <Text style={[styles.smallText, { color: colors.textPrimary }]}>Delete</Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </View>
+              )}
+            />
+          </Refreshable>
         )}
       </View>
     </Modal>

@@ -7,6 +7,8 @@ import { useTrackingStore } from "../../store/trackingStore";
 import { MemoryDetailModal, type JourneyMemoryItem } from "./MemoryDetailModal";
 import { EmptyState } from "../common/EmptyState";
 import { styles } from "./JourneyView.styles";
+import { refreshTrackingHistory } from "../../services/trackingHistory";
+import { Refreshable } from "../common/Refreshable";
 
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -84,113 +86,115 @@ export function JourneyView() {
   const displayedMemories = showAllActivities ? memories : memories.slice(0, 4);
 
   return (
-    <ScrollView
-      style={[styles.container, { backgroundColor: colors.bgScreen }]}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-    >
-      <View
-        style={[styles.heroCard, { backgroundColor: colors.bgCard, borderColor: colors.borderLight, borderWidth: 1 }]}
+    <Refreshable onRefresh={refreshTrackingHistory}>
+      <ScrollView
+        style={[styles.container, { backgroundColor: colors.bgScreen }]}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
       >
-        <View style={styles.heroTopRow}>
-          <Text style={[styles.heroEyebrow, { color: colors.textMuted }]}>Last 7 days</Text>
-          {streak > 0 ? (
-            <View
-              style={[styles.streakBadge, { backgroundColor: `${colors.energy}1F` }]}
-              accessibilityLabel={`${streak}-day streak`}
-            >
-              <Flame size={13} color={colors.energy} fill={colors.energy} />
-              <Text style={[styles.streakBadgeText, { color: colors.energy }]}>{streak}-day streak</Text>
-            </View>
-          ) : null}
-        </View>
-        <View style={styles.calHeroBlock}>
-          <Text style={[styles.calValue, { color: colors.energy }]}>{weekBurned.toLocaleString()}</Text>
-          <Text style={[styles.calUnit, { color: colors.textSecondary }]}> kcal burned</Text>
-        </View>
-        <Text style={[styles.calSublabel, { color: colors.textSecondary }]}>
-          {weekSessions === 0
-            ? "Log a workout or a run to start your week."
-            : `${weekSessions} ${weekSessions === 1 ? "session" : "sessions"} this week`}
-        </Text>
-
-        <View style={styles.chartWrapper} accessibilityLabel="Calories burned per day this week">
-          <View style={styles.barsContainer}>
-            {week.map((day, i) => (
-              <View key={`${day.label}_${i}`} style={styles.barColumn}>
-                <View style={[styles.barTrack, { backgroundColor: colors.bgCardSecondary }]}>
-                  <View
-                    style={[
-                      styles.barFill,
-                      {
-                        height: `${Math.round((day.kcal / weekMax) * 100)}%`,
-                        backgroundColor: day.isToday ? colors.accent : colors.textMuted,
-                      },
-                    ]}
-                  />
-                </View>
-                <Text
-                  style={[
-                    styles.barDayText,
-                    { color: day.isToday ? colors.accent : colors.textMuted },
-                    day.isToday && { fontWeight: "700" },
-                  ]}
-                >
-                  {day.label}
-                </Text>
+        <View
+          style={[styles.heroCard, { backgroundColor: colors.bgCard, borderColor: colors.borderLight, borderWidth: 1 }]}
+        >
+          <View style={styles.heroTopRow}>
+            <Text style={[styles.heroEyebrow, { color: colors.textMuted }]}>Last 7 days</Text>
+            {streak > 0 ? (
+              <View
+                style={[styles.streakBadge, { backgroundColor: `${colors.energy}1F` }]}
+                accessibilityLabel={`${streak}-day streak`}
+              >
+                <Flame size={13} color={colors.energy} fill={colors.energy} />
+                <Text style={[styles.streakBadgeText, { color: colors.energy }]}>{streak}-day streak</Text>
               </View>
-            ))}
+            ) : null}
+          </View>
+          <View style={styles.calHeroBlock}>
+            <Text style={[styles.calValue, { color: colors.energy }]}>{weekBurned.toLocaleString()}</Text>
+            <Text style={[styles.calUnit, { color: colors.textSecondary }]}> kcal burned</Text>
+          </View>
+          <Text style={[styles.calSublabel, { color: colors.textSecondary }]}>
+            {weekSessions === 0
+              ? "Log a workout or a run to start your week."
+              : `${weekSessions} ${weekSessions === 1 ? "session" : "sessions"} this week`}
+          </Text>
+
+          <View style={styles.chartWrapper} accessibilityLabel="Calories burned per day this week">
+            <View style={styles.barsContainer}>
+              {week.map((day, i) => (
+                <View key={`${day.label}_${i}`} style={styles.barColumn}>
+                  <View style={[styles.barTrack, { backgroundColor: colors.bgCardSecondary }]}>
+                    <View
+                      style={[
+                        styles.barFill,
+                        {
+                          height: `${Math.round((day.kcal / weekMax) * 100)}%`,
+                          backgroundColor: day.isToday ? colors.accent : colors.textMuted,
+                        },
+                      ]}
+                    />
+                  </View>
+                  <Text
+                    style={[
+                      styles.barDayText,
+                      { color: day.isToday ? colors.accent : colors.textMuted },
+                      day.isToday && { fontWeight: "700" },
+                    ]}
+                  >
+                    {day.label}
+                  </Text>
+                </View>
+              ))}
+            </View>
           </View>
         </View>
-      </View>
 
-      <View style={styles.sectionHeaderRow}>
-        <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>History</Text>
-        {memories.length > 4 && (
-          <TouchableOpacity
-            onPress={() => setShowAllActivities(!showAllActivities)}
-            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-            accessibilityRole="button"
-          >
-            <Text style={styles.viewAllText}>{showAllActivities ? "Show less" : "View all"}</Text>
-          </TouchableOpacity>
+        <View style={styles.sectionHeaderRow}>
+          <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>History</Text>
+          {memories.length > 4 && (
+            <TouchableOpacity
+              onPress={() => setShowAllActivities(!showAllActivities)}
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+              accessibilityRole="button"
+            >
+              <Text style={styles.viewAllText}>{showAllActivities ? "Show less" : "View all"}</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+
+        {memories.length === 0 && (
+          <EmptyState
+            compact
+            icon={TrendingUp}
+            title="No activity yet"
+            body="Workouts, runs and meals you log will appear here."
+          />
         )}
-      </View>
 
-      {memories.length === 0 && (
-        <EmptyState
-          compact
-          icon={TrendingUp}
-          title="No activity yet"
-          body="Workouts, runs and meals you log will appear here."
-        />
-      )}
-
-      <View style={styles.activitiesList}>
-        {displayedMemories.map((act) => (
-          <TouchableOpacity
-            key={act.id}
-            onPress={() => setSelectedMemory(act)}
-            activeOpacity={0.8}
-            style={[styles.activityCard, { backgroundColor: colors.bgCard, borderColor: colors.borderLight }]}
-          >
-            <View style={styles.actLeft}>
-              <View style={[styles.actBadge, { backgroundColor: colors.bgCardSecondary }]}>
-                <Text style={[styles.actBadgeText, { color: colors.textPrimary }]}>{act.badge}</Text>
+        <View style={styles.activitiesList}>
+          {displayedMemories.map((act) => (
+            <TouchableOpacity
+              key={act.id}
+              onPress={() => setSelectedMemory(act)}
+              activeOpacity={0.8}
+              style={[styles.activityCard, { backgroundColor: colors.bgCard, borderColor: colors.borderLight }]}
+            >
+              <View style={styles.actLeft}>
+                <View style={[styles.actBadge, { backgroundColor: colors.bgCardSecondary }]}>
+                  <Text style={[styles.actBadgeText, { color: colors.textPrimary }]}>{act.badge}</Text>
+                </View>
+                <Text style={[styles.actTitle, { color: colors.textPrimary }]}>{act.title}</Text>
+                <Text style={[styles.actVenue, { color: colors.textSecondary }]}>{act.venue}</Text>
               </View>
-              <Text style={[styles.actTitle, { color: colors.textPrimary }]}>{act.title}</Text>
-              <Text style={[styles.actVenue, { color: colors.textSecondary }]}>{act.venue}</Text>
-            </View>
-            <View style={styles.actRight}>
-              <Text style={styles.actDuration}>{act.duration}</Text>
-              <Text style={[styles.actTime, { color: colors.textMuted }]}>{act.time}</Text>
-              <Text style={styles.actCals}>{act.cals}</Text>
-            </View>
-          </TouchableOpacity>
-        ))}
-      </View>
+              <View style={styles.actRight}>
+                <Text style={styles.actDuration}>{act.duration}</Text>
+                <Text style={[styles.actTime, { color: colors.textMuted }]}>{act.time}</Text>
+                <Text style={styles.actCals}>{act.cals}</Text>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </View>
 
-      <MemoryDetailModal visible={!!selectedMemory} item={selectedMemory} onClose={() => setSelectedMemory(null)} />
-    </ScrollView>
+        <MemoryDetailModal visible={!!selectedMemory} item={selectedMemory} onClose={() => setSelectedMemory(null)} />
+      </ScrollView>
+    </Refreshable>
   );
 }

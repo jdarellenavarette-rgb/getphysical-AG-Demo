@@ -10,6 +10,7 @@ import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { useActivityStore } from "../../store/activityStore";
 import { ActivityItem } from "./ActivityItem";
 import { satin } from "../../theme/brand";
+import { Refreshable } from "../common/Refreshable";
 
 interface ActivityViewProps {
   visible: boolean;
@@ -67,20 +68,20 @@ export function ActivityView({ visible, onBack, onOpenPost, onOpenPerson, onOpen
         </View>
 
         {items.length > 0 ? (
-          <FlashList
-            data={items}
-            keyExtractor={(row) => row.id}
-            onRefresh={() => void refresh()}
-            refreshing={false}
-            renderItem={({ item }) => (
-              <ActivityItem
-                row={item}
-                onOpen={open}
-                onOpenPerson={(row) => onOpenPerson(row.actor_id, row.actor_name, row.actor_avatar)}
-                onAnswer={answerRequest}
-              />
-            )}
-          />
+          <Refreshable onRefresh={refresh}>
+            <FlashList
+              data={items}
+              keyExtractor={(row) => row.id}
+              renderItem={({ item }) => (
+                <ActivityItem
+                  row={item}
+                  onOpen={open}
+                  onOpenPerson={(row) => onOpenPerson(row.actor_id, row.actor_name, row.actor_avatar)}
+                  onAnswer={answerRequest}
+                />
+              )}
+            />
+          </Refreshable>
         ) : sync === "loading" || sync === "idle" ? (
           <View style={styles.emptyState}>
             <ActivityIndicator color={colors.textMuted} />

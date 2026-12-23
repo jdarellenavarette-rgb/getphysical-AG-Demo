@@ -38,6 +38,8 @@ export function useDiscoverVenues() {
           : "loading";
 
   const retry = useCallback(() => void refreshVenues(), [refreshVenues]);
+  // Pull-to-refresh waits for the venues to arrive before the spinner goes.
+  const refresh = useCallback(() => refreshVenues(), [refreshVenues]);
 
-  return { live, venues, status, error: venuesError, retry };
+  return { live, venues, status, error: venuesError, retry, refresh };
 }

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, RefreshControl } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
 import { Plus, Wallet, QrCode, CloudOff, Clock } from "../../theme/icons";
 import { useEcosystemStore } from "../../store/ecosystemStore";
 import { useMemberStore } from "../../store/memberStore";
@@ -17,6 +17,7 @@ import type { PassRow } from "sodia-core";
 import { isPassUsable, passVenueName } from "../../lib/passDisplay";
 import { displayFont } from "../../theme/fonts";
 import { satin } from "../../theme/brand";
+import { Refreshable } from "../common/Refreshable";
 
 interface CardsHubProps {
   onBrowseVenues?: () => void;
@@ -42,161 +43,154 @@ export function CardsHub({ onBrowseVenues }: CardsHubProps) {
   const failedFirst = !isGuest && passes.length === 0 && walletSync === "error";
 
   return (
-    <ScrollView
-      style={[styles.container, { backgroundColor: colors.bgScreen }]}
-      contentContainerStyle={styles.contentContainer}
-      showsVerticalScrollIndicator={false}
-      refreshControl={
-        isGuest ? undefined : (
-          <RefreshControl
-            refreshing={walletSync === "loading" && passes.length > 0}
-            onRefresh={() => void refreshWallet()}
-            tintColor={colors.accent}
-          />
-        )
-      }
-    >
-      <View style={styles.userGreetingRow}>
-        <Text style={[styles.userName, { color: colors.textPrimary }]}>Wallet</Text>
-        <Text style={[styles.userHandle, { color: colors.textMuted }]}>Your passes and memberships</Text>
-      </View>
+    <Refreshable onRefresh={isGuest ? () => undefined : refreshWallet}>
+      <ScrollView
+        style={[styles.container, { backgroundColor: colors.bgScreen }]}
+        contentContainerStyle={styles.contentContainer}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.userGreetingRow}>
+          <Text style={[styles.userName, { color: colors.textPrimary }]}>Wallet</Text>
+          <Text style={[styles.userHandle, { color: colors.textMuted }]}>Your passes and memberships</Text>
+        </View>
 
-      {awaitingPass ? (
-        <View style={[styles.notice, { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor }]}>
-          <Clock size={14} color={colors.accent} />
-          <Text style={[styles.noticeText, { color: colors.textSecondary }]}>
-            Finish paying on the payment page. Your pass appears here once the payment is confirmed.
-          </Text>
-        </View>
-      ) : null}
-      {walletSync === "error" && passes.length > 0 ? (
-        <View style={[styles.notice, { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor }]}>
-          <CloudOff size={14} color="#F59E0B" />
-          <Text style={[styles.noticeText, { color: colors.textSecondary }]}>
-            Couldn't refresh. These are your passes as last loaded. Pull down to retry.
-          </Text>
-        </View>
-      ) : null}
+        {awaitingPass ? (
+          <View style={[styles.notice, { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor }]}>
+            <Clock size={14} color={colors.accent} />
+            <Text style={[styles.noticeText, { color: colors.textSecondary }]}>
+              Finish paying on the payment page. Your pass appears here once the payment is confirmed.
+            </Text>
+          </View>
+        ) : null}
+        {walletSync === "error" && passes.length > 0 ? (
+          <View style={[styles.notice, { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor }]}>
+            <CloudOff size={14} color="#F59E0B" />
+            <Text style={[styles.noticeText, { color: colors.textSecondary }]}>
+              Couldn't refresh. These are your passes as last loaded. Pull down to retry.
+            </Text>
+          </View>
+        ) : null}
 
-      {isLoadingFirst ? (
-        // Same outline as a loaded wallet, so nothing jumps when the passes arrive.
-        <View accessibilityLabel="Loading your passes" style={styles.cardWrapper}>
-          <View style={[styles.skeletonCard, { backgroundColor: colors.bgCardSecondary }]} />
-          <View style={[styles.skeletonRow, { backgroundColor: colors.bgCardSecondary }]} />
-          <View style={[styles.skeletonRow, { backgroundColor: colors.bgCardSecondary }]} />
-        </View>
-      ) : failedFirst ? (
-        <EmptyState
-          icon={CloudOff}
-          title="Couldn't load your passes"
-          body={walletError ?? "Something went wrong. Please retry."}
-          actionLabel="Retry"
-          onAction={() => void refreshWallet()}
-        />
-      ) : !activePass ? (
-        // Nothing to show yet: one clear way forward, plus the scanner for people handed a QR code.
-        <>
+        {isLoadingFirst ? (
+          // Same outline as a loaded wallet, so nothing jumps when the passes arrive.
+          <View accessibilityLabel="Loading your passes" style={styles.cardWrapper}>
+            <View style={[styles.skeletonCard, { backgroundColor: colors.bgCardSecondary }]} />
+            <View style={[styles.skeletonRow, { backgroundColor: colors.bgCardSecondary }]} />
+            <View style={[styles.skeletonRow, { backgroundColor: colors.bgCardSecondary }]} />
+          </View>
+        ) : failedFirst ? (
           <EmptyState
-            icon={Wallet}
-            title="No passes yet"
-            body="Buy a day pass or membership at a venue and your entry QR code will live here."
-            actionLabel="Find a venue"
-            onAction={onBrowseVenues}
+            icon={CloudOff}
+            title="Couldn't load your passes"
+            body={walletError ?? "Something went wrong. Please retry."}
+            actionLabel="Retry"
+            onAction={() => void refreshWallet()}
           />
-          <TouchableOpacity
-            onPress={() => setIsClubScannerOpen(true)}
-            style={styles.scanLink}
-            accessibilityRole="button"
-          >
-            <QrCode size={16} color={colors.accent} />
-            <Text style={[styles.scanLinkText, { color: colors.accent }]}>Scan a QR code to join</Text>
-          </TouchableOpacity>
-        </>
-      ) : (
-        <>
-          <View style={styles.cardWrapper}>
-            <ExactVIPCard pass={activePass} facilityName={activeVenue} />
-          </View>
-
-          <View style={styles.actionPillsRow}>
+        ) : !activePass ? (
+          // Nothing to show yet: one clear way forward, plus the scanner for people handed a QR code.
+          <>
+            <EmptyState
+              icon={Wallet}
+              title="No passes yet"
+              body="Buy a day pass or membership at a venue and your entry QR code will live here."
+              actionLabel="Find a venue"
+              onAction={onBrowseVenues}
+            />
             <TouchableOpacity
-              onPress={() => setIsAddMembershipChoiceOpen(true)}
-              style={[
-                styles.actionPill,
-                styles.actionPillShape,
-                { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor },
-              ]}
+              onPress={() => setIsClubScannerOpen(true)}
+              style={styles.scanLink}
               accessibilityRole="button"
             >
-              <Plus size={16} color={colors.accent} />
-              <Text style={[styles.actionPillText, { color: colors.textPrimary }]}>Add Pass</Text>
+              <QrCode size={16} color={colors.accent} />
+              <Text style={[styles.scanLinkText, { color: colors.accent }]}>Scan a QR code to join</Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => {
-                haptics.tap();
-                setIsQrOpen(true);
-              }}
-              style={[styles.actionPill, styles.actionPillShape, styles.actionPillPrimary]}
-              accessibilityRole="button"
-            >
-              <QrCode size={16} color="#FFFFFF" />
-              <Text style={[styles.actionPillText, { color: "#FFFFFF" }]}>Show Entry QR</Text>
-            </TouchableOpacity>
-          </View>
+          </>
+        ) : (
+          <>
+            <View style={styles.cardWrapper}>
+              <ExactVIPCard pass={activePass} facilityName={activeVenue} />
+            </View>
 
-          <View style={[styles.historySheet, { backgroundColor: colors.bgCard }]}>
-            <View style={styles.historyHeader}>
-              <Text style={[styles.historyTitle, { color: colors.textPrimary }]}>Your Passes</Text>
-              <TouchableOpacity onPress={() => setIsSoaOpen(true)} accessibilityRole="button">
-                <Text style={styles.viewAllText}>Statement</Text>
+            <View style={styles.actionPillsRow}>
+              <TouchableOpacity
+                onPress={() => setIsAddMembershipChoiceOpen(true)}
+                style={[
+                  styles.actionPill,
+                  styles.actionPillShape,
+                  { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor },
+                ]}
+                accessibilityRole="button"
+              >
+                <Plus size={16} color={colors.accent} />
+                <Text style={[styles.actionPillText, { color: colors.textPrimary }]}>Add Pass</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  haptics.tap();
+                  setIsQrOpen(true);
+                }}
+                style={[styles.actionPill, styles.actionPillShape, styles.actionPillPrimary]}
+                accessibilityRole="button"
+              >
+                <QrCode size={16} color="#FFFFFF" />
+                <Text style={[styles.actionPillText, { color: "#FFFFFF" }]}>Show Entry QR</Text>
               </TouchableOpacity>
             </View>
-            <WalletPassList
-              passes={passes}
-              activePassId={activePass.id}
-              onOpenReceipt={setSelectedPassForReceipt}
-              onShowQr={(pass) => {
-                haptics.tap();
-                setChosenPassId(pass.id);
-                setIsQrOpen(true);
-              }}
-            />
-          </View>
-        </>
-      )}
 
-      <ReceiptModal
-        visible={!!selectedPassForReceipt}
-        pass={selectedPassForReceipt}
-        onClose={() => setSelectedPassForReceipt(null)}
-      />
-      <StatementOfAccountModal
-        visible={isSoaOpen}
-        passes={passes}
-        onClose={() => setIsSoaOpen(false)}
-        onSelectPass={(p) => {
-          setIsSoaOpen(false);
-          setSelectedPassForReceipt(p);
-        }}
-      />
-      <TurnstileQRModal
-        visible={isQrOpen}
-        onClose={() => setIsQrOpen(false)}
-        facilityName={activeVenue}
-        passId={activePass && isPassUsable(activePass) ? activePass.id : null}
-        onSignIn={() => {
-          setIsQrOpen(false);
-          setIsGuest(false);
-        }}
-      />
-      <AddMembershipChoiceModal
-        visible={isAddMembershipChoiceOpen}
-        onClose={() => setIsAddMembershipChoiceOpen(false)}
-        onSelectBrowse={() => onBrowseVenues?.()}
-        onSelectScan={() => setIsClubScannerOpen(true)}
-      />
-      <QrScannerModal visible={isClubScannerOpen} onClose={() => setIsClubScannerOpen(false)} title="Scan to join" />
-    </ScrollView>
+            <View style={[styles.historySheet, { backgroundColor: colors.bgCard }]}>
+              <View style={styles.historyHeader}>
+                <Text style={[styles.historyTitle, { color: colors.textPrimary }]}>Your Passes</Text>
+                <TouchableOpacity onPress={() => setIsSoaOpen(true)} accessibilityRole="button">
+                  <Text style={styles.viewAllText}>Statement</Text>
+                </TouchableOpacity>
+              </View>
+              <WalletPassList
+                passes={passes}
+                activePassId={activePass.id}
+                onOpenReceipt={setSelectedPassForReceipt}
+                onShowQr={(pass) => {
+                  haptics.tap();
+                  setChosenPassId(pass.id);
+                  setIsQrOpen(true);
+                }}
+              />
+            </View>
+          </>
+        )}
+
+        <ReceiptModal
+          visible={!!selectedPassForReceipt}
+          pass={selectedPassForReceipt}
+          onClose={() => setSelectedPassForReceipt(null)}
+        />
+        <StatementOfAccountModal
+          visible={isSoaOpen}
+          passes={passes}
+          onClose={() => setIsSoaOpen(false)}
+          onSelectPass={(p) => {
+            setIsSoaOpen(false);
+            setSelectedPassForReceipt(p);
+          }}
+        />
+        <TurnstileQRModal
+          visible={isQrOpen}
+          onClose={() => setIsQrOpen(false)}
+          facilityName={activeVenue}
+          passId={activePass && isPassUsable(activePass) ? activePass.id : null}
+          onSignIn={() => {
+            setIsQrOpen(false);
+            setIsGuest(false);
+          }}
+        />
+        <AddMembershipChoiceModal
+          visible={isAddMembershipChoiceOpen}
+          onClose={() => setIsAddMembershipChoiceOpen(false)}
+          onSelectBrowse={() => onBrowseVenues?.()}
+          onSelectScan={() => setIsClubScannerOpen(true)}
+        />
+        <QrScannerModal visible={isClubScannerOpen} onClose={() => setIsClubScannerOpen(false)} title="Scan to join" />
+      </ScrollView>
+    </Refreshable>
   );
 }
 

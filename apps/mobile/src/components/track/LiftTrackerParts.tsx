@@ -1,9 +1,8 @@
 import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { Modal } from "../common/Modal";
-import { Award, Flame } from "../../theme/icons";
+import { Award } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
-import { SATIN_INK } from "../../theme/brand";
 import { SheetBackdrop } from "../common/SheetParts";
 import { styles } from "./LiftTracker.styles";
 
@@ -73,7 +72,6 @@ export function FinishWorkoutModal({
           {completedSets > 0 && (
             <>
               <TouchableOpacity onPress={() => onSave(true)} style={styles.shareFeedBtn} accessibilityRole="button">
-                <Flame size={18} color={SATIN_INK} style={{ marginRight: 8 }} />
                 <Text style={styles.shareFeedText}>Save & Share to Feed</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => onSave(false)} style={styles.saveQuietlyBtn} accessibilityRole="button">

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, ScrollView } from "react-native";
-import { Flame, TrendingUp } from "../../theme/icons";
+import { TrendingUp } from "../../theme/icons";
 import { dayStreak } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { useTrackingStore } from "../../store/trackingStore";
@@ -103,7 +103,6 @@ export function JourneyView() {
                 style={[styles.streakBadge, { backgroundColor: `${colors.energy}1F` }]}
                 accessibilityLabel={`${streak}-day streak`}
               >
-                <Flame size={13} color={colors.energy} fill={colors.energy} />
                 <Text style={[styles.streakBadgeText, { color: colors.energy }]}>{streak}-day streak</Text>
               </View>
             ) : null}

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, ScrollView, TextInput } from "react-native";
-import { Dumbbell, Flame, Plus, ChevronRight, BookOpen } from "../../theme/icons";
+import { Dumbbell, Plus, ChevronRight, BookOpen } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
 import { SATIN_INK, satin } from "../../theme/brand";
 import { useTrackingStore, type LiftSession, type ProgramDay, type ProgramExercise } from "../../store/trackingStore";
@@ -95,7 +95,6 @@ export function LiftLaunchpadView({
             placeholderTextColor={colors.textMuted}
           />
           <TouchableOpacity onPress={() => onStartTraining()} style={styles.startWorkoutButton}>
-            <Flame size={16} color={SATIN_INK} style={{ marginRight: 6 }} />
             <Text style={styles.startWorkoutText}>Start Session</Text>
           </TouchableOpacity>
         </View>
@@ -108,7 +107,8 @@ export function LiftLaunchpadView({
           </View>
           <TouchableOpacity
             onPress={() => setIsCreateOpen(true)}
-            style={[styles.createProgBtn, { backgroundColor: colors.accentMuted }]}
+            style={styles.createProgBtn}
+            accessibilityRole="button"
           >
             <Plus size={13} color={colors.accent} />
             <Text style={[styles.createProgText, { color: colors.accent }]}>New Program</Text>

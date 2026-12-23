@@ -10,14 +10,19 @@ import Animated, {
 } from "react-native-reanimated";
 import { PRISM } from "../../theme/brand";
 import { useMotionAllowed } from "./useMotionAllowed";
+import { PEARL_ACTIVE } from "../../theme/savedTheme";
 
-const prismSweep: ViewStyle = {
-  backgroundColor: PRISM[0],
-  backgroundImage: `linear-gradient(90deg, ${PRISM.join(", ")}, ${PRISM[0]})`,
+/** Prism: polished chrome with prism glints. Pearl: pearl white with pastel iridescence. */
+const CHROME = ["#F4F6FA", "#8E949E", PRISM[0], "#E6E9EE", "#3A3F4C", PRISM[2], "#D9DEE5", PRISM[4]];
+const PEARL = ["#FFFFFF", "#B9A8FF", "#E9E7F0", "#9FDCE6", "#FFFFFF", "#F2D9A6", "#C9C6D3", "#F4B6D2"];
+const stops = PEARL_ACTIVE ? PEARL : CHROME;
+const sweep: ViewStyle = {
+  backgroundColor: stops[0],
+  backgroundImage: `conic-gradient(${stops.join(", ")}, ${stops[0]})`,
 };
 
 /**
- * A ring whose prism colours slowly travel around it (story rings in Prism). The colour layer turns
+ * A story ring whose metal slowly travels around it: chrome in Prism, pearl in Pearl. The colour layer turns
  * on the UI thread; whatever sits inside (the photo) stays still.
  */
 export function FlowingRing({
@@ -48,7 +53,7 @@ export function FlowingRing({
         pointerEvents="none"
         style={[
           styles.layer,
-          prismSweep,
+          sweep,
           { width: layer, height: layer, left: -(layer - size) / 2, top: -(layer - size) / 2 },
           spin,
         ]}

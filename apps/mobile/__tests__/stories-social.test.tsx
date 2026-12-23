@@ -31,6 +31,8 @@ const story = (id: string, userId: string, name: string, caption: string, style 
   created_at: new Date().toISOString(),
   expires_at: later,
 });
+const MIA = "00000000-0000-4000-8000-000000000008";
+const ZED = "00000000-0000-4000-8000-000000000009";
 const wrap = (ui: React.ReactElement) => render(<SafeAreaProvider initialMetrics={METRICS}>{ui}</SafeAreaProvider>);
 
 beforeEach(async () => {
@@ -112,9 +114,47 @@ it("muting someone saves it and moves them to the end of the row, faded", async 
   await act(async () => fireEvent.press(screen.getByText("Mute Ana's stories")));
   expect(backend.tables.story_mutes).toEqual([expect.objectContaining({ muted_id: "user-2" })]);
 
-  wrap(<StoryTray me={{ id: "user-1", name: "Lea", avatar: null }} onOpenStory={jest.fn()} onOpenCamera={jest.fn()} />);
+  wrap(
+    <StoryTray
+      me={{ id: "user-1", name: "Lea", avatar: null }}
+      onOpenStory={jest.fn()}
+      onOpenCamera={jest.fn()}
+      onOpenPerson={jest.fn()}
+    />,
+  );
   const labels = screen.getAllByLabelText(/story/).map((el) => el.props.accessibilityLabel as string);
   expect(labels.filter((l) => /'s story/.test(l))).toEqual(["Ben's story", "Ana's story, seen, muted"]);
+});
+
+it("every friend sits in the row; those with no story come after, and a tap opens their profile", async () => {
+  backend.rpc = {
+    ...backend.rpc,
+    friends_of: () => ({
+      data: [
+        { id: ZED, name: "Zed Cruz", username: "zed", avatar_url: null, mutual: true },
+        { id: MIA, name: "Mia Santos", username: "mia", avatar_url: null, mutual: true },
+      ],
+      error: null,
+    }),
+  };
+  backend.tables.sodia_stories!.push(story("s9", MIA, "Mia Santos", "Run club"));
+  await act(() => useStoriesStore.getState().refresh());
+  const onOpenPerson = jest.fn();
+  wrap(
+    <StoryTray
+      me={{ id: "user-1", name: "Lea", avatar: null }}
+      onOpenStory={jest.fn()}
+      onOpenCamera={jest.fn()}
+      onOpenPerson={onOpenPerson}
+    />,
+  );
+  await waitFor(() => expect(screen.getByLabelText("Zed's profile")).toBeTruthy());
+  const labels = screen.getAllByLabelText(/'s (story|profile)/).map((el) => el.props.accessibilityLabel as string);
+  // Mia has a story up, so she shows once, as a story; Zed has none, so he comes after, as a profile.
+  expect(labels.filter((l) => /^Mia/.test(l))).toEqual(["Mia's story"]);
+  expect(labels[labels.length - 1]).toBe("Zed's profile");
+  fireEvent.press(screen.getByLabelText("Zed's profile"));
+  expect(onOpenPerson).toHaveBeenCalledWith(ZED, "Zed", null);
 });
 
 it("shares a story with text on the photo", async () => {

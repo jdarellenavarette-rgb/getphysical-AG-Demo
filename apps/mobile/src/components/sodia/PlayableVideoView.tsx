@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { View, StyleSheet, TouchableOpacity, ActivityIndicator, type StyleProp, type ViewStyle } from "react-native";
 import { WebView, type WebViewHandle, type WebViewMessageEvent } from "../../lib/webview";
 import { Play, Volume2, VolumeX } from "../../theme/icons";
@@ -7,11 +7,17 @@ interface PlayableVideoViewProps {
   videoUrl: string;
   posterUrl?: string;
   autoPlay?: boolean;
+  /**
+   * In a feed: plays (muted) while true and pauses when false, as videos do in Instagram's feed when
+   * they scroll into and out of view. Left out, only the play button starts it.
+   */
+  active?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
-export function PlayableVideoView({ videoUrl, posterUrl, autoPlay = false, style }: PlayableVideoViewProps) {
+export function PlayableVideoView({ videoUrl, posterUrl, autoPlay = false, active, style }: PlayableVideoViewProps) {
   const [isPlaying, setIsPlaying] = useState(autoPlay);
+  const [ready, setReady] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const webViewRef = useRef<WebViewHandle>(null);
@@ -56,6 +62,13 @@ export function PlayableVideoView({ videoUrl, posterUrl, autoPlay = false, style
 </html>
   `.trim();
 
+  // Follow the feed: play when it comes into view (once the video can play), pause when it leaves.
+  useEffect(() => {
+    if (active === undefined || !ready) return;
+    setIsPlaying(active);
+    webViewRef.current?.postMessage(JSON.stringify({ type: active ? "PLAY" : "PAUSE" }));
+  }, [active, ready]);
+
   const togglePlay = () => {
     const nextState = !isPlaying;
     setIsPlaying(nextState);
@@ -80,7 +93,10 @@ export function PlayableVideoView({ videoUrl, posterUrl, autoPlay = false, style
         onMessage={(event: WebViewMessageEvent) => {
           try {
             const data = JSON.parse(event.nativeEvent.data) as { type?: string };
-            if (data.type === "READY") setIsLoading(false);
+            if (data.type === "READY") {
+              setIsLoading(false);
+              setReady(true);
+            }
           } catch {
             // Ignore non-JSON messages from the embedded player.
           }

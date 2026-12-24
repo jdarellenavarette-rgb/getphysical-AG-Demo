@@ -11,7 +11,7 @@ const HIT_SLOP = { top: 12, bottom: 12, left: 12, right: 12 };
 type Stamp = Record<string, string | number | boolean> | null;
 
 /** A video post. Shows only what the post itself records: no stand-in video, audio or view count. */
-export function ReelBody({ stamp, mediaUrl }: { stamp: Stamp; mediaUrl: string | null }) {
+export function ReelBody({ stamp, mediaUrl, active }: { stamp: Stamp; mediaUrl: string | null; active?: boolean }) {
   const videoUrl = typeof stamp?.videoUrl === "string" ? stamp.videoUrl : mediaUrl;
   const details = [
     stamp?.audioTrack != null ? String(stamp.audioTrack) : null,
@@ -24,6 +24,7 @@ export function ReelBody({ stamp, mediaUrl }: { stamp: Stamp; mediaUrl: string |
           videoUrl={videoUrl}
           posterUrl={mediaUrl && mediaUrl !== videoUrl ? mediaUrl : undefined}
           autoPlay={false}
+          active={active}
         />
       ) : null}
       <View style={styles.reelBadge}>

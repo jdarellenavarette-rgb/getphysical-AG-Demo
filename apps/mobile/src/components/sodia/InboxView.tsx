@@ -1,5 +1,6 @@
+import { FlashList } from "@shopify/flash-list";
 import React, { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Search, ArrowLeft } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
@@ -89,32 +90,43 @@ export function InboxView({ onBack, onSelectThread }: InboxViewProps) {
 
       {/* THREADS LIST */}
       <Refreshable onRefresh={refreshInbox}>
-        <ScrollView style={styles.threadList} showsVerticalScrollIndicator={false}>
-          {syncState === "error" && (
-            <View style={styles.syncNote}>
-              <Text style={[styles.emptyText, { color: colors.textMuted, paddingVertical: 0 }]}>
-                Couldn't load your messages. Check your connection.
-              </Text>
-              <TouchableOpacity onPress={() => void refreshInbox()} accessibilityRole="button" style={styles.retryBtn}>
-                <Text style={styles.retryText}>Retry</Text>
-              </TouchableOpacity>
-            </View>
-          )}
-          {syncState === "loading" && threads.length === 0 && (
-            <ActivityIndicator style={{ marginTop: 32 }} color={colors.accent} />
-          )}
-          {syncState !== "loading" && syncState !== "error" && filteredThreads.length === 0 && (
-            <Text style={[styles.emptyText, { color: colors.textMuted }]}>
-              {searchQuery.trim()
-                ? `No conversations match "${searchQuery.trim()}".`
-                : syncState === "signed_out"
-                  ? "Sign in to send and receive messages."
-                  : "No messages yet. Message someone from their profile to start a conversation."}
-            </Text>
-          )}
-          {filteredThreads.map((t) => (
+        <FlashList
+          style={styles.threadList}
+          showsVerticalScrollIndicator={false}
+          data={filteredThreads}
+          keyExtractor={(t) => t.id}
+          ListHeaderComponent={
+            <>
+              {syncState === "error" && (
+                <View style={styles.syncNote}>
+                  <Text style={[styles.emptyText, { color: colors.textMuted, paddingVertical: 0 }]}>
+                    Couldn't load your messages. Check your connection.
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => void refreshInbox()}
+                    accessibilityRole="button"
+                    style={styles.retryBtn}
+                  >
+                    <Text style={styles.retryText}>Retry</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+              {syncState === "loading" && threads.length === 0 && (
+                <ActivityIndicator style={{ marginTop: 32 }} color={colors.accent} />
+              )}
+              {syncState !== "loading" && syncState !== "error" && filteredThreads.length === 0 && (
+                <Text style={[styles.emptyText, { color: colors.textMuted }]}>
+                  {searchQuery.trim()
+                    ? `No conversations match "${searchQuery.trim()}".`
+                    : syncState === "signed_out"
+                      ? "Sign in to send and receive messages."
+                      : "No messages yet. Message someone from their profile to start a conversation."}
+                </Text>
+              )}
+            </>
+          }
+          renderItem={({ item: t }) => (
             <TouchableOpacity
-              key={t.id}
               onPress={() => {
                 markThreadAsRead(t.id);
                 onSelectThread(t);
@@ -151,8 +163,8 @@ export function InboxView({ onBack, onSelectThread }: InboxViewProps) {
                 </View>
               </View>
             </TouchableOpacity>
-          ))}
-        </ScrollView>
+          )}
+        />
       </Refreshable>
     </View>
   );

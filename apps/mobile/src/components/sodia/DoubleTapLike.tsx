@@ -7,6 +7,8 @@ interface DoubleTapLikeProps {
   onLike: () => void;
   /** Called on a single tap, once it is clear no second tap follows (to open the photo). */
   onSingleTap?: () => void;
+  /** Called on a long press (the post's options, as on Instagram). */
+  onLongPress?: () => void;
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
 }
@@ -14,7 +16,7 @@ interface DoubleTapLikeProps {
 const DOUBLE_TAP_MS = 280;
 
 /** Wraps a photo so a double tap likes it and a heart pops over the image; a single tap opens it. */
-export function DoubleTapLike({ onLike, onSingleTap, style, children }: DoubleTapLikeProps) {
+export function DoubleTapLike({ onLike, onSingleTap, onLongPress, style, children }: DoubleTapLikeProps) {
   const lastTap = useRef(0);
   const single = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scale = useRef(new Animated.Value(0)).current;
@@ -39,7 +41,7 @@ export function DoubleTapLike({ onLike, onSingleTap, style, children }: DoubleTa
   };
 
   return (
-    <Pressable onPress={handlePress} style={style} accessible={false}>
+    <Pressable onPress={handlePress} onLongPress={onLongPress} delayLongPress={380} style={style} accessible={false}>
       {children}
       <Animated.View pointerEvents="none" style={[styles.heart, { opacity, transform: [{ scale }] }]}>
         <Heart size={96} color="#FFFFFF" fill="#FFFFFF" />

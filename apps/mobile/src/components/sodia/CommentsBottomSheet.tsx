@@ -1,3 +1,4 @@
+import { FlashList } from "@shopify/flash-list";
 import React, { useEffect, useState } from "react";
 import {
   Animated,
@@ -6,7 +7,6 @@ import {
   TouchableOpacity,
   TextInput,
   StyleSheet,
-  ScrollView,
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
@@ -115,13 +115,17 @@ export function CommentsBottomSheet({ visible, onClose, postId }: CommentsBottom
           </View>
 
           {/* COMMENTS LIST */}
-          <ScrollView style={styles.commentsList} showsVerticalScrollIndicator={false}>
-            {comments.length === 0 && (
+          <FlashList
+            style={styles.commentsList}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            data={threaded}
+            keyExtractor={(c) => c.id}
+            ListEmptyComponent={
               <Text style={[styles.emptyText, { color: colors.textMuted }]}>No comments yet. Be the first.</Text>
-            )}
-            {threaded.map((c) => (
+            }
+            renderItem={({ item: c }) => (
               <CommentRow
-                key={c.id}
                 comment={c}
                 isReply={!!c.parentId}
                 canDelete={c.userId === profile.id || postAuthorId === profile.id}
@@ -138,8 +142,8 @@ export function CommentsBottomSheet({ visible, onClose, postId }: CommentsBottom
                 onDelete={() => postId && void deleteComment(postId, c.id)}
                 onLeave={onClose}
               />
-            ))}
-          </ScrollView>
+            )}
+          />
 
           {commentsOff ? (
             <Text style={[styles.offNote, { color: colors.textMuted, borderTopColor: colors.borderColor }]}>

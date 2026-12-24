@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import type { NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance } from "react-native";
+import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
+import type { FlashListRef } from "@shopify/flash-list";
 import { FEED_LIMIT, loadFeed } from "../services/feedService";
 import { useFeedStore } from "../store/feedStore";
 import { useTabReselect } from "../store/tabReselectStore";
@@ -11,15 +12,15 @@ const NEAR_END = 900;
  * Feed scrolling as in Meta's apps: older posts load as you near the end, and tapping the Feed tab
  * while on it jumps back to the top and refreshes.
  */
-export function useFeedScroll(signedIn: boolean, refresh: () => Promise<unknown>) {
-  const ref = useRef<ScrollViewInstance>(null);
+export function useFeedScroll<T>(signedIn: boolean, refresh: () => Promise<unknown>) {
+  const ref = useRef<FlashListRef<T>>(null);
   const [hasMore, setHasMore] = useState(true);
   const loading = useRef(false);
   const reselected = useTabReselect((state) => state.counts.sodia ?? 0);
 
   useEffect(() => {
     if (reselected === 0) return;
-    ref.current?.scrollTo({ y: 0, animated: true });
+    ref.current?.scrollToOffset({ offset: 0, animated: true });
     void refresh();
     setHasMore(true);
     // Only when the tab is tapped again.

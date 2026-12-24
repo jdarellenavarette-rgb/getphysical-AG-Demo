@@ -30,6 +30,8 @@ interface SodiaPostCardProps {
   onOpenComments?: (postId: string) => void;
   onPressFacilityCTA?: (facilityId: string) => void;
   onPressAuthor?: (userId: string, name: string, avatar?: string | null) => void;
+  /** The feed's on-screen post: its video plays muted; off screen it pauses. */
+  isActive?: boolean;
 }
 
 const HIT_SLOP = { top: 12, bottom: 12, left: 12, right: 12 };
@@ -47,6 +49,7 @@ export function SodiaPostCard({
   onOpenComments,
   onPressFacilityCTA,
   onPressAuthor,
+  isActive,
 }: SodiaPostCardProps) {
   const { colors } = useThemeStore();
   const [menu, setMenu] = useState<MenuAction[] | null>(null);
@@ -139,11 +142,12 @@ export function SodiaPostCard({
           <Text style={styles.statusAuthorSign}>— {post.author_name}</Text>
         </View>
       ) : isReel ? (
-        <ReelBody stamp={stampObj} mediaUrl={post.media_url} />
+        <ReelBody stamp={stampObj} mediaUrl={post.media_url} active={isActive} />
       ) : (
         <DoubleTapLike
           onLike={() => !isLiked && onToggleLike(post.id)}
           onSingleTap={() => setViewing(true)}
+          onLongPress={openOptions}
           style={styles.mediaContainer}
         >
           <PhotoCarousel urls={photos} onIndexChange={setPhotoIndex} />

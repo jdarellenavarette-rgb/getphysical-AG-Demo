@@ -34,7 +34,8 @@ export const styles = StyleSheet.create({
     borderWidth: 2,
   },
   storyLabel: { fontSize: 11, fontWeight: "600", marginTop: 5, textAlign: "center" },
-  feedList: { gap: 18, marginTop: 12 },
+  feedHeader: { marginBottom: 12 },
+  feedGap: { height: 18 },
   notice: { minHeight: 44, justifyContent: "center", paddingHorizontal: 16 },
   noticeText: { fontSize: 12 },
 });

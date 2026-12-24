@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Users } from "../../theme/icons";
 import { FlashList } from "@shopify/flash-list";
 import { useThemeStore } from "../../theme/theme";
@@ -8,6 +8,7 @@ import { usePersonSheet } from "../../store/personSheetStore";
 import { athleteProfileFromPost } from "../../lib/athleteProfile";
 import { PersonRow } from "../common/PersonRow";
 import { SATIN_INK, satin } from "../../theme/brand";
+import { RowsSkeleton } from "../common/Skeleton";
 
 /** Discover's "People" filter: the search box finds people by name or @username. */
 export function DiscoverPeopleList({ query }: { query: string }) {
@@ -30,11 +31,7 @@ export function DiscoverPeopleList({ query }: { query: string }) {
     case "idle":
       return message("Find people", "Type a name or @username in the search box above.");
     case "loading":
-      return (
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.textMuted} />
-        </View>
-      );
+      return <RowsSkeleton />;
     case "signed_out":
       return message("Sign in to find people", search.message);
     case "error":

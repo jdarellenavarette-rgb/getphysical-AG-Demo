@@ -137,7 +137,9 @@ export function StoryViewerModal({ visible, initialStoryId, onClose, onTapLocati
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <KeyboardAvoidingView {...swipes} style={styles.overlay} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <Image source={{ uri: current.mediaUrl }} style={styles.bgMedia} resizeMode="cover" />
+        {/* The whole photo, over a blurred copy of itself filling the screen, as on Instagram. */}
+        <Image source={{ uri: current.mediaUrl }} style={styles.bgMedia} resizeMode="cover" blurRadius={40} />
+        <Image source={{ uri: current.mediaUrl }} style={styles.bgMedia} resizeMode="contain" />
         <View style={styles.darkGradientOverlay} />
 
         {/* TAP ZONES */}

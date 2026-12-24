@@ -159,7 +159,7 @@ export function SodiaFeed({
                 />
               )}
               {feedState.status !== "success" ? (
-                <TenStateView state={feedState} onRetry={onOpenCreatePost}>
+                <TenStateView state={feedState} onRetry={onOpenCreatePost} skeleton="posts">
                   {() => null}
                 </TenStateView>
               ) : null}

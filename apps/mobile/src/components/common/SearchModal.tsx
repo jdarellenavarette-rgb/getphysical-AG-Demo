@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, Image, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, Image, StyleSheet } from "react-native";
 import { Modal } from "./Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, Search, X, MapPin } from "../../theme/icons";
@@ -11,6 +11,7 @@ import { usePeopleSearch } from "../../hooks/usePeopleSearch";
 import { PersonRow } from "./PersonRow";
 import { RecentSearches } from "./RecentSearches";
 import { useRecentSearches } from "../../store/recentSearchStore";
+import { RowsSkeleton } from "./Skeleton";
 
 interface SearchModalProps {
   visible: boolean;
@@ -82,7 +83,7 @@ export function SearchModal({ visible, onClose, onOpenPerson, onOpenPlace }: Sea
       case "header":
         return <Text style={[styles.header, { color: colors.textMuted }]}>{item.title.toUpperCase()}</Text>;
       case "loading":
-        return <ActivityIndicator style={styles.loading} color={colors.textMuted} />;
+        return <RowsSkeleton count={3} />;
       case "note":
         return (
           <View style={styles.note}>

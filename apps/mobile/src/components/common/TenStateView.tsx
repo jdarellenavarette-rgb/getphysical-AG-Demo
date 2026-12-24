@@ -1,27 +1,33 @@
 import React from "react";
-import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { AlertCircle, WifiOff, Clock, Search, ShieldAlert, RefreshCw, Inbox } from "../../theme/icons";
 import type { TenStateEnvelope } from "sodia-core";
 import { useThemeStore } from "../../theme/theme";
 import { EmptyState } from "./EmptyState";
+import { PostSkeleton, RowsSkeleton } from "./Skeleton";
 import { SATIN_INK, satin } from "../../theme/brand";
 
 interface TenStateViewProps<T> {
   state: TenStateEnvelope<T>;
   onRetry?: () => void;
+  /** What loading looks like: gray post cards, or gray list rows (the default). */
+  skeleton?: "posts" | "rows";
   children: (data: T) => React.ReactNode;
 }
 
-export function TenStateView<T>({ state, onRetry, children }: TenStateViewProps<T>) {
+export function TenStateView<T>({ state, onRetry, skeleton = "rows", children }: TenStateViewProps<T>) {
   const { colors } = useThemeStore();
 
   switch (state.status) {
     case "loading":
-      return (
-        <View style={[styles.centerContainer, { backgroundColor: colors.bgScreen }]}>
-          <ActivityIndicator size="large" color={colors.accent} />
-          <Text style={[styles.loadingText, { color: colors.textMuted }]}>Loading…</Text>
+      // Gray shapes of what's coming, as Meta's apps do, never a blank screen or a big spinner.
+      return skeleton === "posts" ? (
+        <View>
+          <PostSkeleton />
+          <PostSkeleton />
         </View>
+      ) : (
+        <RowsSkeleton />
       );
 
     case "empty":
@@ -160,11 +166,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     padding: 24,
-  },
-  loadingText: {
-    marginTop: 12,
-    fontSize: 14,
-    fontWeight: "500",
   },
   stateTitle: {
     marginTop: 16,

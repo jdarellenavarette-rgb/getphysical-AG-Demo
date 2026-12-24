@@ -29,12 +29,12 @@ export function SettingsHelpCard({
         <Icon size={18} color={colors.textPrimary} strokeWidth={1.75} />
         <Text style={[styles.label, { color: colors.textPrimary }]}>{label}</Text>
       </View>
-      <ChevronRight size={14} color="#71717A" />
+      <ChevronRight size={14} color={colors.textMuted} />
     </TouchableOpacity>
   );
   return (
     <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-      <Text style={styles.header}>Privacy, help and safety</Text>
+      <Text style={[styles.header, { color: colors.textMuted }]}>Privacy, help and safety</Text>
       <ActivityStatusRow visible={visible} />
       {row("Report a problem", LifeBuoy, onReportProblem)}
       {row("Blocked people", Ban, () => setBlockedOpen(true))}
@@ -50,7 +50,7 @@ export function SettingsHelpCard({
 
 const styles = StyleSheet.create({
   card: { borderRadius: 16, padding: 16, borderWidth: 1 },
-  header: { color: "#71717A", fontSize: 10, fontWeight: "700", marginBottom: 4 },
+  header: { fontSize: 10, fontWeight: "700", marginBottom: 4 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 48 },
   left: { flexDirection: "row", alignItems: "center", gap: 10 },
   label: { fontSize: 14, fontWeight: "600" },

@@ -55,7 +55,7 @@ export function ChallengeBanner({ title, meta, joined, onToggle }: ChallengeBann
       style={[styles.challengeBanner, { backgroundColor: colors.bgCardSecondary, borderColor: colors.borderColor }]}
     >
       <View style={{ flex: 1 }}>
-        <Text style={[styles.challengeBannerTitle, { color: colors.textPrimary }]}>🏆 {title}</Text>
+        <Text style={[styles.challengeBannerTitle, { color: colors.textPrimary }]}>{title}</Text>
         <Text style={[styles.challengeBannerMeta, { color: colors.textMuted }]}>{meta}</Text>
       </View>
       <TouchableOpacity
@@ -65,7 +65,7 @@ export function ChallengeBanner({ title, meta, joined, onToggle }: ChallengeBann
         accessibilityState={{ selected: joined }}
       >
         <Text style={[styles.challengeJoinBtnText, { color: joined ? colors.textMuted : SATIN_INK }]}>
-          {joined ? "Joined ✓" : "Join Challenge"}
+          {joined ? "Joined" : "Join Challenge"}
         </Text>
       </TouchableOpacity>
     </View>

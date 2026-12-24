@@ -74,7 +74,7 @@ export function AppearanceCard() {
   );
   return (
     <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-      <Text style={styles.header}>Appearance</Text>
+      <Text style={[styles.header, { color: colors.textMuted }]}>Appearance</Text>
       {row("Mode", MODES, preference, setPreference)}
       {row("Finish", FINISHES, finish, setFinish)}
       <Text style={[styles.note, { color: colors.textMuted }]}>
@@ -87,7 +87,7 @@ export function AppearanceCard() {
 
 const styles = StyleSheet.create({
   card: { borderRadius: 16, padding: 16, borderWidth: 1 },
-  header: { color: "#71717A", fontSize: 10, fontWeight: "700", marginBottom: 4 },
+  header: { fontSize: 10, fontWeight: "700", marginBottom: 4 },
   rowLabel: { fontSize: 12, fontWeight: "600", marginTop: 10, marginBottom: 6 },
   toggle: { flexDirection: "row", borderRadius: 10, padding: 3, gap: 4 },
   option: {

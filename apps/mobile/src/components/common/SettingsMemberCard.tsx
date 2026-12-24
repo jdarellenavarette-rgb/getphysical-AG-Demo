@@ -46,7 +46,7 @@ export function SettingsMemberCard({ onOpenMyVenues, onOpenMyCoaches }: Settings
 
   return (
     <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-      <Text style={styles.cardHeader}>Membership</Text>
+      <Text style={[styles.cardHeader, { color: colors.textMuted }]}>Membership</Text>
 
       {isGuest ? (
         <Text style={[styles.hint, { color: colors.textMuted }]}>
@@ -96,7 +96,7 @@ export function SettingsMemberCard({ onOpenMyVenues, onOpenMyCoaches }: Settings
               <Text style={styles.badgeText}>{toCheck} to check</Text>
             </View>
           ) : null}
-          <ChevronRight size={14} color="#71717A" />
+          <ChevronRight size={14} color={colors.textMuted} />
         </View>
       </TouchableOpacity>
 
@@ -122,7 +122,7 @@ export function SettingsMemberCard({ onOpenMyVenues, onOpenMyCoaches }: Settings
               </Text>
             </View>
           ) : null}
-          <ChevronRight size={14} color="#71717A" />
+          <ChevronRight size={14} color={colors.textMuted} />
         </View>
       </TouchableOpacity>
     </View>
@@ -131,7 +131,7 @@ export function SettingsMemberCard({ onOpenMyVenues, onOpenMyCoaches }: Settings
 
 const styles = StyleSheet.create({
   card: { borderRadius: 16, padding: 16, borderWidth: 1 },
-  cardHeader: { color: "#71717A", fontSize: 10, fontWeight: "700", marginBottom: 10 },
+  cardHeader: { fontSize: 10, fontWeight: "700", marginBottom: 10 },
   usernameRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   label: { fontSize: 12 },
   username: { fontSize: 17, fontWeight: "700", marginTop: 2 },

@@ -155,7 +155,7 @@ export async function loadInbox(supabase: GetPhysicalClient, userId: string): Pr
       avatar,
       lastMessage: last
         ? last.broadcast_id
-          ? `📢 ${last.body.split("\n")[0]}`
+          ? (last.body.split("\n")[0] ?? "")
           : last.unsent_at
             ? "Message unsent"
             : last.body || attachmentPreview(last.attachment_kind as AttachmentKind | null)

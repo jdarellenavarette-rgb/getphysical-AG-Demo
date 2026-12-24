@@ -6,6 +6,7 @@ import { fileSizeLabel, type MessageAttachment as Attachment } from "sodia-core"
 import { attachmentUrl } from "../../services/chatAttachmentService";
 import { PlayableVideoView } from "./PlayableVideoView";
 import { useThemeStore } from "../../theme/theme";
+import { useMediaRatio } from "../../hooks/useMediaRatio";
 
 /** A photo, video or file inside a chat bubble. A message still sending shows the phone's own copy. */
 export function MessageAttachment({
@@ -38,6 +39,8 @@ export function MessageAttachment({
     };
   }, [attachment.path, sending]);
 
+  // A photo keeps its own shape, as in Instagram's chats: 240 wide, no taller than 4:5.
+  const ratio = useMediaRatio(attachment.kind === "PHOTO" ? url : null);
   const textColor = light ? "#FFFFFF" : undefined;
 
   if (attachment.kind === "FILE" || failed) {
@@ -75,7 +78,11 @@ export function MessageAttachment({
         accessibilityRole="imagebutton"
         accessibilityLabel="Open photo"
       >
-        <Image source={{ uri: url }} style={styles.media} resizeMode="cover" />
+        <Image
+          source={{ uri: url }}
+          style={[styles.media, { height: undefined, aspectRatio: ratio }]}
+          resizeMode="cover"
+        />
       </TouchableOpacity>
       <Modal visible={fullScreen} transparent animationType="fade" onRequestClose={() => setFullScreen(false)}>
         <View style={styles.viewer}>
@@ -95,7 +102,7 @@ export function MessageAttachment({
 }
 
 const styles = StyleSheet.create({
-  media: { width: 220, height: 220, borderRadius: 12, marginBottom: 6, backgroundColor: "rgba(0,0,0,0.15)" },
+  media: { width: 240, height: 240, borderRadius: 14, marginBottom: 6, backgroundColor: "rgba(0,0,0,0.15)" },
   file: { flexDirection: "row", alignItems: "center", gap: 10, minWidth: 200, marginBottom: 6 },
   fileMeta: { flexShrink: 1 },
   fileName: { fontSize: 13, fontWeight: "600" },

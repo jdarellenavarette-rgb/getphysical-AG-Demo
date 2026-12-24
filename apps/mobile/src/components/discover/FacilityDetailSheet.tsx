@@ -59,7 +59,13 @@ export function FacilityDetailSheet({ facility, visible, onClose, onSelectPass }
           <SheetGrabber panHandlers={swipe.panHandlers} />
           {/* HEADER IMAGE & CLOSE */}
           <View style={styles.heroContainer}>
-            <Image source={{ uri: facility.cover_url ?? facility.cover_image ?? "" }} style={styles.heroCover} />
+            {(facility.cover_url ?? facility.cover_image) ? (
+              <Image source={{ uri: facility.cover_url ?? facility.cover_image ?? "" }} style={styles.heroCover} />
+            ) : (
+              <View style={[styles.heroCover, styles.heroEmpty, { backgroundColor: colors.bgCardSecondary }]}>
+                <MapPin size={28} color={colors.textMuted} />
+              </View>
+            )}
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
               <X size={18} color="#FAFAFA" />
             </TouchableOpacity>
@@ -168,6 +174,7 @@ const styles = StyleSheet.create({
   },
   heroContainer: { position: "relative", width: "100%", height: 160 },
   heroCover: { width: "100%", height: "100%", resizeMode: "cover" },
+  heroEmpty: { alignItems: "center", justifyContent: "center" },
   closeBtn: {
     position: "absolute",
     top: 14,

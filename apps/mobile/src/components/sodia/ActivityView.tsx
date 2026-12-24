@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Modal } from "../common/Modal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, Bell } from "../../theme/icons";
@@ -12,6 +12,7 @@ import { ActivityItem } from "./ActivityItem";
 import { SATIN_INK, satin } from "../../theme/brand";
 import { Refreshable } from "../common/Refreshable";
 import { PostModal } from "./PostModal";
+import { RowsSkeleton } from "../common/Skeleton";
 
 interface ActivityViewProps {
   visible: boolean;
@@ -87,9 +88,7 @@ export function ActivityView({ visible, onBack, onOpenPost, onOpenPerson, onOpen
             />
           </Refreshable>
         ) : sync === "loading" || sync === "idle" ? (
-          <View style={styles.emptyState}>
-            <ActivityIndicator color={colors.textMuted} />
-          </View>
+          <RowsSkeleton />
         ) : sync === "error" ? (
           <View style={styles.emptyState}>
             <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>Activity didn&apos;t load</Text>

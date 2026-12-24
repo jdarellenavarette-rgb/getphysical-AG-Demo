@@ -1,6 +1,6 @@
 import { FlashList } from "@shopify/flash-list";
 import React, { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Search, ArrowLeft } from "../../theme/icons";
 import { useThemeStore } from "../../theme/theme";
@@ -10,6 +10,7 @@ import { useEdgeSwipeBack } from "../../hooks/useDismissGestures";
 import { NewChatButton } from "./NewChatButton";
 import { SATIN_INK, satin } from "../../theme/brand";
 import { Refreshable } from "../common/Refreshable";
+import { RowsSkeleton } from "../common/Skeleton";
 
 export interface DMThread {
   id: string;
@@ -111,9 +112,7 @@ export function InboxView({ onBack, onSelectThread }: InboxViewProps) {
                   </TouchableOpacity>
                 </View>
               )}
-              {syncState === "loading" && threads.length === 0 && (
-                <ActivityIndicator style={{ marginTop: 32 }} color={colors.accent} />
-              )}
+              {syncState === "loading" && threads.length === 0 && <RowsSkeleton />}
               {syncState !== "loading" && syncState !== "error" && filteredThreads.length === 0 && (
                 <Text style={[styles.emptyText, { color: colors.textMuted }]}>
                   {searchQuery.trim()

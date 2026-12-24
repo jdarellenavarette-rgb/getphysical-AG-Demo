@@ -200,7 +200,7 @@ export function StoryViewerModal({ visible, initialStoryId, onClose, onTapLocati
               style={styles.locationPill}
               accessibilityRole="button"
             >
-              <MapPin size={11} color="#10B981" />
+              <MapPin size={11} color="#FFFFFF" />
               <Text style={styles.locationText}>{current.locationTag.name}</Text>
             </TouchableOpacity>
           ) : null}

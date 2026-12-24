@@ -149,7 +149,7 @@ export function CreatePostModal({ visible, onClose, onOpenStoryCamera, defaultMo
                 }}
                 style={styles.modeTab}
               >
-                <Text style={[styles.modeTabText, { color: colors.accent }]}>Story 📷</Text>
+                <Text style={[styles.modeTabText, { color: colors.accent }]}>Story</Text>
               </TouchableOpacity>
             </View>
             <TouchableOpacity

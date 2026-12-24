@@ -65,7 +65,7 @@ export function SettingsModal({
 
           {/* ATHLETE PROFILE */}
           <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.borderColor }]}>
-            <Text style={styles.cardHeader}>Profile</Text>
+            <Text style={[styles.cardHeader, { color: colors.textMuted }]}>Profile</Text>
             <View style={[styles.row, { borderBottomColor: colors.borderLight }]}>
               <Text style={[styles.label, { color: colors.textSecondary }]}>Display Name</Text>
               <Text style={[styles.value, { color: colors.textPrimary }]}>
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 16, fontWeight: "700" },
   scrollContent: { padding: 16, paddingBottom: 60, gap: 14 },
   card: { borderRadius: 16, padding: 16, borderWidth: 1 },
-  cardHeader: { color: "#71717A", fontSize: 10, fontWeight: "700" },
+  cardHeader: { fontSize: 10, fontWeight: "700" },
   row: {
     flexDirection: "row",
     justifyContent: "space-between",

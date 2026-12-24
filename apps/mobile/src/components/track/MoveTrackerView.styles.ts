@@ -19,7 +19,6 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
   },
   sportPillActive: { ...satin, borderColor: "transparent" },
-  sportEmoji: { fontSize: 13 },
   sportLabel: { fontSize: 12, fontWeight: "600" },
   sportLabelActive: { color: SATIN_INK },
   statusRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },

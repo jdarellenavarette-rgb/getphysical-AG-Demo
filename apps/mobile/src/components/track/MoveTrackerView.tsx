@@ -111,7 +111,6 @@ export function MoveTrackerView() {
                 !canChangeSport && selectedSport !== sp.id && { opacity: 0.4 },
               ]}
             >
-              <Text style={styles.sportEmoji}>{sp.icon}</Text>
               <Text
                 style={[
                   styles.sportLabel,
@@ -233,7 +232,7 @@ export function MoveTrackerView() {
                 <Text style={styles.shareFeedText}>Share to Feed</Text>
               </TouchableOpacity>
             ) : (
-              <Text style={[styles.sharedText, { color: colors.textMuted }]}>✓ Shared to Feed</Text>
+              <Text style={[styles.sharedText, { color: colors.textMuted }]}>Shared to Feed</Text>
             )}
             <TouchableOpacity onPress={handleReset} style={styles.resetBtn}>
               <RotateCcw size={14} color={colors.textMuted} style={{ marginRight: 6 }} />
